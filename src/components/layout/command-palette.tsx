@@ -128,7 +128,7 @@ export function CommandPalette({ data }: { data: PaletteData }) {
           </div>
         )
       ) : (
-        <CommandDialog open={open} onOpenChange={setOpen} title="Recherche" description="Rechercher dans Sentinelle">
+        <CommandDialog open={open} onOpenChange={setOpen} title="Recherche" description="Rechercher dans Sentinelle" className="top-[12vh] w-[calc(100%-2rem)] max-w-2xl sm:max-w-2xl rounded-2xl! [&_[data-slot=command-list]]:max-h-[min(60vh,32rem)] [&_[data-slot=command-input-wrapper]]:p-2 [&_[data-slot=command-input-wrapper]>*]:h-12! [&_[data-slot=command-input-wrapper]>*]:rounded-xl! [&_[data-slot=command-input]]:text-base [&_[cmdk-group-heading]]:text-[13px] [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-xl [&_[cmdk-item]]:px-3 [&_[cmdk-item]]:py-2.5 [&_[cmdk-item]]:text-[15px] [&_[cmdk-item]_svg]:size-[18px]">
           <Command filter={textFilter}>
           <CommandInput placeholder="Tapez pour rechercher…" />
           <CommandList>
