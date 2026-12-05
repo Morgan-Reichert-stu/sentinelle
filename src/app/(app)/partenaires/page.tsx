@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BadgeCheck, Building2, CheckCircle2, Clock, Globe, Landmark, Mail, MapPin, Network, Phone, Plus, Send, ShieldCheck, UserPlus } from "lucide-react";
+import { Receipt, Scale, AlertTriangle, ArrowRight, BadgeCheck, Building2, CheckCircle2, Clock, Globe, Landmark, Mail, MapPin, Network, Phone, Plus, Send, ShieldCheck, UserPlus } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { can } from "@/core/auth/permissions";
 import { LEVELS } from "@/core/network/levels";
@@ -12,6 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 import { eur, shortDate, smartTime } from "@/lib/format";
 import { formatIban, ibanCountry } from "@/lib/iban";
 import { Avatar, Badge, cn } from "@/components/ui";
+import { checkVat } from "@/core/lookups/vat";
+import { legalStatus } from "@/core/lookups/legal-notices";
 
 export const metadata: Metadata = { title: "Partenaires" };
 
@@ -70,7 +72,11 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       supabase.from("bank_transactions").select("*").eq("counterparty_id", selected.id).order("booking_date", { ascending: false }).limit(8),
       supabase.from("invoices").select("id, number, external_number, status, total_ttc, issue_date, direction").eq("counterparty_id", selected.id).order("issue_date", { ascending: false }).limit(6),
     ]);
-    const { data: volume } = await supabase.from("bank_transactions").select("amount").eq("counterparty_id", selected.id);
+    const [{ data: volume }, vat, legal] = await Promise.all([
+      supabase.from("bank_transactions").select("amount").eq("counterparty_id", selected.id),
+      selected.siren ? checkVat(selected.siren) : Promise.resolve(null),
+      legalStatus(selected.siren),
+    ]);
     detail = {
       contacts: (contacts ?? []).filter((c) => c.counterparty_id === selected.id),
       banks: (banks ?? []).filter((b) => b.counterparty_id === selected.id),
@@ -78,6 +84,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       invoices: invoices ?? [],
       total: (volume ?? []).reduce((s, t) => s + Math.abs(Number(t.amount)), 0),
       count: volume?.length ?? 0,
+      vat,
+      legal,
     };
   }
 
@@ -186,6 +194,15 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               inviteHref={qs({ id: selected.id, invite: "1" })}
             />
 
+            {detail.legal && (detail.legal.severity === "warning" || detail.legal.severity === "danger") && (
+              <div className={cn("mt-5 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm", detail.legal.severity === "danger" ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-900")}>
+                <Scale className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>
+                  <span className="font-semibold">Annonce légale : {detail.legal.summary}.</span> Une entreprise en difficulté change parfois de banque, et les fraudeurs s&apos;en servent comme prétexte : confirmez tout nouvel IBAN par téléphone.
+                </p>
+              </div>
+            )}
+
             {detail.banks.some((b) => b.is_active && b.verification === "unverified") && (
               <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
@@ -204,6 +221,37 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                 <Row icon={MapPin} label="Adresse">{selected.address ?? "—"} · {selected.country}</Row>
                 <Row icon={Globe} label="Site web">{selected.website ?? "—"}</Row>
                 <Row icon={Landmark} label="Volume d'échanges">{eur(detail.total)} sur {detail.count} opérations</Row>
+              </Panel>
+
+              {/* Registres officiels */}
+              <Panel title="Registres officiels" icon={Scale}>
+                <Row icon={Building2} label="SIREN">{selected.siren ? selected.siren.replace(/(\d{3})(?=\d)/g, "$1 ") : "Non renseigné"}</Row>
+                <Row icon={Receipt} label="N° de TVA">
+                  {detail.vat ? (
+                    <span>
+                      <span className="font-mono">{detail.vat.vat}</span>{" "}
+                      <span className={cn("text-xs", detail.vat.status === "valid" ? "text-emerald-700" : detail.vat.status === "invalid" ? "text-red-700" : "text-slate-500")}>
+                        {{ valid: "· actif (VIES)", invalid: "· inconnu du registre VIES", unavailable: "· registre VIES indisponible", simulated: "· calculé (VIES simulé en démo)" }[detail.vat.status]}
+                      </span>
+                    </span>
+                  ) : "—"}
+                </Row>
+                <Row icon={Scale} label="Annonces légales (BODACC)">
+                  {!detail.legal ? (
+                    <span className="text-slate-500">{selected.siren ? "Registre indisponible pour le moment" : "SIREN nécessaire"}</span>
+                  ) : detail.legal.notices.length === 0 ? (
+                    <span className="text-emerald-700">Aucune annonce : ni procédure collective, ni radiation</span>
+                  ) : (
+                    <ul className="space-y-1">
+                      {detail.legal.notices.slice(0, 3).map((n, i) => (
+                        <li key={i} className={cn(n.kind === "collective" || n.kind === "radiation" ? "text-amber-800" : "text-slate-700")}>
+                          {shortDate(n.date)} · {n.detail ?? n.label}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {detail.legal?.simulated && <span className="mt-0.5 block text-[11px] text-slate-400">Annonce simulée (entreprise fictive de la démo)</span>}
+                </Row>
               </Panel>
 
               {/* Contacts de confiance */}

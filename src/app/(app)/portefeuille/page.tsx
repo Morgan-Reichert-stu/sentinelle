@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/network/action-form";
 import { LevelBadge } from "@/components/network/level-badge";
 import { NetworkGraph } from "@/components/partners/network-graph";
 import { equipClient, requestApproval } from "./actions";
+import { IbanInput } from "@/components/forms/smart-inputs";
 
 export const metadata: Metadata = { title: "Portefeuille" };
 
@@ -130,7 +131,7 @@ export default async function PortfolioPage() {
                   <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">Mail du dirigeant</span><input name="email" type="email" placeholder="prenom@entreprise.fr" className={input} /></label>
                   {isBank && (
                     <>
-                      <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">IBAN du compte ouvert</span><input name="iban" placeholder="FR76 …" className={cn(input, "font-mono")} /></label>
+                      <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">IBAN du compte ouvert</span><IbanInput name="iban" placeholder="FR76 …" className={cn(input, "w-full")} /></label>
                       <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">Nom de la banque</span><input name="bankName" defaultValue={session.organization.name} className={input} /></label>
                     </>
                   )}

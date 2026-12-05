@@ -102,6 +102,7 @@ export async function verifyLoginCode(_: CodeState, formData: FormData): Promise
 
 const signupSchema = z.object({
   siren: z.string().trim().optional(),
+  address: z.string().trim().max(200).optional(),
   companyName: z.string().trim().min(2, "Indiquez le nom de l'entreprise").max(200),
   fullName: z.string().trim().min(2, "Indiquez votre nom").max(120),
   jobTitle: z.string().trim().min(2, "Indiquez votre fonction").max(120),
@@ -142,7 +143,7 @@ export async function lookupCompany(rawSiren: string): Promise<CompanyLookup> {
 export async function signup(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { fullName, companyName, jobTitle, email, password, siren, invite, partner, kind } = parsed.data;
+  const { fullName, companyName, jobTitle, email, password, siren, invite, partner, kind, address } = parsed.data;
 
   // Une entreprise = une page : on vérifie le SIREN avant de créer le compte
   let company: CompanyLookup | null = null;
@@ -185,7 +186,7 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
       .update({
         siren: company.siren,
         registry_verified: !!found,
-        address: found?.address ?? null,
+        address: found?.address ?? (address || null),
         slug: slugify(found?.name ?? companyName) || null,
       })
       .eq("id", orgId);

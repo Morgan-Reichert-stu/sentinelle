@@ -138,3 +138,14 @@ D'un mvp safe, documenté et fonctionel.
 - Actions protégées : publier un RIB certifié, déclarer un IBAN, créer une clé d'API (`src/core/auth/approval-actions.ts` pour en ajouter). Côté serveur : `consumeApproval()` (`src/core/auth/approvals.ts`) au début de l'action ; côté formulaire : `<ActionForm approval="…">` ou `useApprovalGate()`.
 - Table `action_approvals` (migration 0016, sans politique RLS : serveur seulement, le code n'est jamais envoyé au téléphone). Canal Realtime `approvals:user:<id>` (ne transporte que des signaux ; production : canal privé).
 - Téléphone : la demande s'affiche sur tout autre appareil connecté au même compte ; écran `/valider`. Démo sur un seul écran : lien « Ouvrir l'écran de validation » dans la fenêtre du code.
+
+## API publiques (autocomplétion, correction, signaux)
+- Recherches côté serveur dans `src/core/lookups/` (cache mémoire, délai court : une API lente ne bloque jamais) ; route publique limitée `GET /api/lookup/{company|address|vat}?q=` (40 req/min/IP, utilisée par l'inscription).
+  - **Entreprise** : démo → annuaire importé → API « Recherche d'entreprises » (sans clé). Aucun dirigeant renvoyé.
+  - **Adresse** : Base Adresse Nationale via la Géoplateforme IGN (`data.geopf.fr/geocodage`, sans clé).
+  - **TVA** : calculée depuis le SIREN, vérifiée au registre européen **VIES** (souvent saturé : « indisponible » affiché, jamais inventé ; simulé pour les SIREN fictifs).
+  - **Âge du domaine** : RDAP (`rdap.nic.fr` pour les .fr, `rdap.org` sinon) ; âges simulés et étiquetés pour les domaines frauduleux fictifs de la démo.
+  - **Annonces légales** : BODACC (open data DILA) → procédure collective, radiation, modification récente. Démo : Bureau Plus (792456121) en redressement judiciaire, Clean & Net (841339716) changement de gérant.
+- Aides de saisie sans réseau (`src/lib/smart-fields.ts`) : IBAN (blocs de 4, pays, clé, correction d'une inversion), téléphone (plan ARCEP : mobile, fixe, box, **surtaxé**), faute de frappe dans le mail. Composants `src/components/forms/` (`Autocomplete`, `IbanInput`, `PhoneInput`, `AddressInput`, `EmailTypoHint`).
+- Branché sur : inscription (entreprise par nom ou SIREN, TVA + VIES, adresse si hors registre, mail), connexion (mail), certification (IBAN, téléphone), portefeuille (IBAN), fiche partenaire (« Registres officiels » : SIREN, TVA, BODACC + bandeau si procédure).
+- Analyse : outil `check_legal_notices` + règles `counterparty.insolvency` (30), `counterparty.struck_off` (45), `counterparty.recent_change` (15) ; `check_domain` utilise RDAP. L'écran Vérifier affiche l'âge du domaine et les annonces légales du tiers.

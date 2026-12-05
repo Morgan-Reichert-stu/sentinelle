@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, KeyRound, MailCheck } from "lucide-react";
 import { login, requestLoginCode, verifyLoginCode } from "../actions";
 import { Button, Field, FormError, Input } from "@/components/ui";
+import { EmailTypoHint } from "@/components/forms/smart-inputs";
 
 /**
  * Connexion : par défaut, un code à 6 chiffres envoyé sur l'adresse PROFESSIONNELLE
@@ -21,6 +22,7 @@ function CodeLogin({ next, onPassword }: { next?: string; onPassword: () => void
   const [restart, setRestart] = useState(0);
   const step = (verified ?? requested)?.step === "code" && restart === 0 ? "code" : "email";
   const email = verified?.email ?? requested?.email ?? "";
+  const [typed, setTyped] = useState(email);
 
   if (step === "code") {
     return (
@@ -63,7 +65,8 @@ function CodeLogin({ next, onPassword }: { next?: string; onPassword: () => void
     <form action={(fd) => { setRestart(0); return request(fd); }} className="space-y-4">
       <input type="hidden" name="next" value={next ?? "/"} />
       <Field label="Adresse mail professionnelle" name="email" hint="Celle de votre entreprise : les messageries personnelles (Gmail, Orange…) ne sont pas acceptées.">
-        <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required defaultValue={email} placeholder="prenom@votre-entreprise.fr" />
+        <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="prenom@votre-entreprise.fr" />
+        <EmailTypoHint value={typed} onFix={setTyped} />
       </Field>
       <FormError message={requested?.error} />
       <Button type="submit" className="w-full" disabled={requesting}>
@@ -79,11 +82,13 @@ function CodeLogin({ next, onPassword }: { next?: string; onPassword: () => void
 
 function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) {
   const [state, action, pending] = useActionState(login, undefined);
+  const [typed, setTyped] = useState("");
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? "/"} />
       <Field label="Adresse mail professionnelle" name="email">
-        <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required placeholder="prenom@votre-entreprise.fr" />
+        <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="prenom@votre-entreprise.fr" />
+        <EmailTypoHint value={typed} onFix={setTyped} />
       </Field>
       <Field label="Mot de passe" name="password">
         <Input id="password" name="password" type="password" autoComplete="current-password" required />

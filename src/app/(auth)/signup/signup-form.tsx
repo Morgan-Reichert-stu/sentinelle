@@ -6,6 +6,31 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Ch
 import { lookupCompany, signup, type CompanyLookup } from "../actions";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { Button, Field, FormError, Input, cn } from "@/components/ui";
+import { Autocomplete } from "@/components/forms/autocomplete";
+import { EmailTypoHint } from "@/components/forms/smart-inputs";
+
+type CompanySuggestion = { siren: string; name: string; address: string; city: string; source: "demo" | "annuaire" | "registre" };
+type AddressSuggestion = { label: string };
+const FIELD = "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+
+/** N° de TVA calculé depuis le SIREN, et son état au registre européen VIES. */
+function VatStatus({ siren }: { siren: string }) {
+  const [r, setR] = useState<{ vat: string; status: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/lookup/vat?q=${siren}`).then((x) => (x.ok ? x.json() : null)).then((d) => alive && setR(d)).catch(() => {});
+    return () => { alive = false; };
+  }, [siren]);
+  if (!r) return <div><dt className="inline text-slate-400">N° de TVA : </dt><dd className="inline text-slate-400">vérification…</dd></div>;
+  const label = { valid: "actif au registre européen VIES", invalid: "inconnu du registre européen VIES", unavailable: "registre VIES indisponible, vérifié plus tard", simulated: "calculé (vérification VIES simulée en démo)" }[r.status] ?? "";
+  return (
+    <div>
+      <dt className="inline text-slate-400">N° de TVA : </dt>
+      <dd className="inline font-mono">{r.vat.replace(/^(FR\d{2})(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4")}</dd>
+      <dd className={cn("text-xs", r.status === "valid" ? "text-emerald-700" : r.status === "invalid" ? "text-amber-700" : "text-slate-500")}>{label}</dd>
+    </div>
+  );
+}
 
 /** Qui s'inscrit : une entreprise, ou un partenaire qui équipera ses clients (après vérification de son habilitation). */
 const KINDS = [
@@ -40,6 +65,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const [company, setCompany] = useState<CompanyLookup | null>(null);
   const [noSiren, setNoSiren] = useState(false);
   const [companyName, setCompanyName] = useState(defaults?.companyName ?? "");
+  const [address, setAddress] = useState("");
   const [searching, startSearch] = useTransition();
   // Étape 2
   const [fullName, setFullName] = useState("");
@@ -135,19 +161,31 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
         <div className="space-y-4">
           {!noSiren ? (
             <>
-              <Field label="Numéro SIREN de l'entreprise" name="siren" hint="9 chiffres, sur votre extrait Kbis ou votre avis de situation Sirene.">
+              <Field label="Votre entreprise" name="siren" hint="Tapez son nom ou son SIREN (9 chiffres) : les suggestions viennent du registre national des entreprises.">
                 <div className="flex gap-2">
-                  <Input
-                    id="siren"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="123 456 789"
+                  <Autocomplete<CompanySuggestion>
+                    source="company"
+                    className="min-w-0 flex-1"
                     value={siren}
-                    onChange={(e) => { setSiren(e.target.value); setCompany(null); }}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }}
-                    className="font-mono tracking-wider"
+                    onChange={(v) => { setSiren(v); setCompany(null); }}
+                    onPick={(c) => { setSiren(c.siren); search(c.siren); }}
+                    itemKey={(c) => c.siren}
+                    render={(c) => (
+                      <span className="block">
+                        <span className="flex items-center gap-2 font-medium text-slate-900">{c.name}{c.source === "demo" && <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-medium text-violet-700">démo</span>}</span>
+                        <span className="block truncate text-xs text-slate-500">SIREN {c.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}{c.city ? ` · ${c.city}` : ""}</span>
+                      </span>
+                    )}
+                    footer="Registre national des entreprises (recherche-entreprises.api.gouv.fr)"
+                    inputProps={{
+                      id: "siren",
+                      placeholder: "Nom de l'entreprise ou SIREN",
+                      autoFocus: !defaults?.siren,
+                      onKeyDown: (e) => { if (e.key === "Enter") { e.preventDefault(); if (/^\d{9}$/.test(siren.replace(/\s/g, ""))) search(); } },
+                      className: FIELD,
+                    }}
                   />
-                  <Button type="button" variant="secondary" onClick={() => search()} disabled={searching || siren.replace(/\s/g, "").length < 9} className="shrink-0 px-4">
+                  <Button type="button" variant="secondary" onClick={() => search()} disabled={searching || !/^\d{9}$/.test(siren.replace(/\s/g, ""))} className="shrink-0 px-4">
                     {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Rechercher
                   </Button>
                 </div>
@@ -164,7 +202,8 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                   <dl className="mt-2 space-y-1 text-sm text-slate-600">
                     <div><dt className="inline text-slate-400">Adresse : </dt><dd className="inline">{company.address}</dd></div>
                     <div><dt className="inline text-slate-400">Activité : </dt><dd className="inline">{company.activity}</dd></div>
-                    <div><dt className="inline text-slate-400">Représentant légal : </dt><dd className="inline">{company.representatives.join(", ")}</dd></div>
+                    {company.representatives.length > 0 && <div><dt className="inline text-slate-400">Représentant légal : </dt><dd className="inline">{company.representatives.join(", ")}</dd></div>}
+                    <VatStatus siren={company.siren} />
                   </dl>
                 </div>
               )}
@@ -173,6 +212,19 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                   <p className="text-sm text-slate-600">SIREN valide, mais absent du registre de démonstration. Indiquez la raison sociale : elle sera vérifiée lors de la certification.</p>
                   <Field label="Raison sociale" name="companyName">
                     <Input id="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Martin Industries" />
+                  </Field>
+                  <Field label="Adresse du siège" name="address">
+                    <Autocomplete<AddressSuggestion>
+                      source="address"
+                      value={address}
+                      onChange={setAddress}
+                      onPick={(a) => setAddress(a.label)}
+                      itemKey={(a) => a.label}
+                      minLength={4}
+                      render={(a) => a.label}
+                      footer="Base Adresse Nationale · IGN"
+                      inputProps={{ id: "address", placeholder: "12 rue de la Paix, Lyon", className: FIELD }}
+                    />
                   </Field>
                 </div>
               )}
@@ -205,6 +257,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           </Field>
           <Field label="Adresse mail professionnelle" name="email">
             <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} placeholder="camille@martin-industries.fr" aria-invalid={personal} />
+            <EmailTypoHint value={email} onFix={setEmail} />
             {personal ? (
               <p role="alert" className="mt-1.5 text-xs text-red-700">{domain} est une messagerie personnelle. Utilisez l&apos;adresse de votre entreprise.</p>
             ) : emailOk ? (
@@ -229,6 +282,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           <input type="hidden" name="kind" value={kind} />
           {!noSiren && company && company.status !== "invalid" && <input type="hidden" name="siren" value={company.siren} />}
           <input type="hidden" name="companyName" value={companyName} />
+          {address && <input type="hidden" name="address" value={address} />}
           <input type="hidden" name="fullName" value={fullName} />
           <input type="hidden" name="jobTitle" value={jobTitle} />
           <input type="hidden" name="email" value={email} />

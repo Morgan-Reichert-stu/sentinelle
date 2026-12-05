@@ -4,6 +4,8 @@ import { runCheck } from "@/core/integrations/checks";
 import { channelHash, normalizeChannel } from "@/core/network/identity";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ibanCountry, isValidIban, normalizeIban } from "@/lib/iban";
+import { ageLabel, domainAge } from "@/core/lookups/domain-age";
+import { legalStatus } from "@/core/lookups/legal-notices";
 
 /**
  * VÉRIFICATION ÉCLAIR (écran « Vérifier », pensé pour le téléphone) :
@@ -104,6 +106,13 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
         if (twin.id) counterparty = { id: twin.id, name: twin.name };
       } else warn("Domaine inconnu : ni chez vos partenaires, ni certifié sur le réseau.");
     }
+    // Âge du domaine (registre RDAP) : un sosie tout neuf est un indice fort
+    if (!exact && !FREE_EMAIL_PROVIDERS.has(domain)) {
+      const age = await domainAge(domain);
+      const sim = age?.simulated ? " (simulé en démo)" : "";
+      if (age && age.days < 30) bad(`Domaine créé ${ageLabel(age.days)}${sim} : les fraudeurs achètent un domaine juste avant l'attaque.`);
+      else if (age && age.days >= 365) ok(`Domaine existant depuis ${ageLabel(age.days).replace("il y a ", "")} (registre des noms de domaine).`);
+    }
     if (email) checkInput = { email };
     const rep = (email && (await reputation("email", email))) || (await reputation("domain", domain));
     if (rep?.status === "blacklisted") bad(`Signalé comme frauduleux par le réseau (${rep.fraud_reports} signalement${rep.fraud_reports > 1 ? "s" : ""}).`);
@@ -137,6 +146,16 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
       else if (s.severity === "warning") warn(s.label + ".");
       else if (s.severity === "ok") ok(s.label + ".");
     }
+  }
+
+  // Annonces légales du tiers (BODACC)
+  if (counterparty) {
+    const { data: cpRow } = await db.from("counterparties").select("siren").eq("id", counterparty.id).single();
+    const legal = await legalStatus(cpRow?.siren);
+    const sim = legal?.simulated ? " (annonce simulée, démo)" : "";
+    if (legal?.severity === "danger") bad(`${counterparty.name} : ${legal.summary}${sim}.`);
+    else if (legal?.severity === "warning") warn(`${counterparty.name} : ${legal.summary}${sim}. Confirmez tout changement de RIB par téléphone.`);
+    else if (legal?.severity === "info") warn(`${counterparty.name} : ${legal.summary}${sim}.`);
   }
 
   // Numéro de confiance à rappeler (jamais celui du message)

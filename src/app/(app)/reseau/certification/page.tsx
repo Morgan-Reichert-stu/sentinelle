@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/network/action-form";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { addContact, addDomain, addIban, verifyContact, verifyDomain, verifyIbanWithBank, verifyIdentity, verifyRepresentative } from "../actions";
 import { publishRibChange } from "../../protection/actions";
+import { IbanInput, PhoneInput } from "@/components/forms/smart-inputs";
 
 export const metadata: Metadata = { title: "Certification" };
 
@@ -130,8 +131,8 @@ export default async function CertificationPage({ searchParams }: { searchParams
                             Déclarez votre nouvel IBAN une seule fois : après preuve par votre banque, <b>tous vos clients reliés sont prévenus</b> par un canal sûr et mettent à jour leur fiche en un clic. Tout « changement de RIB » reçu par mail à votre nom sera alors démasqué.
                           </p>
                           <ActionForm action={publishRibChange} approval="rib.publish" submit="Publier le changement certifié" className="mt-3">
-                            <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
-                              <input name="iban" required placeholder="Nouvel IBAN" className={cn(input, "font-mono")} />
+                            <div className="grid items-start gap-2 sm:grid-cols-[2fr_1fr]">
+                              <IbanInput name="iban" required placeholder="Nouvel IBAN" className={cn(input, "w-full")} />
                               <input name="bank" placeholder="Banque" className={input} />
                             </div>
                             <label className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -142,8 +143,8 @@ export default async function CertificationPage({ searchParams }: { searchParams
                         </details>
                       ) : manage && (
                         <ActionForm action={addIban} approval="iban.add" submit="Déclarer l'IBAN">
-                          <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
-                            <input name="iban" required placeholder="FR76 3000 4000 …" className={cn(input, "font-mono")} />
+                          <div className="grid items-start gap-2 sm:grid-cols-[2fr_1fr]">
+                            <IbanInput name="iban" required placeholder="FR76 3000 4000 …" className={cn(input, "w-full")} />
                             <input name="bank" placeholder="Banque (optionnel)" className={input} />
                           </div>
                         </ActionForm>
@@ -170,10 +171,10 @@ export default async function CertificationPage({ searchParams }: { searchParams
                       ))}
                       {manage && (
                         <ActionForm action={addContact} submit="Ajouter et envoyer un code">
-                          <div className="grid gap-2 sm:grid-cols-3">
+                          <div className="grid items-start gap-2 sm:grid-cols-3">
                             <input name="name" required placeholder="Nom" className={input} />
                             <input name="role" placeholder="Rôle (ex. Comptabilité)" className={input} />
-                            <input name="phone" required placeholder="Téléphone" className={input} />
+                            <PhoneInput name="phone" required placeholder="Téléphone" className={cn(input, "w-full")} />
                           </div>
                         </ActionForm>
                       )}

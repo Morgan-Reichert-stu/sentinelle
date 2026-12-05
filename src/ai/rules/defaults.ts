@@ -33,6 +33,8 @@ export const DEFAULT_RULES: RuleDefinition[] = [
   { code: "iban.unverified", name: "IBAN non vérifié", description: "Ces coordonnées n'ont jamais été confirmées par contre-appel.", dimension: "novelty", weight: 15 },
   { code: "iban.shared_with_other", name: "IBAN partagé", description: "Cet IBAN est aussi enregistré pour un autre tiers.", dimension: "novelty", weight: 40 },
   { code: "iban.mentioned_unknown", name: "IBAN inconnu dans le message", description: "Le message mentionne un IBAN qui n'est pas celui connu pour ce tiers.", dimension: "novelty", weight: 30 },
+  { code: "counterparty.insolvency", name: "Tiers en procédure collective", description: "Le BODACC publie un redressement ou une liquidation judiciaire pour ce tiers.", dimension: "novelty", weight: 30 },
+  { code: "counterparty.struck_off", name: "Tiers radié", description: "Le BODACC publie la radiation de ce tiers : l'entreprise n'existe plus.", dimension: "novelty", weight: 45 },
   { code: "counterparty.new", name: "Nouveau tiers", description: "Premier paiement à ce bénéficiaire.", dimension: "novelty", weight: 15 },
 
   { code: "network.uncertified_domain", name: "Domaine non déclaré par le partenaire", description: "Le partenaire est certifié dans le Réseau Sentinelle, mais ce domaine n'est pas l'un des siens.", dimension: "novelty", weight: 45 },
@@ -45,6 +47,7 @@ export const DEFAULT_RULES: RuleDefinition[] = [
   { code: "message.payment_request", name: "Demande de virement", description: "Le message demande d'effectuer un paiement.", dimension: "pressure", weight: 15 },
   { code: "message.authority_claim", name: "Invocation d'une autorité", description: "L'expéditeur se présente comme dirigeant, avocat, autorité…", dimension: "pressure", weight: 20 },
   { code: "message.credential_request", name: "Demande d'identifiants", description: "Le message pousse à cliquer sur un lien pour saisir ses identifiants ou « confirmer son identité ».", dimension: "pressure", weight: 35 },
+  { code: "counterparty.recent_change", name: "Changement récent chez le tiers", description: "Le BODACC publie un changement de dirigeant ou de siège il y a moins de 90 jours.", dimension: "pressure", weight: 15 },
   { code: "timing.off_hours", name: "Hors horaires", description: "Demande le soir, la nuit ou le week-end.", dimension: "pressure", weight: 10 },
   { code: "calendar.claimed_sender_absent", name: "Expéditeur censé être absent", description: "La personne dont l'identité est revendiquée est en congés ou en déplacement selon le calendrier.", dimension: "pressure", weight: 35 },
   { code: "calendar.approver_absent", name: "Valideur absent", description: "Le responsable habituel de la validation est absent.", dimension: "pressure", weight: 15 },

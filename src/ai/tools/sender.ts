@@ -1,5 +1,5 @@
 import "server-only";
-import { env } from "@/lib/env";
+import { domainAge } from "@/core/lookups/domain-age";
 import type { Signal } from "@/ai/types";
 import type { Tool } from "./types";
 import { deconfuse, domainOf, FREE_EMAIL_PROVIDERS, levenshtein, splitDomain } from "./lib/strings";
@@ -105,19 +105,10 @@ export const checkSender: Tool = {
   },
 };
 
-/** Âge du domaine via RDAP (registre public), avec repli sur les en-têtes simulés de la démo. */
+/** Âge du domaine : en-têtes simulés de la démo en priorité, sinon registre RDAP (core/lookups/domain-age). */
 async function domainAgeDays(domain: string, headers: Record<string, unknown>): Promise<number | null> {
   if (typeof headers.domain_created_days === "number") return headers.domain_created_days;
-  if (!env.ENABLE_RDAP) return null;
-  try {
-    const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, { signal: AbortSignal.timeout(3000) });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { events?: { eventAction: string; eventDate: string }[] };
-    const reg = data.events?.find((e) => e.eventAction === "registration")?.eventDate;
-    return reg ? Math.floor((Date.now() - new Date(reg).getTime()) / 86_400_000) : null;
-  } catch {
-    return null;
-  }
+  return (await domainAge(domain))?.days ?? null;
 }
 
 export const checkDomain: Tool = {
