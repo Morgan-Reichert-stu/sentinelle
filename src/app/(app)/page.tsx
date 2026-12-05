@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Activity, MonitorPlay, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, Activity, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
@@ -36,9 +36,9 @@ export default async function HomePage() {
   const res = await resilience(session);
 
   return (
-    <div className="space-y-6 p-5 xl:p-6">
+    <div className="space-y-4 p-3 sm:space-y-6 sm:p-5 xl:p-6">
       {/* Bandeau : état de la protection, score de résilience, prochaines actions */}
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-600 to-indigo-700 px-7 py-6 text-white">
+      <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-600 to-indigo-700 px-5 py-5 text-white sm:rounded-[28px] sm:px-7 sm:py-6">
         <svg viewBox="0 0 440 280" className="pointer-events-none absolute -right-16 -top-10 h-[130%] opacity-[0.09]" aria-hidden>
           <circle cx="140" cy="140" r="130" fill="#fff" />
           <circle cx="300" cy="140" r="130" fill="#fff" />
@@ -48,8 +48,8 @@ export default async function HomePage() {
             <p className="text-sm text-brand-100">
               <span className="capitalize">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span> · {session.organization.name}
             </p>
-            <h1 className="mt-1 text-[28px] font-semibold leading-tight">Bonjour {session.member.fullName.split(" ")[0]}</h1>
-            <p className="mt-1 flex items-center gap-2 text-lg text-white/95">
+            <h1 className="mt-1 text-2xl font-semibold leading-tight sm:text-[28px]">Bonjour {session.member.fullName.split(" ")[0]}</h1>
+            <p className="mt-1 flex items-center gap-2 text-base text-white/95 sm:text-lg">
               {res.openAlerts ? (
                 <><span className="size-2.5 rounded-full bg-amber-300" /> {res.openAlerts} situation{res.openAlerts > 1 ? "s" : ""} à vérifier</>
               ) : (
@@ -60,8 +60,8 @@ export default async function HomePage() {
               <div className="mt-5">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">À faire ensuite</p>
                 <ul className="grid gap-2 sm:grid-cols-3">
-                  {res.actions.map((a) => (
-                    <li key={a.href + a.label}>
+                  {res.actions.map((a, i) => (
+                    <li key={a.href + a.label} className={i > 0 ? "hidden sm:block" : undefined}>
                       <Link href={a.href} className="glass group flex h-full items-start justify-between gap-2 rounded-2xl px-4 py-3 text-sm transition hover:bg-white hover:text-brand-700">
                         <span className="font-medium leading-snug">{a.label}</span>
                         <span className="shrink-0 text-xs opacity-75">{a.effort}</span>
@@ -82,8 +82,23 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Mobile : les deux gestes du quotidien, en grand */}
+      <section className="grid grid-cols-2 gap-3 sm:hidden">
+        <Link href="/verifier" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 active:scale-[0.98]">
+          <span className="w-fit rounded-2xl bg-brand-50 p-2.5 text-brand-600"><ScanSearch className="h-5 w-5" /></span>
+          <span className="text-[15px] font-semibold leading-snug text-slate-900">Vérifier un IBAN, un mail, un numéro</span>
+        </Link>
+        <Link href="/a-traiter?f=mine" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 active:scale-[0.98]">
+          <span className={cn("w-fit rounded-2xl p-2.5", open.length ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600")}>{open.length ? <ShieldAlert className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}</span>
+          <span className="text-[15px] font-semibold leading-snug text-slate-900">{open.length ? `${open.length} situation${open.length > 1 ? "s" : ""} à traiter` : "Rien à traiter"}</span>
+        </Link>
+        <p className="col-span-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <span className="font-semibold">{eurRound(protectedAmount)}</span> de virements suspects interceptés · {invs.length} analyses en 30 jours
+        </p>
+      </section>
+
       {/* Indicateurs */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="hidden gap-4 sm:grid sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={ShieldAlert} label="Alertes à traiter" value={String(open.length)} hint={`${allAlerts.length} au total`} href="/a-traiter" tone="amber" />
         <Tile icon={Wallet} label="Virements suspects interceptés" value={eurRound(protectedAmount)} hint="Avant leur envoi" href="/a-traiter" tone="green" />
         <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/a-traiter" />
@@ -121,7 +136,7 @@ export default async function HomePage() {
         </section>
 
         {/* Activité de l'IA */}
-        <section className="rounded-2xl border bg-card p-5 xl:col-span-2">
+        <section className="hidden rounded-2xl border bg-card p-5 sm:block xl:col-span-2">
           <Header icon={Activity} title="Dernières analyses" href="/a-traiter" />
           <ul className="divide-y divide-slate-100">
             {invs.slice(0, 8).map((i) => (

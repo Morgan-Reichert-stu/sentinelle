@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Building2, Inbox, LayoutDashboard, Menu, MonitorPlay, Search, Settings, ShieldCheck, Users } from "lucide-react";
+import { Briefcase, Building2, Inbox, LayoutDashboard, Menu, MonitorPlay, ScanSearch, Search, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/components/ui";
 
 const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings, Briefcase };
-const PRIMARY = ["dashboard", "inbox", "partners", "protection"];
+const PRIMARY = ["dashboard", "inbox", "partners"];
 
 function isActive(m: ModuleDefinition, pathname: string) {
   if (m.href === "/") return pathname === "/";
@@ -24,7 +24,7 @@ function isActive(m: ModuleDefinition, pathname: string) {
 export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[]; badges: Record<string, number> }) {
   const pathname = usePathname();
   // Partenaire (cabinet, banque…) : le portefeuille remplace « Protection » dans la barre
-  const primaryIds = modules.some((m) => m.id === "portfolio") ? ["dashboard", "portfolio", "inbox", "partners"] : PRIMARY;
+  const primaryIds = modules.some((m) => m.id === "portfolio") ? ["dashboard", "portfolio", "inbox"] : PRIMARY;
   const primary = primaryIds.map((id) => modules.find((m) => m.id === id)).filter((m): m is ModuleDefinition => !!m);
   const more = modules.filter((m) => !primaryIds.includes(m.id));
   const moreActive = more.some((m) => isActive(m, pathname));
@@ -38,12 +38,12 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
       className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-1.5 backdrop-blur lg:hidden"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
-      <ul className="flex">
-        {primary.map((m) => {
+      <ul className="flex items-end">
+        {primary.map((m, i) => {
           const Icon = ICONS[m.icon];
           const active = isActive(m, pathname);
           const badge = badges[m.id];
-          return (
+          return [
             <li key={m.id} className="flex flex-1">
               <Link href={m.href} aria-current={active ? "page" : undefined} className={tab(active)}>
                 <span className={cn("flex h-8 w-14 items-center justify-center rounded-full transition", active && "bg-select")}>
@@ -52,8 +52,8 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
                 {m.name}
                 {badge ? <span className="absolute right-[calc(50%-1.6rem)] top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{badge}</span> : null}
               </Link>
-            </li>
-          );
+            </li>,
+          ].concat(i === 1 ? [<VerifyTab key="verify" active={pathname.startsWith("/verifier")} />] : []);
         })}
         <li className="flex flex-1">
           <Sheet>
@@ -82,5 +82,19 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
         </li>
       </ul>
     </nav>
+  );
+}
+
+/** Bouton central « Vérifier » : le geste principal sur téléphone. */
+function VerifyTab({ active }: { active: boolean }) {
+  return (
+    <li className="flex flex-1 justify-center">
+      <Link href="/verifier" aria-current={active ? "page" : undefined} className="-mt-5 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-brand-700">
+        <span className={cn("flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/30 ring-4 ring-white transition active:scale-95", active && "bg-brand-700")}>
+          <ScanSearch className="h-6 w-6" />
+        </span>
+        Vérifier
+      </Link>
+    </li>
   );
 }

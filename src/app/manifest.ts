@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "À traiter", short_name: "À traiter", url: "/a-traiter?f=mine", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Vérifier un identifiant", short_name: "Vérifier", url: "/protection", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Vérifier un identifiant", short_name: "Vérifier", url: "/verifier", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Annuaire des entreprises", short_name: "Annuaire", url: "/annuaire", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };

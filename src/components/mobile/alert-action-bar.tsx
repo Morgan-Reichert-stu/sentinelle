@@ -1,0 +1,53 @@
+import { Clock, Phone, Send } from "lucide-react";
+import { requestPartnerVerification } from "@/app/(app)/alerts/actions";
+import { verificationTargetForAlert } from "@/core/network/verification";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * BARRE D'ACTION MOBILE d'une alerte : l'action principale collée en bas de l'écran,
+ * à portée de pouce, au-dessus de la barre d'onglets. Sur ordinateur, elle est masquée
+ * (les mêmes actions sont dans le panneau d'analyse).
+ */
+export async function AlertActionBar({ alertId, returnTo }: { alertId: string; returnTo: string }) {
+  const supabase = await createClient();
+  const { data: alert } = await supabase.from("alerts").select("status, callback_contact_id, contacts(full_name, phone)").eq("id", alertId).maybeSingle();
+  if (!alert || alert.status !== "open") return null;
+  const contact = alert.contacts as unknown as { full_name: string; phone: string | null } | null;
+  const target = await verificationTargetForAlert(alertId);
+  const { data: pending } = await supabase.from("verification_requests").select("id").eq("alert_id", alertId).eq("status", "pending").limit(1).maybeSingle();
+  const canAsk = target.kind === "member" && !pending;
+  if (!canAsk && !contact?.phone && !pending) return null;
+
+  return (
+    <div
+      className="fixed inset-x-0 z-30 border-t border-slate-200 bg-white/95 px-3 pt-3 backdrop-blur md:hidden"
+      style={{ bottom: "calc(4.6rem + env(safe-area-inset-bottom))", paddingBottom: "0.75rem" }}
+    >
+      <div className="flex gap-2">
+        {canAsk && target.kind === "member" && (
+          <form action={requestPartnerVerification} className="min-w-0 flex-1">
+            <input type="hidden" name="alertId" value={alertId} />
+            <input type="hidden" name="returnTo" value={returnTo} />
+            <button className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-3 text-sm font-semibold text-white active:scale-[0.98]">
+              <Send className="h-4 w-4 shrink-0" /> <span className="truncate">Demander à {target.orgName}</span>
+            </button>
+          </form>
+        )}
+        {pending && (
+          <span className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-amber-50 px-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200">
+            <Clock className="h-4 w-4 animate-pulse" /> Réponse en attente
+          </span>
+        )}
+        {contact?.phone && (
+          <a
+            href={`tel:${contact.phone.replace(/\s/g, "")}`}
+            className={`flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold active:scale-[0.98] ${canAsk || pending ? "bg-white text-slate-800 ring-1 ring-slate-300" : "flex-1 bg-brand-600 text-white"}`}
+            aria-label={`Appeler ${contact.full_name} au ${contact.phone}`}
+          >
+            <Phone className="h-4 w-4" /> {canAsk || pending ? "Appeler" : `Appeler ${contact.full_name}`}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}

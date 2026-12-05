@@ -10,6 +10,7 @@ import { smartTime } from "@/lib/format";
 import { cn } from "@/components/ui";
 import { LEVEL_META, type Level } from "@/components/security/risk";
 import { AlertDetail } from "@/components/inbox/alert-detail";
+import { AlertActionBar } from "@/components/mobile/alert-action-bar";
 import { RequestCard } from "@/components/network/request-card";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { markNotificationHandled } from "../reseau/actions";
@@ -57,7 +58,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <div className="flex h-full">
       {/* Liste */}
-      <section className={cn("flex w-full flex-col border-r border-slate-100 md:w-[360px] md:shrink-0 xl:w-[400px]", selected && "hidden md:flex")}>
+      <section className={cn("flex w-full flex-col border-r border-slate-100 md:w-[360px] md:shrink-0 xl:w-[400px]", item && selected && "hidden md:flex")}>
         <div className="px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">À traiter</h1>
           <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
@@ -133,7 +134,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       </section>
 
       {/* Détail */}
-      <section className={cn("min-w-0 flex-1 overflow-y-auto", !selected && "hidden md:block")}>
+      <section className={cn("min-w-0 flex-1 overflow-y-auto", !(item && selected) && "hidden md:block")}>
         {selected ? (
           <div className="mx-auto max-w-3xl px-6 py-6 xl:px-8">
             <Link href={`/a-traiter?f=${f}`} className="mb-3 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
@@ -155,7 +156,10 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
     return (
       <>
         <h2 className="mb-5 text-xl font-semibold text-slate-900">{item.title}</h2>
-        <AlertDetail alertId={item.id} returnTo={returnTo} />
+        <div className="pb-24 md:pb-0">
+          <AlertDetail alertId={item.id} returnTo={returnTo} />
+        </div>
+        <AlertActionBar alertId={item.id} returnTo={returnTo} />
       </>
     );
   }
