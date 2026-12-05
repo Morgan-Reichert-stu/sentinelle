@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * Thème Sentinelle — inspiration "suite bureautique" : fond très clair,
+ * surfaces blanches arrondies, bleu doux pour la sélection, pilules partout.
+ */
+@theme {
+  --color-brand-50: #eef3fd;
+  --color-brand-100: #d9e5fb;
+  --color-brand-200: #b6cdf7;
+  --color-brand-300: #8aaef1;
+  --color-brand-400: #5a8ae9;
+  --color-brand-500: #2f6ae0;
+  --color-brand-600: #1a56cf;
+  --color-brand-700: #1546ab;
+  --color-brand-800: #133a88;
+  --color-brand-900: #0d2556;
+  --color-canvas: #f6f8fc;
+  --color-surface-2: #eef2f9;
+  --color-select: #d9e5fb;
+  --font-sans: var(--font-main), ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(60 64 67 / 0.08), 0 1px 3px 1px rgb(60 64 67 / 0.06);
+  --shadow-float: 0 1px 3px rgb(60 64 67 / 0.2), 0 4px 8px 3px rgb(60 64 67 / 0.1);
+}
+
+body {
+  @apply bg-canvas text-slate-800 antialiased;
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

@@ -1,0 +1,100 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BadgeCheck, Check, Clock, Network, ShieldCheck, XCircle } from "lucide-react";
+import { invitationByToken, markInvitationOpened } from "@/core/network/invitations";
+import { createClient } from "@/lib/supabase/server";
+import { Logo } from "@/components/logo";
+import { LevelBadge } from "@/components/network/level-badge";
+import { acceptInvitationAsCurrentOrg } from "@/app/(app)/reseau/actions";
+
+export const metadata: Metadata = { title: "Invitation au Réseau Sentinelle" };
+
+/** Page publique d'invitation (accessible sans compte). */
+export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const inv = await invitationByToken(token);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  let currentOrg: { name: string } | null = null;
+  if (user) {
+    const { data } = await supabase.from("organization_members").select("organizations(name)").eq("user_id", user.id).limit(1).maybeSingle();
+    currentOrg = (data?.organizations as { name: string } | null) ?? null;
+  }
+  if (inv && !inv.expired && !inv.joined) await markInvitationOpened(inv.id);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-indigo-50 px-6 py-10">
+      <div className="mx-auto max-w-3xl">
+        <Logo className="mb-10" />
+        {!inv || inv.expired || inv.joined ? (
+          <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+            <XCircle className="mx-auto mb-3 h-10 w-10 text-slate-400" />
+            <h1 className="text-xl font-semibold">{inv?.joined ? "Invitation déjà utilisée" : "Invitation invalide ou expirée"}</h1>
+            <p className="mt-2 text-sm text-slate-500">Demandez à votre partenaire de vous renvoyer une invitation.</p>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+            <div className="bg-gradient-to-br from-brand-600 to-indigo-700 p-8 text-white">
+              <p className="flex items-center gap-2 text-sm text-brand-100"><Network className="h-4 w-4" /> Réseau Sentinelle</p>
+              <h1 className="mt-3 text-2xl font-semibold leading-snug">
+                {inv.inviter?.name} invite {inv.company_name} à certifier ses coordonnées
+              </h1>
+              {inv.inviter && <div className="mt-3"><LevelBadge level={inv.inviter.certification_level} className="bg-white/15 text-white ring-white/30" /></div>}
+              {inv.message && <p className="mt-5 rounded-2xl bg-white/10 p-4 text-sm italic">« {inv.message} »</p>}
+            </div>
+
+            <div className="grid gap-8 p-8 md:grid-cols-2">
+              <div>
+                <h2 className="font-semibold">Pourquoi rejoindre le réseau ?</h2>
+                <ul className="mt-3 space-y-3 text-sm text-slate-600">
+                  {[
+                    "Plus personne ne peut se faire passer pour vous auprès de vos clients : vos vrais domaines et IBAN sont certifiés.",
+                    "Changez de RIB une seule fois, de façon sécurisée : tous vos clients sont prévenus.",
+                    "Soyez alerté si quelqu'un usurpe votre identité.",
+                    "Gratuit pour votre entreprise.",
+                  ].map((t) => (
+                    <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{t}</li>
+                  ))}
+                </ul>
+                <p className="mt-5 flex items-center gap-2 text-xs text-slate-400"><Clock className="h-3.5 w-3.5" /> Environ 10 minutes · expire le {new Date(inv.expires_at).toLocaleDateString("fr-FR")}</p>
+              </div>
+              <div className="rounded-2xl bg-surface-2/60 p-5">
+                <h2 className="font-semibold">Les étapes</h2>
+                <ol className="mt-3 space-y-2 text-sm text-slate-600">
+                  {["Créer votre page entreprise (SIREN)", "Certifier votre domaine de messagerie", "Certifier vos coordonnées bancaires", "Ajouter vos contacts de confiance"].map((t, i) => (
+                    <li key={t} className="flex items-center gap-3">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand-700 ring-1 ring-brand-200">{i + 1}</span>
+                      {t}
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-6 space-y-2">
+                  {user && currentOrg ? (
+                    <form action={acceptInvitationAsCurrentOrg}>
+                      <input type="hidden" name="token" value={token} />
+                      <button className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+                        <BadgeCheck className="h-4 w-4" /> Accepter au nom de {currentOrg.name}
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <Link href={`/signup?invite=${token}`} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+                        <ShieldCheck className="h-4 w-4" /> Créer la page de mon entreprise
+                      </Link>
+                      <Link href={`/login?next=/rejoindre/${token}`} className="block text-center text-sm text-brand-700 hover:underline">
+                        J&apos;ai déjà un compte Sentinelle
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        <p className="mt-6 text-center text-xs text-slate-400">
+          Sentinelle ne vous demandera jamais vos identifiants bancaires. En cas de doute sur cette invitation, contactez directement {inv?.inviter?.name ?? "votre partenaire"}.
+        </p>
+      </div>
+    </div>
+  );
+}

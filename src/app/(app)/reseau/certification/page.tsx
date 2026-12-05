@@ -1,0 +1,198 @@
+import type { Metadata } from "next";
+import { Building2, Check, Globe, Landmark, Lock, Phone, UserCheck } from "lucide-react";
+import { getSession } from "@/core/auth/session";
+import { can } from "@/core/auth/permissions";
+import { lookupRegistry } from "@/core/network/registry-data";
+import { createClient } from "@/lib/supabase/server";
+import { maskIban } from "@/lib/iban";
+import { Badge, cn } from "@/components/ui";
+import { ActionForm } from "@/components/network/action-form";
+import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
+import { addContact, addDomain, addIban, verifyContact, verifyDomain, verifyIbanWithBank, verifyIdentity, verifyRepresentative } from "../actions";
+
+export const metadata: Metadata = { title: "Certification" };
+
+const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm";
+
+/** Parcours de certification de la page entreprise, en 5 étapes. */
+export default async function CertificationPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+  const { welcome } = await searchParams;
+  const session = await getSession();
+  const supabase = await createClient();
+  const [{ data: org }, { data: channels }] = await Promise.all([
+    supabase.from("organizations").select("name, siren, address, certification_level, registry_verified, representative_name, representative_verified").eq("id", session.organization.id).single(),
+    supabase.from("org_channels").select("*").eq("organization_id", session.organization.id).order("created_at"),
+  ]);
+  if (!org) return null;
+  const level = org.certification_level;
+  const ch = channels ?? [];
+  const of = (k: string) => ch.filter((c) => c.kind === k);
+  const registry = org.siren ? lookupRegistry(org.siren) : null;
+  const manage = can(session.member.role, "network.manage");
+
+  const steps = [
+    { n: 1, title: "Identité de l'entreprise", icon: Building2, done: org.registry_verified, available: true, why: "Votre SIREN est vérifié au registre officiel des entreprises." },
+    { n: 2, title: "Domaine de messagerie", icon: Globe, done: of("domain").some((c) => c.status === "verified"), available: level >= 1, why: "Prouve que vous contrôlez votre messagerie : vos clients reconnaîtront vos vrais mails." },
+    { n: 3, title: "Coordonnées bancaires", icon: Landmark, done: of("iban").some((c) => c.status === "verified"), available: level >= 2, why: "Votre banque confirme que l'IBAN vous appartient : plus personne ne peut en déclarer un faux à votre place." },
+    { n: 4, title: "Contacts de confiance", icon: Phone, done: of("contact").some((c) => c.status === "verified"), available: level >= 1, why: "Les numéros que vos clients appelleront en cas de doute." },
+    { n: 5, title: "Dirigeant", icon: UserCheck, done: org.representative_verified, available: level >= 3, why: "Le déclarant est bien le représentant légal inscrit au registre." },
+  ];
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+      <ol className="space-y-4">
+        {welcome && (
+          <li className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white">
+            <p className="text-lg font-semibold">Bienvenue dans le Réseau Sentinelle 🎉</p>
+            <p className="text-sm text-emerald-50">Votre page est créée et reliée à votre client. Certifiez maintenant vos coordonnées : environ 10 minutes.</p>
+          </li>
+        )}
+        {steps.map((s) => {
+          const Icon = s.icon;
+          return (
+            <li key={s.n} className={cn("rounded-3xl border p-5 transition", s.done ? "border-emerald-200 bg-emerald-50/30" : s.available ? "border-brand-200" : "border-slate-200 opacity-60")}>
+              <div className="flex items-start gap-4">
+                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl", s.done ? "bg-emerald-500 text-white" : s.available ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400")}>
+                  {s.done ? <Check className="h-5 w-5" /> : s.available ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Étape {s.n}</p>
+                  <h2 className="font-semibold text-slate-900">{s.title}</h2>
+                  <p className="text-sm text-slate-500">{s.why}</p>
+
+                  {/* --- Étape 1 --- */}
+                  {s.n === 1 && (s.done ? (
+                    <div className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200">
+                      <p className="font-semibold">{org.name}</p>
+                      <p className="text-slate-500">SIREN {org.siren} · {org.address ?? "adresse non communiquée"}</p>
+                      {registry && <p className="mt-1 text-xs text-slate-500">{registry.legalForm} · {registry.activity} · créée le {new Date(registry.createdOn).toLocaleDateString("fr-FR")}</p>}
+                    </div>
+                  ) : manage && (
+                    <ActionForm action={verifyIdentity} submit="Vérifier au registre" className="mt-3">
+                      <input name="siren" required inputMode="numeric" placeholder="SIREN (9 chiffres)" defaultValue={org.siren ?? ""} className={cn(input, "max-w-xs font-mono")} />
+                    </ActionForm>
+                  ))}
+
+                  {/* --- Étape 2 --- */}
+                  {s.n === 2 && s.available && (
+                    <div className="mt-3 space-y-3">
+                      {of("domain").map((c) => (
+                        <div key={c.id} className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+                          <div className="flex items-center gap-2">
+                            <span className="flex-1 font-medium">{c.value}</span>
+                            <Badge tone={c.status === "verified" ? "green" : "amber"}>{c.status === "verified" ? "Certifié" : "En attente"}</Badge>
+                          </div>
+                          {c.status !== "verified" && manage && (
+                            <div className="mt-3 space-y-2 text-xs text-slate-600">
+                              <p>Ajoutez cet enregistrement dans la zone DNS de votre domaine (votre prestataire informatique le fait en 2 minutes) :</p>
+                              <div className="grid gap-1 rounded-xl bg-slate-50 p-3 font-mono text-[12px]">
+                                <span>Type : <b>TXT</b> · Nom : <b>@</b></span>
+                                <span className="break-all">Valeur : <b>{c.challenge}</b></span>
+                              </div>
+                              <ActionForm action={verifyDomain} submit="Vérifier l'enregistrement" hidden={{ channelId: c.id }} />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      {manage && (
+                        <ActionForm action={addDomain} submit="Ajouter le domaine" className="flex flex-wrap items-start gap-2 space-y-0 [&>p]:w-full [&>div]:w-full">
+                          <input name="domain" required placeholder="mon-entreprise.fr" className={cn(input, "max-w-xs")} />
+                        </ActionForm>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- Étape 3 --- */}
+                  {s.n === 3 && s.available && (
+                    <div className="mt-3 space-y-3">
+                      {of("iban").map((c) => (
+                        <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+                          <span className="flex-1 font-mono">{maskIban(c.value)}</span>
+                          {c.label && <span className="text-xs text-slate-500">{c.label}</span>}
+                          {c.status === "verified" ? (
+                            <Badge tone="green">Confirmé par la banque</Badge>
+                          ) : manage ? (
+                            <ActionForm action={verifyIbanWithBank} submit="Connecter ma banque" hidden={{ channelId: c.id }} className="w-full sm:w-auto" />
+                          ) : null}
+                        </div>
+                      ))}
+                      {manage && (
+                        <ActionForm action={addIban} submit="Déclarer l'IBAN">
+                          <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+                            <input name="iban" required placeholder="FR76 3000 4000 …" className={cn(input, "font-mono")} />
+                            <input name="bank" placeholder="Banque (optionnel)" className={input} />
+                          </div>
+                        </ActionForm>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- Étape 4 --- */}
+                  {s.n === 4 && s.available && (
+                    <div className="mt-3 space-y-3">
+                      {of("contact").map((c) => (
+                        <div key={c.id} className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+                          <div className="flex items-center gap-2">
+                            <span className="flex-1"><b>{c.contact_name}</b> · {c.label ?? "Contact"} · {c.value}</span>
+                            <Badge tone={c.status === "verified" ? "green" : "amber"}>{c.status === "verified" ? "Vérifié" : "Code envoyé"}</Badge>
+                          </div>
+                          {c.status !== "verified" && manage && (
+                            <ActionForm action={verifyContact} submit="Valider le code" hidden={{ channelId: c.id }} className="mt-3">
+                              <p className="text-xs text-slate-500">SMS simulé (mode démo) : le code est <b className="font-mono">{c.challenge}</b></p>
+                              <input name="code" required inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres" className={cn(input, "max-w-[180px] font-mono tracking-widest")} />
+                            </ActionForm>
+                          )}
+                        </div>
+                      ))}
+                      {manage && (
+                        <ActionForm action={addContact} submit="Ajouter et envoyer un code">
+                          <div className="grid gap-2 sm:grid-cols-3">
+                            <input name="name" required placeholder="Nom" className={input} />
+                            <input name="role" placeholder="Rôle (ex. Comptabilité)" className={input} />
+                            <input name="phone" required placeholder="Téléphone" className={input} />
+                          </div>
+                        </ActionForm>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- Étape 5 --- */}
+                  {s.n === 5 && s.available && (s.done ? (
+                    <p className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200"><b>{org.representative_name}</b>, représentant légal vérifié au registre.</p>
+                  ) : manage && (
+                    <ActionForm action={verifyRepresentative} submit="Vérifier" className="mt-3">
+                      {registry && <p className="text-xs text-slate-500">Représentant(s) inscrit(s) au registre : {registry.representatives.join(", ")}</p>}
+                      <input name="fullName" required placeholder="Nom et prénom du dirigeant" defaultValue={session.member.fullName} className={cn(input, "max-w-sm")} />
+                      <label className="flex items-start gap-2 text-sm text-slate-600">
+                        <input type="checkbox" name="attest" className="mt-1" />
+                        J&apos;atteste être le représentant légal de {org.name} ou agir sur son mandat. (En production : vérification d&apos;identité.)
+                      </label>
+                    </ActionForm>
+                  ))}
+
+                  {!s.available && <p className="mt-2 text-xs text-slate-400">Disponible après l&apos;étape précédente.</p>}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <aside className="h-fit space-y-4 rounded-3xl border border-slate-200 p-5 xl:sticky xl:top-4">
+        <p className="text-sm text-slate-500">Votre niveau</p>
+        <LevelBadge level={level} size="md" />
+        <LevelProgress level={level} />
+        <ul className="space-y-2 text-sm">
+          {["Entreprise identifiée", "Domaine certifié", "IBAN certifié", "Dirigeant vérifié"].map((l, i) => (
+            <li key={l} className={cn("flex items-center gap-2", i < level ? "text-emerald-700" : "text-slate-400")}>
+              {i < level ? <Check className="h-4 w-4" /> : <span className="h-4 w-4 rounded-full border border-slate-300" />} {l}
+            </li>
+          ))}
+        </ul>
+        <p className="rounded-2xl bg-surface-2/70 p-3 text-xs text-slate-500">
+          Plus votre niveau est élevé, plus vos clients peuvent vérifier automatiquement vos mails et vos coordonnées bancaires, sans vous déranger.
+        </p>
+      </aside>
+    </div>
+  );
+}

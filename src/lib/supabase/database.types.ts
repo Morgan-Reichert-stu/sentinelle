@@ -1,0 +1,918 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "alerts": {
+                  Row: {
+                    "callback_contact_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "callback_contact_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "callback_contact_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alerts_callback_contact_id_fkey"
+      columns: ["callback_contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_investigation_id_fkey"
+      columns: ["investigation_id"]
+isOneToOne: false
+      referencedRelation: "investigations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
+                  Row: {
+                    "action": string,"actor_kind": string,"actor_user_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": number,"metadata": NonNullable<Json>,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_kind"?: string,"actor_user_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: never,"metadata"?: NonNullable<Json>,"organization_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_kind"?: string,"actor_user_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: never,"metadata"?: NonNullable<Json>,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_logs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bank_accounts": {
+                  Row: {
+                    "bank_name": string | null,"bic": string | null,"counterparty_id": string,"created_at": string,"holder_name": string | null,"iban": string,"id": string,"is_active": boolean,"organization_id": string,"source": string,"verification": string,"verified_at": string | null,"verified_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bank_name"?: string | null,"bic"?: string | null,"counterparty_id": string,"created_at"?: string,"holder_name"?: string | null,"iban": string,"id"?: string,"is_active"?: boolean,"organization_id": string,"source"?: string,"verification"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "bank_name"?: string | null,"bic"?: string | null,"counterparty_id"?: string,"created_at"?: string,"holder_name"?: string | null,"iban"?: string,"id"?: string,"is_active"?: boolean,"organization_id"?: string,"source"?: string,"verification"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bank_accounts_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bank_accounts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bank_accounts_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bank_transactions": {
+                  Row: {
+                    "amount": number,"booking_date": string,"counterparty_id": string | null,"created_at": string,"iban": string | null,"id": string,"label": string,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"booking_date": string,"counterparty_id"?: string | null,"created_at"?: string,"iban"?: string | null,"id"?: string,"label": string,"organization_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"booking_date"?: string,"counterparty_id"?: string | null,"created_at"?: string,"iban"?: string | null,"id"?: string,"label"?: string,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bank_transactions_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bank_transactions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"behavior_profiles": {
+                  Row: {
+                    "id": string,"organization_id": string,"sample_size": number,"stats": NonNullable<Json>,"subject_id": string,"subject_type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"organization_id": string,"sample_size"?: number,"stats"?: NonNullable<Json>,"subject_id": string,"subject_type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: string,"organization_id"?: string,"sample_size"?: number,"stats"?: NonNullable<Json>,"subject_id"?: string,"subject_type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "behavior_profiles_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_events": {
+                  Row: {
+                    "country": string | null,"created_at": string,"ends_at": string,"id": string,"kind": string,"location": string | null,"member_id": string | null,"organization_id": string,"starts_at": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"kind"?: string,"location"?: string | null,"member_id"?: string | null,"organization_id": string,"starts_at": string,"title": string
+                  }
+                  Update: {
+                    "country"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"kind"?: string,"location"?: string | null,"member_id"?: string | null,"organization_id"?: string,"starts_at"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_events_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contacts": {
+                  Row: {
+                    "counterparty_id": string | null,"created_at": string,"email": string | null,"full_name": string,"id": string,"is_verified": boolean,"job_title": string | null,"organization_id": string,"phone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "counterparty_id"?: string | null,"created_at"?: string,"email"?: string | null,"full_name": string,"id"?: string,"is_verified"?: boolean,"job_title"?: string | null,"organization_id": string,"phone"?: string | null
+                  }
+                  Update: {
+                    "counterparty_id"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"is_verified"?: boolean,"job_title"?: string | null,"organization_id"?: string,"phone"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contacts_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contacts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"counterparties": {
+                  Row: {
+                    "address": string | null,"country": string,"created_at": string,"email_domains": (string)[],"id": string,"kind": Database["public"]['Enums']["counterparty_kind"],"legal_name": string | null,"name": string,"notes": string | null,"organization_id": string,"siren": string | null,"trust_status": string,"updated_at": string,"vat_number": string | null,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"country"?: string,"created_at"?: string,"email_domains"?: (string)[],"id"?: string,"kind"?: Database["public"]['Enums']["counterparty_kind"],"legal_name"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"siren"?: string | null,"trust_status"?: string,"updated_at"?: string,"vat_number"?: string | null,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"country"?: string,"created_at"?: string,"email_domains"?: (string)[],"id"?: string,"kind"?: Database["public"]['Enums']["counterparty_kind"],"legal_name"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"siren"?: string | null,"trust_status"?: string,"updated_at"?: string,"vat_number"?: string | null,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "counterparties_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"emails": {
+                  Row: {
+                    "assigned_to": string | null,"body_text": string,"contact_id": string | null,"counterparty_id": string | null,"created_at": string,"direction": string,"folder": string,"from_address": string,"from_name": string | null,"headers": NonNullable<Json>,"id": string,"is_read": boolean,"organization_id": string,"received_at": string,"reply_to": string | null,"subject": string,"to_addresses": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"body_text"?: string,"contact_id"?: string | null,"counterparty_id"?: string | null,"created_at"?: string,"direction"?: string,"folder"?: string,"from_address": string,"from_name"?: string | null,"headers"?: NonNullable<Json>,"id"?: string,"is_read"?: boolean,"organization_id": string,"received_at"?: string,"reply_to"?: string | null,"subject"?: string,"to_addresses"?: (string)[]
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"body_text"?: string,"contact_id"?: string | null,"counterparty_id"?: string | null,"created_at"?: string,"direction"?: string,"folder"?: string,"from_address"?: string,"from_name"?: string | null,"headers"?: NonNullable<Json>,"id"?: string,"is_read"?: boolean,"organization_id"?: string,"received_at"?: string,"reply_to"?: string | null,"subject"?: string,"to_addresses"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "emails_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emails_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emails_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emails_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "actor_member_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": string,"organization_id": string,"payload": NonNullable<Json>,"processed_at": string | null,"source_module": string,"status": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_member_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: string,"organization_id": string,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"source_module": string,"status"?: string,"type": string
+                  }
+                  Update: {
+                    "actor_member_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: string,"organization_id"?: string,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"source_module"?: string,"status"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_actor_member_id_fkey"
+      columns: ["actor_member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"investigation_steps": {
+                  Row: {
+                    "agent": string,"created_at": string,"detail": NonNullable<Json>,"dimension": string | null,"id": number,"investigation_id": string,"label": string,"organization_id": string,"outcome": string,"tool": string | null,"weight": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent": string,"created_at"?: string,"detail"?: NonNullable<Json>,"dimension"?: string | null,"id"?: never,"investigation_id": string,"label": string,"organization_id": string,"outcome": string,"tool"?: string | null,"weight"?: number
+                  }
+                  Update: {
+                    "agent"?: string,"created_at"?: string,"detail"?: NonNullable<Json>,"dimension"?: string | null,"id"?: never,"investigation_id"?: string,"label"?: string,"organization_id"?: string,"outcome"?: string,"tool"?: string | null,"weight"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "investigation_steps_investigation_id_fkey"
+      columns: ["investigation_id"]
+isOneToOne: false
+      referencedRelation: "investigations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "investigation_steps_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"investigations": {
+                  Row: {
+                    "ai_model": string | null,"completed_at": string | null,"counterparty_id": string | null,"entity_id": string | null,"entity_type": string,"event_id": string | null,"id": string,"novelty": number | null,"organization_id": string,"pressure": number | null,"recommendation": string | null,"risk_level": string | null,"risk_score": number | null,"stakes": number | null,"started_at": string,"status": string,"summary": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_model"?: string | null,"completed_at"?: string | null,"counterparty_id"?: string | null,"entity_id"?: string | null,"entity_type": string,"event_id"?: string | null,"id"?: string,"novelty"?: number | null,"organization_id": string,"pressure"?: number | null,"recommendation"?: string | null,"risk_level"?: string | null,"risk_score"?: number | null,"stakes"?: number | null,"started_at"?: string,"status"?: string,"summary"?: string | null
+                  }
+                  Update: {
+                    "ai_model"?: string | null,"completed_at"?: string | null,"counterparty_id"?: string | null,"entity_id"?: string | null,"entity_type"?: string,"event_id"?: string | null,"id"?: string,"novelty"?: number | null,"organization_id"?: string,"pressure"?: number | null,"recommendation"?: string | null,"risk_level"?: string | null,"risk_score"?: number | null,"stakes"?: number | null,"started_at"?: string,"status"?: string,"summary"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "investigations_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "investigations_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "investigations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invoice_lines": {
+                  Row: {
+                    "id": string,"invoice_id": string,"label": string,"position": number,"quantity": number,"unit_price": number,"vat_rate": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"invoice_id": string,"label": string,"position"?: number,"quantity"?: number,"unit_price"?: number,"vat_rate"?: number
+                  }
+                  Update: {
+                    "id"?: string,"invoice_id"?: string,"label"?: string,"position"?: number,"quantity"?: number,"unit_price"?: number,"vat_rate"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_lines_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invoice_sequences": {
+                  Row: {
+                    "last_number": number,"organization_id": string,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_number"?: number,"organization_id": string,"year": number
+                  }
+                  Update: {
+                    "last_number"?: number,"organization_id"?: string,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_sequences_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invoices": {
+                  Row: {
+                    "bank_account_id": string | null,"counterparty_id": string,"created_at": string,"created_by": string | null,"credit_note_of": string | null,"currency": string,"direction": string,"due_date": string | null,"external_number": string | null,"id": string,"issue_date": string | null,"late_penalty": string,"number": string | null,"organization_id": string,"payment_terms": string,"recovery_fee": string,"status": string,"total_ht": number,"total_ttc": number,"total_tva": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bank_account_id"?: string | null,"counterparty_id": string,"created_at"?: string,"created_by"?: string | null,"credit_note_of"?: string | null,"currency"?: string,"direction": string,"due_date"?: string | null,"external_number"?: string | null,"id"?: string,"issue_date"?: string | null,"late_penalty"?: string,"number"?: string | null,"organization_id": string,"payment_terms"?: string,"recovery_fee"?: string,"status"?: string,"total_ht"?: number,"total_ttc"?: number,"total_tva"?: number
+                  }
+                  Update: {
+                    "bank_account_id"?: string | null,"counterparty_id"?: string,"created_at"?: string,"created_by"?: string | null,"credit_note_of"?: string | null,"currency"?: string,"direction"?: string,"due_date"?: string | null,"external_number"?: string | null,"id"?: string,"issue_date"?: string | null,"late_penalty"?: string,"number"?: string | null,"organization_id"?: string,"payment_terms"?: string,"recovery_fee"?: string,"status"?: string,"total_ht"?: number,"total_ttc"?: number,"total_tva"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_bank_account_id_fkey"
+      columns: ["bank_account_id"]
+isOneToOne: false
+      referencedRelation: "bank_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_credit_note_of_fkey"
+      columns: ["credit_note_of"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"network_invitations": {
+                  Row: {
+                    "company_name": string,"counterparty_id": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"inviter_org_id": string,"joined_org_id": string | null,"message": string | null,"siren": string | null,"status": string,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_name": string,"counterparty_id"?: string | null,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"inviter_org_id": string,"joined_org_id"?: string | null,"message"?: string | null,"siren"?: string | null,"status"?: string,"token_hash": string
+                  }
+                  Update: {
+                    "company_name"?: string,"counterparty_id"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"inviter_org_id"?: string,"joined_org_id"?: string | null,"message"?: string | null,"siren"?: string | null,"status"?: string,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "network_invitations_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "network_invitations_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "network_invitations_inviter_org_id_fkey"
+      columns: ["inviter_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "network_invitations_joined_org_id_fkey"
+      columns: ["joined_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"org_channels": {
+                  Row: {
+                    "challenge": string | null,"contact_name": string | null,"created_at": string,"id": string,"kind": string,"label": string | null,"organization_id": string,"proof": string | null,"status": string,"value": string,"value_hash": string,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "challenge"?: string | null,"contact_name"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"label"?: string | null,"organization_id": string,"proof"?: string | null,"status"?: string,"value": string,"value_hash": string,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "challenge"?: string | null,"contact_name"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"label"?: string | null,"organization_id"?: string,"proof"?: string | null,"status"?: string,"value"?: string,"value_hash"?: string,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_channels_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"org_notifications": {
+                  Row: {
+                    "body": string | null,"created_at": string,"id": string,"is_read": boolean,"kind": string,"link": string | null,"organization_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"id"?: string,"is_read"?: boolean,"kind": string,"link"?: string | null,"organization_id": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"id"?: string,"is_read"?: boolean,"kind"?: string,"link"?: string | null,"organization_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_notifications_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"org_relationships": {
+                  Row: {
+                    "created_at": string,"customer_counterparty_id": string | null,"customer_org_id": string,"id": string,"status": string,"supplier_org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_counterparty_id"?: string | null,"customer_org_id": string,"id"?: string,"status"?: string,"supplier_org_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_counterparty_id"?: string | null,"customer_org_id"?: string,"id"?: string,"status"?: string,"supplier_org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_relationships_customer_counterparty_id_fkey"
+      columns: ["customer_counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_relationships_customer_org_id_fkey"
+      columns: ["customer_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_relationships_supplier_org_id_fkey"
+      columns: ["supplier_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_members": {
+                  Row: {
+                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"organization_id": string,"phone": string | null,"role": Database["public"]['Enums']["member_role"],"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                  }
+                  Update: {
+                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_members_manager_id_fkey"
+      columns: ["manager_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organization_members_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "address": string | null,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"name": string,"payment_terms": string | null,"registry_verified": boolean,"representative_name": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name": string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"approved_by": string | null,"bank_account_id": string | null,"counterparty_id": string,"created_at": string,"currency": string,"execution_date": string | null,"iban": string,"id": string,"invoice_id": string | null,"label": string | null,"organization_id": string,"requested_by": string | null,"risk_score": number | null,"sent_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"approved_by"?: string | null,"bank_account_id"?: string | null,"counterparty_id": string,"created_at"?: string,"currency"?: string,"execution_date"?: string | null,"iban": string,"id"?: string,"invoice_id"?: string | null,"label"?: string | null,"organization_id": string,"requested_by"?: string | null,"risk_score"?: number | null,"sent_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"approved_by"?: string | null,"bank_account_id"?: string | null,"counterparty_id"?: string,"created_at"?: string,"currency"?: string,"execution_date"?: string | null,"iban"?: string,"id"?: string,"invoice_id"?: string | null,"label"?: string | null,"organization_id"?: string,"requested_by"?: string | null,"risk_score"?: number | null,"sent_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_bank_account_id_fkey"
+      columns: ["bank_account_id"]
+isOneToOne: false
+      referencedRelation: "bank_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_url": string | null,"created_at": string,"full_name": string | null,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_url"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string
+                  }
+                  Update: {
+                    "avatar_url"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reputation_entries": {
+                  Row: {
+                    "first_seen": string,"fraud_reports": number,"id": string,"kind": string,"last_seen": string,"legit_reports": number,"source": string,"status": string,"value_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "first_seen"?: string,"fraud_reports"?: number,"id"?: string,"kind": string,"last_seen"?: string,"legit_reports"?: number,"source"?: string,"status"?: string,"value_hash": string
+                  }
+                  Update: {
+                    "first_seen"?: string,"fraud_reports"?: number,"id"?: string,"kind"?: string,"last_seen"?: string,"legit_reports"?: number,"source"?: string,"status"?: string,"value_hash"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reputation_reports": {
+                  Row: {
+                    "created_at": string,"entry_id": string,"id": string,"organization_id": string,"verdict": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"entry_id": string,"id"?: string,"organization_id": string,"verdict": string
+                  }
+                  Update: {
+                    "created_at"?: string,"entry_id"?: string,"id"?: string,"organization_id"?: string,"verdict"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reputation_reports_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "reputation_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reputation_reports_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rules": {
+                  Row: {
+                    "code": string,"created_at": string,"description": string | null,"dimension": string,"event_types": (string)[],"id": string,"is_enabled": boolean,"name": string,"organization_id": string | null,"params": NonNullable<Json>,"weight": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"description"?: string | null,"dimension": string,"event_types"?: (string)[],"id"?: string,"is_enabled"?: boolean,"name": string,"organization_id"?: string | null,"params"?: NonNullable<Json>,"weight"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"description"?: string | null,"dimension"?: string,"event_types"?: (string)[],"id"?: string,"is_enabled"?: boolean,"name"?: string,"organization_id"?: string | null,"params"?: NonNullable<Json>,"weight"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rules_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"verification_requests": {
+                  Row: {
+                    "alert_id": string | null,"context": NonNullable<Json>,"counterparty_id": string | null,"created_at": string,"expires_at": string,"id": string,"question": string,"requested_by": string | null,"requester_org_id": string,"responded_at": string | null,"responded_by": string | null,"response_note": string | null,"status": string,"subject_id": string | null,"subject_type": string,"target_org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_id"?: string | null,"context"?: NonNullable<Json>,"counterparty_id"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"question": string,"requested_by"?: string | null,"requester_org_id": string,"responded_at"?: string | null,"responded_by"?: string | null,"response_note"?: string | null,"status"?: string,"subject_id"?: string | null,"subject_type": string,"target_org_id": string
+                  }
+                  Update: {
+                    "alert_id"?: string | null,"context"?: NonNullable<Json>,"counterparty_id"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"question"?: string,"requested_by"?: string | null,"requester_org_id"?: string,"responded_at"?: string | null,"responded_by"?: string | null,"response_note"?: string | null,"status"?: string,"subject_id"?: string | null,"subject_type"?: string,"target_org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "verification_requests_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_requests_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_requests_requester_org_id_fkey"
+      columns: ["requester_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_requests_target_org_id_fkey"
+      columns: ["target_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "create_organization":
+{ Args: { "org_name": string,"owner_name": string }; Returns: string
+                           },
+"has_org_role":
+{ Args: { "org": string,"roles": (Database["public"]['Enums']["member_role"])[] }; Returns: boolean
+                           },
+"identifier_hash":
+{ Args: { "kind": string,"raw": string }; Returns: string
+                           },
+"is_org_member":
+{ Args: { "org": string }; Returns: boolean
+                           },
+"lookup_identifier":
+{ Args: { "kind": string,"raw": string }; Returns: {
+              "fraud_reports": number,"legit_reports": number,"source": string,"status": string
+            }[]
+                           },
+"next_invoice_number":
+{ Args: { "org": string }; Returns: string
+                           },
+"normalize_identifier":
+{ Args: { "kind": string,"raw": string }; Returns: string
+                           },
+"report_identifier":
+{ Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
+                           },
+"report_identifier_system":
+{ Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "counterparty_kind": "supplier"|"customer"|"partner"|"other","member_role": "owner"|"admin"|"manager"|"accountant"|"employee"|"viewer"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "counterparty_kind": ["supplier", "customer", "partner", "other"],"member_role": ["owner", "admin", "manager", "accountant", "employee", "viewer"]
+          }
+        }
+} as const
