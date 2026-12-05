@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "alerts": {
+            "alert_routes": {
+                  Row: {
+                    "category": string,"id": string,"member_id": string | null,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"id"?: string,"member_id"?: string | null,"organization_id": string
+                  }
+                  Update: {
+                    "category"?: string,"id"?: string,"member_id"?: string | null,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_routes_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_routes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alerts": {
                   Row: {
                     "callback_contact_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
                   }
@@ -187,14 +213,14 @@ isOneToOne: false
                   ]
                 },"calendar_events": {
                   Row: {
-                    "country": string | null,"created_at": string,"ends_at": string,"id": string,"kind": string,"location": string | null,"member_id": string | null,"organization_id": string,"starts_at": string,"title": string
+                    "country": string | null,"created_at": string,"ends_at": string,"id": string,"kind": string,"location": string | null,"member_id": string | null,"organization_id": string,"source": string,"starts_at": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "country"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"kind"?: string,"location"?: string | null,"member_id"?: string | null,"organization_id": string,"starts_at": string,"title": string
+                    "country"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"kind"?: string,"location"?: string | null,"member_id"?: string | null,"organization_id": string,"source"?: string,"starts_at": string,"title": string
                   }
                   Update: {
-                    "country"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"kind"?: string,"location"?: string | null,"member_id"?: string | null,"organization_id"?: string,"starts_at"?: string,"title"?: string
+                    "country"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"kind"?: string,"location"?: string | null,"member_id"?: string | null,"organization_id"?: string,"source"?: string,"starts_at"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -687,14 +713,14 @@ isOneToOne: false
                   ]
                 },"organization_members": {
                   Row: {
-                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"organization_id": string,"phone": string | null,"role": Database["public"]['Enums']["member_role"],"user_id": string | null
+                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"organization_id": string,"phone": string | null,"role": Database["public"]['Enums']["member_role"],"source": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"source"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"source"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -713,14 +739,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "address": string | null,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"name": string,"payment_terms": string | null,"registry_verified": boolean,"representative_name": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
+                    "address": string | null,"alert_threshold": number,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"name": string,"payment_terms": string | null,"registry_verified": boolean,"representative_name": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name": string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name": string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     
@@ -988,6 +1014,9 @@ isOneToOne: false
                            },
 "seed_threat":
 { Args: { "category": string,"kind": string,"label": string,"raw": string,"status": string }; Returns: undefined
+                           },
+"seed_threat_at":
+{ Args: { "category": string,"kind": string,"label": string,"raw": string,"seen": string,"status": string }; Returns: undefined
                            },
 "threat_stats":
 { Args: Record<PropertyKey, never>; Returns: {

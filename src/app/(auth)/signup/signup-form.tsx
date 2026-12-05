@@ -1,41 +1,229 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { signup } from "../actions";
-import { Button, Field, FormError, Input } from "@/components/ui";
+import { ArrowLeft, ArrowRight, BadgeCheck, Building2, Check, Circle, Loader2, Lock, Search, ShieldCheck, UserRound } from "lucide-react";
+import { lookupCompany, signup, type CompanyLookup } from "../actions";
+import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
+import { Button, Field, FormError, Input, cn } from "@/components/ui";
 
+const STEPS = [
+  { title: "Votre entreprise", icon: Building2 },
+  { title: "Vous", icon: UserRound },
+  { title: "Sécurité", icon: Lock },
+] as const;
+
+const FUNCTIONS = ["Dirigeant(e)", "Directeur / directrice administratif et financier", "Comptable", "Office manager", "Responsable des achats", "Autre"];
+
+/**
+ * INSCRIPTION EN 3 ÉTAPES
+ *  1. l'entreprise, retrouvée au registre par son SIREN (une entreprise = un espace) ;
+ *  2. la personne, avec son adresse PROFESSIONNELLE ;
+ *  3. un mot de passe solide et l'accord sur les conditions.
+ */
 export function SignupForm({ invite, defaults }: { invite?: string; defaults?: { companyName: string; email: string; siren: string } }) {
+  const [step, setStep] = useState(0);
   const [state, action, pending] = useActionState(signup, undefined);
+
+  // Étape 1
+  const [siren, setSiren] = useState(defaults?.siren ?? "");
+  const [company, setCompany] = useState<CompanyLookup | null>(null);
+  const [noSiren, setNoSiren] = useState(false);
+  const [companyName, setCompanyName] = useState(defaults?.companyName ?? "");
+  const [searching, startSearch] = useTransition();
+  // Étape 2
+  const [fullName, setFullName] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [email, setEmail] = useState(defaults?.email ?? "");
+  // Étape 3
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+
+  const search = (value = siren) =>
+    startSearch(async () => {
+      const r = await lookupCompany(value);
+      setCompany(r);
+      if (r.status === "found") setCompanyName(r.name);
+    });
+  // Invitation : SIREN déjà connu, on recherche tout de suite
+  useEffect(() => {
+    if (defaults?.siren) search(defaults.siren);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  const personal = !!domain && FREE_EMAIL_PROVIDERS.has(domain);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !personal;
+  const checks = [
+    { ok: password.length >= 12, label: "12 caractères minimum" },
+    { ok: /[A-Z]/.test(password) && /[a-z]/.test(password), label: "Majuscules et minuscules" },
+    { ok: /[0-9]/.test(password), label: "Au moins un chiffre" },
+    { ok: !!password && password === confirm, label: "Les deux saisies sont identiques" },
+  ];
+
+  const step1Ok = noSiren ? companyName.trim().length >= 2 : company?.status === "found" || (company?.status === "unknown" && companyName.trim().length >= 2);
+  const step2Ok = fullName.trim().length >= 2 && jobTitle.trim().length >= 2 && emailOk;
+  const step3Ok = checks.every((c) => c.ok);
+
   return (
-    <form action={action} className="space-y-4">
-      {invite && <input type="hidden" name="invite" value={invite} />}
-      <Field label="Votre nom" name="fullName">
-        <Input id="fullName" name="fullName" required autoComplete="name" placeholder="Camille Martin" />
-      </Field>
-      <Field label="Nom de l'entreprise" name="companyName">
-        <Input id="companyName" name="companyName" required autoComplete="organization" placeholder="Martin Industries" defaultValue={defaults?.companyName} />
-      </Field>
-      {invite && (
-        <Field label="SIREN" name="siren">
-          <Input id="siren" name="siren" inputMode="numeric" placeholder="9 chiffres" defaultValue={defaults?.siren} />
-        </Field>
+    <div>
+      {/* Étapes */}
+      <ol className="mb-8 flex items-center gap-2" aria-label="Étapes de l'inscription">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="flex flex-1 items-center gap-2">
+            <span
+              className={cn(
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition",
+                i < step ? "bg-emerald-600 text-white" : i === step ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400",
+              )}
+              aria-current={i === step ? "step" : undefined}
+            >
+              {i < step ? <Check className="h-4 w-4" /> : i + 1}
+            </span>
+            <span className={cn("hidden text-xs font-medium sm:block", i === step ? "text-slate-900" : "text-slate-400")}>{s.title}</span>
+            {i < STEPS.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-emerald-300" : "bg-slate-200")} />}
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 && (
+        <div className="space-y-4">
+          {!noSiren ? (
+            <>
+              <Field label="Numéro SIREN de l'entreprise" name="siren" hint="9 chiffres, sur votre extrait Kbis ou votre avis de situation Sirene.">
+                <div className="flex gap-2">
+                  <Input
+                    id="siren"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="123 456 789"
+                    value={siren}
+                    onChange={(e) => { setSiren(e.target.value); setCompany(null); }}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }}
+                    className="font-mono tracking-wider"
+                  />
+                  <Button type="button" variant="secondary" onClick={() => search()} disabled={searching || siren.replace(/\s/g, "").length < 9} className="shrink-0 px-4">
+                    {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Rechercher
+                  </Button>
+                </div>
+              </Field>
+
+              {company?.status === "invalid" && <FormError message={company.error} />}
+              {company?.status === "taken" && (
+                <FormError message="Cette entreprise a déjà un espace Sentinelle. Demandez une invitation à son administrateur, ou contactez-nous si vous pensez qu'il s'agit d'une usurpation." />
+              )}
+              {company?.status === "found" && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                  <p className="flex items-center gap-2 text-xs font-medium text-emerald-800"><BadgeCheck className="h-4 w-4" /> Trouvée au registre des entreprises</p>
+                  <p className="mt-2 font-semibold">{company.name} <span className="font-normal text-slate-500">· {company.legalForm}</span></p>
+                  <dl className="mt-2 space-y-1 text-sm text-slate-600">
+                    <div><dt className="inline text-slate-400">Adresse : </dt><dd className="inline">{company.address}</dd></div>
+                    <div><dt className="inline text-slate-400">Activité : </dt><dd className="inline">{company.activity}</dd></div>
+                    <div><dt className="inline text-slate-400">Représentant légal : </dt><dd className="inline">{company.representatives.join(", ")}</dd></div>
+                  </dl>
+                </div>
+              )}
+              {company?.status === "unknown" && (
+                <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+                  <p className="text-sm text-slate-600">SIREN valide, mais absent du registre de démonstration. Indiquez la raison sociale : elle sera vérifiée lors de la certification.</p>
+                  <Field label="Raison sociale" name="companyName">
+                    <Input id="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Martin Industries" />
+                  </Field>
+                </div>
+              )}
+              <button type="button" onClick={() => { setNoSiren(true); setCompany(null); }} className="text-sm text-slate-500 hover:text-slate-800 hover:underline">
+                Mon entreprise est en cours d&apos;immatriculation
+              </button>
+            </>
+          ) : (
+            <>
+              <Field label="Nom de l'entreprise" name="companyName" hint="Vous ajouterez le SIREN dès qu'il sera attribué : il est nécessaire pour être certifié.">
+                <Input id="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Martin Industries" />
+              </Field>
+              <button type="button" onClick={() => setNoSiren(false)} className="text-sm text-slate-500 hover:text-slate-800 hover:underline">J&apos;ai un numéro SIREN</button>
+            </>
+          )}
+          <Button type="button" className="w-full" disabled={!step1Ok} onClick={() => setStep(1)}>
+            {company?.status === "found" ? "C'est bien mon entreprise" : "Continuer"} <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
       )}
-      <Field label="Email professionnel" name="email">
-        <Input id="email" name="email" type="email" required autoComplete="email" placeholder="camille@martin-industries.fr" defaultValue={defaults?.email} />
-      </Field>
-      <Field label="Mot de passe" name="password">
-        <Input id="password" name="password" type="password" required autoComplete="new-password" minLength={12} />
-        <p className="mt-1 text-xs text-slate-500">12 caractères minimum, avec une majuscule et un chiffre.</p>
-      </Field>
-      <FormError message={state?.error} />
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Création…" : invite ? "Créer ma page et rejoindre le réseau" : "Créer mon espace"}
-      </Button>
-      <p className="text-center text-sm text-slate-500">
+
+      {step === 1 && (
+        <div className="space-y-4">
+          <Field label="Nom et prénom" name="fullName">
+            <Input id="fullName" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Camille Martin" autoFocus />
+          </Field>
+          <Field label="Votre fonction" name="jobTitle">
+            <Input id="jobTitle" list="functions" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Dirigeant(e), comptable…" />
+            <datalist id="functions">{FUNCTIONS.map((f) => <option key={f} value={f} />)}</datalist>
+          </Field>
+          <Field label="Adresse mail professionnelle" name="email">
+            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} placeholder="camille@martin-industries.fr" aria-invalid={personal} />
+            {personal ? (
+              <p role="alert" className="mt-1.5 text-xs text-red-700">{domain} est une messagerie personnelle. Utilisez l&apos;adresse de votre entreprise.</p>
+            ) : emailOk ? (
+              <p className="mt-1.5 flex items-center gap-1 text-xs text-emerald-700">
+                <ShieldCheck className="h-3.5 w-3.5" /> Le domaine <span className="font-medium">{domain}</span> sera proposé pour certifier les mails de l&apos;entreprise.
+              </p>
+            ) : (
+              <p className="mt-1.5 text-xs text-slate-500">Celle de votre entreprise : les messageries personnelles ne sont pas acceptées.</p>
+            )}
+          </Field>
+          <div className="flex gap-2">
+            <Button type="button" variant="secondary" onClick={() => setStep(0)}><ArrowLeft className="h-4 w-4" /> Retour</Button>
+            <Button type="button" className="flex-1" disabled={!step2Ok} onClick={() => setStep(2)}>Continuer <ArrowRight className="h-4 w-4" /></Button>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <form action={action} className="space-y-4">
+          {invite && <input type="hidden" name="invite" value={invite} />}
+          {!noSiren && company && company.status !== "invalid" && <input type="hidden" name="siren" value={company.siren} />}
+          <input type="hidden" name="companyName" value={companyName} />
+          <input type="hidden" name="fullName" value={fullName} />
+          <input type="hidden" name="jobTitle" value={jobTitle} />
+          <input type="hidden" name="email" value={email} />
+
+          <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+            <p className="font-medium">{companyName}</p>
+            <p className="text-slate-500">{fullName} · {jobTitle} · {email}</p>
+          </div>
+          <Field label="Mot de passe" name="password">
+            <Input id="password" name="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+          </Field>
+          <Field label="Confirmez le mot de passe" name="confirm">
+            <Input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          </Field>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-label="Règles du mot de passe">
+            {checks.map((c) => (
+              <li key={c.label} className={cn("flex items-center gap-1.5", c.ok ? "text-emerald-700" : "text-slate-500")}>
+                {c.ok ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />} {c.label}
+              </li>
+            ))}
+          </ul>
+          <label className="flex items-start gap-2.5 rounded-2xl border border-slate-200 p-3 text-sm text-slate-600">
+            <input type="checkbox" name="consent" required className="mt-0.5 accent-brand-600" />
+            <span>
+              J&apos;accepte les conditions d&apos;utilisation et je confirme agir pour le compte de <span className="font-medium text-slate-800">{companyName}</span>.
+              Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
+            </span>
+          </label>
+          <FormError message={state?.error} />
+          <div className="flex gap-2">
+            <Button type="button" variant="secondary" onClick={() => setStep(1)} disabled={pending}><ArrowLeft className="h-4 w-4" /> Retour</Button>
+            <Button type="submit" className="flex-1" disabled={pending || !step3Ok}>
+              {pending ? "Création de l'espace…" : invite ? "Créer ma page et rejoindre le réseau" : "Créer l'espace de l'entreprise"}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      <p className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
         Déjà un compte ?{" "}
         <Link href="/login" className="font-medium text-brand-600 hover:underline">Se connecter</Link>
       </p>
-    </form>
+    </div>
   );
 }

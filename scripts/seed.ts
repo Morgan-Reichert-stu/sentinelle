@@ -492,6 +492,7 @@ async function main() {
     await must(
       db.from("investigation_steps").insert(o.steps.map(([tool, label, outcome, dimension, weight]) => ({
         investigation_id: inv.id, organization_id: O, agent: "investigator", tool, label, outcome, dimension, weight,
+        detail: ruleFor(tool, dimension, weight) ? { rule: ruleFor(tool, dimension, weight) } : {},
       }))),
       "étapes",
     );
@@ -672,6 +673,29 @@ async function main() {
     await must(db.rpc("seed_threat", { kind, raw, status, category, label }), `menace ${raw}`);
   }
 
+  // Historique fictif de la base (90 jours) pour les indicateurs
+  const cats: [string, string, string][] = [
+    ["fake_rib", "domain", "Faux changement de RIB"], ["phishing", "domain", "Faux portail de connexion"], ["phishing", "url", "Page d'hameçonnage"],
+    ["ceo_fraud", "email", "Usurpation de dirigeant"], ["fake_advisor", "phone", "Faux conseiller bancaire"], ["fake_rib", "iban", "Compte de réception frauduleux"],
+    ["investment_scam", "domain", "Faux placement"],
+  ];
+  for (let i = 0; i < 46; i++) {
+    const [category, kind, label] = cats[i % cats.length];
+    const n = 1000 + i;
+    const raw =
+      kind === "domain" ? `demo-menace-${n}.com` : kind === "url" ? `https://demo-menace-${n}.com/connexion` : kind === "email" ? `direction@demo-menace-${n}.com` : kind === "phone" ? `01 99 00 9${String(n).slice(-3)}` : iban("LT", "73300" + String(n).padStart(11, "0"));
+    const ago = Math.floor(Math.pow(rand(), 1.6) * 90); // plus récent = plus fréquent
+    await must(db.rpc("seed_threat_at", { kind, raw, status: rand() < 0.7 ? "blacklisted" : "suspect", category, label, seen: iso(daysAgo(ago, 8 + Math.floor(rand() * 10))) }), "historique");
+  }
+  // Délai de confirmation : l'IBAN frauduleux signalé par Nova puis confirmé par CloudNet 5 h plus tard
+  await db.rpc("report_identifier_system", { org: O, kind: "iban", raw: fraudIban, verdict: "fraud" });
+  await db.rpc("report_identifier_system", { org: cloud.id, kind: "iban", raw: fraudIban, verdict: "fraud" });
+  const { data: fe } = await db.rpc("lookup_identifier", { kind: "iban", raw: fraudIban });
+  if (fe?.[0]) {
+    await db.from("reputation_reports").update({ created_at: iso(hoursAgo(26)) }).eq("entry_id", fe[0].entry_id).eq("organization_id", O);
+    await db.from("reputation_reports").update({ created_at: iso(hoursAgo(21)) }).eq("entry_id", fe[0].entry_id).eq("organization_id", cloud.id);
+  }
+
   // Domaines sosies de nova-services.fr déjà détectés
   await must(db.from("domain_watch").insert([
     { organization_id: O, watched_domain: "nova-services.fr", lookalike_domain: "nova-services-direction.com", technique: "Mot ajouté", source: "email", first_seen: iso(hoursAgo(5)), status: "reported", resolved_at: iso(hoursAgo(4)) },
@@ -697,3 +721,29 @@ main().catch((e) => {
   console.error("❌", e.message);
   process.exit(1);
 });
+
+/** Règle correspondant à une étape d'enquête de démo (pour compter les déclenchements). */
+function ruleFor(tool: string, dimension: string | null, weight: number): string | null {
+  const key = `${tool}|${dimension}|${weight}`;
+  const map: Record<string, string> = {
+    "check_domain|novelty|45": "domain.lookalike",
+    "check_domain|novelty|35": "domain.young",
+    "check_sender|novelty|30": "email.auth_failed",
+    "check_sender|novelty|25": "email.reply_to_mismatch",
+    "check_sender|novelty|10": "email.unknown_sender",
+    "check_sender|pressure|20": "message.authority_claim",
+    "check_iban|novelty|30": "iban.foreign_country",
+    "check_iban|novelty|35": "iban.changed_recently",
+    "check_iban|novelty|40": "iban.shared_with_other",
+    "check_calendar|pressure|35": "calendar.claimed_sender_absent",
+    "analyze_message|pressure|30": "message.bank_change_request",
+    "analyze_message|pressure|20": "message.urgency",
+    "analyze_message|pressure|25": "message.confidentiality",
+    "analyze_message|pressure|35": "message.credential_request",
+    "analyze_message|stakes|35": "amount.above_usual",
+    "compare_profile|stakes|35": "amount.above_usual",
+    "compare_profile|stakes|20": "amount.above_threshold",
+    "compare_profile|stakes|25": "amount.above_approval_limit",
+  };
+  return map[key] ?? null;
+}

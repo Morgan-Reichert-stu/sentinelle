@@ -38,12 +38,14 @@ export async function ingest(organizationId: string, provider: string, record: P
       .select("entity_id")
       .eq("organization_id", organizationId)
       .eq("provider", provider)
-      .eq("entity_type", record.kind)
+      .eq("entity_type", record.kind === "employee" ? "member" : record.kind === "absence" ? "calendar_event" : record.kind)
       .eq("external_id", record.externalId)
       .maybeSingle();
-    if (data) return { status: "duplicate", entity: { type: record.kind, id: data.entity_id } };
+    if (data && record.kind !== "employee") return { status: "duplicate", entity: { type: record.kind, id: data.entity_id } };
   }
 
+  if (record.kind === "employee") return ingestEmployee(organizationId, provider, record);
+  if (record.kind === "absence") return ingestAbsence(organizationId, provider, record);
   if (record.kind === "bank_account") return ingestBankAccount(organizationId, provider, record);
   if (record.kind === "payment") return ingestPayment(organizationId, provider, record);
   return ingestEmail(organizationId, provider, record);
@@ -189,4 +191,96 @@ async function ingestEmail(organizationId: string, provider: string, r: Extract<
   if (r.externalId) await rememberRef(organizationId, provider, "email", email.id, r.externalId);
   await publishEvent({ type: "mail.received", organizationId, sourceModule: "api", entityType: "email", entityId: email.id, payload: { emailId: email.id } });
   return { status: "created", entity: { type: "email", id: email.id }, analysis: "queued" };
+}
+
+// -----------------------------------------------------------------------------
+// RH : salariés (arrivées, mises à jour, départs) et absences
+// -----------------------------------------------------------------------------
+async function ingestEmployee(organizationId: string, provider: string, r: Extract<PivotRecord, { kind: "employee" }>): Promise<IngestResult> {
+  const db = createAdminClient();
+  const email = r.email.toLowerCase();
+  const { data: manager } = r.managerEmail
+    ? await db.from("organization_members").select("id").eq("organization_id", organizationId).ilike("email", r.managerEmail).maybeSingle()
+    : { data: null };
+  const { data: existing } = await db.from("organization_members").select("id, is_active, role, full_name").eq("organization_id", organizationId).ilike("email", email).maybeSingle();
+
+  if (existing) {
+    const leaving = r.status === "left" && existing.is_active;
+    // On ne retire jamais le dernier dirigeant depuis un outil externe
+    if (leaving && existing.role === "owner") return { status: "ignored", reason: "Le dirigeant ne peut pas être désactivé par un outil externe." };
+    await db
+      .from("organization_members")
+      .update({
+        job_title: r.jobTitle ?? undefined,
+        phone: r.phone ?? undefined,
+        manager_id: manager?.id ?? undefined,
+        is_active: r.status !== "left",
+        source: "sirh",
+      })
+      .eq("id", existing.id);
+    if (r.externalId) await rememberRef(organizationId, provider, "member", existing.id, r.externalId);
+    if (leaving) {
+      await db.from("org_notifications").insert({
+        organization_id: organizationId,
+        kind: "info",
+        title: `Départ de ${existing.full_name} : accès Sentinelle désactivé`,
+        body: "Synchronisé depuis votre logiciel RH. Restez vigilant : un ex-salarié est une cible d'usurpation fréquente.",
+        link: "/settings/equipe",
+      });
+      await audit({ organizationId, actorKind: "system", action: "team.member_left", entityType: "member", entityId: existing.id, metadata: { provider } });
+    }
+    return { status: leaving ? "created" : "duplicate", entity: { type: "member", id: existing.id } };
+  }
+
+  if (r.status === "left") return { status: "ignored", reason: "Salarié inconnu, rien à désactiver." };
+  const { data: member } = await db
+    .from("organization_members")
+    .insert({
+      organization_id: organizationId,
+      full_name: r.fullName,
+      email,
+      job_title: r.jobTitle ?? null,
+      phone: r.phone ?? null,
+      manager_id: manager?.id ?? null,
+      role: "employee",
+      source: "sirh",
+    })
+    .select("id")
+    .single();
+  if (!member) throw new Error("Création du membre impossible");
+  if (r.externalId) await rememberRef(organizationId, provider, "member", member.id, r.externalId);
+  await db.from("org_notifications").insert({
+    organization_id: organizationId,
+    kind: "info",
+    title: `Arrivée de ${r.fullName}`,
+    body: "Synchronisé depuis votre logiciel RH. Le parcours de formation d'accueil lui est proposé.",
+    link: "/settings/equipe",
+  });
+  await audit({ organizationId, actorKind: "system", action: "team.member_hired", entityType: "member", entityId: member.id, metadata: { provider } });
+  return { status: "created", entity: { type: "member", id: member.id } };
+}
+
+async function ingestAbsence(organizationId: string, provider: string, r: Extract<PivotRecord, { kind: "absence" }>): Promise<IngestResult> {
+  const db = createAdminClient();
+  const { data: member } = await db.from("organization_members").select("id").eq("organization_id", organizationId).ilike("email", r.employeeEmail).maybeSingle();
+  if (!member) return { status: "ignored", reason: "Salarié inconnu." };
+  if (new Date(r.endsAt) < new Date(r.startsAt)) return { status: "ignored", reason: "Dates incohérentes." };
+  const { data: ev } = await db
+    .from("calendar_events")
+    .insert({
+      organization_id: organizationId,
+      member_id: member.id,
+      kind: r.type,
+      title: r.title,
+      starts_at: r.startsAt,
+      ends_at: r.endsAt,
+      location: r.location ?? null,
+      country: r.country ?? null,
+      source: "sirh",
+    })
+    .select("id")
+    .single();
+  if (!ev) throw new Error("Enregistrement de l'absence impossible");
+  if (r.externalId) await rememberRef(organizationId, provider, "calendar_event", ev.id, r.externalId);
+  return { status: "created", entity: { type: "calendar_event", id: ev.id } };
 }

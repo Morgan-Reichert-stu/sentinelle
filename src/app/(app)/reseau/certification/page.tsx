@@ -44,8 +44,10 @@ export default async function CertificationPage({ searchParams }: { searchParams
       <ol className="space-y-4">
         {welcome && (
           <li className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white">
-            <p className="text-lg font-semibold">Bienvenue dans le Réseau Sentinelle 🎉</p>
-            <p className="text-sm text-emerald-50">Votre page est créée et reliée à votre client. Certifiez maintenant vos coordonnées : environ 10 minutes.</p>
+            <p className="text-lg font-semibold">Votre espace est prêt</p>
+            <p className="text-sm text-emerald-50">
+              Dernière ligne droite : certifiez votre domaine, vos coordonnées bancaires et vos contacts (environ 10 minutes). Vos partenaires pourront alors vérifier vos mails et vos IBAN, et vous protéger des usurpations.
+            </p>
           </li>
         )}
         {steps.map((s) => {

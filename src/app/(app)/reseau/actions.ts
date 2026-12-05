@@ -241,6 +241,7 @@ export async function invitePartner(_: StepState, form: FormData): Promise<StepS
   if (error) return { error: error.message };
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.invitation_sent", entityType: "counterparty", entityId: cp.id });
   revalidatePath("/reseau");
+  revalidatePath("/partenaires");
   // Production : envoi par mail. Démo : le lien est affiché pour être ouvert en navigation privée.
   return { ok: `Invitation envoyée à ${parsed.data.email}.`, link: `/rejoindre/${token}` };
 }

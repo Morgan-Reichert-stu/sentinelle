@@ -45,12 +45,16 @@ D'un mvp safe, documenté et fonctionel.
 6. **Mini-formations** : « cas de la semaine » tiré d'une vraie alerte (indices + quiz de 3 questions), parcours par rôle, formation au bon moment après une alerte, suivi d'équipe, ton bienveillant (jamais de culpabilisation).
 
 ## Repères techniques
+- Connexion : par **code à 6 chiffres** envoyé sur l'adresse **professionnelle** (messageries grand public refusées, à la connexion comme à l'inscription) ; mot de passe en option. En local, les mails arrivent dans Mailpit (http://localhost:54324). Modèle : `supabase/templates/magic_link.html`.
+- Inscription en 3 étapes (`/signup`) : entreprise retrouvée par SIREN au registre (démo : `src/core/network/registry-data.ts`, dont 3 entreprises libres pour tester : 904123577, 881234561, 793456120), une entreprise = un espace, la personne (fonction + adresse pro), mot de passe solide + accord. Arrivée sur la certification au Niveau 1.
+- Règles (`/rules`) : niveau de vigilance par entreprise (Détendu 55 / Équilibré 40 / Strict 25, colonne `organizations.alert_threshold`), exemples concrets, déclenchements du mois, activation par règle ; formule et poids dans « Détails techniques ».
+- Base de données (technique, sécurité, RGPD, limites avant production) : `docs/DATABASE.md` (en anglais).
 - Démarrage : `pnpm db:start`, `pnpm db:reset`, `pnpm seed`, `pnpm dev`. Compte de démo : `demo@sentinelle.test` / `Demo-Sentinelle-2026`.
 - Principe IA : **les outils observent, les règles jugent, le LLM explique.** Le score est déterministe (`src/ai/scoring.ts`) ; le LLM ne peut ni le baisser ni décider seul.
 - Les modules communiquent par le bus d'événements (`src/core/events`), jamais en s'appelant directement.
 
 ## Structure de l'application (depuis le 5 décembre 2026)
-- **Console Sentinelle** (`src/app/(app)`) = le vrai produit, 6 entrées : **Accueil** (état de protection, score de résilience, prochaines actions), **À traiter** (boîte unique : alertes, demandes, usurpations, domaines sosies, changements de RIB certifiés, tâches), **Partenaires**, **Protection** (base de menaces, domaines surveillés, formations), **Mon entreprise** (page certifiée, certification, réseau et invitations), **Réglages** (connecteurs, API et intégrations, import, règles). Recherche ⌘K dans la barre du haut.
+- **Console Sentinelle** (`src/app/(app)`) = le vrai produit, 6 entrées : **Accueil** (état de protection, score de résilience, prochaines actions), **À traiter** (boîte unique : alertes, demandes, usurpations, domaines sosies, changements de RIB certifiés, tâches), **Partenaires** (carnet des tiers + statut réseau : certifiés / à inviter / invitations en cours, couverture fournisseurs), **Protection** (base de menaces, domaines surveillés, formations), **Mon entreprise** (uniquement mon identité : page certifiée, certification, changements de RIB, clients qui me font confiance), **Réglages** (connecteurs, API et intégrations, import, règles). Recherche ⌘K dans la barre du haut.
 - **Bureau simulé** (`src/app/demo`) = la démo « conditions réelles » : faux navigateur avec des outils tiers génériques (Messagerie, Agenda, Banque Pro) et Sentinelle intégré (bandeau dans le mail, complément latéral, carte de l'extension sur la banque, notification d'équipe).
   - Interrupteur **Sentinelle activé / désactivé** (cookie `sentinelle_demo`) pour montrer l'avant/après.
   - Menu **Simuler** dans la messagerie (faux RIB, fraude au président, hameçonnage, mail légitime) et **Nouveau virement** dans la banque : déclenchent une vraie analyse en direct.
@@ -58,7 +62,7 @@ D'un mvp safe, documenté et fonctionel.
 
 ## Réseau Sentinelle (double vérification entre entreprises)
 - Console `/reseau` : vue d'ensemble (partenaires, couverture, invitations, notifications), **Demandes reçues** (le partenaire confirme ou dément), **Certification** en 5 étapes (SIREN → domaine DNS → IBAN par la banque → contacts par SMS → dirigeant), **Ma page entreprise**.
-- Invitation : `/reseau?invite=<tiers>` → lien `/rejoindre/<jeton>` (public) → inscription pré-remplie → certification.
+- Invitation : depuis la fiche du tiers dans **Partenaires** (`/partenaires?id=<tiers>&invite=1` ; l'ancien `/reseau?invite=` redirige) → lien `/rejoindre/<jeton>` (public) → inscription pré-remplie → certification.
 - Depuis une alerte (complément mail, extension banque, détail d'alerte) : bouton « Demander confirmation à <partenaire> ». Réponse « Ce n'est pas nous » ⇒ fraude confirmée + signalement + alerte d'usurpation chez le partenaire ; « C'est bien nous » ⇒ alerte close + Sentinelle apprend (domaine / IBAN de confiance).
 - Outil d'enquête `check_network` : domaine / IBAN certifiés ou non par le partenaire.
 - **Simulé en démo** (`DEMO_MODE=true`) : registre des entreprises (`src/core/network/registry-data.ts`), preuve DNS si l'enregistrement est absent, connexion bancaire, envoi des SMS et des mails d'invitation. La vérification DNS, elle, est réellement tentée.
@@ -77,3 +81,9 @@ D'un mvp safe, documenté et fonctionel.
 - `/protection/formations` : cas de la semaine tiré de la dernière alerte, 4 modules avec quiz, suivi d'équipe sans classement des erreurs.
 - Changement de RIB certifié : Mon entreprise > Certification > étape 3 → diffusé aux clients reliés → « Mettre à jour ma fiche fournisseur » dans À traiter.
 - Score de résilience : `src/core/resilience.ts` (certification 25, fournisseurs certifiés 25, alertes traitées 20, formation 15, domaines 15).
+
+## Équipe et logiciel RH
+- `/settings/equipe` (permission `team.manage`) : membres (rôle, responsable, plafond de validation, source Manuel / Logiciel RH, désactivation), organigramme, absences et déplacements (utilisés par la détection de fraude au président), **destinataires des alertes** par catégorie (table `alert_routes`, aucun choix = toute l'équipe concernée).
+- Garde-fous : pas de modification de son propre rôle, on ne modifie que les membres placés sous soi, pas d'attribution d'un rôle ≥ au sien (sauf dirigeant), pas de boucle hiérarchique, jamais sans dirigeant actif.
+- Connecteur RH de démonstration `demo-sirh` (`src/core/integrations/connectors/demo-sirh.ts`) : arrivées, mises à jour, départs (accès coupé + notification), congés et déplacements → modèle pivot `employee` / `absence`. Bouton « Synchroniser maintenant » (`src/core/team/sirh-demo.ts`) ou webhook `POST /api/v1/webhooks/demo-sirh`. Rejouable sans doublon.
+- Indicateurs : `/protection/indicateurs` (base de menaces + protection de l'entreprise, calculés en base, `src/core/protection/kpi.ts`).

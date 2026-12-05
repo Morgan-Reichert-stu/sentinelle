@@ -1,4 +1,5 @@
 import "server-only";
+import { ALERT_THRESHOLD } from "@/ai/scoring";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { channelHash } from "@/core/network/identity";
 import { partnerForCounterparty, partnerProfile } from "@/core/network/registry";
@@ -139,6 +140,12 @@ export function createAiContext(organizationId: string) {
         .lte("starts_at", iso)
         .gte("ends_at", iso);
       return data ?? [];
+    },
+
+    /** Niveau de vigilance de l'entreprise : score à partir duquel on alerte. */
+    async alertThreshold() {
+      const { data } = await db.from("organizations").select("alert_threshold").eq("id", org).single();
+      return data?.alert_threshold ?? ALERT_THRESHOLD;
     },
 
     /** Règles personnalisées de l'entreprise (les défauts sont dans le code). */

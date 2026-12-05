@@ -50,7 +50,7 @@ export async function resilience(session: Session) {
   if (lookalikes) actions.push({ label: `Traiter ${lookalikes} domaine${lookalikes > 1 ? "s" : ""} qui imite${lookalikes > 1 ? "nt" : ""} le vôtre`, href: "/protection/domaines", effort: "1 clic", gain: 10 });
   if (level < 4) actions.push({ label: `Terminer la certification (${level}/4)`, href: "/reseau/certification", effort: "5 min", gain: 25 - parts.certification });
   const missing = sup.length - sup.filter((s) => linked.has(s.id)).length;
-  if (missing) actions.push({ label: `Inviter ${missing} fournisseur${missing > 1 ? "s" : ""} non certifié${missing > 1 ? "s" : ""}`, href: "/reseau", effort: "1 clic", gain: 25 - parts.network });
+  if (missing) actions.push({ label: `Inviter ${missing} fournisseur${missing > 1 ? "s" : ""} non certifié${missing > 1 ? "s" : ""}`, href: "/partenaires?n=invite", effort: "1 clic", gain: 25 - parts.network });
   const myModules = new Set((trainings ?? []).filter((t) => t.member_id === session.member.id).map((t) => t.module_id));
   const nextModule = MODULES.find((m) => !myModules.has(m.id));
   if (nextModule) actions.push({ label: `Formation : ${nextModule.title.toLowerCase()}`, href: `/protection/formations/${nextModule.id}`, effort: `${nextModule.minutes} min`, gain: 15 - parts.training });

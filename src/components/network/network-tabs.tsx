@@ -6,7 +6,7 @@ import { BadgeCheck, Building2, Inbox, LayoutGrid } from "lucide-react";
 import { cn } from "@/components/ui";
 
 const TABS = [
-  { href: "/reseau", label: "Réseau et invitations", icon: LayoutGrid, exact: true },
+  { href: "/reseau", label: "Vue d'ensemble", icon: LayoutGrid, exact: true },
   { href: "/reseau/certification", label: "Certification", icon: BadgeCheck },
   { href: "/reseau/page-entreprise", label: "Ma page", icon: Building2 },
   { href: "/reseau/demandes", label: "Historique des demandes", icon: Inbox },

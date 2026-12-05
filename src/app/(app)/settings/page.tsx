@@ -10,7 +10,7 @@ const SECTIONS = [
   { href: "/settings/api", icon: Braces, title: "API et intégrations", text: "Clés d'API, outils connectés, documentation pour brancher un CRM ou un ERP.", ready: true },
   { href: "/import", icon: Upload, title: "Importer des données", text: "Reprendre vos fournisseurs et votre historique (FEC, CSV, Excel).", ready: true },
   { href: "/rules", icon: SlidersHorizontal, title: "Règles de détection", text: "Comment Sentinelle évalue le risque : signaux, poids, seuils.", ready: true },
-  { href: "#", icon: Users, title: "Équipe et rôles", text: "Membres, hiérarchie, plafonds de validation.", ready: false },
+  { href: "/settings/equipe", icon: Users, title: "Équipe et rôles", text: "Membres, hiérarchie, plafonds, absences, destinataires des alertes, logiciel RH.", ready: true },
 ];
 
 /** Réglages : tout ce qui se configure, regroupé au même endroit. */

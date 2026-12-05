@@ -38,7 +38,8 @@ export function createAiStore(organizationId: string) {
         outcome: f.outcome === "risk" ? (f.weight >= 30 ? "fail" : "warn") : f.outcome,
         dimension: f.dimension,
         weight: f.weight,
-        detail: (f.detail ?? {}) as NonNullable<Json>,
+        // Code de la règle : permet de compter ses déclenchements (page Règles)
+        detail: { ...(f.detail ?? {}), ...(f.weight > 0 ? { rule: f.code } : {}) } as NonNullable<Json>,
       });
     },
 

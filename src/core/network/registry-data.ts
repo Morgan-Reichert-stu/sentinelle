@@ -19,6 +19,10 @@ const ENTRIES: RegistryEntry[] = [
   { siren: "833123458", name: "CloudNet Solutions", legalForm: "SAS", address: "12 rue du Faubourg, 75010 Paris", activity: "Édition de logiciels applicatifs", createdOn: "2017-11-20", representatives: ["Nadia Benali"] },
   { siren: "792456121", name: "Bureau Plus Fournitures", legalForm: "SARL", address: "75 cours Émile Zola, 69100 Villeurbanne", activity: "Commerce de gros de fournitures de bureau", createdOn: "2013-02-08", representatives: ["Olivier Marchand"] },
   { siren: "841339716", name: "Clean & Net Services", legalForm: "SARL", address: "9 rue Paul Bert, 69003 Lyon", activity: "Nettoyage courant des bâtiments", createdOn: "2018-09-17", representatives: ["Sandrine Lopez"] },
+  // Entreprises fictives libres, pour tester l'inscription en démo
+  { siren: "904123577", name: "Atelier Bois & Compagnie", legalForm: "SARL", address: "3 rue des Artisans, 38000 Grenoble", activity: "Travaux de menuiserie bois", createdOn: "2021-04-06", representatives: ["Lucas Perrin"] },
+  { siren: "881234561", name: "Pharmacie des Tilleuls", legalForm: "SELARL", address: "22 place du Marché, 69300 Caluire-et-Cuire", activity: "Commerce de détail de produits pharmaceutiques", createdOn: "2020-01-15", representatives: ["Claire Dumont"] },
+  { siren: "793456120", name: "Imprimerie Lumen", legalForm: "SAS", address: "8 quai Rambaud, 69002 Lyon", activity: "Imprimerie de labeur", createdOn: "2013-05-27", representatives: ["Mehdi Larbi", "Sarah Klein"] },
 ];
 
 export function lookupRegistry(siren: string): RegistryEntry | null {

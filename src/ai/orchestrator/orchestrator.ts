@@ -64,7 +64,9 @@ export async function processEvent(eventId: string): Promise<void> {
 
     if (situation.payment) await store.setPaymentRisk(situation.payment.id, risk.score);
 
-    if (risk.score >= ALERT_THRESHOLD && risk.level !== "none") {
+    // Seuil propre à l'entreprise (niveau de vigilance), jamais sous le plancher « faible »
+    const threshold = await ai.alertThreshold().catch(() => ALERT_THRESHOLD);
+    if (risk.score >= threshold && risk.level !== "none") {
       await store.createAlert({
         investigationId,
         entityType: situation.entityType,

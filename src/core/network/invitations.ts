@@ -48,7 +48,7 @@ export async function acceptInvitation(token: string, joinedOrgId: string, actor
     kind: "invitation",
     title: `${joined?.name ?? inv.company_name} a rejoint le Réseau Sentinelle`,
     body: "Ses mails et coordonnées bancaires seront vérifiés automatiquement dès qu'ils seront certifiés.",
-    link: "/reseau",
+    link: "/partenaires?n=member",
   });
   await audit({
     organizationId: joinedOrgId,

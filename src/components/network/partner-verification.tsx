@@ -24,7 +24,7 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
           <p className="font-semibold">{target.counterpartyName} n&apos;est pas encore dans le Réseau Sentinelle</p>
           <p className="text-xs text-slate-500">Invitez-le : vous pourrez ensuite lui faire confirmer chaque demande sensible en un clic.</p>
         </div>
-        <Link href={`/reseau?invite=${target.counterpartyId}`} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
+        <Link href={`/partenaires?id=${target.counterpartyId}&invite=1`} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
           <UserPlus className="h-3.5 w-3.5" /> Inviter
         </Link>
       </div>
