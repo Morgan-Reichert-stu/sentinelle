@@ -1,0 +1,8 @@
+# Jamais envoyé à Vercel : secrets locaux, vidéo de démo, caches
+.env*
+!.env.example
+video/
+.next/
+node_modules/
+supabase/.temp/
+supabase/.branches/
