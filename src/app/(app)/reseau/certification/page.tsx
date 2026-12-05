@@ -9,6 +9,7 @@ import { Badge, cn } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { addContact, addDomain, addIban, verifyContact, verifyDomain, verifyIbanWithBank, verifyIdentity, verifyRepresentative } from "../actions";
+import { publishRibChange } from "../../protection/actions";
 
 export const metadata: Metadata = { title: "Certification" };
 
@@ -111,12 +112,33 @@ export default async function CertificationPage({ searchParams }: { searchParams
                           {c.label && <span className="text-xs text-slate-500">{c.label}</span>}
                           {c.status === "verified" ? (
                             <Badge tone="green">Confirmé par la banque</Badge>
+                          ) : c.status === "revoked" ? (
+                            <Badge tone="slate">Ancien compte</Badge>
                           ) : manage ? (
                             <ActionForm action={verifyIbanWithBank} submit="Connecter ma banque" hidden={{ channelId: c.id }} className="w-full sm:w-auto" />
                           ) : null}
                         </div>
                       ))}
-                      {manage && (
+                      {manage && s.done ? (
+                        <details className="rounded-2xl border border-brand-200 bg-brand-50/50 p-4">
+                          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-900">
+                            <Landmark className="size-4" /> Vous changez de banque ? Publiez un changement de RIB certifié
+                          </summary>
+                          <p className="mt-2 text-sm text-muted-foreground">
+                            Déclarez votre nouvel IBAN une seule fois : après preuve par votre banque, <b>tous vos clients reliés sont prévenus</b> par un canal sûr et mettent à jour leur fiche en un clic. Tout « changement de RIB » reçu par mail à votre nom sera alors démasqué.
+                          </p>
+                          <ActionForm action={publishRibChange} submit="Publier le changement certifié" className="mt-3">
+                            <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+                              <input name="iban" required placeholder="Nouvel IBAN" className={cn(input, "font-mono")} />
+                              <input name="bank" placeholder="Banque" className={input} />
+                            </div>
+                            <label className="flex items-start gap-2 text-sm text-muted-foreground">
+                              <input type="checkbox" name="bankProof" className="mt-1" />
+                              J&apos;ai connecté ma banque : le nouveau compte est bien au nom de l&apos;entreprise. (Connexion bancaire simulée en mode démo.)
+                            </label>
+                          </ActionForm>
+                        </details>
+                      ) : manage && (
                         <ActionForm action={addIban} submit="Déclarer l'IBAN">
                           <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
                             <input name="iban" required placeholder="FR76 3000 4000 …" className={cn(input, "font-mono")} />

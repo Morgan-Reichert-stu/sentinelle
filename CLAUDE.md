@@ -17,21 +17,32 @@ Nous avons besoin d'une arboressence propre.
 D'un mvp safe, documenté et fonctionel.
 ---
 
-## Décisions produit (figées le 5 décembre 2026)
+## Décisions produit (mises à jour le 5 décembre 2026)
 
-**Ce qu'on présente :** une **solution de cybersécurité** pour PME, pas un ERP.
-> Sentinelle, la couche de sécurité qui veille sur vos mails, votre agenda, vos contacts et vos virements.
+**Ce qu'on présente :** **le registre de confiance des entreprises**, avec une protection avancée contre la fraude et l'hameçonnage. Pas un ERP.
+> Sentinelle : chaque entreprise y a une identité vérifiée ; ses partenaires la retrouvent, la vérifient, et sont protégés des usurpations.
 
-- **Cible :** la fraude humaine au virement (faux changement de RIB, fraude au président, usurpation, hameçonnage).
-- **Différenciation :** on juge une *situation* entière en croisant mail + IBAN + agenda + habitudes de paiement + réputation partagée, là où l'antispam ne voit que le mail et la banque que l'IBAN.
-- **Principe :** on **alerte, on ne bloque pas**. Zéro friction, une explication claire et l'action à faire (contre-appel au numéro connu).
-- **Forme de la démo :** un espace de travail familier (Mail, Agenda, Contacts, Banque, style « suite bureautique ») avec la sécurité intégrée. Plus tard : la même couche branchée sur les vrais outils (Gmail/Outlook, open banking).
-- **Hors périmètre pour la démo :** mode configuration des pages, rôles personnalisés, renommage des modules, facturation complète. Ce sont des éléments de feuille de route, pas du MVP.
+Évolution : d'abord pensé comme « couche de cybersécurité », Sentinelle devient un **agrégateur d'entreprises** (identités certifiées, annuaire, réseau de partenaires) qui offre en plus des services poussés anti-fraude et anti-hameçonnage.
 
-## Priorités restantes
-1. Brancher l'IA en vrai : analyse des mails entrants, étapes affichées en direct, mode dégradé sans clé API.
-2. Bouton « Simuler une attaque » pour la démo devant le jury.
-3. Pitch et répétition de la démo (3 scénarios : faux RIB, fraude au président, paiement légitime sans friction).
+- **Les piliers :**
+  1. **Identité d'entreprise de confiance** : page certifiée (niveaux 1 à 4), annuaire, badge public, changements certifiés.
+  2. **Protection** : analyse des mails, IBAN et paiements, double vérification entre entreprises, surveillance des domaines sosies.
+  3. **Base de menaces** : listes noires et signalements agrégés (réseau + sources publiques), consultables en console et par API.
+  4. **Formation des équipes** : micro-formations tirées des vrais cas de l'entreprise.
+- **Cible :** la fraude humaine (faux changement de RIB, fraude au président, usurpation, hameçonnage) dans les TPE et PME.
+- **Différenciation :** on juge une *situation* entière (mail + IBAN + agenda + habitudes + réseau) ET on fait confirmer par le vrai partenaire ; chaque membre protège les autres (effet réseau).
+- **Principe :** on **alerte, on ne bloque pas**. Zéro friction, une explication claire, l'action à faire.
+- **Modèle :** gratuit pour se déclarer et être vérifié (fiche, badge, réponses, alertes d'usurpation) ; payant pour la protection, la surveillance, l'API et les formations ; offres partenaires (experts-comptables, banques, assureurs).
+- **Démo :** console Sentinelle + bureau simulé (outils tiers génériques avec Sentinelle intégré).
+- **Hors périmètre pour la démo :** configuration des pages, rôles personnalisés, facturation complète.
+
+## Feuille de route validée (prochaines fonctionnalités)
+1. **Annuaire des entreprises vérifiées** : recherche par nom / SIREN / domaine, fiche publique et niveau de certification.
+2. **Bandeau « Expéditeur certifié »** dans la messagerie pour les mails des membres du réseau (rassurer, pas seulement alerter).
+3. **Surveillance des domaines sosies** : alerte dans « À traiter » quand un domaine imitant le sien apparaît.
+4. **Changements de RIB certifiés et diffusés** à tous les clients reliés.
+5. **Base de menaces** : recherche (domaine, mail, IBAN, téléphone, lien), statuts gradués « signalé » / « confirmé », preuves conservées, **procédure de contestation et de retrait** (risque de diffamation + droits RGPD), jamais de liste publique en clair.
+6. **Mini-formations** : « cas de la semaine » tiré d'une vraie alerte (indices + quiz de 3 questions), parcours par rôle, formation au bon moment après une alerte, suivi d'équipe, ton bienveillant (jamais de culpabilisation).
 
 ## Repères techniques
 - Démarrage : `pnpm db:start`, `pnpm db:reset`, `pnpm seed`, `pnpm dev`. Compte de démo : `demo@sentinelle.test` / `Demo-Sentinelle-2026`.
@@ -39,7 +50,7 @@ D'un mvp safe, documenté et fonctionel.
 - Les modules communiquent par le bus d'événements (`src/core/events`), jamais en s'appelant directement.
 
 ## Structure de l'application (depuis le 5 décembre 2026)
-- **Console Sentinelle** (`src/app/(app)`) = le vrai produit : Accueil sécurité, Alertes (+ détail `/alerts/[id]`), Tiers de confiance, Connecteurs, Règles, Importer, Paramètres.
+- **Console Sentinelle** (`src/app/(app)`) = le vrai produit, 6 entrées : **Accueil** (état de protection, score de résilience, prochaines actions), **À traiter** (boîte unique : alertes, demandes, usurpations, domaines sosies, changements de RIB certifiés, tâches), **Partenaires**, **Protection** (base de menaces, domaines surveillés, formations), **Mon entreprise** (page certifiée, certification, réseau et invitations), **Réglages** (connecteurs, API et intégrations, import, règles). Recherche ⌘K dans la barre du haut.
 - **Bureau simulé** (`src/app/demo`) = la démo « conditions réelles » : faux navigateur avec des outils tiers génériques (Messagerie, Agenda, Banque Pro) et Sentinelle intégré (bandeau dans le mail, complément latéral, carte de l'extension sur la banque, notification d'équipe).
   - Interrupteur **Sentinelle activé / désactivé** (cookie `sentinelle_demo`) pour montrer l'avant/après.
   - Menu **Simuler** dans la messagerie (faux RIB, fraude au président, hameçonnage, mail légitime) et **Nouveau virement** dans la banque : déclenchent une vraie analyse en direct.
@@ -59,3 +70,10 @@ D'un mvp safe, documenté et fonctionel.
   `POST /api/v1/events` (format pivot), `POST /api/v1/webhooks/{connecteur}` (format de l'outil), `POST /api/v1/checks` (vérification instantanée d'un IBAN / mail).
 - Démo en direct : créer une clé, puis `pnpm demo:crm <clé>` → l'alerte « Nouvel IBAN » arrive dans À traiter.
 - `pnpm seed` supprime les clés d'API : en recréer une avant la démo.
+
+## Protection (base de menaces, domaines sosies, formations, RIB certifiés)
+- `/protection` : recherche dans la base de menaces (statuts « signalé » / « confirmé », signalement, **contestation**) ; jamais de liste en clair ni d'identité de qui a signalé.
+- `/protection/domaines` : variantes du domaine de l'entreprise ; en démo, **aucune requête DNS réelle** (détection simulée et étiquetée), pour ne pas viser de vrais sites tiers.
+- `/protection/formations` : cas de la semaine tiré de la dernière alerte, 4 modules avec quiz, suivi d'équipe sans classement des erreurs.
+- Changement de RIB certifié : Mon entreprise > Certification > étape 3 → diffusé aux clients reliés → « Mettre à jour ma fiche fournisseur » dans À traiter.
+- Score de résilience : `src/core/resilience.ts` (certification 25, fournisseurs certifiés 25, alertes traitées 20, formation 15, domaines 15).

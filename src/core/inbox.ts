@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
  * Les éléments « en attente » (une confirmation demandée à un partenaire) sont
  * listés à part : ils ne demandent pas d'action de notre part.
  */
-export type InboxKind = "alert" | "request" | "impersonation" | "task";
+export type InboxKind = "alert" | "request" | "impersonation" | "lookalike" | "certified_change" | "task";
 
 export type InboxItem = {
   key: string;
@@ -32,15 +32,18 @@ export const getInbox = cache(async (session: Session) => {
   const supabase = await createClient();
   const org = session.organization.id;
 
-  const [alerts, requests, notifs, me, waiting] = await Promise.all([
+  const [alerts, requests, notifs, me, waiting, lookalikes, receipts] = await Promise.all([
     supabase.from("alerts").select("id, level, title, created_at, investigations(summary)").eq("organization_id", org).eq("status", "open"),
     supabase.from("verification_requests").select("id, requester_org_id, question, created_at").eq("target_org_id", org).eq("status", "pending"),
     supabase.from("org_notifications").select("id, title, body, created_at").eq("organization_id", org).eq("kind", "impersonation").eq("is_read", false),
     supabase.from("organizations").select("certification_level").eq("id", org).single(),
     supabase.from("verification_requests").select("id, target_org_id, alert_id, created_at").eq("requester_org_id", org).eq("status", "pending"),
+    supabase.from("domain_watch").select("id, lookalike_domain, watched_domain, technique, first_seen").eq("organization_id", org).eq("status", "open"),
+    supabase.from("certified_change_receipts").select("id, created_at, certified_changes(organization_id, new_bank)").eq("customer_org_id", org).eq("status", "pending"),
   ]);
 
-  const orgIds = [...new Set([...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id)])];
+  const changeOrg = (r: { certified_changes: { organization_id: string } | null }) => r.certified_changes?.organization_id ?? "";
+  const orgIds = [...new Set([...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id), ...(receipts.data ?? []).map(changeOrg)].filter(Boolean))];
   const { data: orgs } = orgIds.length
     ? await createAdminClient().from("organizations").select("id, name").in("id", orgIds)
     : { data: [] as { id: string; name: string }[] };
@@ -74,6 +77,24 @@ export const getInbox = cache(async (session: Session) => {
       subtitle: n.body ?? "",
       createdAt: n.created_at,
       urgent: true,
+    })),
+    ...(lookalikes.data ?? []).map((l) => ({
+      key: `lookalike:${l.id}`,
+      kind: "lookalike" as const,
+      id: l.id,
+      title: `« ${l.lookalike_domain} » imite votre domaine`,
+      subtitle: `${l.technique} à partir de ${l.watched_domain}. Prévenez vos partenaires avant qu'il ne serve.`,
+      createdAt: l.first_seen,
+      urgent: true,
+    })),
+    ...(receipts.data ?? []).map((r) => ({
+      key: `certified_change:${r.id}`,
+      kind: "certified_change" as const,
+      id: r.id,
+      title: `${nameOf(changeOrg(r))} a changé de RIB (changement certifié)`,
+      subtitle: "Nouvel IBAN prouvé par la banque. Mettez à jour votre fiche fournisseur en un clic.",
+      createdAt: r.created_at,
+      urgent: false,
     })),
   ];
   const level = me.data?.certification_level ?? 0;

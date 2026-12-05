@@ -211,6 +211,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"certified_change_receipts": {
+                  Row: {
+                    "applied_at": string | null,"applied_by": string | null,"change_id": string,"created_at": string,"customer_counterparty_id": string | null,"customer_org_id": string,"id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_at"?: string | null,"applied_by"?: string | null,"change_id": string,"created_at"?: string,"customer_counterparty_id"?: string | null,"customer_org_id": string,"id"?: string,"status"?: string
+                  }
+                  Update: {
+                    "applied_at"?: string | null,"applied_by"?: string | null,"change_id"?: string,"created_at"?: string,"customer_counterparty_id"?: string | null,"customer_org_id"?: string,"id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certified_change_receipts_change_id_fkey"
+      columns: ["change_id"]
+isOneToOne: false
+      referencedRelation: "certified_changes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certified_change_receipts_customer_counterparty_id_fkey"
+      columns: ["customer_counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certified_change_receipts_customer_org_id_fkey"
+      columns: ["customer_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"certified_changes": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kind": string,"new_bank": string | null,"new_iban": string,"old_iban": string | null,"organization_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"new_bank"?: string | null,"new_iban": string,"old_iban"?: string | null,"organization_id": string,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"new_bank"?: string | null,"new_iban"?: string,"old_iban"?: string | null,"organization_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certified_changes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contacts": {
                   Row: {
                     "counterparty_id": string | null,"created_at": string,"email": string | null,"full_name": string,"id": string,"is_verified": boolean,"job_title": string | null,"organization_id": string,"phone": string | null
@@ -251,6 +303,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "counterparties_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"domain_watch": {
+                  Row: {
+                    "clients_warned": boolean,"first_seen": string,"id": string,"lookalike_domain": string,"organization_id": string,"resolved_at": string | null,"resolved_by": string | null,"source": string,"status": string,"technique": string,"watched_domain": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clients_warned"?: boolean,"first_seen"?: string,"id"?: string,"lookalike_domain": string,"organization_id": string,"resolved_at"?: string | null,"resolved_by"?: string | null,"source": string,"status"?: string,"technique": string,"watched_domain": string
+                  }
+                  Update: {
+                    "clients_warned"?: boolean,"first_seen"?: string,"id"?: string,"lookalike_domain"?: string,"organization_id"?: string,"resolved_at"?: string | null,"resolved_by"?: string | null,"source"?: string,"status"?: string,"technique"?: string,"watched_domain"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "domain_watch_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -717,16 +789,42 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"reputation_entries": {
+                },"reputation_disputes": {
                   Row: {
-                    "first_seen": string,"fraud_reports": number,"id": string,"kind": string,"last_seen": string,"legit_reports": number,"source": string,"status": string,"value_hash": string
+                    "created_at": string,"entry_id": string,"id": string,"organization_id": string | null,"reason": string,"requester_email": string,"requester_name": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "first_seen"?: string,"fraud_reports"?: number,"id"?: string,"kind": string,"last_seen"?: string,"legit_reports"?: number,"source"?: string,"status"?: string,"value_hash": string
+                    "created_at"?: string,"entry_id": string,"id"?: string,"organization_id"?: string | null,"reason": string,"requester_email": string,"requester_name": string,"status"?: string
                   }
                   Update: {
-                    "first_seen"?: string,"fraud_reports"?: number,"id"?: string,"kind"?: string,"last_seen"?: string,"legit_reports"?: number,"source"?: string,"status"?: string,"value_hash"?: string
+                    "created_at"?: string,"entry_id"?: string,"id"?: string,"organization_id"?: string | null,"reason"?: string,"requester_email"?: string,"requester_name"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reputation_disputes_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "reputation_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reputation_disputes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reputation_entries": {
+                  Row: {
+                    "category": string | null,"first_seen": string,"fraud_reports": number,"id": string,"kind": string,"label": string | null,"last_seen": string,"legit_reports": number,"source": string,"status": string,"value_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"first_seen"?: string,"fraud_reports"?: number,"id"?: string,"kind": string,"label"?: string | null,"last_seen"?: string,"legit_reports"?: number,"source"?: string,"status"?: string,"value_hash": string
+                  }
+                  Update: {
+                    "category"?: string | null,"first_seen"?: string,"fraud_reports"?: number,"id"?: string,"kind"?: string,"label"?: string | null,"last_seen"?: string,"legit_reports"?: number,"source"?: string,"status"?: string,"value_hash"?: string
                   }
                   Relationships: [
                     
@@ -771,6 +869,38 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "rules_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_completions": {
+                  Row: {
+                    "alert_id": string | null,"completed_at": string,"id": string,"member_id": string,"module_id": string,"organization_id": string,"score": number,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_id"?: string | null,"completed_at"?: string,"id"?: string,"member_id": string,"module_id": string,"organization_id": string,"score": number,"total": number
+                  }
+                  Update: {
+                    "alert_id"?: string | null,"completed_at"?: string,"id"?: string,"member_id"?: string,"module_id"?: string,"organization_id"?: string,"score"?: number,"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_completions_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_completions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_completions_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -841,7 +971,7 @@ isOneToOne: false
                            },
 "lookup_identifier":
 { Args: { "kind": string,"raw": string }; Returns: {
-              "fraud_reports": number,"legit_reports": number,"source": string,"status": string
+              "category": string,"entry_id": string,"first_seen": string,"fraud_reports": number,"label": string,"last_seen": string,"legit_reports": number,"source": string,"status": string
             }[]
                            },
 "next_invoice_number":
@@ -855,6 +985,14 @@ isOneToOne: false
                            },
 "report_identifier_system":
 { Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
+                           },
+"seed_threat":
+{ Args: { "category": string,"kind": string,"label": string,"raw": string,"status": string }; Returns: undefined
+                           },
+"threat_stats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "kind": string,"n": number,"status": string
+            }[]
                            }
           }
           Enums: {

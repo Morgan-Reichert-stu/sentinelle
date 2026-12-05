@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Inbox, Mail, ShieldAlert, UserX } from "lucide-react";
+import { ArrowRight, BadgeCheck, Ban, CheckCircle2, Clock, Inbox, Landmark, Mail, Megaphone, Radar, ShieldAlert, UserX } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { can } from "@/core/auth/permissions";
 import { getInbox, type InboxItem, type InboxKind } from "@/core/inbox";
@@ -13,6 +13,8 @@ import { AlertDetail } from "@/components/inbox/alert-detail";
 import { RequestCard } from "@/components/network/request-card";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { markNotificationHandled } from "../reseau/actions";
+import { handleLookalike, handleRibChange } from "../protection/actions";
+import { maskIban } from "@/lib/iban";
 
 export const metadata: Metadata = { title: "À traiter" };
 
@@ -27,6 +29,8 @@ const KIND_META: Record<InboxKind, { label: string; icon: typeof Mail; chip: str
   alert: { label: "Alerte", icon: ShieldAlert, chip: "bg-red-50 text-red-700" },
   request: { label: "Demande d'un client", icon: Mail, chip: "bg-amber-50 text-amber-800" },
   impersonation: { label: "Usurpation", icon: UserX, chip: "bg-red-50 text-red-700" },
+  lookalike: { label: "Domaine sosie", icon: Radar, chip: "bg-amber-50 text-amber-800" },
+  certified_change: { label: "Changement certifié", icon: Landmark, chip: "bg-emerald-50 text-emerald-700" },
   task: { label: "Mise en route", icon: BadgeCheck, chip: "bg-brand-50 text-brand-700" },
 };
 
@@ -175,6 +179,62 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
           <input type="hidden" name="id" value={item.id} />
           <button className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">C&apos;est noté</button>
         </form>
+      </div>
+    );
+  }
+
+  if (item.kind === "lookalike") {
+    const supabase = await createClient();
+    const { data: h } = await supabase.from("domain_watch").select("*").eq("id", item.id).single();
+    if (!h) return null;
+    const btn = (action: string, label: React.ReactNode, cls: string) => (
+      <form action={handleLookalike}>
+        <input type="hidden" name="id" value={h.id} />
+        <input type="hidden" name="action" value={action} />
+        <input type="hidden" name="returnTo" value="/a-traiter" />
+        <button className={cls}>{label}</button>
+      </form>
+    );
+    return (
+      <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-amber-950">
+        <p className="flex items-center gap-2 text-lg font-semibold"><Radar className="size-5" /> Un domaine imite le vôtre</p>
+        <p className="mt-3 font-mono text-xl font-semibold">{h.lookalike_domain}</p>
+        <p className="mt-1 text-sm">{h.technique} à partir de <span className="font-mono">{h.watched_domain}</span>. Un fraudeur peut s&apos;en servir pour écrire à vos clients en se faisant passer pour vous.</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {!h.clients_warned && btn("warn", <><Megaphone className="size-4" /> Prévenir mes partenaires</>, "inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700")}
+          {btn("report", <><Ban className="size-4" /> Signaler à la base de menaces</>, "inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50")}
+          {btn("dismiss", "C'est à nous / ignorer", "rounded-full px-4 py-2.5 text-sm text-amber-900 hover:bg-amber-100")}
+        </div>
+        {h.clients_warned && <p className="mt-3 text-sm font-medium">✓ Vos partenaires ont été prévenus.</p>}
+      </div>
+    );
+  }
+
+  if (item.kind === "certified_change") {
+    const supabase = await createClient();
+    const { data: r } = await supabase.from("certified_change_receipts").select("id, certified_changes(organization_id, old_iban, new_iban, new_bank, created_at)").eq("id", item.id).single();
+    const c = r?.certified_changes as { organization_id: string; old_iban: string | null; new_iban: string; new_bank: string | null; created_at: string } | null;
+    if (!r || !c) return null;
+    const { data: org } = await createAdminClient().from("organizations").select("name, certification_level").eq("id", c.organization_id).single();
+    const act = (action: string, label: string, cls: string) => (
+      <form action={handleRibChange}>
+        <input type="hidden" name="receiptId" value={r.id} />
+        <input type="hidden" name="action" value={action} />
+        <button className={cls}>{label}</button>
+      </form>
+    );
+    return (
+      <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
+        <p className="flex items-center gap-2 text-lg font-semibold"><Landmark className="size-5" /> {org?.name} a changé de coordonnées bancaires</p>
+        <p className="mt-1 text-sm">Changement <b>certifié</b> : le nouveau compte est prouvé par la banque de {org?.name} et publié depuis sa page certifiée. Il ne vient pas d&apos;un mail.</p>
+        <dl className="mt-4 grid gap-3 rounded-xl bg-white p-4 text-sm text-foreground sm:grid-cols-2">
+          <div><dt className="text-xs text-muted-foreground">Ancien IBAN</dt><dd className="font-mono line-through opacity-60">{c.old_iban ? maskIban(c.old_iban) : "—"}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Nouvel IBAN certifié</dt><dd className="font-mono font-semibold">{maskIban(c.new_iban)}{c.new_bank ? ` · ${c.new_bank}` : ""}</dd></div>
+        </dl>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {act("apply", "Mettre à jour ma fiche fournisseur", "rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700")}
+          {act("dismiss", "Plus tard", "rounded-full px-4 py-2.5 text-sm hover:bg-emerald-100")}
+        </div>
       </div>
     );
   }

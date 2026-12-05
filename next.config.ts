@@ -11,6 +11,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Masque le bouton « N » de Next.js en développement (les erreurs restent signalées).
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -656,6 +656,36 @@ async function main() {
     body: "Nova Services vérifie désormais vos mails et coordonnées bancaires grâce à votre page certifiée.", created_at: iso(daysAgo(180)), is_read: true,
   });
 
+  // ------------------------------------------------------------ protection
+  console.log("🛡️  Base de menaces, domaines sosies, formations…");
+  // Sources publiques de menaces (fictives) : le domaine d'hameçonnage du scénario et d'autres
+  const threats: [string, string, string, string, string][] = [
+    ["domain", "banque-acces-pro.com", "blacklisted", "phishing", "Faux espace bancaire professionnel (demande d'identifiants)"],
+    ["domain", "pro-banque-securite.com", "blacklisted", "phishing", "Campagne d'hameçonnage « accès suspendu sous 24 h »"],
+    ["url", "https://banque-acces-pro.com/verification", "blacklisted", "phishing", "Page de connexion factice"],
+    ["phone", "01 99 00 99 01", "blacklisted", "fake_advisor", "Faux conseiller bancaire (appels « opération suspecte »)"],
+    ["domain", "nova-services-direction.com", "blacklisted", "ceo_fraud", "Usurpation de la direction d'une PME lyonnaise"],
+    ["iban", fraudIban, "suspect", "fake_rib", "Compte utilisé dans de faux changements de RIB (transport)"],
+    ["domain", "placement-garanti-12pct.com", "blacklisted", "investment_scam", "Faux placement à rendement garanti"],
+  ];
+  for (const [kind, raw, status, category, label] of threats) {
+    await must(db.rpc("seed_threat", { kind, raw, status, category, label }), `menace ${raw}`);
+  }
+
+  // Domaines sosies de nova-services.fr déjà détectés
+  await must(db.from("domain_watch").insert([
+    { organization_id: O, watched_domain: "nova-services.fr", lookalike_domain: "nova-services-direction.com", technique: "Mot ajouté", source: "email", first_seen: iso(hoursAgo(5)), status: "reported", resolved_at: iso(hoursAgo(4)) },
+    { organization_id: O, watched_domain: "nova-services.fr", lookalike_domain: "nova-servises.fr", technique: "Lettre remplacée", source: "dns", first_seen: iso(hoursAgo(14)), status: "open", resolved_at: null },
+  ]), "domaines sosies");
+
+  // Formations déjà suivies
+  const done = (m: string, module_id: string, score: number, d: number) => ({ organization_id: O, member_id: M[m].id, module_id, score, total: 3, completed_at: iso(daysAgo(d, 10)) });
+  await must(db.from("training_completions").insert([
+    done("sophie", "fake_rib", 3, 6), done("sophie", "phishing", 3, 5), done("sophie", "lookalike", 2, 2),
+    done("julien", "ceo_fraud", 3, 4), done("julien", "fake_rib", 2, 3),
+    done("thomas", "phishing", 2, 2), done("lea", "phishing", 3, 1), done("ines", "phishing", 3, 7),
+  ]), "formations");
+
   await db.from("audit_logs").insert([
     { organization_id: O, actor_kind: "system", action: "demo.seeded", metadata: { by: "scripts/seed.ts" } },
   ]);

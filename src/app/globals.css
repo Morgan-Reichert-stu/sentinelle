@@ -118,10 +118,11 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
+  /* Pas de couleur forcée : les titres héritent (blanc sur les bandeaux bleus). */
   h1,
   h2,
   h3 {
-    @apply tracking-tight text-foreground;
+    @apply tracking-tight;
   }
 }
 

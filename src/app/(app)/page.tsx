@@ -1,18 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, Activity, Building2, Inbox, MonitorPlay, ShieldAlert, ShieldCheck, SlidersHorizontal, Users, Wallet } from "lucide-react";
+import { ArrowRight, Activity, MonitorPlay, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
 import { cn } from "@/components/ui";
 import { LEVEL_META, RiskChip, type Level } from "@/components/security/risk";
+import { ScoreRing } from "@/components/security/score-ring";
+import { resilience } from "@/core/resilience";
 
-const QUICK = [
-  { label: "À traiter", href: "/a-traiter", icon: Inbox },
-  { label: "Partenaires", href: "/partenaires", icon: Users },
-  { label: "Mon entreprise", href: "/reseau", icon: Building2 },
-  { label: "Réglages", href: "/settings", icon: SlidersHorizontal },
-  { label: "Bureau simulé", href: "/demo", icon: MonitorPlay },
-];
 
 const ENTITY_LABEL: Record<string, string> = { email: "Mail", payment: "Virement", bank_account: "IBAN" };
 
@@ -38,31 +33,52 @@ export default async function HomePage() {
     ? await supabase.from("payments").select("amount").in("id", paymentIds)
     : { data: [] as { amount: number }[] };
   const protectedAmount = (alertedPayments ?? []).reduce((s, p) => s + Number(p.amount), 0);
+  const res = await resilience(session);
 
   return (
     <div className="space-y-6 p-5 xl:p-6">
-      {/* Bandeau */}
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-600 via-brand-600 to-indigo-700 px-7 pb-7 pt-6 text-white">
-        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/10" />
-        <div className="absolute bottom-0 right-1/3 h-40 w-40 translate-y-1/2 rounded-full bg-white/5" />
-        <span className="glass relative rounded-full px-3 py-1 text-xs capitalize">
-          {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
-        </span>
-        <h1 className="relative mt-5 text-3xl font-semibold tracking-tight">Bonjour {session.member.fullName.split(" ")[0]} 👋</h1>
-        <p className="relative mt-1 text-brand-100">
-          {open.length
-            ? `${open.length} situation${open.length > 1 ? "s" : ""} mérite${open.length > 1 ? "nt" : ""} votre attention. Sentinelle veille sur le reste.`
-            : "Aucune situation à vérifier. Sentinelle veille en arrière-plan."}
-        </p>
-        <div className="relative mt-6 flex flex-wrap gap-5">
-          {QUICK.map(({ label, href, icon: Icon }) => (
-            <Link key={label} href={href} className="group flex w-20 flex-col items-center gap-2 text-center text-xs text-brand-50">
-              <span className="glass flex h-12 w-12 items-center justify-center rounded-full transition group-hover:bg-white group-hover:text-brand-600">
-                <Icon className="h-5 w-5" />
-              </span>
-              {label}
-            </Link>
-          ))}
+      {/* Bandeau : état de la protection, score de résilience, prochaines actions */}
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-600 to-indigo-700 px-7 py-6 text-white">
+        <svg viewBox="0 0 440 280" className="pointer-events-none absolute -right-16 -top-10 h-[130%] opacity-[0.09]" aria-hidden>
+          <circle cx="140" cy="140" r="130" fill="#fff" />
+          <circle cx="300" cy="140" r="130" fill="#fff" />
+        </svg>
+        <div className="relative grid gap-6 lg:grid-cols-[1fr_auto]">
+          <div className="min-w-0">
+            <p className="text-sm text-brand-100">
+              <span className="capitalize">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span> · {session.organization.name}
+            </p>
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight">Bonjour {session.member.fullName.split(" ")[0]}</h1>
+            <p className="mt-1 flex items-center gap-2 text-lg text-white/95">
+              {res.openAlerts ? (
+                <><span className="size-2.5 rounded-full bg-amber-300" /> {res.openAlerts} situation{res.openAlerts > 1 ? "s" : ""} à vérifier</>
+              ) : (
+                <><span className="size-2.5 rounded-full bg-emerald-300" /> Votre entreprise est bien protégée</>
+              )}
+            </p>
+            {res.actions.length > 0 && (
+              <div className="mt-5">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">À faire ensuite</p>
+                <ul className="grid gap-2 sm:grid-cols-3">
+                  {res.actions.map((a) => (
+                    <li key={a.href + a.label}>
+                      <Link href={a.href} className="glass group flex h-full items-start justify-between gap-2 rounded-2xl px-4 py-3 text-sm transition hover:bg-white hover:text-brand-700">
+                        <span className="font-medium leading-snug">{a.label}</span>
+                        <span className="shrink-0 text-xs opacity-75">{a.effort}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <Link href="/protection" className="flex items-center gap-4 self-start rounded-2xl bg-white/10 p-4 text-white transition hover:bg-white/15 lg:flex-col lg:items-center lg:px-6">
+            <ScoreRing score={res.score} color="#5eead4" size="xl" label={`Score de résilience : ${res.score} sur 100`} />
+            <div className="lg:text-center">
+              <p className="font-semibold">Résilience</p>
+              <p className="text-xs text-brand-100">sur 100 · voir le détail</p>
+            </div>
+          </Link>
         </div>
       </section>
 

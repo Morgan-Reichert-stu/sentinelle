@@ -3,6 +3,7 @@ import { ArrowRight, BellRing, Check, Globe, Database, Eye, Lock, Mail, MessageS
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { BrandLogo, type BrandName } from "@/components/brand-logo";
+import { LogoMark } from "@/components/logo";
 import { Badge, cn, type Tone } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Connecteurs" };
@@ -205,8 +206,8 @@ const LOGO_TONES: Record<Tone, string> = {
 function Logo({ initials, tone, brands, own }: { initials: string; tone: Tone; brands?: BrandName[]; own?: boolean }) {
   if (own) {
     return (
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white">
-        <ShieldCheck className="h-5 w-5" />
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
+        <LogoMark className="h-4" />
       </div>
     );
   }

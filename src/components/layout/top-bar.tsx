@@ -2,7 +2,6 @@ import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import { Logo } from "@/components/logo";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { DemoMenuServer } from "@/components/demo/demo-menu-server";
 import { cn } from "@/lib/utils";
 import { CommandPalette, type PaletteData } from "./command-palette";
 import { UserMenu } from "./user-menu";
@@ -34,7 +33,6 @@ export function TopBar({
         <CommandPalette data={palette} />
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <DemoMenuServer currentEmail={email} />
         <Tooltip>
           <TooltipTrigger
             className={cn(
