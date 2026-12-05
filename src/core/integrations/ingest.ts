@@ -48,6 +48,7 @@ export async function ingest(organizationId: string, provider: string, record: P
   if (record.kind === "absence") return ingestAbsence(organizationId, provider, record);
   if (record.kind === "bank_account") return ingestBankAccount(organizationId, provider, record);
   if (record.kind === "payment") return ingestPayment(organizationId, provider, record);
+  if (record.kind === "invoice") return ingestInvoice(organizationId, provider, record);
   return ingestEmail(organizationId, provider, record);
 }
 
@@ -283,4 +284,38 @@ async function ingestAbsence(organizationId: string, provider: string, r: Extrac
   if (!ev) throw new Error("Enregistrement de l'absence impossible");
   if (r.externalId) await rememberRef(organizationId, provider, "calendar_event", ev.id, r.externalId);
   return { status: "created", entity: { type: "calendar_event", id: ev.id } };
+}
+
+// -----------------------------------------------------------------------------
+// Facture électronique reçue : on l'enregistre et on vérifie qu'on paiera la bonne personne
+// -----------------------------------------------------------------------------
+async function ingestInvoice(organizationId: string, provider: string, r: Extract<PivotRecord, { kind: "invoice" }>): Promise<IngestResult> {
+  const db = createAdminClient();
+  const iban = r.iban ? normalizeIban(r.iban) : null;
+  const cp = await resolveCounterparty(organizationId, provider, r.counterparty, iban ?? undefined);
+  const { data: invoice } = await db
+    .from("invoices")
+    .insert({
+      organization_id: organizationId,
+      direction: "purchase",
+      counterparty_id: cp.id,
+      external_number: r.number,
+      status: "issued",
+      issue_date: r.issueDate,
+      due_date: r.dueDate ?? null,
+      currency: r.currency,
+      total_ht: r.totalHT,
+      total_tva: r.totalTVA,
+      total_ttc: r.totalTTC,
+      payment_iban: iban,
+      source: "einvoice",
+      platform: r.platform ?? provider,
+      einvoice_format: r.format ?? null,
+    })
+    .select("id")
+    .single();
+  if (!invoice) throw new Error("Enregistrement de la facture impossible");
+  if (r.externalId) await rememberRef(organizationId, provider, "invoice", invoice.id, r.externalId);
+  await publishEvent({ type: "invoice.received", organizationId, sourceModule: "api", entityType: "invoice", entityId: invoice.id, payload: { invoiceId: invoice.id } });
+  return { status: "created", entity: { type: "invoice", id: invoice.id }, counterparty: cp, analysis: "queued" };
 }

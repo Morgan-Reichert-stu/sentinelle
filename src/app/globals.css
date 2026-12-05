@@ -142,3 +142,13 @@
     transform: none;
   }
 }
+
+/* Mobile : texte des champs en 16 px, sinon iOS zoome automatiquement à la saisie
+   (on garde le zoom manuel, important pour l'accessibilité). */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

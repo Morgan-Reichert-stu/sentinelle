@@ -46,6 +46,20 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
           <Row k="Préparé le">{dateTime(p.created_at)}</Row>
         </Context>
       );
+  } else if (alert.entity_type === "invoice") {
+    const { data: f } = await supabase.from("invoices").select("external_number, issue_date, due_date, total_ttc, payment_iban, platform, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
+    demoHref = `/demo/factures?id=${alert.entity_id}`;
+    if (f)
+      context = (
+        <Context icon={Landmark} title="La facture électronique analysée">
+          <Row k="Fournisseur">{f.counterparties?.name}</Row>
+          <Row k="Numéro">{f.external_number}</Row>
+          <Row k="Montant">{eur(f.total_ttc)}</Row>
+          <Row k="IBAN demandé">{f.payment_iban ? maskIban(f.payment_iban) : "—"}</Row>
+          <Row k="Reçue via">{f.platform ?? "—"}</Row>
+          {f.due_date && <Row k="Échéance">{new Date(f.due_date).toLocaleDateString("fr-FR")}</Row>}
+        </Context>
+      );
   } else if (alert.entity_type === "bank_account") {
     const { data: b } = await supabase.from("bank_accounts").select("iban, bank_name, holder_name, source, created_at, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
     const { data: refs } = await supabase.from("external_refs").select("provider").eq("entity_type", "bank_account").eq("entity_id", alert.entity_id).limit(1);

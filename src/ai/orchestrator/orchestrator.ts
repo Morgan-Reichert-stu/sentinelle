@@ -141,6 +141,23 @@ async function buildSituation(ai: AiContext, type: string, payload: Record<strin
     };
   }
 
+  if (type === "invoice.received") {
+    const invoice = await ai.invoice(payload.invoiceId);
+    if (!invoice || invoice.direction !== "purchase") return null;
+    const counterparty = await ai.counterparty(invoice.counterparty_id);
+    return {
+      ...empty,
+      kind: "invoice",
+      entityType: "invoice",
+      entityId: invoice.id,
+      title: `Facture électronique ${invoice.external_number ?? ""} de ${counterparty?.name ?? "un fournisseur"} (${eur(invoice.total_ttc)})`,
+      occurredAt: new Date(invoice.created_at),
+      counterparty: counterparty ?? undefined,
+      amount: Number(invoice.total_ttc),
+      identifiers: { ...empty.identifiers, ibans: invoice.payment_iban ? [invoice.payment_iban] : [] },
+    };
+  }
+
   if (type === "bank_account.added") {
     const bankAccount = await ai.bankAccount(payload.bankAccountId);
     if (!bankAccount) return null;

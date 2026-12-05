@@ -28,8 +28,12 @@ export const checkIban: Tool = {
       if (cp && country !== cp.country) {
         signals.push({ code: "iban.foreign_country", outcome: "risk", label: `IBAN ${country} pour un tiers basé en ${cp.country}` });
       }
-      if (situation.kind === "email" && cp && !knownIbans.has(iban)) {
-        signals.push({ code: "iban.mentioned_unknown", outcome: "risk", label: `L'IBAN cité n'est pas celui connu pour ${cp.name}` });
+      if ((situation.kind === "email" || situation.kind === "invoice") && cp && !knownIbans.has(iban)) {
+        signals.push({
+          code: "iban.mentioned_unknown",
+          outcome: "risk",
+          label: situation.kind === "invoice" ? `L'IBAN de la facture n'est pas celui connu pour ${cp.name}` : `L'IBAN cité n'est pas celui connu pour ${cp.name}`,
+        });
       }
       const users = await ai.counterpartiesUsingIban(iban);
       if (cp && users.some((id) => id !== cp.id)) {

@@ -34,7 +34,7 @@ export type MemberRow = Tables<"organization_members">;
  * d'un événement. Tous les outils travaillent sur cette forme commune.
  */
 export type Situation = {
-  kind: "email" | "payment" | "bank_account_change" | "counterparty";
+  kind: "email" | "payment" | "bank_account_change" | "counterparty" | "invoice";
   entityType: string;
   entityId: string;
   title: string;

@@ -67,5 +67,21 @@ export const pivotRecord = z.discriminatedUnion("kind", [
     amount: z.number().positive().max(10_000_000),
     label: z.string().max(140).optional(),
   }),
+  // Facture électronique reçue (copie des données transmises par la plateforme agréée)
+  z.object({
+    kind: z.literal("invoice"),
+    externalId: z.string().max(200).optional(),
+    counterparty: counterpartyRef,
+    number: z.string().min(1).max(60),
+    issueDate: z.iso.date(),
+    dueDate: z.iso.date().optional(),
+    totalHT: z.number().min(0).max(100_000_000),
+    totalTVA: z.number().min(0).max(100_000_000),
+    totalTTC: z.number().positive().max(100_000_000),
+    currency: z.string().length(3).default("EUR"),
+    iban: z.string().min(15).max(40).optional(),
+    platform: z.string().max(80).optional(),
+    format: z.enum(["factur-x", "ubl", "cii"]).optional(),
+  }),
 ]);
 export type PivotRecord = z.infer<typeof pivotRecord>;

@@ -89,6 +89,25 @@ export const MODULES: TrainingModule[] = [
       { q: "Sentinelle détecte un domaine sosie du vôtre. Que faire ?", options: ["Ignorer", "Prévenir vos clients et le signaler", "Changer de nom d'entreprise"], answer: 1, explain: "Prévenir vos clients les protège avant que le fraudeur ne s'en serve." },
     ],
   },
+  {
+    id: "einvoice",
+    title: "Facture électronique : les arnaques à connaître",
+    minutes: 3,
+    roles: ["Comptabilité", "Direction"],
+    pitch: "Avec la réforme, toutes les entreprises reçoivent des factures électroniques. Les fraudeurs en profitent : fausses plateformes, faux « mises à jour » et factures avec un IBAN modifié.",
+    clues: [
+      "Un mail vous demande de « mettre à jour vos informations pour la facture électronique » via un lien : les plateformes agréées ne fonctionnent pas comme ça.",
+      "Une facture arrive bien par votre plateforme, mais l'IBAN n'est pas celui que le fournisseur a certifié.",
+      "On vous annonce un « changement de plateforme » qui imposerait de nouvelles coordonnées bancaires.",
+      "Le montant ou le rythme de facturation sort des habitudes avec ce fournisseur.",
+    ],
+    reflex: "Une facture électronique valide n'est pas forcément légitime : la plateforme vérifie la forme, pas l'IBAN. Avant de payer un IBAN nouveau, vérifiez-le auprès du fournisseur par un canal connu, ou demandez la confirmation via Sentinelle.",
+    quiz: [
+      { q: "Une facture électronique arrive par votre plateforme agréée. Son IBAN est-il forcément le bon ?", options: ["Oui, la plateforme le garantit", "Non, la plateforme vérifie la forme, pas à qui appartient l'IBAN", "Oui, si le SIREN est correct"], answer: 1, explain: "Le compte d'un fournisseur peut être piraté sur sa plateforme : la facture est valide, mais l'IBAN est celui du fraudeur." },
+      { q: "Un mail vous demande de vous reconnecter pour « activer la facture électronique ». C'est…", options: ["Une démarche obligatoire de la réforme", "Un hameçonnage classique qui surfe sur la réforme", "Un message de l'administration fiscale"], answer: 1, explain: "On choisit sa plateforme et on s'y connecte soi-même ; personne ne vous l'impose par un lien dans un mail." },
+      { q: "Le fournisseur annonce un changement de plateforme ET de RIB. Que faites-vous ?", options: ["Je mets à jour les deux", "Je vérifie le nouveau RIB par un canal connu avant tout paiement", "Je paie l'ancien et le nouveau"], answer: 1, explain: "Changer de plateforme n'impose jamais de changer de banque. Un nouveau RIB se vérifie toujours." },
+    ],
+  },
 ];
 
 export const moduleById = (id: string) => MODULES.find((m) => m.id === id);
@@ -98,6 +117,7 @@ export function moduleForSignals(labels: string[]): TrainingModule {
   const text = labels.join(" ").toLowerCase();
   if (/identifiant|hameçon|lien/.test(text)) return moduleById("phishing")!;
   if (/se présente comme|absent|congés|confidential/.test(text)) return moduleById("ceo_fraud")!;
+  if (/facture/.test(text)) return moduleById("einvoice")!;
   if (/rib|iban|coordonnées bancaires/.test(text)) return moduleById("fake_rib")!;
   return moduleById("lookalike")!;
 }

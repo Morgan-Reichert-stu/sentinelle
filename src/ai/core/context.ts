@@ -37,6 +37,11 @@ export function createAiContext(organizationId: string) {
       return data;
     },
 
+    async invoice(id: string) {
+      const { data } = await db.from("invoices").select("*").eq("id", id).eq("organization_id", org).maybeSingle();
+      return data;
+    },
+
     async bankAccount(id: string) {
       const { data } = await db.from("bank_accounts").select("*").eq("organization_id", org).eq("id", id).maybeSingle();
       return data;

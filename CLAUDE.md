@@ -121,3 +121,9 @@ D'un mvp safe, documenté et fonctionel.
 ## Mise en ligne
 - Base en ligne : projet Supabase `sentinelle` (compte Epitech, réf. `mcycdvqigknsczacgvdl`), migrations poussées avec `pnpm exec supabase db push --remote`, données de démo avec `node --env-file=.env.production.local --experimental-strip-types scripts/seed.ts` (`.env.production.local` : non versionné).
 - Vercel : pas encore déployé (équipes STARIAX GROUP et Epitech Lille bloquées par Vercel) ; il faut un compte Vercel personnel.
+
+## Facture électronique (réforme : réception obligatoire depuis le 1er sept. 2026, émission PME/TPE au 1er sept. 2027)
+- Positionnement : Sentinelle **n'est pas** une plateforme agréée et ne transporte pas les factures. Il reçoit une copie des données (norme EN 16931) et vérifie qu'on paiera la bonne personne : « les plateformes garantissent qu'une facture est valide, Sentinelle qu'elle est légitime ». Canal de distribution possible : intégration en marque blanche par les plateformes agréées.
+- Modèle pivot `invoice` + `ingestInvoice` (migration 0015 : `invoices.payment_iban`, `source = 'einvoice'`, `platform`, `einvoice_format`) → événement `invoice.received` → analyse (IBAN comparé à l'IBAN **certifié** du fournisseur, pays, habitudes de montant, réseau) → alerte routée (catégorie faux RIB).
+- Connecteur de démo `demo-pa` (`src/core/integrations/connectors/demo-pa.ts`), aussi via `POST /api/v1/webhooks/demo-pa`.
+- Bureau simulé : onglet « Factures reçues » (`/demo/factures`), menu Simuler : facture avec IBAN modifié / facture habituelle. Module de formation « Facture électronique : les arnaques à connaître ».
