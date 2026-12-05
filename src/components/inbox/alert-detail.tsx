@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { Landmark, Mail, MonitorPlay } from "lucide-react";
+import { latestInvestigations } from "@/core/security/investigations";
+import { createClient } from "@/lib/supabase/server";
+import { dateTime, eur } from "@/lib/format";
+import { maskIban } from "@/lib/iban";
+import { InvestigationPanel } from "@/components/security/investigation-panel";
+import { PartnerVerification } from "@/components/network/partner-verification";
+
+/** Détail d'une alerte : l'analyse (avec l'action « Vérifier ») puis le contexte. */
+export async function AlertDetail({ alertId, returnTo }: { alertId: string; returnTo: string }) {
+  const supabase = await createClient();
+  const { data: alert } = await supabase.from("alerts").select("*").eq("id", alertId).maybeSingle();
+  if (!alert?.entity_id) return <p className="text-sm text-slate-500">Alerte introuvable.</p>;
+
+  const inv = (await latestInvestigations(alert.entity_type, [alert.entity_id])).get(alert.entity_id);
+  let context: React.ReactNode = null;
+  let demoHref = "/demo";
+
+  if (alert.entity_type === "email") {
+    const { data: e } = await supabase.from("emails").select("from_name, from_address, reply_to, subject, received_at, body_text").eq("id", alert.entity_id).maybeSingle();
+    demoHref = `/demo/mail?id=${alert.entity_id}`;
+    if (e)
+      context = (
+        <Context icon={Mail} title="Le mail analysé">
+          <Row k="Expéditeur">{e.from_name} &lt;{e.from_address}&gt;</Row>
+          {e.reply_to && <Row k="Répondre à">{e.reply_to}</Row>}
+          <Row k="Objet">{e.subject}</Row>
+          <Row k="Reçu le">{dateTime(e.received_at)}</Row>
+          <details className="mt-2 text-[13px] text-slate-600">
+            <summary className="cursor-pointer text-xs font-medium text-brand-700">Afficher le message</summary>
+            <p className="mt-2 whitespace-pre-line rounded-xl bg-surface-2/60 p-3">{e.body_text}</p>
+          </details>
+        </Context>
+      );
+  } else if (alert.entity_type === "payment") {
+    const { data: p } = await supabase.from("payments").select("amount, iban, label, created_at, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
+    demoHref = `/demo/banque?tab=payments&id=${alert.entity_id}`;
+    if (p)
+      context = (
+        <Context icon={Landmark} title="Le virement analysé">
+          <Row k="Bénéficiaire">{p.counterparties?.name}</Row>
+          <Row k="Montant">{eur(p.amount)}</Row>
+          <Row k="IBAN">{maskIban(p.iban)}</Row>
+          <Row k="Libellé">{p.label ?? "—"}</Row>
+          <Row k="Préparé le">{dateTime(p.created_at)}</Row>
+        </Context>
+      );
+  } else if (alert.entity_type === "bank_account") {
+    const { data: b } = await supabase.from("bank_accounts").select("iban, bank_name, holder_name, source, created_at, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
+    const { data: refs } = await supabase.from("external_refs").select("provider").eq("entity_type", "bank_account").eq("entity_id", alert.entity_id).limit(1);
+    demoHref = "/partenaires";
+    if (b)
+      context = (
+        <Context icon={Landmark} title="Les coordonnées reçues">
+          <Row k="Tiers">{b.counterparties?.name}</Row>
+          <Row k="Nouvel IBAN">{maskIban(b.iban)}</Row>
+          <Row k="Banque">{b.bank_name ?? "—"}{b.holder_name ? ` · titulaire : ${b.holder_name}` : ""}</Row>
+          <Row k="Provenance">{refs?.[0]?.provider ? `Outil connecté « ${refs[0].provider} »` : b.source === "api" ? "API Sentinelle" : b.source}</Row>
+          <Row k="Reçu le">{dateTime(b.created_at)}</Row>
+        </Context>
+      );
+  }
+
+  return (
+    <div className="space-y-5">
+      {inv ? (
+        <InvestigationPanel inv={inv} returnTo={returnTo}>
+          <PartnerVerification alertId={alert.id} returnTo={returnTo} />
+        </InvestigationPanel>
+      ) : (
+        <p className="text-sm text-slate-500">Analyse introuvable.</p>
+      )}
+      {context}
+      <Link href={demoHref} className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
+        <MonitorPlay className="h-4 w-4" /> Voir dans le bureau simulé
+      </Link>
+    </div>
+  );
+}
+
+function Context({ icon: Icon, title, children }: { icon: typeof Mail; title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-slate-200 p-5">
+      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon className="h-4 w-4 text-slate-400" />{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function Row({ k, children }: { k: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3 py-1 text-sm">
+      <span className="w-28 shrink-0 text-slate-500">{k}</span>
+      <span className="min-w-0 flex-1 break-words text-slate-800">{children}</span>
+    </div>
+  );
+}

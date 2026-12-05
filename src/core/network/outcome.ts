@@ -47,6 +47,13 @@ export async function applyVerificationOutcome(requestId: string) {
       await db.from("bank_accounts").update({ verification: "partner_confirmed", verified_at: now }).eq("id", p.bank_account_id);
     }
   }
+  if (req.subject_type === "bank_account" && req.subject_id) {
+    const { data: b } = await db.from("bank_accounts").select("iban").eq("id", req.subject_id).eq("organization_id", req.requester_org_id).maybeSingle();
+    iban = b?.iban ?? null;
+    if (req.status === "confirmed") {
+      await db.from("bank_accounts").update({ verification: "partner_confirmed", verified_at: now }).eq("id", req.subject_id);
+    }
+  }
   iban ??= ctx.iban ?? null;
 
   if (req.status === "denied") {

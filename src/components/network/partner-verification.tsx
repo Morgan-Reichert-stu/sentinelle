@@ -18,7 +18,7 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
 
   if (target.kind === "not_member") {
     return (
-      <div className="mt-4 flex items-start gap-3 rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 text-sm text-slate-700">
+      <div className="flex items-start gap-3 rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-700">
         <Network className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
         <div className="flex-1">
           <p className="font-semibold">{target.counterpartyName} n&apos;est pas encore dans le Réseau Sentinelle</p>
@@ -42,29 +42,24 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
 
   if (!req) {
     return (
-      <div className="mt-4 rounded-xl bg-white/80 p-4 text-slate-800">
-        <div className="flex flex-wrap items-center gap-2">
-          <Network className="h-4 w-4 text-brand-600" />
-          <p className="text-sm font-semibold">{target.orgName} est membre du Réseau Sentinelle</p>
-          <LevelBadge level={target.level} />
-        </div>
-        <p className="mt-1 text-xs text-slate-500">
-          Demandez-lui directement si cette demande vient bien de lui. La question part vers sa page certifiée, jamais vers l&apos;expéditeur du mail.
-        </p>
-        <form action={requestPartnerVerification} className="mt-3">
+      <div className="rounded-xl bg-brand-50/70 p-3 ring-1 ring-brand-100">
+        <form action={requestPartnerVerification}>
           <input type="hidden" name="alertId" value={alertId} />
           <input type="hidden" name="returnTo" value={returnTo} />
-          <button className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
-            <Send className="h-4 w-4" /> Demander confirmation à {target.orgName}
+          <button className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-soft transition hover:bg-brand-700">
+            <Send className="h-4 w-4" /> Vérifier auprès de {target.orgName}
           </button>
         </form>
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-xs text-slate-500">
+          <Network className="h-3.5 w-3.5 text-brand-600" /> Membre du Réseau Sentinelle <LevelBadge level={target.level} /> · la question part vers sa page certifiée, jamais vers l&apos;expéditeur.
+        </p>
       </div>
     );
   }
 
   if (req.status === "pending") {
     return (
-      <div className="mt-4 flex items-start gap-3 rounded-xl bg-white/80 p-4 text-slate-800">
+      <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-3 text-slate-800 ring-1 ring-amber-200">
         <Clock className="mt-0.5 h-5 w-5 shrink-0 animate-pulse text-brand-600" />
         <div>
           <p className="text-sm font-semibold">Demande envoyée à {target.orgName}, en attente de réponse…</p>
@@ -77,7 +72,7 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
 
   const denied = req.status === "denied";
   return (
-    <div className={`mt-4 flex items-start gap-3 rounded-xl p-4 ${denied ? "bg-red-600 text-white" : "bg-emerald-600 text-white"}`}>
+    <div className={`flex items-start gap-3 rounded-xl p-3 ${denied ? "bg-red-600 text-white" : "bg-emerald-600 text-white"}`}>
       {denied ? <XCircle className="mt-0.5 h-5 w-5 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />}
       <div>
         <p className="text-sm font-semibold">

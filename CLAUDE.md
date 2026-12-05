@@ -52,3 +52,10 @@ D'un mvp safe, documenté et fonctionel.
 - Outil d'enquête `check_network` : domaine / IBAN certifiés ou non par le partenaire.
 - **Simulé en démo** (`DEMO_MODE=true`) : registre des entreprises (`src/core/network/registry-data.ts`), preuve DNS si l'enregistrement est absent, connexion bancaire, envoi des SMS et des mails d'invitation. La vérification DNS, elle, est réellement tentée.
 - Comptes : `demo@sentinelle.test` (Nova Services, client) et `elodie@trr.test` (TRR, partenaire), mot de passe `Demo-Sentinelle-2026`. Bouton « Jouer … » pour basculer.
+
+## Interconnexion (CRM, ERP, compta…)
+- Cadre de connecteurs : `src/core/integrations/` — contrat `Connector` (`toPivot`), modèle pivot validé par Zod, ingestion idempotente avec rapprochement des tiers (identifiant externe > SIREN > TVA > IBAN > domaine > nom), tables `integrations` et `external_refs`.
+- API publique (clé `Authorization: Bearer stl_live_…`, créée dans Réglages > API et intégrations) :
+  `POST /api/v1/events` (format pivot), `POST /api/v1/webhooks/{connecteur}` (format de l'outil), `POST /api/v1/checks` (vérification instantanée d'un IBAN / mail).
+- Démo en direct : créer une clé, puis `pnpm demo:crm <clé>` → l'alerte « Nouvel IBAN » arrive dans À traiter.
+- `pnpm seed` supprime les clés d'API : en recréer une avant la démo.

@@ -6,10 +6,10 @@ import { BadgeCheck, Building2, Inbox, LayoutGrid } from "lucide-react";
 import { cn } from "@/components/ui";
 
 const TABS = [
-  { href: "/reseau", label: "Vue d'ensemble", icon: LayoutGrid, exact: true },
-  { href: "/reseau/demandes", label: "Demandes reçues", icon: Inbox },
+  { href: "/reseau", label: "Réseau et invitations", icon: LayoutGrid, exact: true },
   { href: "/reseau/certification", label: "Certification", icon: BadgeCheck },
-  { href: "/reseau/page-entreprise", label: "Ma page entreprise", icon: Building2 },
+  { href: "/reseau/page-entreprise", label: "Ma page", icon: Building2 },
+  { href: "/reseau/demandes", label: "Historique des demandes", icon: Inbox },
 ];
 
 export function NetworkTabs({ pending }: { pending: number }) {
@@ -28,7 +28,7 @@ export function NetworkTabs({ pending }: { pending: number }) {
             )}
           >
             <Icon className="h-4 w-4" /> {label}
-            {href === "/reseau/demandes" && pending > 0 && <span className="rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{pending}</span>}
+            {href === "/reseau/demandes" && pending > 0 && <span className="rounded-full bg-brand-100 px-1.5 text-[11px] font-bold text-brand-800">{pending}</span>}
           </Link>
         );
       })}

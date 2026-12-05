@@ -43,7 +43,7 @@ export const checkIban: Tool = {
       const days = (Date.now() - new Date(account.created_at).getTime()) / 86_400_000;
       if (days < rules.param("iban.changed_recently", "days", 30) && known.length > 1) {
         const h = Math.round(days * 24);
-        signals.push({ code: "iban.changed_recently", outcome: "risk", label: `IBAN ajouté il y a ${h < 48 ? `${h} heures` : `${Math.round(days)} jours`}` });
+        signals.push({ code: "iban.changed_recently", outcome: "risk", label: `IBAN ajouté ${h < 1 ? "à l'instant" : h < 48 ? `il y a ${h} heure${h > 1 ? "s" : ""}` : `il y a ${Math.round(days)} jours`}` });
       }
       if (account.verification === "unverified") {
         signals.push({ code: "iban.unverified", outcome: "risk", label: "Coordonnées jamais confirmées par contre-appel" });

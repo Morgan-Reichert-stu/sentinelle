@@ -1,0 +1,197 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Inbox, Mail, ShieldAlert, UserX } from "lucide-react";
+import { getSession } from "@/core/auth/session";
+import { can } from "@/core/auth/permissions";
+import { getInbox, type InboxItem, type InboxKind } from "@/core/inbox";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { smartTime } from "@/lib/format";
+import { cn } from "@/components/ui";
+import { LEVEL_META, type Level } from "@/components/security/risk";
+import { AlertDetail } from "@/components/inbox/alert-detail";
+import { RequestCard } from "@/components/network/request-card";
+import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
+import { markNotificationHandled } from "../reseau/actions";
+
+export const metadata: Metadata = { title: "À traiter" };
+
+const FILTERS: { id: "all" | InboxKind; label: string }[] = [
+  { id: "all", label: "Tout" },
+  { id: "alert", label: "Alertes" },
+  { id: "request", label: "Demandes" },
+  { id: "task", label: "Tâches" },
+];
+
+const KIND_META: Record<InboxKind, { label: string; icon: typeof Mail; chip: string }> = {
+  alert: { label: "Alerte", icon: ShieldAlert, chip: "bg-red-50 text-red-700" },
+  request: { label: "Demande d'un client", icon: Mail, chip: "bg-amber-50 text-amber-800" },
+  impersonation: { label: "Usurpation", icon: UserX, chip: "bg-red-50 text-red-700" },
+  task: { label: "Mise en route", icon: BadgeCheck, chip: "bg-brand-50 text-brand-700" },
+};
+
+/**
+ * À TRAITER — la seule boîte de réception de la console.
+ * À gauche : tout ce qui demande une action, le plus urgent en premier.
+ * À droite : l'élément sélectionné, avec son action principale.
+ */
+export default async function InboxPage({ searchParams }: { searchParams: Promise<{ f?: string; item?: string }> }) {
+  const { f = "all", item } = await searchParams;
+  const session = await getSession();
+  const { items, pending } = await getInbox(session);
+
+  const visible = items.filter((i) => f === "all" || i.kind === f || (f === "alert" && i.kind === "impersonation"));
+  const selected = visible.find((i) => i.key === item) ?? (item ? items.find((i) => i.key === item) : visible[0]);
+  const hrefFor = (i: InboxItem) => `/a-traiter?${new URLSearchParams({ f, item: i.key })}`;
+  const countFor = (id: string) => items.filter((i) => id === "all" || i.kind === id || (id === "alert" && i.kind === "impersonation")).length;
+
+  return (
+    <div className="flex h-full">
+      {/* Liste */}
+      <section className={cn("flex w-full flex-col border-r border-slate-100 md:w-[360px] md:shrink-0 xl:w-[400px]", selected && "hidden md:flex")}>
+        <div className="px-5 pb-3 pt-5">
+          <h1 className="text-[22px] font-normal">À traiter</h1>
+          <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
+        </div>
+        <nav className="flex gap-1 px-4 pb-3">
+          {FILTERS.map((x) => (
+            <Link
+              key={x.id}
+              href={`/a-traiter?f=${x.id}`}
+              className={cn("rounded-full px-3 py-1.5 text-xs font-medium transition", f === x.id ? "bg-brand-600 text-white" : "bg-surface-2 text-slate-600 hover:bg-brand-50")}
+            >
+              {x.label} <span className="opacity-70">{countFor(x.id)}</span>
+            </Link>
+          ))}
+        </nav>
+        <ul className="flex-1 overflow-y-auto px-2">
+          {visible.map((i) => {
+            const meta = KIND_META[i.kind];
+            const Icon = i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].icon : meta.icon;
+            const chip = i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].chip : meta.chip;
+            const active = selected?.key === i.key;
+            return (
+              <li key={i.key}>
+                <Link href={hrefFor(i)} className={cn("mb-1 flex gap-3 rounded-2xl px-3 py-3 transition", active ? "bg-select" : "hover:bg-surface-2")}>
+                  <span className={cn("mt-0.5 h-fit rounded-xl p-2", chip)}><Icon className="h-4 w-4" /></span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <p className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                        {i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].label : meta.label}
+                      </p>
+                      {i.kind !== "task" && <span className="shrink-0 text-xs text-slate-400">{smartTime(i.createdAt)}</span>}
+                    </div>
+                    <p className="text-sm font-semibold leading-snug text-slate-900">{i.title}</p>
+                    <p className="line-clamp-2 text-[13px] text-slate-500">{i.subtitle}</p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+          {!visible.length && (
+            <li className="mx-3 mt-4 flex flex-col items-center rounded-3xl bg-emerald-50 px-6 py-10 text-center text-emerald-800">
+              <CheckCircle2 className="mb-2 h-8 w-8" />
+              <p className="font-semibold">Rien à traiter</p>
+              <p className="text-sm opacity-80">Sentinelle veille en arrière-plan.</p>
+            </li>
+          )}
+        </ul>
+
+        {pending.length > 0 && (
+          <div className="border-t border-slate-100 px-5 py-4">
+            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400"><Clock className="h-3.5 w-3.5" /> En attente de réponse</p>
+            <ul className="space-y-1.5">
+              {pending.map((p) => (
+                <li key={p.id}>
+                  <Link href={p.alertId ? `/alerts/${p.alertId}` : "/reseau/demandes"} className="flex items-center gap-2 text-sm text-slate-600 hover:text-brand-700">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+                    <span className="flex-1 truncate">Confirmation demandée à {p.partner}</span>
+                    <span className="text-xs text-slate-400">{smartTime(p.createdAt)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      {/* Détail */}
+      <section className={cn("min-w-0 flex-1 overflow-y-auto", !selected && "hidden md:block")}>
+        {selected ? (
+          <div className="mx-auto max-w-3xl px-6 py-6 xl:px-8">
+            <Link href={`/a-traiter?f=${f}`} className="mb-3 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
+            <Detail item={selected} session={session} returnTo={hrefFor(selected)} />
+          </div>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center text-slate-400">
+            <Inbox className="mb-3 h-12 w-12" strokeWidth={1.2} />
+            <p className="text-sm">Sélectionnez un élément</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+async function Detail({ item, session, returnTo }: { item: InboxItem; session: Awaited<ReturnType<typeof getSession>>; returnTo: string }) {
+  if (item.kind === "alert") {
+    return (
+      <>
+        <h2 className="mb-5 text-xl font-semibold text-slate-900">{item.title}</h2>
+        <AlertDetail alertId={item.id} returnTo={returnTo} />
+      </>
+    );
+  }
+
+  if (item.kind === "request") {
+    const supabase = await createClient();
+    const { data: r } = await supabase.from("verification_requests").select("*").eq("id", item.id).single();
+    if (!r) return null;
+    const { data: org } = await createAdminClient().from("organizations").select("name").eq("id", r.requester_org_id).single();
+    return (
+      <>
+        <RequestCard r={r} requesterName={org?.name ?? "Un client"} canRespond={can(session.member.role, "network.respond")} />
+        <p className="mt-4 rounded-2xl bg-surface-2/70 p-4 text-sm text-slate-600">
+          Un client a reçu un message à votre nom et vous demande si c&apos;est bien vous avant d&apos;agir. Si vous démentez, la fraude est signalée et vous êtes prévenu de l&apos;usurpation.
+        </p>
+      </>
+    );
+  }
+
+  if (item.kind === "impersonation") {
+    return (
+      <div className="rounded-3xl border-2 border-red-200 bg-red-50 p-6 text-red-900">
+        <p className="flex items-center gap-2 text-lg font-semibold"><UserX className="h-5 w-5" /> {item.title}</p>
+        <p className="mt-2 text-sm">{item.subtitle}</p>
+        <div className="mt-5 rounded-2xl bg-white p-4 text-sm text-slate-700">
+          <p className="font-semibold text-slate-900">Ce que nous vous conseillons</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Prévenez vos autres clients qu&apos;un faux message circule à votre nom.</li>
+            <li>Rappelez dans votre signature que vous ne changez jamais de RIB par simple mail.</li>
+            <li>Vérifiez que vos coordonnées certifiées sont à jour dans Mon entreprise.</li>
+          </ul>
+        </div>
+        <form action={markNotificationHandled} className="mt-5">
+          <input type="hidden" name="id" value={item.id} />
+          <button className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">C&apos;est noté</button>
+        </form>
+      </div>
+    );
+  }
+
+  // Tâche : certification
+  const supabase = await createClient();
+  const { data: org } = await supabase.from("organizations").select("certification_level").eq("id", session.organization.id).single();
+  const level = org?.certification_level ?? 0;
+  return (
+    <div className="rounded-3xl border border-brand-200 bg-brand-50/40 p-6">
+      <p className="text-lg font-semibold text-slate-900">{item.title}</p>
+      <p className="mt-1 text-sm text-slate-600">{item.subtitle}</p>
+      <div className="mt-4 flex items-center gap-3"><LevelBadge level={level} /></div>
+      <div className="mt-3 max-w-sm"><LevelProgress level={level} /></div>
+      <Link href="/reseau/certification" className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
+        Continuer la certification <ArrowRight className="h-4 w-4" />
+      </Link>
+    </div>
+  );
+}

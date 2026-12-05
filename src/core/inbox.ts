@@ -1,0 +1,102 @@
+import "server-only";
+import { cache } from "react";
+import type { Session } from "@/core/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * BOÎTE « À TRAITER » — une seule liste pour tout ce qui demande une action :
+ *  - alert         : situation à risque détectée par Sentinelle
+ *  - request       : un client nous demande de confirmer une demande à notre nom
+ *  - impersonation : quelqu'un s'est fait passer pour nous
+ *  - task          : étape de mise en route (certification…)
+ * Les éléments « en attente » (une confirmation demandée à un partenaire) sont
+ * listés à part : ils ne demandent pas d'action de notre part.
+ */
+export type InboxKind = "alert" | "request" | "impersonation" | "task";
+
+export type InboxItem = {
+  key: string;
+  kind: InboxKind;
+  id: string;
+  title: string;
+  subtitle: string;
+  level?: string; // pour les alertes
+  createdAt: string;
+  urgent: boolean;
+};
+
+const LEVEL_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+
+export const getInbox = cache(async (session: Session) => {
+  const supabase = await createClient();
+  const org = session.organization.id;
+
+  const [alerts, requests, notifs, me, waiting] = await Promise.all([
+    supabase.from("alerts").select("id, level, title, created_at, investigations(summary)").eq("organization_id", org).eq("status", "open"),
+    supabase.from("verification_requests").select("id, requester_org_id, question, created_at").eq("target_org_id", org).eq("status", "pending"),
+    supabase.from("org_notifications").select("id, title, body, created_at").eq("organization_id", org).eq("kind", "impersonation").eq("is_read", false),
+    supabase.from("organizations").select("certification_level").eq("id", org).single(),
+    supabase.from("verification_requests").select("id, target_org_id, alert_id, created_at").eq("requester_org_id", org).eq("status", "pending"),
+  ]);
+
+  const orgIds = [...new Set([...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id)])];
+  const { data: orgs } = orgIds.length
+    ? await createAdminClient().from("organizations").select("id, name").in("id", orgIds)
+    : { data: [] as { id: string; name: string }[] };
+  const nameOf = (id: string) => (orgs ?? []).find((o) => o.id === id)?.name ?? "Une entreprise";
+
+  const items: InboxItem[] = [
+    ...(alerts.data ?? []).map((a) => ({
+      key: `alert:${a.id}`,
+      kind: "alert" as const,
+      id: a.id,
+      title: a.title,
+      subtitle: a.investigations?.summary ?? "",
+      level: a.level,
+      createdAt: a.created_at,
+      urgent: a.level === "critical" || a.level === "high",
+    })),
+    ...(requests.data ?? []).map((r) => ({
+      key: `request:${r.id}`,
+      kind: "request" as const,
+      id: r.id,
+      title: `${nameOf(r.requester_org_id)} vous demande une confirmation`,
+      subtitle: r.question,
+      createdAt: r.created_at,
+      urgent: true,
+    })),
+    ...(notifs.data ?? []).map((n) => ({
+      key: `impersonation:${n.id}`,
+      kind: "impersonation" as const,
+      id: n.id,
+      title: n.title,
+      subtitle: n.body ?? "",
+      createdAt: n.created_at,
+      urgent: true,
+    })),
+  ];
+  const level = me.data?.certification_level ?? 0;
+  if (level < 4 && session.member.role !== "viewer") {
+    items.push({
+      key: "task:certification",
+      kind: "task",
+      id: "certification",
+      title: level === 0 ? "Certifiez la page de votre entreprise" : `Terminez la certification (niveau ${level}/4)`,
+      subtitle: "Vos partenaires pourront vérifier automatiquement vos mails et votre IBAN.",
+      createdAt: new Date(0).toISOString(),
+      urgent: false,
+    });
+  }
+
+  items.sort((a, b) => {
+    if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+    const la = LEVEL_ORDER[a.level ?? ""] ?? 9;
+    const lb = LEVEL_ORDER[b.level ?? ""] ?? 9;
+    if (la !== lb) return la - lb;
+    return b.createdAt.localeCompare(a.createdAt);
+  });
+
+  const pending = (waiting.data ?? []).map((w) => ({ id: w.id, alertId: w.alert_id, partner: nameOf(w.target_org_id), createdAt: w.created_at }));
+  return { items, pending, count: items.filter((i) => i.kind !== "task").length };
+});

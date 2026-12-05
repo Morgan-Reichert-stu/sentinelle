@@ -161,6 +161,7 @@ async function main() {
           kind: c.kind,
           name: c.name,
           legal_name: `${c.name} SAS`,
+          siren: ({ trr: "812456788", cloudnet: "833123458", bureau: "792456121", clean: "841339716" } as Record<string, string>)[c.key] ?? null,
           country: "FR",
           address: c.city,
           website: `https://www.${c.domain}`,

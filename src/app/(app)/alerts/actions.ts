@@ -103,7 +103,7 @@ export async function requestPartnerVerification(formData: FormData) {
       kind: "verification",
       title: `${session.organization.name} vous demande une confirmation`,
       body: payload.question,
-      link: "/reseau/demandes",
+      link: "/a-traiter?f=request",
     });
     await audit({
       organizationId: session.organization.id,

@@ -111,7 +111,9 @@ function explainWithTemplate(situation: Situation, findings: Finding[], risk: Ri
     };
   }
 
-  const summary = `${situation.title} : ${risks.slice(0, 3).map((f) => f.label.charAt(0).toLowerCase() + f.label.slice(1)).join(" ; ")}.`;
+  // Minuscule en début de phrase, sauf pour un sigle (IBAN, SPF…)
+  const lower = (t: string) => (/^[A-ZÀ-Ý]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+  const summary = `${situation.title} : ${risks.slice(0, 3).map((f) => lower(f.label)).join(" ; ")}.`;
   let recommendation = "Ne donnez pas suite avant d'avoir vérifié la demande auprès de l'interlocuteur par un autre canal.";
   if (has("message.credential_request")) recommendation = "Ne cliquez pas sur le lien et ne saisissez aucun identifiant. Supprimez ce message.";
   else if (has("identity.member_impersonation") || has("calendar.claimed_sender_absent"))

@@ -1,4 +1,4 @@
-import { Phone, Sparkles } from "lucide-react";
+import { ChevronDown, Phone, Sparkles } from "lucide-react";
 import { resolveAlert } from "@/app/(app)/alerts/actions";
 import { cn } from "@/components/ui";
 import { DimensionBars, LEVEL_META, StepList, type Level } from "./risk";
@@ -17,72 +17,119 @@ export type InvestigationView = {
   callback: { full_name: string; phone: string | null } | null;
 };
 
-/** Encadré "Analyse Sentinelle" affiché au-dessus d'un mail ou d'un virement. */
-export function InvestigationPanel({ inv, returnTo, compact = false, children }: { inv: InvestigationView; returnTo: string; compact?: boolean; children?: React.ReactNode }) {
+/**
+ * ANALYSE SENTINELLE — même structure partout (complément mail, extension, console) :
+ *   1. le verdict, en une phrase ;
+ *   2. ce qu'il faut faire ;
+ *   3. UNE action principale : « Vérifier » (auprès du partenaire, sinon par téléphone) ;
+ *   4. en secondaire, trancher soi-même (fraude / légitime) ;
+ *   5. le détail des vérifications, replié.
+ * `children` reçoit le bloc de vérification réseau (PartnerVerification).
+ */
+export function InvestigationPanel({
+  inv,
+  returnTo,
+  compact = false,
+  children,
+}: {
+  inv: InvestigationView;
+  returnTo: string;
+  compact?: boolean;
+  children?: React.ReactNode;
+}) {
   const level = (inv.risk_level ?? "none") as Level;
   const meta = LEVEL_META[level];
   const Icon = meta.icon;
   const open = inv.alert?.status === "open";
   const resolved = inv.alert && !open;
+  const risky = inv.steps.filter((s) => s.outcome === "fail" || s.outcome === "warn").length;
+  const ok = inv.steps.filter((s) => s.outcome === "pass").length;
 
+  // Situation normale : une ligne rassurante, rien de plus.
   if (level === "none" || level === "low") {
     return (
-      <div className={cn("flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm", meta.banner)}>
-        <Icon className="h-5 w-5 shrink-0" />
-        <p className="flex-1"><span className="font-semibold">Analysé par Sentinelle — </span>{inv.summary}</p>
+      <div className={cn("flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm", meta.banner)}>
+        <Icon className="mt-0.5 h-5 w-5 shrink-0" />
+        <p className="flex-1"><span className="font-semibold">Vérifié par Sentinelle. </span>{inv.summary}</p>
       </div>
     );
   }
 
   return (
-    <div className={cn("rounded-2xl border p-5", meta.banner)}>
-      <div className="flex items-start gap-3">
+    <div className={cn("overflow-hidden rounded-2xl border", meta.banner)}>
+      {/* 1. Verdict */}
+      <div className="flex items-start gap-3 p-4">
         <div className="rounded-xl bg-white/70 p-2"><Icon className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-semibold">{meta.label} · {inv.risk_score}/100</p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium">
-              <Sparkles className="h-3 w-3" /> Analyse Sentinelle
-            </span>
+            <p className="font-semibold">{meta.label}</p>
+            <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums">{inv.risk_score}/100</span>
             {resolved && (
               <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold">
-                {inv.alert!.status === "fraud" ? "Signalé comme fraude" : "Marqué légitime"}
+                {inv.alert!.status === "fraud" ? "Fraude confirmée" : inv.alert!.status === "legit" ? "Marquée légitime" : "Ignorée"}
               </span>
             )}
           </div>
           <p className="mt-1 text-sm leading-relaxed">{inv.summary}</p>
-          <p className="mt-2 text-sm font-semibold">👉 {inv.recommendation}</p>
         </div>
       </div>
 
-      <div className={cn("mt-4 grid gap-5 rounded-xl bg-white/70 p-4 text-slate-800", !compact && "2xl:grid-cols-[1fr_220px]")}>
-        <StepList steps={inv.steps} />
-        <DimensionBars novelty={inv.novelty ?? 0} pressure={inv.pressure ?? 0} stakes={inv.stakes ?? 0} />
+      <div className="space-y-3 bg-white p-4 text-slate-800">
+        {/* 2. Ce qu'il faut faire */}
+        {open && inv.recommendation && (
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ce qu&apos;il faut faire</p>
+            <p className="mt-0.5 text-sm font-medium">{inv.recommendation}</p>
+          </div>
+        )}
+
+        {/* 3. Vérifier (réseau) + résultat de la vérification */}
+        {children}
+
+        {/* 3 bis. Vérifier par téléphone, au numéro DÉJÀ connu */}
+        {open && inv.callback?.phone && (
+          <a
+            href={`tel:${inv.callback.phone.replace(/\s/g, "")}`}
+            className="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 transition hover:bg-slate-50"
+          >
+            <Phone className="h-4 w-4" /> Appeler {inv.callback.full_name} · {inv.callback.phone}
+          </a>
+        )}
+
+        {/* 4. Trancher soi-même */}
+        {open && inv.alert && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <span className="mr-auto text-xs text-slate-500">Déjà vérifié ?</span>
+            <form action={resolveAlert}>
+              <input type="hidden" name="alertId" value={inv.alert.id} />
+              <input type="hidden" name="verdict" value="fraud" />
+              <input type="hidden" name="returnTo" value={returnTo} />
+              <button className="rounded-full px-3 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">C&apos;est une fraude</button>
+            </form>
+            <form action={resolveAlert}>
+              <input type="hidden" name="alertId" value={inv.alert.id} />
+              <input type="hidden" name="verdict" value="legit" />
+              <input type="hidden" name="returnTo" value={returnTo} />
+              <button className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">C&apos;est légitime</button>
+            </form>
+          </div>
+        )}
+
+        {/* 5. Détail, replié */}
+        <details className="group rounded-xl bg-slate-50 open:bg-slate-50">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-xs font-medium text-slate-600">
+            <Sparkles className="h-3.5 w-3.5 text-brand-600" />
+            <span className="flex-1">
+              Voir les {inv.steps.length} vérifications · <span className="text-red-600">{risky} point{risky > 1 ? "s" : ""} d&apos;alerte</span> · {ok} conforme{ok > 1 ? "s" : ""}
+            </span>
+            <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+          </summary>
+          <div className={cn("grid gap-4 px-3 pb-3", !compact && "2xl:grid-cols-[1fr_220px]")}>
+            <StepList steps={inv.steps} />
+            <DimensionBars novelty={inv.novelty ?? 0} pressure={inv.pressure ?? 0} stakes={inv.stakes ?? 0} />
+          </div>
+        </details>
       </div>
-
-      {children}
-
-      {open && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {inv.callback?.phone && (
-            <a href={`tel:${inv.callback.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
-              <Phone className="h-4 w-4" /> Rappeler {inv.callback.full_name} · {inv.callback.phone}
-            </a>
-          )}
-          <form action={resolveAlert}>
-            <input type="hidden" name="alertId" value={inv.alert!.id} />
-            <input type="hidden" name="verdict" value="fraud" />
-            <input type="hidden" name="returnTo" value={returnTo} />
-            <button className="rounded-full bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">C&apos;est une fraude</button>
-          </form>
-          <form action={resolveAlert}>
-            <input type="hidden" name="alertId" value={inv.alert!.id} />
-            <input type="hidden" name="verdict" value="legit" />
-            <input type="hidden" name="returnTo" value={returnTo} />
-            <button className="rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">C&apos;est légitime</button>
-          </form>
-        </div>
-      )}
     </div>
   );
 }

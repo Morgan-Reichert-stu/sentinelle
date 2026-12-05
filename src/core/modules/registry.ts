@@ -1,30 +1,31 @@
 import type { Permission } from "@/core/auth/permissions";
 
 /**
- * REGISTRE DES MODULES de la console Sentinelle. La navigation et les droits
- * d'accès se construisent à partir d'ici. Ajouter un module = une entrée.
+ * NAVIGATION DE LA CONSOLE — organisée par question de l'utilisateur :
+ *   Accueil        « Est-ce que tout va bien ? »
+ *   À traiter      « Qu'est-ce que je dois faire ? »  (une seule boîte)
+ *   Partenaires    « Avec qui je travaille ? »
+ *   Mon entreprise « Comment mes partenaires me voient ? »
+ *   Réglages       « Comment c'est configuré ? »
  *
- * Les outils "du quotidien" (messagerie, agenda, banque) ne font PAS partie de
- * la console : en production, ce sont les outils existants du client. Pour la
- * démo, ils vivent dans le bureau simulé (/demo).
+ * Les outils du quotidien (messagerie, agenda, banque) ne sont pas dans la
+ * console : en production ce sont ceux du client ; en démo, le bureau simulé.
  */
 export type ModuleDefinition = {
   id: string;
   name: string;
   description: string;
   href: string;
-  icon: "LayoutDashboard" | "ShieldAlert" | "Users" | "Plug" | "SlidersHorizontal" | "Upload" | "Settings" | "Network";
+  icon: "LayoutDashboard" | "Inbox" | "Users" | "Building2" | "Settings";
   permission?: Permission;
-  section: "main" | "security" | "admin";
+  /** Préfixes d'URL qui activent cette entrée (en plus de href). */
+  matches?: string[];
 };
 
 export const MODULES: ModuleDefinition[] = [
-  { id: "dashboard", name: "Accueil", description: "Vue d'ensemble de la sécurité", href: "/", icon: "LayoutDashboard", section: "main" },
-  { id: "alerts", name: "Alertes", description: "Situations à vérifier et historique", href: "/alerts", icon: "ShieldAlert", section: "main" },
-  { id: "tiers", name: "Tiers de confiance", description: "Fiches d'identité des fournisseurs et clients", href: "/tiers", icon: "Users", section: "main" },
-  { id: "network", name: "Réseau", description: "Partenaires certifiés et vérifications", href: "/reseau", icon: "Network", section: "main" },
-  { id: "connectors", name: "Connecteurs", description: "Brancher vos outils existants", href: "/connectors", icon: "Plug", section: "security" },
-  { id: "rules", name: "Règles", description: "Comment Sentinelle évalue le risque", href: "/rules", icon: "SlidersHorizontal", section: "security" },
-  { id: "import", name: "Importer", description: "Reprendre vos données existantes", href: "/import", icon: "Upload", permission: "finance.write", section: "security" },
-  { id: "settings", name: "Paramètres", description: "Équipe, hiérarchie", href: "/settings", icon: "Settings", section: "admin" },
+  { id: "dashboard", name: "Accueil", description: "État de la protection", href: "/", icon: "LayoutDashboard" },
+  { id: "inbox", name: "À traiter", description: "Alertes, demandes de confirmation, tâches", href: "/a-traiter", icon: "Inbox", matches: ["/alerts"] },
+  { id: "partners", name: "Partenaires", description: "Fournisseurs et clients, niveau de confiance", href: "/partenaires", icon: "Users", matches: ["/reseau/entreprises"] },
+  { id: "company", name: "Mon entreprise", description: "Ma page certifiée, réseau, invitations", href: "/reseau", icon: "Building2" },
+  { id: "settings", name: "Réglages", description: "Connecteurs, import, règles, équipe", href: "/settings", icon: "Settings", matches: ["/connectors", "/import", "/rules"] },
 ];

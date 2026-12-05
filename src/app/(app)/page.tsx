@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Activity, MonitorPlay, Plug, ShieldAlert, ShieldCheck, SlidersHorizontal, Users, Wallet } from "lucide-react";
+import { ArrowRight, Activity, Building2, Inbox, MonitorPlay, ShieldAlert, ShieldCheck, SlidersHorizontal, Users, Wallet } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
@@ -7,11 +7,11 @@ import { cn } from "@/components/ui";
 import { LEVEL_META, RiskChip, type Level } from "@/components/security/risk";
 
 const QUICK = [
-  { label: "Lancer la démo", href: "/demo", icon: MonitorPlay },
-  { label: "Alertes", href: "/alerts", icon: ShieldAlert },
-  { label: "Tiers", href: "/tiers", icon: Users },
-  { label: "Connecteurs", href: "/connectors", icon: Plug },
-  { label: "Règles", href: "/rules", icon: SlidersHorizontal },
+  { label: "À traiter", href: "/a-traiter", icon: Inbox },
+  { label: "Partenaires", href: "/partenaires", icon: Users },
+  { label: "Mon entreprise", href: "/reseau", icon: Building2 },
+  { label: "Réglages", href: "/settings", icon: SlidersHorizontal },
+  { label: "Bureau simulé", href: "/demo", icon: MonitorPlay },
 ];
 
 const ENTITY_LABEL: Record<string, string> = { email: "Mail", payment: "Virement", bank_account: "IBAN" };
@@ -68,16 +68,16 @@ export default async function HomePage() {
 
       {/* Indicateurs */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Tile icon={ShieldAlert} label="Alertes à traiter" value={String(open.length)} hint={`${allAlerts.length} au total`} href="/alerts" tone="amber" />
-        <Tile icon={Wallet} label="Virements suspects interceptés" value={eurRound(protectedAmount)} hint="Avant leur envoi" href="/alerts" tone="green" />
-        <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/alerts" />
-        <Tile icon={Users} label="Tiers surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité à jour" href="/tiers" tone="violet" />
+        <Tile icon={ShieldAlert} label="Alertes à traiter" value={String(open.length)} hint={`${allAlerts.length} au total`} href="/a-traiter" tone="amber" />
+        <Tile icon={Wallet} label="Virements suspects interceptés" value={eurRound(protectedAmount)} hint="Avant leur envoi" href="/a-traiter" tone="green" />
+        <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/a-traiter" />
+        <Tile icon={Users} label="Partenaires surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité à jour" href="/partenaires" tone="violet" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-5">
         {/* À vérifier */}
         <section className="rounded-3xl border border-slate-200 p-5 xl:col-span-3">
-          <Header icon={ShieldAlert} title="À vérifier" href="/alerts" />
+          <Header icon={ShieldAlert} title="À vérifier" href="/a-traiter" />
           {open.length ? (
             <ul className="space-y-1">
               {open.map((a) => {
@@ -85,7 +85,7 @@ export default async function HomePage() {
                 const Icon = m.icon;
                 return (
                   <li key={a.id}>
-                    <Link href={`/alerts/${a.id}`} className="flex items-start gap-3 rounded-2xl px-3 py-3 transition hover:bg-surface-2">
+                    <Link href={`/a-traiter?item=alert:${a.id}`} className="flex items-start gap-3 rounded-2xl px-3 py-3 transition hover:bg-surface-2">
                       <span className={cn("mt-0.5 rounded-xl p-2", m.chip)}><Icon className="h-4 w-4" /></span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-slate-900">{a.title}</p>
@@ -106,7 +106,7 @@ export default async function HomePage() {
 
         {/* Activité de l'IA */}
         <section className="rounded-3xl border border-slate-200 p-5 xl:col-span-2">
-          <Header icon={Activity} title="Dernières analyses" href="/alerts" />
+          <Header icon={Activity} title="Dernières analyses" href="/a-traiter" />
           <ul className="divide-y divide-slate-100">
             {invs.slice(0, 8).map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-2.5">

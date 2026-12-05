@@ -7,7 +7,7 @@ import { eur, shortDate } from "@/lib/format";
 import { formatIban, ibanCountry } from "@/lib/iban";
 import { Avatar, Badge, cn } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Contacts" };
+export const metadata: Metadata = { title: "Partenaires" };
 
 const TABS = [
   { id: "all", label: "Tous" },
@@ -61,7 +61,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     <div className="flex h-full">
       <section className={cn("flex w-full flex-col border-r border-slate-100 md:w-[340px] md:shrink-0 xl:w-[380px]", selected && "hidden md:flex")}>
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
-          <h1 className="text-[22px] font-normal">Contacts</h1>
+          <h1 className="text-[22px] font-normal">Partenaires</h1>
           <button className="inline-flex items-center gap-2 rounded-2xl bg-brand-100 px-4 py-2.5 text-sm font-semibold text-brand-900 hover:shadow-soft">
             <UserPlus className="h-4 w-4" /> Créer
           </button>
@@ -70,7 +70,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
           {TABS.map((t) => (
             <Link
               key={t.id}
-              href={`/tiers?k=${t.id}`}
+              href={`/partenaires?k=${t.id}`}
               className={cn(
                 "border-b-[3px] px-3 py-2.5 text-[13px] font-medium",
                 k === t.id ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:bg-surface-2",
@@ -86,7 +86,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             return (
               <li key={c.id}>
                 <Link
-                  href={`/tiers?k=${k}&id=${c.id}`}
+                  href={`/partenaires?k=${k}&id=${c.id}`}
                   className={cn("mx-2 flex items-center gap-3 rounded-full px-3 py-2.5 transition", c.id === id ? "bg-select" : "hover:bg-surface-2")}
                 >
                   <Avatar name={c.name} />
@@ -105,7 +105,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <section className={cn("min-w-0 flex-1 overflow-y-auto", !selected && "hidden md:block")}>
         {selected && detail ? (
           <div className="px-6 py-6 xl:px-10">
-            <Link href={`/tiers?k=${k}`} className="mb-4 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
+            <Link href={`/partenaires?k=${k}`} className="mb-4 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
 
             <header className="flex flex-wrap items-center gap-5">
               <Avatar name={selected.name} size="lg" />

@@ -305,3 +305,13 @@ export async function acceptInvitationAsCurrentOrg(form: FormData) {
   redirect("/reseau?joined=1");
 }
 
+
+/** Marquer une alerte d'usurpation comme traitée. */
+export async function markNotificationHandled(form: FormData) {
+  const session = await requirePermission("network.request");
+  const id = z.uuid().parse(form.get("id"));
+  const supabase = await createClient();
+  await supabase.from("org_notifications").update({ is_read: true }).eq("id", id).eq("organization_id", session.organization.id);
+  revalidatePath("/", "layout");
+  redirect("/a-traiter");
+}

@@ -27,6 +27,10 @@ export async function verificationTargetForAlert(alertId: string): Promise<Verif
     const { data } = await supabase.from("payments").select("counterparty_id").eq("id", alert.entity_id).maybeSingle();
     counterpartyId = data?.counterparty_id ?? null;
   }
+  if (!counterpartyId && alert.entity_type === "bank_account") {
+    const { data } = await supabase.from("bank_accounts").select("counterparty_id").eq("id", alert.entity_id).maybeSingle();
+    counterpartyId = data?.counterparty_id ?? null;
+  }
   if (!counterpartyId) return { kind: "unknown" };
 
   const { data: cp } = await supabase.from("counterparties").select("name").eq("id", counterpartyId).single();
@@ -82,6 +86,16 @@ export async function buildVerificationPayload(alertId: string, requesterName: s
         iban_country: ibanCountry(p.iban),
         iban_last4: normalizeIban(p.iban).slice(-4),
       },
+    };
+  }
+  if (alert.entity_type === "bank_account") {
+    const { data: b } = await supabase.from("bank_accounts").select("iban, bank_name").eq("id", alert.entity_id).single();
+    if (!b) return null;
+    return {
+      subjectType: "bank_account" as const,
+      subjectId: alert.entity_id,
+      question: `Avez-vous changé les coordonnées bancaires que ${requesterName} doit utiliser pour vous payer ?`,
+      context: { bank: b.bank_name, iban_country: ibanCountry(b.iban), iban_last4: normalizeIban(b.iban).slice(-4), iban: b.iban },
     };
   }
   return null;
