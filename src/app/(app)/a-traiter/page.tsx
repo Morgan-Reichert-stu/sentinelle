@@ -50,7 +50,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       {/* Liste */}
       <section className={cn("flex w-full flex-col border-r border-slate-100 md:w-[360px] md:shrink-0 xl:w-[400px]", selected && "hidden md:flex")}>
         <div className="px-5 pb-3 pt-5">
-          <h1 className="text-[22px] font-normal">À traiter</h1>
+          <h1 className="text-2xl font-semibold">À traiter</h1>
           <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
         </div>
         <nav className="flex gap-1 px-4 pb-3">
@@ -76,7 +76,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   <span className={cn("mt-0.5 h-fit rounded-xl p-2", chip)}><Icon className="h-4 w-4" /></span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <p className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <p className="flex-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                         {i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].label : meta.label}
                       </p>
                       {i.kind !== "task" && <span className="shrink-0 text-xs text-slate-400">{smartTime(i.createdAt)}</span>}
@@ -184,7 +184,7 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
   const { data: org } = await supabase.from("organizations").select("certification_level").eq("id", session.organization.id).single();
   const level = org?.certification_level ?? 0;
   return (
-    <div className="rounded-3xl border border-brand-200 bg-brand-50/40 p-6">
+    <div className="rounded-2xl border border-brand-200 bg-brand-50/40 p-6">
       <p className="text-lg font-semibold text-slate-900">{item.title}</p>
       <p className="mt-1 text-sm text-slate-600">{item.subtitle}</p>
       <div className="mt-4 flex items-center gap-3"><LevelBadge level={level} /></div>

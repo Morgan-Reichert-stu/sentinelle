@@ -23,7 +23,7 @@ export default async function RulesPage() {
 
   return (
     <div className="px-6 py-6 xl:px-8">
-      <h1 className="text-[22px] font-normal">Règles</h1>
+      <h1 className="text-2xl font-semibold">Règles</h1>
       <p className="mt-1 max-w-3xl text-sm text-slate-500">
         Les outils de Sentinelle <strong>observent</strong> des faits, ces règles les <strong>jugent</strong>, et l&apos;IA les <strong>explique</strong>. Le score est calculé de façon déterministe : l&apos;IA ne peut ni le baisser ni décider seule.
       </p>

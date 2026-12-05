@@ -72,7 +72,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     <div className="relative h-full overflow-y-auto px-6 py-5 xl:px-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-normal">Banque Pro</h1>
+          <h1 className="text-2xl font-semibold">Banque Pro</h1>
           <p className="text-xs text-slate-500">Espace entreprise · {session.organization.name}</p>
         </div>
         <Link href="/demo/banque?tab=payments&new=1" className="inline-flex items-center gap-2 rounded-2xl bg-brand-100 px-5 py-3 text-sm font-semibold text-brand-900 hover:shadow-soft">
@@ -118,7 +118,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             )}
           >
             <Icon className="h-4 w-4" /> {label}
-            {t === "payments" && toApprove.length > 0 && <span className="rounded-full bg-amber-100 px-1.5 text-[11px] text-amber-800">{toApprove.length}</span>}
+            {t === "payments" && toApprove.length > 0 && <span className="rounded-full bg-amber-100 px-1.5 text-xs text-amber-800">{toApprove.length}</span>}
           </Link>
         ))}
       </nav>
@@ -362,7 +362,7 @@ function ExtensionCard({ children }: { children: React.ReactNode }) {
           <ShieldCheck className="h-3.5 w-3.5" />
         </span>
         <p className="text-sm font-semibold">Sentinelle</p>
-        <span className="text-[11px] text-slate-500">· extension navigateur</span>
+        <span className="text-xs text-slate-500">· extension navigateur</span>
         <Link href="/demo/banque?tab=payments" className="ml-auto rounded p-1 text-slate-400 hover:bg-slate-200"><X className="h-4 w-4" /></Link>
       </div>
       <div className="max-h-[70vh] overflow-y-auto p-3">{children}</div>

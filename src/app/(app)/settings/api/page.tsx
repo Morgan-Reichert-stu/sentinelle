@@ -67,7 +67,7 @@ export default async function ApiSettingsPage() {
       </Link>
       <PageHeader title="API et intégrations" description="Branchez Sentinelle sur n'importe quel CRM, ERP ou logiciel : il vous envoie ses événements, Sentinelle les analyse." />
 
-      <section className="rounded-3xl border border-slate-200 p-5">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><KeyRound className="h-4 w-4 text-slate-400" /> Clés d&apos;API</h2>
         <p className="mb-4 text-sm text-slate-500">Une clé par outil connecté. Seule son empreinte est conservée : en cas de perte, révoquez-la et créez-en une autre.</p>
         {manage ? <KeyForm /> : <p className="text-sm text-slate-500">Seuls les administrateurs peuvent gérer les clés.</p>}
@@ -94,7 +94,7 @@ export default async function ApiSettingsPage() {
         </ul>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 p-5">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="mb-3 flex items-center gap-2 font-semibold"><Cable className="h-4 w-4 text-slate-400" /> Outils connectés</h2>
         <ul className="space-y-2">
           {(integrations ?? []).map((i) => (
@@ -109,7 +109,7 @@ export default async function ApiSettingsPage() {
         <p className="mt-3 text-xs text-slate-500">Connecteurs disponibles : {Object.values(CONNECTORS).map((c) => c.name).join(", ")}. Voir aussi <Link href="/connectors" className="text-brand-700 hover:underline">Connecteurs</Link>.</p>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 p-5">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><Braces className="h-4 w-4 text-slate-400" /> Documentation</h2>
         <p className="mb-4 text-sm text-slate-500">
           Authentification : en-tête <code className="rounded bg-slate-100 px-1.5 font-mono text-xs">Authorization: Bearer stl_live_…</code> · JSON · 60 requêtes par minute et par clé.

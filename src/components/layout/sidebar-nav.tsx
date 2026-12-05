@@ -37,7 +37,7 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
                 <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.2 : 1.8} />
                 <span className="flex-1">{m.name}</span>
                 {badge ? (
-                  <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", active ? "bg-brand-700 text-white" : "bg-brand-100 text-brand-800")}>
+                  <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold", active ? "bg-brand-700 text-white" : "bg-brand-100 text-brand-800")}>
                     {badge}
                   </span>
                 ) : null}
@@ -53,7 +53,7 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
         <MonitorPlay className="h-5 w-5" />
         <span className="leading-tight">
           Bureau simulé
-          <span className="block text-[11px] font-normal text-slate-500">Voir Sentinelle dans les outils du quotidien</span>
+          <span className="block text-xs font-normal text-slate-500">Voir Sentinelle dans les outils du quotidien</span>
         </span>
       </Link>
     </nav>

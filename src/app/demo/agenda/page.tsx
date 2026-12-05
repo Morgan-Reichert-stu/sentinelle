@@ -111,7 +111,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <Link href="/demo/agenda" className="rounded-full px-4 py-2 text-sm font-medium ring-1 ring-slate-300 hover:bg-surface-2">Aujourd&apos;hui</Link>
           <Link href={`/demo/agenda?w=${week - 1}`} className="rounded-full p-2 hover:bg-surface-2"><ChevronLeft className="h-5 w-5" /></Link>
           <Link href={`/demo/agenda?w=${week + 1}`} className="rounded-full p-2 hover:bg-surface-2"><ChevronRight className="h-5 w-5" /></Link>
-          <h1 className="text-[22px] font-normal capitalize">{monthLabel}</h1>
+          <h1 className="text-2xl font-semibold capitalize">{monthLabel}</h1>
         </header>
 
         <div className="min-h-0 flex-1 overflow-auto">
@@ -123,7 +123,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 const today = sameDay(d, now);
                 return (
                   <div key={i} className="py-2 text-center">
-                    <p className={cn("text-[11px] font-medium uppercase", today ? "text-brand-600" : "text-slate-500")}>{DAYS[i]}</p>
+                    <p className={cn("text-xs font-medium uppercase", today ? "text-brand-600" : "text-slate-500")}>{DAYS[i]}</p>
                     <p className={cn("mx-auto mt-0.5 flex h-10 w-10 items-center justify-center rounded-full text-[22px]", today ? "bg-brand-600 text-white" : "text-slate-700")}>
                       {d.getDate()}
                     </p>
@@ -153,7 +153,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <div className="relative grid grid-cols-[56px_repeat(7,1fr)]">
               <div>
                 {Array.from({ length: END_HOUR - START_HOUR }, (_, h) => (
-                  <div key={h} className="relative pr-2 text-right text-[10px] text-slate-500" style={{ height: HOUR_PX }}>
+                  <div key={h} className="relative pr-2 text-right text-xs text-slate-500" style={{ height: HOUR_PX }}>
                     <span className="relative -top-2">{h === 0 ? "" : `${START_HOUR + h}:00`}</span>
                   </div>
                 ))}
@@ -172,7 +172,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       return (
                         <div
                           key={e.id}
-                          className={cn("absolute overflow-hidden rounded-md border-l-4 px-2 py-1 text-[11px] leading-tight ring-1 ring-white", PALETTE[colorOf(e.member_id)])}
+                          className={cn("absolute overflow-hidden rounded-md border-l-4 px-2 py-1 text-xs leading-tight ring-1 ring-white", PALETTE[colorOf(e.member_id)])}
                           style={{ top, height, left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
                           title={`${e.title} — ${nameOf(e.member_id)}`}
                         >

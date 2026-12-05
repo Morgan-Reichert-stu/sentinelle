@@ -8,7 +8,7 @@ import { BrowserChrome } from "@/components/demo/browser-chrome";
 import { AlertToaster } from "@/components/demo/alert-toaster";
 import { cn } from "@/components/ui";
 import { toggleSentinelle } from "./actions";
-import { AccountSwitcher } from "@/components/demo/account-switcher";
+import { DemoMenuServer } from "@/components/demo/demo-menu-server";
 
 export const metadata: Metadata = { title: "Démo — bureau simulé" };
 
@@ -36,7 +36,7 @@ export default async function DemoLayout({ children }: { children: React.ReactNo
         </Link>
         <span className="hidden text-slate-500 md:inline">·</span>
         <span className="hidden md:inline">Bureau simulé de {session.member.fullName} — {session.organization.name}</span>
-        <div className="ml-auto"><AccountSwitcher currentEmail={session.email} variant="dark" /></div>
+        <div className="ml-auto"><DemoMenuServer currentEmail={session.email} variant="dark" /></div>
         <form action={toggleSentinelle}>
           <button
             className={cn(

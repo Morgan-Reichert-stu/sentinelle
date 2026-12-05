@@ -16,7 +16,7 @@ export default async function NetworkLayout({ children }: { children: React.Reac
       <div className="mb-4 flex items-center gap-3">
         <span className="rounded-2xl bg-brand-600 p-2.5 text-white"><Building2 className="h-5 w-5" /></span>
         <div>
-          <h1 className="text-[22px] font-normal">Mon entreprise</h1>
+          <h1 className="text-2xl font-semibold">Mon entreprise</h1>
           <p className="text-sm text-slate-500">Votre page certifiée sur le Réseau Sentinelle : ce que vos partenaires voient de vous.</p>
         </div>
       </div>

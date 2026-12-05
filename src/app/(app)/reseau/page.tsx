@@ -87,7 +87,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
 
       {/* Invitation */}
       {inviteTarget && canInvite && (
-        <section className="rounded-3xl border border-brand-200 bg-brand-50/40 p-5">
+        <section className="rounded-2xl border border-brand-200 bg-brand-50/40 p-5">
           <h2 className="flex items-center gap-2 font-semibold"><UserPlus className="h-4 w-4 text-brand-600" /> Inviter {inviteTarget.name} dans le réseau</h2>
           <p className="mb-4 text-sm text-slate-500">Il créera sa page entreprise en quelques minutes et pourra ensuite confirmer vos demandes sensibles.</p>
           <ActionForm action={invitePartner} submit="Envoyer l'invitation" hidden={{ counterpartyId: inviteTarget.id }}>
@@ -112,7 +112,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         {/* Mes fournisseurs */}
-        <section className="rounded-3xl border border-slate-200 p-5">
+        <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-1 flex items-center gap-2 font-semibold"><Building2 className="h-4 w-4 text-slate-400" /> Mes fournisseurs</h2>
           <p className="mb-3 text-sm text-slate-500">Invitez vos fournisseurs : leurs mails et IBAN seront vérifiés automatiquement.</p>
           <ul className="divide-y divide-slate-100">
@@ -150,9 +150,9 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
 
         <div className="space-y-6">
           {/* Notifications */}
-          <section className="rounded-3xl border border-slate-200 p-5">
+          <section className="rounded-2xl border bg-card p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-slate-400" /> Notifications {unread > 0 && <span className="rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{unread}</span>}</h2>
+              <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-slate-400" /> Notifications {unread > 0 && <span className="rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">{unread}</span>}</h2>
               {unread > 0 && (
                 <form action={markNotificationsRead}>
                   <button className="text-xs font-medium text-brand-600 hover:underline">Tout marquer comme lu</button>
@@ -183,7 +183,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
           </section>
 
           {/* Mes clients */}
-          <section className="rounded-3xl border border-slate-200 p-5">
+          <section className="rounded-2xl border bg-card p-5">
             <h2 className="mb-3 flex items-center gap-2 font-semibold"><Users className="h-4 w-4 text-slate-400" /> Mes clients dans le réseau</h2>
             <ul className="space-y-2">
               {asSupplier.map((r) => {
@@ -216,8 +216,8 @@ function Stat({ icon: Icon, label, value, hint, href, tone = "blue" }: { icon: t
     </>
   );
   return href ? (
-    <Link href={href} className="flex flex-col rounded-3xl border border-slate-200 p-5 transition hover:border-brand-200 hover:shadow-soft">{body}</Link>
+    <Link href={href} className="flex flex-col rounded-2xl border bg-card p-5 transition hover:border-brand-200 hover:shadow-soft">{body}</Link>
   ) : (
-    <div className="flex flex-col rounded-3xl border border-slate-200 p-5">{body}</div>
+    <div className="flex flex-col rounded-2xl border bg-card p-5">{body}</div>
   );
 }

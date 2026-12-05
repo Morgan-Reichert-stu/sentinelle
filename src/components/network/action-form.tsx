@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, type ReactNode } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { CheckCircle2, Copy, ExternalLink } from "lucide-react";
 import { cn } from "@/components/ui";
@@ -27,15 +28,12 @@ export function ActionForm({
   hidden?: Record<string, string>;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
-  // Les messages de succès s'effacent seuls (sauf s'ils contiennent un lien à copier).
-  const [dismissed, setDismissed] = useState<State>(undefined);
-  const visible = state === dismissed ? undefined : state;
+  // Retour d'action : notification (toast) ; le lien d'invitation reste affiché sous le formulaire.
   useEffect(() => {
-    if (state?.ok && !state.link) {
-      const t = setTimeout(() => setDismissed(state), 4000);
-      return () => clearTimeout(t);
-    }
+    if (state?.ok) toast.success(state.ok);
+    if (state?.error) toast.error(state.error);
   }, [state]);
+  const visible = state;
   return (
     <form action={formAction} className={cn("space-y-3", className)}>
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
@@ -49,11 +47,11 @@ export function ActionForm({
       >
         {pending ? "Un instant…" : submit}
       </button>
-      {visible?.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{visible.error}</p>}
-      {visible?.ok && (
+      {visible?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{visible.error}</p>}
+      {visible?.link && (
         <div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           <p className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />{visible.ok}</p>
-          {visible.link && <InviteLink path={visible.link} />}
+          <InviteLink path={visible.link} />
         </div>
       )}
     </form>
@@ -75,7 +73,7 @@ function InviteLink({ path }: { path: string }) {
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
       </div>
-      <p className="mt-1 text-[11px] text-slate-400">Astuce : ouvrez-le dans une fenêtre de navigation privée pour jouer le partenaire invité.</p>
+      <p className="mt-1 text-xs text-slate-400">Astuce : ouvrez-le dans une fenêtre de navigation privée pour jouer le partenaire invité.</p>
     </div>
   );
 }

@@ -83,7 +83,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
             >
               <Icon className="h-4 w-4" />
               {label}
-              <span className={cn("rounded-full px-1.5 text-[11px]", fid === "flagged" && counts.flagged ? "bg-red-100 text-red-700" : "bg-surface-2")}>{counts[fid]}</span>
+              <span className={cn("rounded-full px-1.5 text-xs", fid === "flagged" && counts.flagged ? "bg-red-100 text-red-700" : "bg-surface-2")}>{counts[fid]}</span>
             </Link>
           ))}
         </nav>
@@ -140,7 +140,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
               </div>
             )}
 
-            <h1 className="mb-5 text-[22px] font-normal text-slate-900">{selected.subject}</h1>
+            <h1 className="mb-5 text-2xl font-semibold text-slate-900">{selected.subject}</h1>
             <div className="flex items-start gap-3">
               <Avatar name={selected.from_name ?? selected.from_address} size="lg" />
               <div className="min-w-0 flex-1">
@@ -182,7 +182,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
             </span>
             <div className="leading-tight">
               <p className="text-sm font-semibold">Sentinelle</p>
-              <p className="text-[11px] text-slate-500">Complément de messagerie</p>
+              <p className="text-xs text-slate-500">Complément de messagerie</p>
             </div>
           </div>
           <div className="flex-1 overflow-y-auto p-3">

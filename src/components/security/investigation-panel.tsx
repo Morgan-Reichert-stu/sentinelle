@@ -2,6 +2,7 @@ import { ChevronDown, Phone, Sparkles } from "lucide-react";
 import { resolveAlert } from "@/app/(app)/alerts/actions";
 import { cn } from "@/components/ui";
 import { DimensionBars, LEVEL_META, StepList, type Level } from "./risk";
+import { ScoreRing } from "./score-ring";
 
 export type InvestigationView = {
   id: string;
@@ -59,13 +60,13 @@ export function InvestigationPanel({
     <div className={cn("overflow-hidden rounded-2xl border", meta.banner)}>
       {/* 1. Verdict */}
       <div className="flex items-start gap-3 p-4">
-        <div className="rounded-xl bg-white/70 p-2"><Icon className="h-5 w-5" /></div>
+        <ScoreRing score={inv.risk_score ?? 0} color={level === "critical" ? "#dc2626" : level === "high" ? "#ea580c" : "#d97706"} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            <Icon className="size-4" />
             <p className="font-semibold">{meta.label}</p>
-            <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums">{inv.risk_score}/100</span>
             {resolved && (
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold">
+              <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold">
                 {inv.alert!.status === "fraud" ? "Fraude confirmée" : inv.alert!.status === "legit" ? "Marquée légitime" : "Ignorée"}
               </span>
             )}
@@ -78,7 +79,7 @@ export function InvestigationPanel({
         {/* 2. Ce qu'il faut faire */}
         {open && inv.recommendation && (
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ce qu&apos;il faut faire</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ce qu&apos;il faut faire</p>
             <p className="mt-0.5 text-sm font-medium">{inv.recommendation}</p>
           </div>
         )}

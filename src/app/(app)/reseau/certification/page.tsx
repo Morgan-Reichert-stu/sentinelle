@@ -50,7 +50,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
         {steps.map((s) => {
           const Icon = s.icon;
           return (
-            <li key={s.n} className={cn("rounded-3xl border p-5 transition", s.done ? "border-emerald-200 bg-emerald-50/30" : s.available ? "border-brand-200" : "border-slate-200 opacity-60")}>
+            <li key={s.n} className={cn("rounded-2xl border p-5 transition", s.done ? "border-emerald-200 bg-emerald-50/30" : s.available ? "border-brand-200" : "border-slate-200 opacity-60")}>
               <div className="flex items-start gap-4">
                 <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl", s.done ? "bg-emerald-500 text-white" : s.available ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400")}>
                   {s.done ? <Check className="h-5 w-5" /> : s.available ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
@@ -178,7 +178,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
         })}
       </ol>
 
-      <aside className="h-fit space-y-4 rounded-3xl border border-slate-200 p-5 xl:sticky xl:top-4">
+      <aside className="h-fit space-y-4 rounded-2xl border bg-card p-5 xl:sticky xl:top-4">
         <p className="text-sm text-slate-500">Votre niveau</p>
         <LevelBadge level={level} size="md" />
         <LevelProgress level={level} />

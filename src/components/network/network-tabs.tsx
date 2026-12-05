@@ -28,7 +28,7 @@ export function NetworkTabs({ pending }: { pending: number }) {
             )}
           >
             <Icon className="h-4 w-4" /> {label}
-            {href === "/reseau/demandes" && pending > 0 && <span className="rounded-full bg-brand-100 px-1.5 text-[11px] font-bold text-brand-800">{pending}</span>}
+            {href === "/reseau/demandes" && pending > 0 && <span className="rounded-full bg-brand-100 px-1.5 text-xs font-bold text-brand-800">{pending}</span>}
           </Link>
         );
       })}

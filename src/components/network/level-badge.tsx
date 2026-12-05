@@ -19,7 +19,7 @@ export function LevelBadge({ level, size = "sm", className }: { level: number; s
       title={l.description}
       className={cn(
         "inline-flex items-center gap-1 whitespace-nowrap rounded-full font-semibold ring-1 ring-inset ring-transparent",
-        size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-xs",
+        size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-xs",
         TONES[level] ?? TONES[0],
         className,
       )}

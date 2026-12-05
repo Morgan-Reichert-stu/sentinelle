@@ -76,7 +76,7 @@ export default async function HomePage() {
 
       <div className="grid gap-6 xl:grid-cols-5">
         {/* À vérifier */}
-        <section className="rounded-3xl border border-slate-200 p-5 xl:col-span-3">
+        <section className="rounded-2xl border bg-card p-5 xl:col-span-3">
           <Header icon={ShieldAlert} title="À vérifier" href="/a-traiter" />
           {open.length ? (
             <ul className="space-y-1">
@@ -105,12 +105,12 @@ export default async function HomePage() {
         </section>
 
         {/* Activité de l'IA */}
-        <section className="rounded-3xl border border-slate-200 p-5 xl:col-span-2">
+        <section className="rounded-2xl border bg-card p-5 xl:col-span-2">
           <Header icon={Activity} title="Dernières analyses" href="/a-traiter" />
           <ul className="divide-y divide-slate-100">
             {invs.slice(0, 8).map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-16 shrink-0 text-[11px] font-medium uppercase tracking-wide text-slate-400">{ENTITY_LABEL[i.entity_type] ?? i.entity_type}</span>
+                <span className="w-16 shrink-0 text-xs font-medium uppercase tracking-wide text-slate-400">{ENTITY_LABEL[i.entity_type] ?? i.entity_type}</span>
                 <p className="min-w-0 flex-1 truncate text-sm text-slate-700">{i.summary}</p>
                 <RiskChip level={(i.risk_level ?? "none") as Level} />
               </li>
@@ -121,7 +121,7 @@ export default async function HomePage() {
       </div>
 
       {/* Démo */}
-      <Link href="/demo" className="group flex items-center gap-5 rounded-3xl border border-dashed border-brand-300 bg-brand-50/50 p-6 transition hover:bg-brand-50">
+      <Link href="/demo" className="group flex items-center gap-5 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 p-6 transition hover:bg-brand-50">
         <span className="rounded-2xl bg-brand-600 p-3 text-white"><MonitorPlay className="h-6 w-6" /></span>
         <div className="flex-1">
           <p className="font-semibold text-slate-900">Voir Sentinelle en situation réelle</p>
@@ -145,7 +145,7 @@ function Header({ icon: Icon, title, href }: { icon: typeof ShieldAlert; title: 
 function Tile({ icon: Icon, label, value, hint, href, tone = "blue" }: { icon: typeof ShieldAlert; label: string; value: string; hint: string; href: string; tone?: "blue" | "green" | "amber" | "violet" }) {
   const tones = { blue: "bg-brand-50 text-brand-600", green: "bg-emerald-50 text-emerald-600", amber: "bg-amber-50 text-amber-600", violet: "bg-violet-50 text-violet-600" };
   return (
-    <Link href={href} className="group rounded-3xl border border-slate-200 p-5 transition hover:border-brand-200 hover:shadow-soft">
+    <Link href={href} className="group rounded-2xl border bg-card p-5 transition hover:border-brand-200 hover:shadow-soft">
       <div className="flex items-center justify-between">
         <span className={cn("rounded-xl p-2", tones[tone])}><Icon className="h-4 w-4" /></span>
         <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />

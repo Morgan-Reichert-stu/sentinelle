@@ -17,13 +17,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             Le consultant cyber que votre PME ne peut pas se payer.
           </h2>
           <p className="mt-4 text-brand-100">
-            Votre ERP qui connaît vos fournisseurs, repère ce qui cloche avant le virement, et vous dit exactement quoi faire.
+            Sentinelle connaît vos fournisseurs, repère ce qui cloche avant le virement, et vous dit exactement quoi faire.
           </p>
           <ul className="mt-10 space-y-5 text-sm">
             {[
-              { icon: Eye, t: "Analyse en arrière-plan", d: "Mails, IBAN, paiements : chaque situation est vérifiée sans vous ralentir." },
+              { icon: Eye, t: "Branché sur vos outils", d: "Messagerie, banque, compta, CRM : chaque situation est vérifiée en arrière-plan, sans vous ralentir." },
               { icon: ShieldCheck, t: "On alerte, on ne bloque pas", d: "Une alerte claire, avec l'action à faire. Vous gardez la main." },
-              { icon: Zap, t: "Opérationnel en 5 minutes", d: "Importez vos données existantes, l'outil apprend vos habitudes." },
+              { icon: Zap, t: "Vérifié par vos partenaires", d: "Un doute sur un RIB ? Votre fournisseur confirme lui-même, en un clic, via le Réseau Sentinelle." },
             ].map(({ icon: Icon, t, d }) => (
               <li key={t} className="flex gap-3">
                 <div className="mt-0.5 rounded-lg bg-white/15 p-2"><Icon className="h-4 w-4" /></div>

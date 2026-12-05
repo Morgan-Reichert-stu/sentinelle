@@ -26,7 +26,7 @@ export default function SettingsPage() {
               <div className="flex-1">
                 <p className="flex items-center gap-2 font-semibold text-slate-900">
                   {title}
-                  {!ready && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Bientôt</span>}
+                  {!ready && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">Bientôt</span>}
                 </p>
                 <p className="text-sm text-slate-500">{text}</p>
               </div>
@@ -34,9 +34,9 @@ export default function SettingsPage() {
             </>
           );
           return ready ? (
-            <Link key={title} href={href} className="group flex items-center gap-4 rounded-3xl border border-slate-200 p-5 transition hover:border-brand-200 hover:shadow-soft">{body}</Link>
+            <Link key={title} href={href} className="group flex items-center gap-4 rounded-2xl border bg-card p-5 transition hover:border-brand-200 hover:shadow-soft">{body}</Link>
           ) : (
-            <div key={title} className={cn("flex items-center gap-4 rounded-3xl border border-slate-200 p-5 opacity-70")}>{body}</div>
+            <div key={title} className={cn("flex items-center gap-4 rounded-2xl border bg-card p-5 opacity-70")}>{body}</div>
           );
         })}
       </div>

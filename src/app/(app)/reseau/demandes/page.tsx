@@ -55,7 +55,7 @@ export default async function RequestsPage() {
         {answered.length > 0 && (
           <>
             <h2 className="pt-2 font-semibold text-slate-700">Déjà traitées</h2>
-            <ul className="divide-y divide-slate-100 rounded-3xl border border-slate-200 px-5">
+            <ul className="divide-y divide-slate-100 rounded-2xl border bg-card px-5">
               {answered.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 py-3 text-sm">
                   <Avatar name={nameOf(r.requester_org_id)} size="sm" />
@@ -75,7 +75,7 @@ export default async function RequestsPage() {
           <p>Vos clients reçoivent parfois des mails à votre nom qui demandent un paiement ou un changement de RIB. Avant d&apos;agir, ils vous demandent ici si c&apos;est bien vous.</p>
           <p className="mt-2">Si vous démentez, la fraude est signalée et vous êtes prévenu qu&apos;on usurpe votre identité.</p>
         </div>
-        <section className="rounded-3xl border border-slate-200 p-5">
+        <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-3 flex items-center gap-2 font-semibold"><Send className="h-4 w-4 text-slate-400" /> Mes demandes envoyées</h2>
           <ul className="space-y-2">
             {(sent ?? []).map((r) => (

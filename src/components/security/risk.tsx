@@ -15,7 +15,7 @@ export function RiskChip({ level, score, className }: { level: Level; score?: nu
   const m = LEVEL_META[level];
   const Icon = m.icon;
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold", m.chip, className)}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold", m.chip, className)}>
       <Icon className="h-3 w-3" />
       {m.label}
       {score != null && level !== "none" ? ` · ${score}` : ""}

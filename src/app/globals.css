@@ -1,8 +1,15 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /*
- * Thème Sentinelle — inspiration "suite bureautique" : fond très clair,
- * surfaces blanches arrondies, bleu doux pour la sélection, pilules partout.
+ * SYSTÈME DE DESIGN SENTINELLE
+ * - Les composants shadcn/ui lisent les variables sémantiques ci-dessous
+ *   (--primary, --muted, --border…), alignées sur la palette de marque.
+ * - Couleurs = sens : rouge danger · orange à vérifier · vert certifié · bleu action.
+ * - Rayon de base 0,75 rem ; une seule ombre douce ; texte jamais < 12 px.
  */
 @theme {
   --color-brand-50: #eef3fd;
@@ -15,16 +22,107 @@
   --color-brand-700: #1546ab;
   --color-brand-800: #133a88;
   --color-brand-900: #0d2556;
-  --color-canvas: #f6f8fc;
-  --color-surface-2: #eef2f9;
-  --color-select: #d9e5fb;
-  --font-sans: var(--font-main), ui-sans-serif, system-ui, sans-serif;
-  --shadow-soft: 0 1px 2px rgb(60 64 67 / 0.08), 0 1px 3px 1px rgb(60 64 67 / 0.06);
-  --shadow-float: 0 1px 3px rgb(60 64 67 / 0.2), 0 4px 8px 3px rgb(60 64 67 / 0.1);
+  --color-canvas: #f5f7fb;
+  --color-surface-2: #eef2f8;
+  --color-select: #dde8fc;
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 8px -2px rgb(15 23 42 / 0.06);
+  --shadow-float: 0 8px 24px -6px rgb(15 23 42 / 0.18), 0 2px 6px -2px rgb(15 23 42 / 0.08);
 }
 
-body {
-  @apply bg-canvas text-slate-800 antialiased;
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #f5f7fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1a56cf;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f8;
+  --secondary-foreground: #1e293b;
+  --muted: #eef2f8;
+  --muted-foreground: #64748b;
+  --accent: #dde8fc;
+  --accent-foreground: #0d2556;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #dbe2ec;
+  --ring: #5a8ae9;
+  --chart-1: #1a56cf;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #dc2626;
+  --sidebar: #f5f7fb;
+  --sidebar-foreground: #334155;
+  --sidebar-primary: #1a56cf;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dde8fc;
+  --sidebar-accent-foreground: #0d2556;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #5a8ae9;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight text-foreground;
+  }
 }
 
 @utility glass {
@@ -34,6 +132,12 @@ body {
 }
 
 @keyframes fadein {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

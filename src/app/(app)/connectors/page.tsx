@@ -92,7 +92,7 @@ export default async function ConnectorsPage() {
   return (
     <div className="space-y-8 px-6 py-6 xl:px-8">
       <header>
-        <h1 className="text-[22px] font-normal">Connecteurs</h1>
+        <h1 className="text-2xl font-semibold">Connecteurs</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-500">
           Sentinelle se branche sur les outils que vous utilisez déjà. Rien à changer pour votre équipe : nous lisons, analysons et vous alertons là où vous travaillez.
         </p>
@@ -140,7 +140,7 @@ export default async function ConnectorsPage() {
                   <div className="mt-4 flex items-center justify-between gap-2">
                     <Badge tone={st.tone}>{st.label}</Badge>
                     {c.status === "demo" && c.source ? (
-                      <span className="flex items-center gap-1 text-[11px] text-slate-500">
+                      <span className="flex items-center gap-1 text-xs text-slate-500">
                         <RefreshCw className="h-3 w-3" /> {counts[c.source]} {unit[c.source]} synchronisés
                       </span>
                     ) : c.status === "available" ? (
@@ -148,7 +148,7 @@ export default async function ConnectorsPage() {
                     ) : null}
                   </div>
                   {c.status === "demo" && (
-                    <p className="mt-2 flex items-center gap-1 text-[11px] text-emerald-700"><Check className="h-3 w-3" /> Analyse en temps réel active</p>
+                    <p className="mt-2 flex items-center gap-1 text-xs text-emerald-700"><Check className="h-3 w-3" /> Analyse en temps réel active</p>
                   )}
                 </div>
               );

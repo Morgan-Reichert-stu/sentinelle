@@ -19,7 +19,7 @@ export default async function CompanyPageEditor() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_1.2fr]">
-      <section className="h-fit rounded-3xl border border-slate-200 p-5">
+      <section className="h-fit rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Informations publiques</h2>
         <p className="mb-4 text-sm text-slate-500">Visibles par vos partenaires du réseau. Les coordonnées certifiées se gèrent dans l&apos;onglet Certification.</p>
         {can(session.member.role, "network.manage") ? (
