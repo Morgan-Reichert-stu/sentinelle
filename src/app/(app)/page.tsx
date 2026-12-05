@@ -34,11 +34,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-4 p-3 sm:space-y-6 sm:p-5 xl:p-6">
       {/* Bandeau : état de la protection, score de résilience, prochaines actions */}
-      <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-600 to-indigo-700 px-5 py-5 text-white sm:rounded-[28px] sm:px-7 sm:py-6">
-        <svg viewBox="0 0 440 280" className="pointer-events-none absolute -right-16 -top-10 h-[130%] opacity-[0.09]" aria-hidden>
-          <circle cx="140" cy="140" r="130" fill="#fff" />
-          <circle cx="300" cy="140" r="130" fill="#fff" />
-        </svg>
+      <section className="relative overflow-hidden rounded-[24px] bg-brand-600 px-5 py-5 text-white sm:rounded-[28px] sm:px-7 sm:py-6">
         <div className="relative grid gap-6 lg:grid-cols-[1fr_auto]">
           <div className="min-w-0">
             <p className="text-sm text-brand-100">
