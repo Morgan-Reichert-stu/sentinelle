@@ -152,3 +152,11 @@
     font-size: 16px !important;
   }
 }
+
+/* Les cases de grille peuvent rétrécir sous la largeur de leur contenu : sinon une
+   ligne tronquée (« … ») élargit toute la colonne et la page déborde sur mobile. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}

@@ -157,7 +157,8 @@ export default async function RulesPage() {
               Une liste noire impose un plancher. Seuil actuel : <strong>{threshold}/100</strong>. Calcul déterministe : l&apos;IA ne fait que l&apos;expliquer.
             </p>
           </div>
-          <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] text-left text-xs">
             <thead className="text-slate-500">
               <tr className="border-b border-slate-200"><th className="py-2 font-medium">Code</th><th className="font-medium">Famille</th><th className="text-right font-medium">Poids</th><th className="font-medium pl-4">Paramètres</th><th className="font-medium">État</th></tr>
             </thead>
@@ -173,6 +174,7 @@ export default async function RulesPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </details>
     </div>
