@@ -475,16 +475,20 @@ async function main() {
     mail({ from: ["Sandrine Lopez", "sandrine.lopez@cleannet-services.fr"], subject: "Intervention exceptionnelle samedi", body: "Bonjour,\n\nNous confirmons l'intervention de nettoyage approfondi samedi matin. L'équipe arrivera à 8h.\n\nSandrine", at: daysAgo(5, 14, 0), cp: "clean" }),
     mail({ from: ["Agnès Perrin", "agnes.perrin@immopro-gestion.fr"], subject: "Avis d'échéance — loyer de décembre", body: "Madame, Monsieur,\n\nVeuillez trouver ci-joint l'avis d'échéance pour le loyer de décembre (3 200,00 €), prélevé le 3.\n\nImmoPro Gestion", at: daysAgo(6, 8, 0), cp: "immo" }),
     mail({ from: ["Isabelle Morel", "isabelle.morel@sportetvie.org"], subject: "Merci pour la formation !", body: "Bonjour,\n\nUn grand merci à votre équipe pour la formation de la semaine dernière, les retours des bénévoles sont excellents.\n\nIsabelle", at: daysAgo(7, 17, 30), cp: "sport" }),
+    // Historique : deux fraudes déjouées le mois dernier (alimentent « argent protégé »)
+    mail({ from: ["Olivier Marchand", "olivier.marchand@bureau-plus-fournitures.com"], subject: "Facture n°8790 — nouvelles coordonnées bancaires", body: "Bonjour,\n\nSuite à la reprise de notre société, merci de régler la facture n°8790 (7 340,00 € TTC) sur notre nouveau compte, en pièce jointe.\n\nCordialement,\nOlivier Marchand", at: daysAgo(23, 10, 12), headers: { spf: "softfail", dkim: "none", dmarc: "fail", domain_created_days: 5 } }),
+    mail({ from: ["Énergie Verte Pro", "facturation@energieverte-pro.com"], subject: "Régularisation de consommation — paiement sous 48 h", body: "Bonjour,\n\nUne régularisation de 4 980,00 € TTC est due sur votre contrat. Merci d'effectuer le virement sous 48 h pour éviter une coupure.\n\nÉnergie Verte Pro", at: daysAgo(41, 9, 2), headers: { spf: "fail", dkim: "none", dmarc: "fail", domain_created_days: 8 } }),
   ];
   const mailRows = await must(db.from("emails").insert(emails).select(), "mails");
   const [mTrr, mCeo, mPhish, mCloud] = mailRows;
+  const [mOldBureau, mOldEnergie] = mailRows.slice(-2);
 
   // ------------------------------------------------------------ analyses (résultats précalculés pour la démo)
   console.log("🛡️  Analyses de sécurité…");
   type Step = [string, string, "pass" | "info" | "warn" | "fail", string | null, number];
   async function investigation(o: {
     entityType: string; entityId: string; score: number; level: string; n: number; p: number; s: number;
-    summary: string; recommendation: string; steps: Step[]; alert?: { level: string; title: string; callback?: string };
+    summary: string; recommendation: string; steps: Step[]; alert?: { level: string; title: string; callback?: string; amount?: number; status?: "fraud" | "legit"; resolvedAt?: Date; note?: string };
     at: Date;
   }) {
     const inv = await must(
@@ -507,6 +511,8 @@ async function main() {
       await db.from("alerts").insert({
         organization_id: O, investigation_id: inv.id, entity_type: o.entityType, entity_id: o.entityId,
         level: o.alert.level, title: o.alert.title, callback_contact_id: o.alert.callback ?? null, created_at: iso(o.at),
+        amount_at_stake: o.alert.amount ?? null, status: o.alert.status ?? "open",
+        resolved_at: o.alert.resolvedAt ? iso(o.alert.resolvedAt) : null, resolved_by: o.alert.status ? M.julien.id : null, resolution_note: o.alert.note ?? null,
       });
     }
   }
@@ -542,7 +548,7 @@ async function main() {
       ["analyze_message", "Virement urgent de 48 500 €", "fail", "stakes", 35],
       ["compare_profile", "Aucun paiement de ce type dans l'historique", "warn", "stakes", 20],
     ],
-    alert: { level: "critical", title: "Usurpation de la direction — virement de 48 500 € demandé" },
+    alert: { level: "critical", title: "Usurpation de la direction — virement de 48 500 € demandé", amount: 48500 },
   });
   await investigation({
     entityType: "email", entityId: mPhish.id, score: 72, level: "high", n: 85, p: 55, s: 0, at: hoursAgo(9),
@@ -579,7 +585,32 @@ async function main() {
       ["compare_profile", "Montant 6× supérieur au virement habituel (≈ 2 600 €)", "fail", "stakes", 35],
       ["compare_profile", "Au-delà du plafond de validation de Sophie Bernard (2 000 €)", "warn", "stakes", 25],
     ],
-    alert: { level: "critical", title: "Virement de 18 400 € vers un IBAN non vérifié", callback: elodie.id },
+    alert: { level: "critical", title: "Virement de 18 400 € vers un IBAN non vérifié", callback: elodie.id, amount: 18400 },
+  });
+  // Historique : fraudes déjouées
+  await investigation({
+    entityType: "email", entityId: mOldBureau.id, score: 84, level: "critical", n: 95, p: 50, s: 45, at: daysAgo(23, 10, 13),
+    summary: "Ce mail imite Bureau Plus Fournitures depuis « bureau-plus-fournitures.com », un domaine créé il y a 5 jours, et demande de payer 7 340 € sur un nouveau compte.",
+    recommendation: "Ne payez pas sur ce compte. Appelez Olivier Marchand au numéro enregistré pour confirmer.",
+    steps: [
+      ["check_domain", "Domaine « bureau-plus-fournitures.com » ≠ « bureau-plus.fr » habituel (sosie)", "fail", "novelty", 45],
+      ["check_domain", "Domaine créé il y a 5 jours", "fail", "novelty", 35],
+      ["analyze_message", "Demande de changement de RIB", "fail", "pressure", 30],
+      ["analyze_message", "Demande de virement de 7 340 €", "warn", "stakes", 15],
+    ],
+    alert: { level: "critical", title: "Faux changement de RIB — Bureau Plus Fournitures", amount: 7340, status: "fraud", resolvedAt: daysAgo(23, 11, 0), note: "Olivier Marchand joint par téléphone : ce n'est pas eux." },
+  });
+  await investigation({
+    entityType: "email", entityId: mOldEnergie.id, score: 79, level: "high", n: 85, p: 60, s: 35, at: daysAgo(41, 9, 3),
+    summary: "Fausse facture de régularisation : le domaine « energieverte-pro.com » imite « energieverte-pro.fr » et réclame 4 980 € sous 48 h avec une menace de coupure.",
+    recommendation: "Ne payez pas. Vérifiez votre espace client habituel ou appelez le service client au numéro connu.",
+    steps: [
+      ["check_domain", "Domaine « energieverte-pro.com » ≠ « energieverte-pro.fr » habituel (sosie)", "fail", "novelty", 45],
+      ["check_sender", "SPF et DMARC en échec", "fail", "novelty", 30],
+      ["analyze_message", "Urgence : coupure annoncée sous 48 h", "warn", "pressure", 20],
+      ["analyze_message", "Demande de virement de 4 980 €", "warn", "stakes", 15],
+    ],
+    alert: { level: "high", title: "Fausse facture — Énergie Verte Pro", amount: 4980, status: "fraud", resolvedAt: daysAgo(41, 9, 40), note: "Fraude confirmée, domaine signalé au réseau." },
   });
 
 

@@ -80,6 +80,7 @@ export function createAiStore(organizationId: string) {
       level: Exclude<RiskLevel, "none">;
       title: string;
       callbackContactId: string | null;
+      amountAtStake?: number | null;
     }) {
       const { data } = await db
         .from("alerts")
@@ -91,6 +92,7 @@ export function createAiStore(organizationId: string) {
           level: input.level,
           title: input.title,
           callback_contact_id: input.callbackContactId,
+          amount_at_stake: input.amountAtStake != null && input.amountAtStake > 0 ? Math.round(input.amountAtStake * 100) / 100 : null,
         })
         .select("id")
         .single();

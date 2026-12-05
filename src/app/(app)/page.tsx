@@ -7,6 +7,7 @@ import { cn } from "@/components/ui";
 import { LEVEL_META, RiskChip, type Level } from "@/components/security/risk";
 import { ScoreRing } from "@/components/security/score-ring";
 import { resilience } from "@/core/resilience";
+import { protectionSummary } from "@/core/protection/savings";
 
 
 const ENTITY_LABEL: Record<string, string> = { email: "Mail", payment: "Virement", bank_account: "IBAN" };
@@ -18,21 +19,16 @@ export default async function HomePage() {
   const org = session.organization.id;
   const since = daysAgoIso(30);
 
-  const [alerts, investigations, interceptedPayments, tiers] = await Promise.all([
+  const [alerts, investigations, tiers, saved] = await Promise.all([
     supabase.from("alerts").select("id, level, title, status, created_at, investigations(summary)").eq("organization_id", org).order("created_at", { ascending: false }),
     supabase.from("investigations").select("id, entity_type, risk_level, risk_score, summary, started_at").eq("organization_id", org).eq("status", "completed").gte("started_at", since).order("started_at", { ascending: false }),
-    supabase.from("alerts").select("entity_id").eq("organization_id", org).eq("entity_type", "payment"),
     supabase.from("counterparties").select("*", { count: "exact", head: true }).eq("organization_id", org),
+    protectionSummary(org),
   ]);
 
   const allAlerts = alerts.data ?? [];
   const open = allAlerts.filter((a) => a.status === "open");
   const invs = investigations.data ?? [];
-  const paymentIds = (interceptedPayments.data ?? []).map((a) => a.entity_id).filter((x): x is string => !!x);
-  const { data: alertedPayments } = paymentIds.length
-    ? await supabase.from("payments").select("amount").in("id", paymentIds)
-    : { data: [] as { amount: number }[] };
-  const protectedAmount = (alertedPayments ?? []).reduce((s, p) => s + Number(p.amount), 0);
   const res = await resilience(session);
 
   return (
@@ -93,16 +89,47 @@ export default async function HomePage() {
           <span className="text-[15px] font-semibold leading-snug text-slate-900">{open.length ? `${open.length} situation${open.length > 1 ? "s" : ""} à traiter` : "Rien à traiter"}</span>
         </Link>
         <p className="col-span-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          <span className="font-semibold">{eurRound(protectedAmount)}</span> de virements suspects interceptés · {invs.length} analyses en 30 jours
+          <span className="font-semibold">{eurRound(saved.protectedAmount)}</span> protégés · {saved.fraudsStopped} fraude{saved.fraudsStopped > 1 ? "s" : ""} déjouée{saved.fraudsStopped > 1 ? "s" : ""}{saved.atStake > 0 && <> · {eurRound(saved.atStake)} en jeu</>}
         </p>
       </section>
 
       {/* Indicateurs */}
       <section className="stagger hidden gap-4 sm:grid sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={ShieldAlert} label="Alertes à traiter" value={String(open.length)} hint={`${allAlerts.length} au total`} href="/a-traiter" tone="amber" />
-        <Tile icon={Wallet} label="Virements suspects interceptés" value={eurRound(protectedAmount)} hint="Avant leur envoi" href="/a-traiter" tone="green" />
+        <Tile icon={Wallet} label="Argent protégé" value={eurRound(saved.protectedAmount)} hint={`${saved.fraudsStopped} fraude${saved.fraudsStopped > 1 ? "s" : ""} déjouée${saved.fraudsStopped > 1 ? "s" : ""} · ${eurRound(saved.atStake)} en jeu à traiter`} href="/a-traiter" tone="green" />
         <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/a-traiter" />
         <Tile icon={Users} label="Partenaires surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité à jour" href="/partenaires" tone="violet" />
+      </section>
+
+      {/* Bilan de la semaine : le travail fait en silence */}
+      <section className="enter rounded-2xl border bg-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold">Votre semaine avec Sentinelle</h2>
+          <p className="text-xs text-slate-500">7 derniers jours</p>
+        </div>
+        <ul className="stagger mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+          {[
+            { v: saved.week.emails, l: "mails vérifiés" },
+            { v: saved.week.payments, l: "virements contrôlés" },
+            { v: saved.week.invoices + saved.week.ibans, l: "factures et IBAN" },
+            { v: saved.week.alerts, l: "alertes levées" },
+            { v: saved.week.fraudsStopped, l: "fraudes déjouées" },
+            { v: eurRound(saved.week.protectedAmount), l: "protégés cette semaine" },
+          ].map((k) => (
+            <li key={k.l} className="rounded-xl bg-surface-2/70 px-3 py-2.5">
+              <p className="text-xl font-semibold tabular-nums text-slate-900">{k.v}</p>
+              <p className="text-xs text-slate-500">{k.l}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-slate-600">
+          {saved.week.fraudsStopped > 0
+            ? `Cette semaine, Sentinelle a évité ${saved.week.fraudsStopped} paiement${saved.week.fraudsStopped > 1 ? "s" : ""} frauduleux. Rien n'est parti.`
+            : saved.openCount > 0
+              ? `${saved.openCount} situation${saved.openCount > 1 ? "s" : ""} attend${saved.openCount > 1 ? "ent" : ""} votre décision : ${eurRound(saved.atStake)} en jeu.`
+              : "Tout ce qui est passé par Sentinelle était légitime. Bonne semaine !"}
+          {" "}Depuis le début : <span className="font-semibold text-emerald-700">{eurRound(saved.protectedAmount)} protégés</span>.
+        </p>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-5">

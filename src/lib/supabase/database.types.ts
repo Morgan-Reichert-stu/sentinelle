@@ -109,14 +109,14 @@ isOneToOne: false
                   ]
                 },"alerts": {
                   Row: {
-                    "callback_contact_id": string | null,"category": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
+                    "amount_at_stake": number | null,"callback_contact_id": string | null,"category": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
+                    "amount_at_stake"?: number | null,"callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
                   }
                   Update: {
-                    "callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
+                    "amount_at_stake"?: number | null,"callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
                   }
                   Relationships: [
                     {

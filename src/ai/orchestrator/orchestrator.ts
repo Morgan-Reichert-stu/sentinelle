@@ -75,6 +75,8 @@ export async function processEvent(eventId: string): Promise<void> {
         level: risk.level,
         title: `${LEVEL_LABELS[risk.level]} — ${situation.title}`,
         callbackContactId: result.callback.contact?.id ?? null,
+        // Montant en jeu : alimente le compteur « argent protégé »
+        amountAtStake: situation.amount ?? (situation.payment ? Number(situation.payment.amount) : null),
       });
       // Qui prévenir : catégorie déduite des règles, destinataires de l'équipe, absents remplacés
       if (alertId) {
