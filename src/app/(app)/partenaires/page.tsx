@@ -210,7 +210,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               <Panel title="Interlocuteurs" icon={Phone} action={<button className="text-brand-600 hover:underline"><Plus className="h-4 w-4" /></button>}>
                 <ul className="divide-y divide-slate-100">
                   {detail.contacts.map((c) => (
-                    <li key={c.id} className="flex items-center gap-3 py-2.5">
+                    <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                       <Avatar name={c.full_name} size="sm" />
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-1 text-sm font-medium">
@@ -219,9 +219,9 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                         </p>
                         <p className="truncate text-xs text-slate-500">{c.job_title}</p>
                       </div>
-                      <div className="text-right text-xs">
-                        {c.phone && <p className="font-medium text-slate-800">{c.phone}</p>}
-                        {c.email && <p className="flex items-center justify-end gap-1 text-slate-500"><Mail className="h-3 w-3" />{c.email}</p>}
+                      <div className="basis-full pl-11 text-xs sm:basis-auto sm:pl-0 sm:text-right">
+                        {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="font-medium text-slate-800 hover:text-brand-700">{c.phone}</a>}
+                        {c.email && <p className="flex min-w-0 items-center gap-1 text-slate-500 sm:justify-end"><Mail className="h-3 w-3 shrink-0" /><span className="truncate">{c.email}</span></p>}
                       </div>
                     </li>
                   ))}
@@ -246,8 +246,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                           b.is_active ? (b.verification === "unverified" ? "bg-amber-50 ring-1 ring-amber-200" : "bg-surface-2") : "opacity-60",
                         )}
                       >
-                        <div className="min-w-0 flex-1">
-                          <p className="font-mono text-sm tracking-wide">{formatIban(b.iban)}</p>
+                        <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+                          <p className="break-all font-mono text-sm tracking-wide">{formatIban(b.iban)}</p>
                           <p className="text-xs text-slate-500">
                             {b.bank_name} · {b.holder_name} · ajouté le {shortDate(b.created_at)}
                             {b.source === "email" && " · depuis un mail"}
@@ -319,8 +319,10 @@ function Row({ icon: Icon, label, children }: { icon: typeof Globe; label: strin
   return (
     <div className="flex items-start gap-3 py-2 text-sm">
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-      <span className="w-36 shrink-0 text-slate-500">{label}</span>
-      <div className="min-w-0 flex-1 text-slate-800">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:gap-3">
+        <span className="text-slate-500 sm:w-36 sm:shrink-0">{label}</span>
+        <div className="min-w-0 flex-1 break-words text-slate-800">{children}</div>
+      </div>
     </div>
   );
 }

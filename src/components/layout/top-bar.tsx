@@ -29,10 +29,10 @@ export function TopBar({
   const Icon = ok ? ShieldCheck : ShieldAlert;
   return (
     <header className="flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center gap-4 px-4 pt-[env(safe-area-inset-top)]">
-      <div className="w-[15.5rem] shrink-0 pl-2">
+      <div className="shrink-0 pl-1 lg:w-[15.5rem] lg:pl-2">
         <Logo />
       </div>
-      <div className="flex min-w-0 flex-1 justify-start">
+      <div className="flex min-w-0 flex-1 justify-end sm:justify-start">
         <CommandPalette data={palette} />
       </div>
       <div className="ml-auto flex items-center gap-2">

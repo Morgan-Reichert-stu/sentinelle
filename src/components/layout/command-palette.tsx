@@ -48,10 +48,11 @@ export function CommandPalette({ data }: { data: PaletteData }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-11 w-full max-w-2xl items-center gap-3 rounded-full bg-surface-2 px-5 text-left text-[15px] text-muted-foreground transition hover:bg-white hover:shadow-soft"
+        aria-label="Rechercher"
+        className="flex h-11 w-11 shrink-0 items-center justify-center gap-3 rounded-full bg-surface-2 text-left text-[15px] text-muted-foreground transition hover:bg-white hover:shadow-soft sm:w-full sm:max-w-2xl sm:justify-start sm:px-5"
       >
-        <Search className="size-5" />
-        <span className="flex-1 truncate">Rechercher une alerte, un partenaire, une page…</span>
+        <Search className="size-5 shrink-0" />
+        <span className="hidden flex-1 truncate sm:inline">Rechercher une alerte, un partenaire, une page…</span>
         <kbd className="hidden rounded-md border bg-white px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline">Ctrl K</kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Recherche" description="Rechercher dans Sentinelle">
