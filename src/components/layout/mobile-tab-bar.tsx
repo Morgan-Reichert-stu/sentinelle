@@ -46,11 +46,11 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
           return [
             <li key={m.id} className="flex flex-1">
               <Link href={m.href} aria-current={active ? "page" : undefined} className={tab(active)}>
-                <span className={cn("flex h-8 w-14 items-center justify-center rounded-full transition", active && "bg-select")}>
+                <span className={cn("flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200", active ? "scale-100 bg-select" : "scale-90")}>
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
                 </span>
                 {m.name}
-                {badge ? <span className="absolute right-[calc(50%-1.6rem)] top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{badge}</span> : null}
+                {badge ? <span key={badge} className="bump absolute right-[calc(50%-1.6rem)] top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{badge}</span> : null}
               </Link>
             </li>,
           ].concat(i === 1 ? [<VerifyTab key="verify" active={pathname.startsWith("/verifier")} />] : []);

@@ -69,26 +69,26 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
           <button type="button" onClick={paste} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white text-sm font-medium text-slate-700 ring-1 ring-slate-200 active:scale-[0.98]">
             <ClipboardPaste className="h-4 w-4" /> Coller
           </button>
-          <button disabled={pending || !value.trim()} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-sm font-semibold text-white shadow-soft disabled:opacity-50 active:scale-[0.98]">
+          <button disabled={pending || !value.trim()} className={cn("flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-sm font-semibold text-white shadow-soft transition disabled:opacity-50 active:scale-[0.98]", pending && "shine")}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Vérifier
           </button>
         </div>
       </form>
 
-      {state?.error && <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
+      {state?.error && <p role="alert" className="enter mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
 
       {/* Verdict */}
       {r && T && (
-        <section aria-live="polite" className={cn("mt-6 overflow-hidden rounded-3xl bg-white shadow-sm ring-1", T.ring)}>
+        <section key={`${r.display}-${r.verdict}`} aria-live="polite" className={cn("pop mt-6 overflow-hidden rounded-3xl bg-white shadow-sm ring-1", T.ring)}>
           <div className={cn("flex items-start gap-3 px-5 py-5", T.box)}>
-            <T.icon className="mt-0.5 h-7 w-7 shrink-0" />
+            <span className={cn("mt-0.5 shrink-0 rounded-full", r.verdict === "danger" && "halo")}><T.icon className="h-7 w-7" /></span>
             <div className="min-w-0">
               <p className="text-xs font-medium uppercase tracking-wide opacity-80">{KIND_LABEL[r.kind]}</p>
               <p className="break-all font-mono text-sm opacity-90">{r.display}</p>
               <p className="mt-1 text-xl font-semibold leading-snug">{r.title}</p>
             </div>
           </div>
-          <ul className="space-y-2.5 px-5 py-4">
+          <ul className="stagger space-y-2.5 px-5 py-4">
             {r.reasons.map((x, i) => (
               <li key={i} className="flex items-start gap-2.5 text-[15px] leading-snug text-slate-700">
                 {x.tone === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className={cn("mt-0.5 h-4 w-4 shrink-0", x.tone === "bad" ? "text-red-600" : "text-amber-500")} />}

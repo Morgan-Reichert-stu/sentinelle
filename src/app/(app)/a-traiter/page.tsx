@@ -56,9 +56,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const countFor = (id: string) => items.filter((i) => matches(i, id)).length;
 
   return (
-    <div className="flex h-full">
+    <div className="flex min-h-full md:h-full md:min-h-0">
       {/* Liste */}
-      <section className={cn("flex w-full flex-col border-r border-slate-100 md:w-[360px] md:shrink-0 xl:w-[400px]", item && selected && "hidden md:flex")}>
+      <section className={cn("flex w-full flex-col border-slate-100 md:min-h-0 md:w-[360px] md:border-r md:shrink-0 xl:w-[400px]", item && selected && "hidden md:flex")}>
         <div className="px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">À traiter</h1>
           <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
@@ -79,7 +79,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             </Link>
           ))}
         </nav>
-        <ul className="flex-1 overflow-y-auto px-2">
+        <ul className="stagger px-2 md:min-h-0 md:flex-1 md:overflow-y-auto">
           {visible.map((i) => {
             const meta = KIND_META[i.kind];
             const Icon = i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].icon : meta.icon;
@@ -134,7 +134,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       </section>
 
       {/* Détail */}
-      <section className={cn("min-w-0 flex-1 overflow-y-auto", !(item && selected) && "hidden md:block")}>
+      <section className={cn("min-w-0 flex-1 md:overflow-y-auto", !(item && selected) && "hidden md:block")}>
         {selected ? (
           <div className="mx-auto max-w-3xl px-6 py-6 xl:px-8">
             <Link href={`/a-traiter?f=${f}`} className="mb-3 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
@@ -156,7 +156,7 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
     return (
       <>
         <h2 className="mb-5 text-xl font-semibold text-slate-900">{item.title}</h2>
-        <div className="pb-24 md:pb-0">
+        <div key={item.key} className="enter pb-24 md:pb-0">
           <AlertDetail alertId={item.id} returnTo={returnTo} />
         </div>
         <AlertActionBar alertId={item.id} returnTo={returnTo} />

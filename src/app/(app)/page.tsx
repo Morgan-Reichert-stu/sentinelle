@@ -59,7 +59,7 @@ export default async function HomePage() {
             {res.actions.length > 0 && (
               <div className="mt-5">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">À faire ensuite</p>
-                <ul className="grid gap-2 sm:grid-cols-3">
+                <ul className="stagger grid gap-2 sm:grid-cols-3">
                   {res.actions.map((a, i) => (
                     <li key={a.href + a.label} className={i > 0 ? "hidden sm:block" : undefined}>
                       <Link href={a.href} className="glass group flex h-full items-start justify-between gap-2 rounded-2xl px-4 py-3 text-sm transition hover:bg-white hover:text-brand-700">
@@ -83,12 +83,12 @@ export default async function HomePage() {
       </section>
 
       {/* Mobile : les deux gestes du quotidien, en grand */}
-      <section className="grid grid-cols-2 gap-3 sm:hidden">
-        <Link href="/verifier" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 active:scale-[0.98]">
+      <section className="stagger grid grid-cols-2 gap-3 sm:hidden">
+        <Link href="/verifier" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lift">
           <span className="w-fit rounded-2xl bg-brand-50 p-2.5 text-brand-600"><ScanSearch className="h-5 w-5" /></span>
           <span className="text-[15px] font-semibold leading-snug text-slate-900">Vérifier un IBAN, un mail, un numéro</span>
         </Link>
-        <Link href="/a-traiter?f=mine" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 active:scale-[0.98]">
+        <Link href="/a-traiter?f=mine" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lift">
           <span className={cn("w-fit rounded-2xl p-2.5", open.length ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600")}>{open.length ? <ShieldAlert className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}</span>
           <span className="text-[15px] font-semibold leading-snug text-slate-900">{open.length ? `${open.length} situation${open.length > 1 ? "s" : ""} à traiter` : "Rien à traiter"}</span>
         </Link>
@@ -98,7 +98,7 @@ export default async function HomePage() {
       </section>
 
       {/* Indicateurs */}
-      <section className="hidden gap-4 sm:grid sm:grid-cols-2 xl:grid-cols-4">
+      <section className="stagger hidden gap-4 sm:grid sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={ShieldAlert} label="Alertes à traiter" value={String(open.length)} hint={`${allAlerts.length} au total`} href="/a-traiter" tone="amber" />
         <Tile icon={Wallet} label="Virements suspects interceptés" value={eurRound(protectedAmount)} hint="Avant leur envoi" href="/a-traiter" tone="green" />
         <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/a-traiter" />
@@ -176,7 +176,7 @@ function Header({ icon: Icon, title, href }: { icon: typeof ShieldAlert; title: 
 function Tile({ icon: Icon, label, value, hint, href, tone = "blue" }: { icon: typeof ShieldAlert; label: string; value: string; hint: string; href: string; tone?: "blue" | "green" | "amber" | "violet" }) {
   const tones = { blue: "bg-brand-50 text-brand-600", green: "bg-emerald-50 text-emerald-600", amber: "bg-amber-50 text-amber-600", violet: "bg-violet-50 text-violet-600" };
   return (
-    <Link href={href} className="group rounded-2xl border bg-card p-5 transition hover:border-brand-200 hover:shadow-soft">
+    <Link href={href} className="lift group rounded-2xl border bg-card p-5 hover:border-brand-200 hover:shadow-soft">
       <div className="flex items-center justify-between">
         <span className={cn("rounded-xl p-2", tones[tone])}><Icon className="h-4 w-4" /></span>
         <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
