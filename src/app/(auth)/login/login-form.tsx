@@ -61,8 +61,9 @@ function CodeLogin({ next, onPassword }: { next?: string; onPassword: () => void
 
   return (
     <form action={(fd) => { setRestart(0); return request(fd); }} className="space-y-4">
+      <input type="hidden" name="next" value={next ?? "/"} />
       <Field label="Adresse mail professionnelle" name="email" hint="Celle de votre entreprise : les messageries personnelles (Gmail, Orange…) ne sont pas acceptées.">
-        <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="prenom@votre-entreprise.fr" />
+        <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required defaultValue={email} placeholder="prenom@votre-entreprise.fr" />
       </Field>
       <FormError message={requested?.error} />
       <Button type="submit" className="w-full" disabled={requesting}>
@@ -82,7 +83,7 @@ function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) 
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? "/"} />
       <Field label="Adresse mail professionnelle" name="email">
-        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="prenom@votre-entreprise.fr" />
+        <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required placeholder="prenom@votre-entreprise.fr" />
       </Field>
       <Field label="Mot de passe" name="password">
         <Input id="password" name="password" type="password" autoComplete="current-password" required />

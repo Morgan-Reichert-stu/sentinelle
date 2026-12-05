@@ -11,9 +11,9 @@ import { createClient } from "@supabase/supabase-js";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD as SHARED_PASSWORD } from "../src/core/demo/accounts.ts";
 import { routeOpenAlerts } from "./route-alerts.ts";
 
-const DEMO_EMAIL = DEMO_ACCOUNTS[0].email;
+const DEMO_EMAIL = DEMO_ACCOUNTS.find((a) => a.key === "nova")!.email;
 const DEMO_PASSWORD = SHARED_PASSWORD;
-const PARTNER_EMAIL = DEMO_ACCOUNTS[1].email;
+const PARTNER_EMAIL = DEMO_ACCOUNTS.find((a) => a.key === "trr")!.email;
 const DEMO_SIRENS = ["912345675", "812456788", "833123458", "792456121", "841339716", "845123678", "902678135"];
 const ORG_NAME = "Nova Services";
 
@@ -133,6 +133,12 @@ async function main() {
   // Hiérarchie
   const hierarchy: [string, string][] = [["julien", "camille"], ["thomas", "camille"], ["ines", "camille"], ["sophie", "julien"], ["lea", "thomas"], ["hugo", "thomas"]];
   for (const [m, boss] of hierarchy) await db.from("organization_members").update({ manager_id: M[boss].id }).eq("id", M[m].id);
+
+  // Deuxième compte de démo dans la même entreprise : Sophie (comptable), pour montrer la présence en temps réel
+  const sophieAcc = DEMO_ACCOUNTS.find((a) => a.key === "nova2")!;
+  const { data: sophieAuth, error: sErr } = await db.auth.admin.createUser({ email: sophieAcc.email, password: DEMO_PASSWORD, email_confirm: true, user_metadata: { full_name: "Sophie Bernard" } });
+  if (sErr || !sophieAuth.user) throw new Error(sErr?.message);
+  await db.from("organization_members").update({ user_id: sophieAuth.user.id }).eq("id", M.sophie.id);
 
   // ------------------------------------------------------------ tiers
   console.log("🏢 Tiers & contacts…");

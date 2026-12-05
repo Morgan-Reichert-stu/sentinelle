@@ -37,9 +37,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
         <div className="relative max-w-lg">
           <h2 className="text-[30px] font-semibold leading-[1.15] tracking-tight [@media(max-height:820px)]:text-[26px]">
-            Sachez à qui vous parlez,
+            Sachez à qui vous parlez
             <br />
-            et à qui vous payez.
+            et qui vous payez.
           </h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-brand-100 [@media(max-height:820px)]:hidden">
             Chaque entreprise y a une identité vérifiée. Sentinelle reconnaît vos vrais partenaires et vous prévient avant qu&apos;un faux RIB ou un faux dirigeant ne vous coûte cher.

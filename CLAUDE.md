@@ -127,3 +127,8 @@ D'un mvp safe, documenté et fonctionel.
 - Modèle pivot `invoice` + `ingestInvoice` (migration 0015 : `invoices.payment_iban`, `source = 'einvoice'`, `platform`, `einvoice_format`) → événement `invoice.received` → analyse (IBAN comparé à l'IBAN **certifié** du fournisseur, pays, habitudes de montant, réseau) → alerte routée (catégorie faux RIB).
 - Connecteur de démo `demo-pa` (`src/core/integrations/connectors/demo-pa.ts`), aussi via `POST /api/v1/webhooks/demo-pa`.
 - Bureau simulé : onglet « Factures reçues » (`/demo/factures`), menu Simuler : facture avec IBAN modifié / facture habituelle. Module de formation « Facture électronique : les arnaques à connaître ».
+
+## Connexion rapide et présence (démo)
+- En `DEMO_MODE` uniquement : taper « demo » (Julien, Nova), « demo 2 » (Sophie, Nova), « trr », « cabinet » ou « banque » à la place de l'adresse connecte directement ; boutons « Démo rapide » sous le formulaire.
+- Présence en temps réel (`src/components/layout/presence.tsx`, Supabase Realtime, canal par entreprise) : bulles des collègues connectés en haut à droite, avec la page où ils se trouvent. Production : passer en canal privé avec autorisation.
+- Slogan : « Sachez à qui vous parlez et qui vous payez. » (« payer quelqu'un », sans « à »).

@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { FlaskConical } from "lucide-react";
+import { DEMO_ACCOUNTS } from "@/core/demo/accounts";
+import { env } from "@/lib/env";
+import { switchDemoAccount } from "../actions";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -10,6 +14,25 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <h1 className="text-2xl font-semibold tracking-tight">Bon retour 👋</h1>
       <p className="mb-8 mt-1 text-sm text-slate-500">Connectez-vous à l&apos;espace de votre entreprise.</p>
       <LoginForm next={next} />
+
+      {/* Démo uniquement : accès en un clic aux comptes fictifs */}
+      {env.DEMO_MODE && (
+        <section className="mt-8 rounded-2xl border border-dashed border-brand-200 bg-brand-50/40 p-4">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700"><FlaskConical className="h-3.5 w-3.5" /> Démo rapide</p>
+          <p className="mb-3 text-xs text-slate-500">Ou tapez « demo », « demo 2 », « trr », « cabinet » ou « banque » à la place de l&apos;adresse.</p>
+          <div className="flex flex-wrap gap-2">
+            {DEMO_ACCOUNTS.map((a) => (
+              <form key={a.key} action={switchDemoAccount}>
+                <input type="hidden" name="account" value={a.key} />
+                <input type="hidden" name="next" value={next ?? "/"} />
+                <button title={a.role} className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition hover:bg-brand-50 hover:text-brand-800 hover:ring-brand-300">
+                  {a.name.split(" ")[0]} · {a.company.replace(" Expertise", "").replace("Transports Rapides du Rhône", "TRR")}
+                </button>
+              </form>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

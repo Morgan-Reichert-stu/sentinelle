@@ -28,7 +28,29 @@ function safeNext(next?: string) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
 }
 
+
+/**
+ * DÉMO UNIQUEMENT — raccourcis de connexion : taper « demo », « trr », « cabinet » ou
+ * « banque » à la place de l'adresse connecte au compte de démonstration correspondant.
+ * Inactif hors DEMO_MODE (renvoie null).
+ */
+const DEMO_SHORTCUTS: Record<string, string> = { demo: "nova", "demo 1": "nova", demo1: "nova", nova: "nova", "demo 2": "nova2", demo2: "nova2", sophie: "nova2", trr: "trr", partenaire: "trr", cabinet: "cabinet", comptable: "cabinet", banque: "banque" };
+async function demoShortcut(raw: FormDataEntryValue | null, next?: string) {
+  const { env } = await import("@/lib/env");
+  const key = DEMO_SHORTCUTS[String(raw ?? "").trim().toLowerCase().replace(/\s+/g, " ")];
+  if (!env.DEMO_MODE || !key) return null;
+  const { DEMO_ACCOUNTS, DEMO_PASSWORD } = await import("@/core/demo/accounts");
+  const account = DEMO_ACCOUNTS.find((a) => a.key === key);
+  if (!account) return null;
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
+  if (error) return { error: "Compte de démo introuvable : relancez `pnpm seed`." };
+  redirect(safeNext(next));
+}
+
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
+  const shortcut = await demoShortcut(formData.get("email"), String(formData.get("next") ?? "/"));
+  if (shortcut) return shortcut;
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -47,6 +69,8 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 // Connexion par code à 6 chiffres envoyé sur l'adresse professionnelle
 // =============================================================================
 export async function requestLoginCode(_: CodeState, formData: FormData): Promise<CodeState> {
+  const shortcut = await demoShortcut(formData.get("email"), String(formData.get("next") ?? "/"));
+  if (shortcut) return shortcut;
   const parsed = proEmail.safeParse(formData.get("email"));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();

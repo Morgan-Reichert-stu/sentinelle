@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import { CommandPalette, type PaletteData } from "./command-palette";
 import { UserMenu } from "./user-menu";
+import { Presence } from "./presence";
 
 /** Barre du haut épurée : recherche ⌘K, état de la protection, mode démo, compte. */
 export function TopBar({
@@ -14,6 +15,7 @@ export function TopBar({
   roleLabel,
   openAlerts,
   palette,
+  presence,
 }: {
   name: string;
   email: string;
@@ -21,6 +23,7 @@ export function TopBar({
   roleLabel: string;
   openAlerts: number;
   palette: PaletteData;
+  presence: { organizationId: string; memberId: string };
 }) {
   const ok = openAlerts === 0;
   const Icon = ok ? ShieldCheck : ShieldAlert;
@@ -33,6 +36,7 @@ export function TopBar({
         <CommandPalette data={palette} />
       </div>
       <div className="ml-auto flex items-center gap-2">
+        <Presence organizationId={presence.organizationId} memberId={presence.memberId} name={name} role={roleLabel} />
         <Tooltip>
           <TooltipTrigger
             className={cn(

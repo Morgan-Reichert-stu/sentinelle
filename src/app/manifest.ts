@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Sentinelle — le registre de confiance des entreprises",
     short_name: "Sentinelle",
-    description: "Sachez à qui vous parlez, et à qui vous payez. Identité vérifiée, alertes expliquées, confirmation par le vrai partenaire.",
+    description: "Sachez à qui vous parlez et qui vous payez. Identité vérifiée, alertes expliquées, confirmation par le vrai partenaire.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
