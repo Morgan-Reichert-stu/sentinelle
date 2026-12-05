@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Sentinelle · Point d'étape · 5 décembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  @page :first { margin: 0; }
+  :root {
+    --b50:#eef3fd; --b100:#d9e5fb; --b200:#b6cdf7; --b500:#2f6ae0; --b600:#1a56cf; --b700:#1546ab; --b800:#133a88; --b900:#0d2556;
+    --teal:#0d9488; --teal50:#ecfdf8; --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0; --canvas:#f5f7fb;
+    --red:#dc2626; --red50:#fef2f2; --amber:#b45309; --amber50:#fffbeb; --green:#047857; --green50:#ecfdf5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; font-family: Figtree, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink2); font-size: 9.5pt; line-height: 1.45; }
+  h1,h2,h3,h4 { color: var(--ink); letter-spacing: -0.02em; margin: 0; }
+  h2 { font-size: 20pt; font-weight: 700; margin: 0 0 4mm; display:flex; align-items:center; gap:3mm; }
+  h2 .num { display:inline-flex; align-items:center; justify-content:center; width: 9mm; height: 9mm; border-radius: 50%; background: var(--b600); color:#fff; font-size: 11pt; font-weight:700; flex-shrink:0; }
+  h3 { font-size: 12pt; font-weight: 700; margin: 4mm 0 2mm; }
+  h4 { font-size: 10.5pt; font-weight: 700; margin: 0 0 1mm; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin: 0 0 1mm; }
+  b, strong { color: var(--ink); font-weight: 600; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 8.6pt; background: var(--canvas); padding: 0.2mm 1.2mm; border-radius: 1.2mm; color: var(--b800); }
+  .lead { font-size: 10.6pt; color: var(--ink2); margin-bottom: 4mm; }
+  .section { break-before: page; }
+  .avoid { break-inside: avoid; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.2pt; }
+  .tag { display:inline-block; font-size: 7.6pt; font-weight:600; padding: 0.4mm 2mm; border-radius: 10mm; white-space:nowrap; vertical-align: 0.3mm; }
+  .t-real { background: var(--green50); color: var(--green); }
+  .t-sim { background: var(--amber50); color: var(--amber); }
+  .t-wip { background: var(--b50); color: var(--b700); }
+  .t-plan { background: #f1f5f9; color: #475569; }
+
+  /* Couverture */
+  .cover { height: 297mm; width: 210mm; position: relative; overflow: hidden; background: linear-gradient(135deg, var(--b700) 0%, var(--b600) 45%, #4338ca 100%); color: #fff; padding: 22mm 20mm; display:flex; flex-direction:column; }
+  .cover .circles { position:absolute; right:-70mm; top: 70mm; width: 230mm; height: 150mm; }
+  .cover .circles span { position:absolute; top:0; width:150mm; height:150mm; border-radius:50%; }
+  .cover .circles span:first-child { left:0; background: rgba(255,255,255,0.07); }
+  .cover .circles span:last-child { left:80mm; background: rgba(94,234,212,0.13); }
+  .cover .brand { display:flex; align-items:center; gap: 4mm; font-size: 22pt; font-weight:600; letter-spacing:-0.03em; position:relative; }
+  .cover .kicker { margin-top: 48mm; font-size: 11pt; font-weight:600; text-transform: uppercase; letter-spacing: 0.12em; color: #c7d7fb; position:relative; }
+  .cover h1 { color:#fff; font-size: 40pt; line-height: 1.05; font-weight: 800; margin-top: 4mm; position:relative; }
+  .cover .slogan { font-size: 16pt; margin-top: 7mm; color: #e0e9fd; max-width: 130mm; position:relative; }
+  .cover .meta { margin-top: auto; position:relative; display:grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; border-top: 1px solid rgba(255,255,255,0.25); padding-top: 6mm; }
+  .cover .meta div { font-size: 9pt; color: #c7d7fb; }
+  .cover .meta b { display:block; color:#fff; font-size: 11pt; margin-top: 1mm; }
+  .cover .card { position:relative; margin-top: 14mm; width: 120mm; background:#fff; color: var(--ink); border-radius: 5mm; padding: 5mm 6mm; box-shadow: 0 10mm 25mm rgba(13,37,86,0.35); }
+  .cover .card .row { display:flex; align-items:center; gap: 3mm; }
+  .cover .card .av { width: 10mm; height:10mm; border-radius:50%; background:#ede9fe; color:#5b21b6; display:flex; align-items:center; justify-content:center; font-weight:700; font-size: 9pt; }
+  .cover .card .lvl { margin-left:auto; background:#059669; color:#fff; font-size: 8pt; font-weight:700; padding: 0.8mm 2.5mm; border-radius: 10mm; }
+  .cover .card .chips { display:flex; gap:2mm; margin-top: 3mm; }
+  .cover .card .chips span { font-size: 7.5pt; background: var(--green50); color: var(--green); padding: 1mm 2mm; border-radius: 1.5mm; }
+
+  /* En-tête de page courant (simulé dans chaque section) */
+  .runhead { display:flex; align-items:center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 2mm; margin-bottom: 5mm; font-size: 8.5pt; color: var(--muted); }
+  .runhead .brand { display:flex; align-items:center; gap: 2mm; color: var(--ink); font-weight:600; font-size: 10.5pt; letter-spacing:-0.03em; }
+
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .grid4 { display:grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .box { border: 1px solid var(--line); border-radius: 3.5mm; padding: 3.2mm; background: #fff; break-inside: avoid; }
+  .box.soft { background: var(--canvas); border-color: transparent; }
+  .box.brand { background: var(--b50); border-color: var(--b100); }
+  .box.teal { background: var(--teal50); border-color: #ccfbf1; }
+  .box.warn { background: var(--amber50); border-color: #fde68a; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .icon { width: 8mm; height: 8mm; border-radius: 2.5mm; background: var(--b600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size: 10pt; margin-bottom: 2mm; }
+  .kpi { text-align:left; }
+  .kpi .v { font-size: 20pt; font-weight: 800; color: var(--b700); letter-spacing:-0.03em; line-height:1.1; }
+  .kpi .l { font-size: 8.6pt; color: var(--muted); }
+
+  table { width:100%; border-collapse: collapse; font-size: 8.3pt; margin: 2mm 0 4mm; break-inside: auto; }
+  th { text-align:left; font-weight:600; color: var(--ink); background: var(--canvas); padding: 1.5mm 2.2mm; border-bottom: 1px solid var(--line); }
+  td { padding: 1.5mm 2.2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 700; color: var(--ink); background: var(--b50); }
+
+  .shot { border-radius: 3mm; overflow:hidden; border: 1px solid var(--line); box-shadow: 0 2mm 6mm rgba(15,23,42,0.08); background:#fff; }
+  .shot img { display:block; width:100%; object-fit: cover; object-position: top left; }
+  figure { margin: 0; break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1.5mm; }
+
+  .quote { border-left: 1.2mm solid var(--teal); padding: 1mm 0 1mm 4mm; color: var(--ink); font-size: 11.5pt; font-weight: 500; margin: 3mm 0 5mm; }
+  .toc { columns: 2; column-gap: 10mm; font-size: 10.5pt; }
+  .toc div { display:flex; gap: 3mm; padding: 2mm 0; border-bottom: 1px dashed var(--line); break-inside: avoid; }
+  .toc .n { color: var(--b600); font-weight: 700; width: 6mm; }
+  .sources li { font-size: 8.4pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================ COUVERTURE ============================ -->
+<section class="cover">
+  <div class="circles"><span></span><span></span></div>
+  <div class="brand">
+    <svg viewBox="0 0 44 28" style="height:11mm"><circle cx="14" cy="14" r="13" fill="#ffffff"/><circle cx="30" cy="14" r="13" fill="#5eead4" fill-opacity="0.85"/></svg>
+    sentinelle
+  </div>
+  <div class="kicker">Point d'étape · Hackathon Vibe Coding Arena</div>
+  <h1>Le registre de confiance<br/>des entreprises</h1>
+  <div class="slogan">Sachez à qui vous parlez et qui vous payez.<br/><span style="font-size:12pt;color:#c7d7fb">Identité d'entreprise vérifiée et protection contre la fraude au virement et l'hameçonnage, pensées pour les TPE et PME.</span></div>
+
+  <div class="card">
+    <div class="row">
+      <div class="av">TR</div>
+      <div><div style="font-weight:700;font-size:10pt">Transports Rapides du Rhône</div><div style="font-size:8pt;color:#64748b">SIREN 812 456 788 · trr-transports.fr</div></div>
+      <div class="lvl">✓ Niveau 4</div>
+    </div>
+    <div class="chips"><span>Domaine prouvé</span><span>IBAN certifié</span><span>Dirigeant vérifié</span></div>
+  </div>
+
+  <div class="meta">
+    <div>Date<b>5 décembre 2026</b></div>
+    <div>Statut<b>MVP fonctionnel, en ligne</b></div>
+    <div>Équipe<b>Notion · Discord</b></div>
+  </div>
+</section>
+
+<!-- ============================ SOMMAIRE + RÉSUMÉ ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>Point d'étape · 5 décembre 2026</span></div>
+
+  <h2>En une page</h2>
+  <p class="lead">Sentinelle donne à chaque entreprise une <b>identité vérifiée</b> (SIREN, domaine, IBAN, dirigeant) et s'en sert pour <b>protéger ses échanges</b>. Un mail, un IBAN ou un paiement est jugé dans son ensemble, puis <b>confirmé par le vrai partenaire</b> en un clic.</p>
+
+  <div class="grid4" style="margin-bottom:6mm">
+    <div class="box soft kpi"><div class="v">4</div><div class="l">piliers : identité, protection, base de menaces, formation</div></div>
+    <div class="box soft kpi"><div class="v">40</div><div class="l">tables en base, 57 politiques d'isolement (RLS)</div></div>
+    <div class="box soft kpi"><div class="v">34</div><div class="l">règles de détection, score déterministe</div></div>
+    <div class="box soft kpi"><div class="v">0 €</div><div class="l">pour la TPE : le réseau est financé par les partenaires</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="box brand">
+      <h4>Le problème</h4>
+      <p>La fraude au virement (faux RIB, faux président, usurpation de fournisseur) vise d'abord des humains. <b>85 %</b> des ETI et grandes entreprises ont subi au moins une tentative en un an, et <b>40 %</b> des cas recensés ont abouti (Allianz Trade, 2026). Les TPE, sans service financier, sont encore moins armées.</p>
+    </div>
+    <div class="box teal">
+      <h4>Notre réponse</h4>
+      <p>Un <b>réseau d'entreprises certifiées</b>. Chaque membre prouve son identité, et ses partenaires peuvent la vérifier. Toute demande suspecte se confirme auprès du vrai partenaire. <b>On alerte, on ne bloque jamais</b> : une explication claire et l'action à faire.</p>
+    </div>
+    <div class="box">
+      <h4>Pourquoi nous</h4>
+      <p>Sis ID et Trustpair visent les grands comptes, sur devis. La vérification du bénéficiaire des banques ne compare que le nom et l'IBAN. Sentinelle juge une <b>situation entière</b> (mail, IBAN, agenda, habitudes, réseau) et chaque membre protège les autres : c'est l'<b>effet réseau</b>.</p>
+    </div>
+    <div class="box">
+      <h4>Comment on arrive aux TPE</h4>
+      <p>Par ceux qui les accompagnent déjà : les <b>experts-comptables</b> (environ 20 000 cabinets), les <b>assureurs</b> et les <b>banques</b>, qui certifient l'entreprise dès l'ouverture du compte pro. La TPE est gratuite, ce sont les partenaires qui paient.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:7mm">Sommaire</h3>
+  <div class="toc">
+    <div><span class="n">1</span>Le produit et ses fonctionnalités</div>
+    <div><span class="n">2</span>Fonctionnement global</div>
+    <div><span class="n">3</span>Stack technique</div>
+    <div><span class="n">4</span>Authentification et fournisseurs d'identité</div>
+    <div><span class="n">5</span>Sécurité et RGPD</div>
+    <div><span class="n">6</span>API et sources de données</div>
+    <div><span class="n">7</span>Partenaires et distribution</div>
+    <div><span class="n">8</span>Modèle économique</div>
+    <div><span class="n">9</span>Viabilité chiffrée</div>
+    <div><span class="n">10</span>Réel, simulé, à faire : état honnête</div>
+  </div>
+</section>
+
+<!-- ============================ 1. PRODUIT ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>1 · Produit</span></div>
+  <h2><span class="num">1</span>Le produit et ses fonctionnalités</h2>
+  <p class="lead">Deux faces : la <b>console Sentinelle</b>, qui est le produit, et un <b>bureau simulé</b> qui montre Sentinelle intégré aux outils du quotidien (messagerie, agenda, banque) en conditions réelles.</p>
+
+  <figure class="avoid" style="margin-bottom:5mm">
+    <div class="shot"><img src="10-accueil.png" alt="Accueil de la console" style="height:58mm" /></div>
+    <figcaption>Accueil : état de protection, score de résilience et prochaines actions.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="box">
+      <div class="icon">1</div>
+      <h4>Identité d'entreprise de confiance</h4>
+      <ul class="small">
+        <li><b>Certification en 5 étapes</b> (niveaux 1 à 4) : SIREN au registre, domaine prouvé par DNS, IBAN prouvé par la banque, contacts par SMS, dirigeant.</li>
+        <li><b>Fiche publique</b> <code>/v/&lt;entreprise&gt;</code> et <b>badge « Entreprise vérifiée »</b> à poser sur son site. Il devient rouge s'il est copié sur un faux site.</li>
+        <li><b>Annuaire</b> des entreprises (base Sirene) : recherche par nom, SIREN ou domaine.</li>
+        <li><b>Changements de RIB certifiés</b>, diffusés à tous les clients reliés.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="icon">2</div>
+      <h4>Protection</h4>
+      <ul class="small">
+        <li><b>Analyse</b> des mails, IBAN, paiements et factures électroniques reçues : faux RIB, fraude au président, hameçonnage.</li>
+        <li><b>Double vérification</b> : « Demander confirmation à &lt;partenaire&gt; ». « Ce n'est pas nous » confirme la fraude et prévient le partenaire usurpé.</li>
+        <li><b>Domaines sosies</b> surveillés, avec une alerte dans « À traiter ».</li>
+        <li><b>Écran « Vérifier »</b> sur mobile : on colle un IBAN, un mail, un numéro ou un site, et on obtient un verdict immédiat.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="icon">3</div>
+      <h4>Base de menaces</h4>
+      <ul class="small">
+        <li>Signalements du réseau et sources publiques, avec des statuts gradués <b>« signalé » / « confirmé »</b> et les preuves conservées.</li>
+        <li><b>Contestation et retrait</b> (risque de diffamation, droits RGPD). Jamais de liste publique en clair, jamais l'identité de qui a signalé.</li>
+        <li>Consultable dans la console et par API (<code>POST /api/v1/checks</code>).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="icon">4</div>
+      <h4>Formation des équipes</h4>
+      <ul class="small">
+        <li>Un <b>« cas de la semaine »</b> tiré d'une vraie alerte de l'entreprise : les indices et un quiz de 3 questions.</li>
+        <li>4 modules, dont « Facture électronique : les arnaques à connaître ».</li>
+        <li>Suivi d'équipe <b>sans classement des erreurs</b>, sur un ton bienveillant.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>1 · Produit</span></div>
+  <h3 style="margin-top:0">Les écrans de la console</h3>
+  <table>
+    <tr><th style="width:30%">Entrée</th><th>Ce qu'on y fait</th></tr>
+    <tr><td><b>Accueil</b></td><td>État de protection, score de résilience (certification 25, fournisseurs certifiés 25, alertes traitées 20, formation 15, domaines 15), prochaines actions.</td></tr>
+    <tr><td><b>À traiter</b></td><td>Boîte unique : alertes, demandes de confirmation, usurpations, domaines sosies, RIB certifiés reçus, tâches. Filtre « Pour moi » : chaque alerte part aux bonnes personnes, et un absent est remplacé par son responsable.</td></tr>
+    <tr><td><b>Partenaires</b></td><td>Carnet des tiers et statut dans le réseau (certifiés, à inviter, invitations en cours), couverture des fournisseurs, invitation en un clic.</td></tr>
+    <tr><td><b>Protection</b></td><td>Base de menaces, domaines surveillés, formations, indicateurs.</td></tr>
+    <tr><td><b>Mon entreprise</b></td><td>Page certifiée, certification, badge, changements de RIB, clients qui me font confiance, partenaires qui me suivent.</td></tr>
+    <tr><td><b>Réglages</b></td><td>Connecteurs (CRM, ERP, logiciel RH, plateforme de facturation), API et clés, import, règles et niveau de vigilance (Détendu 55 / Équilibré 40 / Strict 25), équipe et organigramme.</td></tr>
+    <tr><td><b>Portefeuille</b> <span class="tag t-real">partenaires</span></td><td>Pour les cabinets, assureurs et banques : équiper ses clients par SIREN, ne voir que des agrégats (niveau, score, nombre d'alertes), graphe des liens entre clients.</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:4mm">
+    <figure><div class="shot"><img style="height:40mm" src="13-mail-faux-rib.png" alt="Bureau simulé : faux RIB" /></div><figcaption>Bureau simulé : le bandeau Sentinelle dans un mail de faux RIB.</figcaption></figure>
+    <figure><div class="shot"><img style="height:40mm" src="14-alerte-analyse.png" alt="Analyse d'une alerte" /></div><figcaption>Détail d'une alerte : chaque signal est expliqué, puis l'action à faire.</figcaption></figure>
+    <figure><div class="shot"><img style="height:40mm" src="11-certification.png" alt="Certification" /></div><figcaption>Certification en 5 étapes, jusqu'au niveau 4.</figcaption></figure>
+    <figure><div class="shot"><img style="height:40mm" src="12-badge.png" alt="Badge vérifié" /></div><figcaption>Badge « Entreprise vérifiée » : vert sur le vrai site, rouge sur une copie.</figcaption></figure>
+  </div>
+
+  <div class="box brand" style="margin-top:4mm">
+    <h4>Application mobile installable (PWA)</h4>
+    <p class="small">Plein écran, icônes, barre d'onglets en bas, bouton central <b>« Vérifier »</b> et barre d'action sur les alertes (« Demander à &lt;partenaire&gt; », « Appeler »). Encoches respectées, aucune donnée gardée en cache, page hors ligne, micro-animations. Présence en temps réel : on voit quels collègues sont connectés et sur quelle page.</p>
+  </div>
+</section>
+
+<!-- ============================ 2. FONCTIONNEMENT ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>2 · Fonctionnement global</span></div>
+  <h2><span class="num">2</span>Fonctionnement global</h2>
+  <div class="quote">« Les outils observent, les règles jugent, le LLM explique. »</div>
+
+  <svg viewBox="0 0 720 330" style="width:100%;margin-bottom:4mm" font-family="Figtree, sans-serif">
+    
+    <!-- Sources -->
+    <text x="10" y="18" font-size="11" font-weight="700" fill="#64748b">SOURCES</text>
+    <g font-size="11" fill="#0f172a">
+      <rect x="10" y="28" width="130" height="30" rx="8" fill="#eef3fd"/><text x="22" y="47">Mails reçus</text>
+      <rect x="10" y="64" width="130" height="30" rx="8" fill="#eef3fd"/><text x="22" y="83">Banque / virements</text>
+      <rect x="10" y="100" width="130" height="30" rx="8" fill="#eef3fd"/><text x="22" y="119">Factures électroniques</text>
+      <rect x="10" y="136" width="130" height="30" rx="8" fill="#eef3fd"/><text x="22" y="155">CRM, ERP, compta (API)</text>
+      <rect x="10" y="172" width="130" height="30" rx="8" fill="#eef3fd"/><text x="22" y="191">Logiciel RH, agenda</text>
+    </g>
+    <path fill="none" d="M140 115 H182" stroke="#94a3b8" stroke-width="2"/>
+    <!-- Bus -->
+    <rect x="182" y="70" width="110" height="90" rx="12" fill="#1a56cf"/>
+    <text x="237" y="105" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Bus</text>
+    <text x="237" y="121" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">d'événements</text>
+    <text x="237" y="140" font-size="9.5" fill="#c7d7fb" text-anchor="middle">modèle pivot validé</text>
+    <path fill="none" d="M292 115 H332" stroke="#94a3b8" stroke-width="2"/>
+    <!-- Orchestrateur -->
+    <rect x="332" y="20" width="250" height="190" rx="14" fill="#f5f7fb" stroke="#e2e8f0"/>
+    <text x="346" y="40" font-size="11" font-weight="700" fill="#64748b">ORCHESTRATEUR D'ENQUÊTE</text>
+    <rect x="346" y="50" width="222" height="44" rx="9" fill="#fff" stroke="#e2e8f0"/>
+    <text x="358" y="68" font-size="11.5" font-weight="700" fill="#0f172a">1. Outils : observent</text>
+    <text x="358" y="84" font-size="9.5" fill="#64748b">expéditeur, domaine, IBAN, agenda, réseau…</text>
+    <rect x="346" y="100" width="222" height="44" rx="9" fill="#fff" stroke="#e2e8f0"/>
+    <text x="358" y="118" font-size="11.5" font-weight="700" fill="#0f172a">2. Règles : jugent</text>
+    <text x="358" y="134" font-size="9.5" fill="#64748b">34 règles, score déterministe 0–100</text>
+    <rect x="346" y="150" width="222" height="44" rx="9" fill="#fff" stroke="#e2e8f0"/>
+    <text x="358" y="168" font-size="11.5" font-weight="700" fill="#0f172a">3. LLM : explique</text>
+    <text x="358" y="184" font-size="9.5" fill="#64748b">Claude, en français, ne peut pas baisser le score</text>
+    <path fill="none" d="M582 115 H622" stroke="#94a3b8" stroke-width="2"/>
+    <!-- Alerte -->
+    <rect x="622" y="70" width="90" height="90" rx="12" fill="#dc2626"/>
+    <text x="667" y="110" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Alerte</text>
+    <text x="667" y="126" font-size="9.5" fill="#fecaca" text-anchor="middle">routée aux</text>
+    <text x="667" y="139" font-size="9.5" fill="#fecaca" text-anchor="middle">bonnes personnes</text>
+    <!-- Réseau -->
+    <path fill="none" d="M667 160 V250 H560" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="300" y="228" width="258" height="80" rx="14" fill="#ecfdf8" stroke="#99f6e4"/>
+    <text x="314" y="250" font-size="11" font-weight="700" fill="#0f766e">RÉSEAU SENTINELLE</text>
+    <text x="314" y="270" font-size="10.5" fill="#0f172a">« Demander confirmation au partenaire »</text>
+    <text x="314" y="287" font-size="9.5" fill="#475569">« Ce n'est pas nous » → fraude confirmée, partenaire prévenu</text>
+    <text x="314" y="301" font-size="9.5" fill="#475569">« C'est bien nous » → Sentinelle apprend</text>
+    <path fill="none" d="M300 268 H150 V210" stroke="#99f6e4" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="158" y="290" font-size="9.5" fill="#0f766e">base de menaces enrichie</text>
+    <g fill="#94a3b8"><path d="M180 110 l8 5 l-8 5z"/><path d="M330 110 l8 5 l-8 5z"/><path d="M620 110 l8 5 l-8 5z"/><path d="M560 245 l-8 5 l8 5z"/></g><path d="M145 212 l5 -8 l5 8z" fill="#5eead4"/>
+  </svg>
+
+  <div class="grid3">
+    <div class="box soft"><h4>Score déterministe</h4><p class="small">Le risque se calcule par familles : nouveauté N, pression P, enjeu E, réputation. <code>score = max(1 − (1−0,6N)(1−0,4P)(1−0,4E), réputation)</code>. Il faut une <b>combinaison</b> de signaux pour déclencher une alerte, et une liste noire impose un plancher. Le calcul est reproductible et auditable.</p></div>
+    <div class="box soft"><h4>Modules découplés</h4><p class="small">Les modules ne s'appellent jamais directement : ils communiquent par le <b>bus d'événements</b> (<code>invoice.received</code>, <code>payment.requested</code>…). Ajouter une source revient à écrire un connecteur qui produit le modèle pivot.</p></div>
+    <div class="box soft"><h4>Connecteurs</h4><p class="small">Contrat <code>Connector.toPivot</code>, modèle pivot validé par Zod (compte bancaire, mail, paiement, salarié, absence, facture). Ingestion <b>idempotente</b> et rapprochement des tiers : identifiant externe, puis SIREN, TVA, IBAN, domaine et enfin nom.</p></div>
+  </div>
+
+  <h3>Un scénario de bout en bout : le faux RIB</h3>
+  <ol class="small" style="padding-left:5mm">
+    <li>Un mail « Transports Rapides du Rhône » annonce un nouvel IBAN, depuis <code>trr-transport.fr</code> (domaine créé il y a 4 jours, DMARC en échec).</li>
+    <li>Les outils relèvent un domaine sosie, un IBAN étranger, non déclaré par le partenaire certifié, et une demande de changement de RIB urgente. Les règles calculent un score de 92 sur 100.</li>
+    <li>Le bandeau rouge apparaît dans la messagerie. L'alerte arrive dans « À traiter » chez le comptable, ou chez son responsable s'il est absent.</li>
+    <li>Un clic, « Demander confirmation à TRR », et TRR répond depuis sa console : « Ce n'est pas nous ». La fraude est confirmée, l'IBAN rejoint la base de menaces et TRR reçoit une alerte d'usurpation.</li>
+  </ol>
+</section>
+
+<!-- ============================ 3. STACK ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>3 · Stack technique</span></div>
+  <h2><span class="num">3</span>Stack technique</h2>
+  <table>
+    <tr><th style="width:24%">Couche</th><th style="width:34%">Technologie</th><th>Pourquoi</th></tr>
+    <tr><td><b>Application web</b></td><td>Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript 5</td><td>Rendu serveur, Server Actions (aucune API interne exposée inutilement), un seul code pour le web et le mobile.</td></tr>
+    <tr><td><b>Interface</b></td><td>Tailwind CSS 4.3, shadcn/ui (Base UI), lucide, motion, sonner, police Figtree</td><td>Composants accessibles, design cohérent et rapide à faire évoluer.</td></tr>
+    <tr><td><b>Validation</b></td><td>Zod 4</td><td>Toute entrée (formulaires, API, connecteurs) est validée côté serveur.</td></tr>
+    <tr><td><b>Base de données</b></td><td>Supabase : PostgreSQL, 40 tables, 16 migrations versionnées</td><td>SQL solide, contraintes fortes, isolement par entreprise avec la sécurité au niveau des lignes (RLS).</td></tr>
+    <tr><td><b>Authentification</b></td><td>Supabase Auth (code à 6 chiffres par mail, mot de passe en option)</td><td>Pas de mot de passe à retenir ni à faire fuiter.</td></tr>
+    <tr><td><b>Temps réel</b></td><td>Supabase Realtime</td><td>Présence des collègues, validation des actions sur le téléphone.</td></tr>
+    <tr><td><b>IA</b></td><td>SDK Anthropic, modèle Claude (<code>claude-opus-5-5</code>)</td><td>Explique les alertes en français clair. Ne décide jamais, ne peut pas baisser un score.</td></tr>
+    <tr><td><b>Mobile</b></td><td>Application installable (PWA) : manifeste, service worker, icônes</td><td>Installable sans store, sur iPhone et Android.</td></tr>
+    <tr><td><b>Mails (local)</b></td><td>Mailpit</td><td>Les codes de connexion arrivent dans une boîte de test.</td></tr>
+    <tr><td><b>Vidéo de démo</b></td><td>Playwright (captures réelles), canvas, encodeur H.264 de Chrome, mp4-muxer</td><td>Vidéo animée de 86 s générée à partir de la vraie interface.</td></tr>
+    <tr><td><b>Mise en ligne</b></td><td>Supabase cloud (projet <code>sentinelle</code>) et tunnel Cloudflare</td><td>Lien public de démo. Vercel est prévu (compte personnel requis).</td></tr>
+    <tr><td><b>Outillage</b></td><td>pnpm, ESLint, TypeScript strict</td><td>Vérification des types et du lint avant chaque commit.</td></tr>
+  </table>
+
+  <h3>Arborescence</h3>
+  <div class="grid2">
+    <div class="box soft small">
+      <p><code>src/app/(app)</code> : la console, avec Accueil, À traiter, Partenaires, Protection, Mon entreprise, Réglages, Vérifier et Valider.</p>
+      <p><code>src/app/(auth)</code> : connexion et inscription en 3 étapes.</p>
+      <p><code>src/app/demo</code> : le bureau simulé (messagerie, agenda, banque, factures, sites).</p>
+      <p><code>src/app/api/v1</code> : l'API publique (événements, webhooks, vérifications).</p>
+    </div>
+    <div class="box soft small">
+      <p><code>src/ai</code> : orchestrateur, outils, règles, score et vigilance.</p>
+      <p><code>src/core</code> : la logique métier (réseau, badge, annuaire, partenaires, équipe, connecteurs, protection, audit, recherches).</p>
+      <p><code>supabase/migrations</code> : le schéma versionné.</p>
+      <p><code>docs/DATABASE.md</code> : la base, la sécurité, le RGPD et les limites connues.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 4. AUTH ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>4 · Authentification</span></div>
+  <h2><span class="num">4</span>Authentification et fournisseurs d'identité</h2>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>Connexion des personnes <span class="tag t-real">en place</span></h4>
+      <ul class="small">
+        <li><b>Code à 6 chiffres</b> envoyé sur l'adresse <b>professionnelle</b>, valable 10 minutes et à usage unique. Le mot de passe reste possible en option.</li>
+        <li><b>Messageries grand public refusées</b> (Gmail, Outlook.com, Orange…), à l'inscription comme à la connexion.</li>
+        <li>Messages d'erreur neutres : on ne révèle jamais si un compte existe. Redirections internes uniquement.</li>
+        <li>Inscription en 3 étapes : entreprise retrouvée par SIREN, puis la personne (fonction et adresse pro), puis l'accord. Une entreprise correspond à un espace.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Validation sur le téléphone <span class="tag t-real">en place</span></h4>
+      <ul class="small">
+        <li>Les actions sensibles (publier un RIB certifié, déclarer un IBAN, créer une clé d'API) demandent une validation sur le téléphone.</li>
+        <li>L'ordinateur affiche un <b>code à 2 chiffres</b> que la personne doit <b>saisir</b> sur son téléphone. Un simple « Accepter » ne suffit pas.</li>
+        <li>Limites : 2 minutes, 3 essais, usage unique, validation liée à la valeur. « Ce n'est pas moi » refuse et trace la tentative.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Rôles et droits <span class="tag t-real">en place</span></h4>
+      <ul class="small">
+        <li>6 rôles : dirigeant, administrateur, responsable, comptable, collaborateur, lecture seule. Chacun a ses permissions, avec un plafond de validation par personne.</li>
+        <li>Garde-fous : impossible de modifier son propre rôle, de donner un rôle supérieur ou égal au sien, de créer une boucle hiérarchique, ou de laisser l'entreprise sans dirigeant actif.</li>
+        <li>Logiciel RH : un départ coupe l'accès automatiquement.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Accès des machines <span class="tag t-real">en place</span></h4>
+      <ul class="small">
+        <li>Clés d'API <code>stl_live_…</code> : seule une <b>empreinte SHA-256</b> est stockée, la clé n'est montrée qu'une fois. Portées, révocation, limite de 60 requêtes par minute.</li>
+        <li>Webhooks des connecteurs : même clé, et ingestion idempotente.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Fournisseurs d'identité et preuves</h3>
+  <table>
+    <tr><th style="width:28%">Fournisseur</th><th>Rôle dans Sentinelle</th><th style="width:16%">État</th></tr>
+    <tr><td><b>Supabase Auth</b></td><td>Comptes, sessions, codes de connexion par mail.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>Preuve DNS</b> (enregistrement TXT)</td><td>Prouver qu'on possède son domaine (niveau 2).</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>Banque</b> (open banking DSP2 / attestation à l'ouverture du compte pro)</td><td>Prouver que l'IBAN appartient à l'entreprise (niveau 3).</td><td><span class="tag t-sim">simulé en démo</span></td></tr>
+    <tr><td><b>Registres officiels</b> (Sirene / INSEE, RNE / INPI)</td><td>Identité légale et dirigeants.</td><td><span class="tag t-sim">démo + Sirene</span></td></tr>
+    <tr><td><b>SMS</b></td><td>Vérifier les numéros de confiance (rappel).</td><td><span class="tag t-sim">simulé en démo</span></td></tr>
+    <tr><td><b>Habilitations</b> : Ordre des experts-comptables, ORIAS, ACPR</td><td>Agréer les cabinets, assureurs et banques partenaires.</td><td><span class="tag t-sim">simulé en démo</span></td></tr>
+    <tr><td><b>ProConnect</b> (État)</td><td>Connexion des professionnels via l'identité fournie par l'État. Nécessite une convention avec l'administration.</td><td><span class="tag t-plan">prévu</span></td></tr>
+    <tr><td><b>Clés d'accès (passkeys / Face ID)</b></td><td>Confirmation biométrique des actions sensibles sur mobile.</td><td><span class="tag t-plan">prévu</span></td></tr>
+  </table>
+</section>
+
+<!-- ============================ 5. SÉCURITÉ ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>5 · Sécurité et RGPD</span></div>
+  <h2><span class="num">5</span>Sécurité et RGPD</h2>
+
+  <div class="grid3">
+    <div class="box"><h4>Isolement des données</h4><p class="small"><b>57 politiques RLS</b> dans PostgreSQL : une entreprise ne lit jamais les données d'une autre. Les échanges entre entreprises passent uniquement par des liens explicites et consentis. La clé administrateur reste sur le serveur.</p></div>
+    <div class="box"><h4>Secrets</h4><p class="small">Mots de passe gérés par Supabase (bcrypt). Clés d'API et jetons d'invitation stockés <b>sous forme d'empreinte</b> uniquement. Aucun secret ni IBAN complet dans les journaux.</p></div>
+    <div class="box"><h4>Journal d'audit</h4><p class="small">Chaque action sensible y est inscrite : qui, quoi, quand, sur quel objet. Le journal est <b>en ajout seul</b> pour les utilisateurs. Les validations sur téléphone y sont tracées.</p></div>
+    <div class="box"><h4>En-têtes HTTP</h4><p class="small">HSTS (2 ans, preload), <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, Referrer-Policy stricte, Permissions-Policy (caméra, micro et position désactivés). En-tête « powered by » masqué.</p></div>
+    <div class="box"><h4>Intégrité</h4><p class="small">Contraintes en base (formats SIREN et IBAN, clés étrangères, unicité). Clé de contrôle des IBAN vérifiée. Factures émises non modifiables (déclencheur), numérotation sans trou.</p></div>
+    <div class="box"><h4>Badge inviolable</h4><p class="small">Le serveur juge d'après l'origine envoyée par le navigateur. Le badge est vert sur un domaine certifié et rouge ailleurs. Un clic ouvre la fiche officielle, qui alerte si l'on vient d'un site non officiel.</p></div>
+  </div>
+
+  <h3>Principes de protection des données (RGPD)</h3>
+  <table>
+    <tr><th style="width:26%">Principe</th><th>Mise en œuvre</th></tr>
+    <tr><td><b>Minimisation</b></td><td>On ne garde que ce qu'il faut pour juger une situation. La base de menaces partagée ne garde que des empreintes. L'annuaire ne stocke aucun dirigeant.</td></tr>
+    <tr><td><b>Finalité</b></td><td>Prévention de la fraude uniquement : ni publicité, ni revente.</td></tr>
+    <tr><td><b>Transparence</b></td><td>Chaque alerte montre ses raisons. Les règles sont visibles et réglables par l'entreprise.</td></tr>
+    <tr><td><b>Contrôle humain</b></td><td>Sentinelle <b>alerte, il ne bloque jamais</b>. Un humain décide toujours.</td></tr>
+    <tr><td><b>Droits des personnes</b></td><td>Contestation et retrait dans la base de menaces. La suppression d'une entreprise efface toutes ses données en cascade.</td></tr>
+    <tr><td><b>Partenaires</b></td><td>Un cabinet, un assureur ou une banque ne voit que des agrégats, jamais les mails, IBAN ou montants. Le client voit ce qui est partagé et peut retirer l'accès.</td></tr>
+  </table>
+
+  <div class="box warn avoid">
+    <h4>Avant la production : limites assumées</h4>
+    <ul class="small" style="columns:2;column-gap:8mm">
+      <li>Empreintes avec clé secrète (HMAC) pour la base de menaces.</li>
+      <li>Limitation de débit partagée (Redis) au lieu de la mémoire.</li>
+      <li>Hébergement en région UE, sauvegardes à un instant donné.</li>
+      <li>Politique de conservation et purge automatique.</li>
+      <li>Export des données (droit d'accès et de portabilité).</li>
+      <li>Vraies preuves : registre, banque, SMS.</li>
+      <li>Envoi de mails réel (SPF, DKIM, DMARC sur notre domaine).</li>
+      <li>Test d'intrusion et revue des politiques RLS.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ 6. API ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>6 · API</span></div>
+  <h2><span class="num">6</span>API et sources de données</h2>
+
+  <h3 style="margin-top:0">API externes utilisées</h3>
+  <table>
+    <tr><th style="width:30%">API</th><th>Usage</th><th style="width:17%">État</th></tr>
+    <tr><td><b>Recherche d'entreprises</b> (api.gouv.fr, sans clé)</td><td>Import de l'annuaire (base Sirene) et autocomplétion par nom ou SIREN.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>RDAP</b> (AFNIC pour les .fr, rdap.org)</td><td>Âge des domaines : un domaine sosie tout récent est un signal fort.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>DNS</b> (enregistrement TXT)</td><td>Preuve de possession du domaine.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>Anthropic, Claude</b></td><td>Explication des alertes en langage clair.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>Supabase</b> (Auth, Realtime, PostgreSQL)</td><td>Comptes, temps réel, données.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>Base Adresse Nationale</b> (Géoplateforme IGN)</td><td>Autocomplétion et correction des adresses.</td><td><span class="tag t-wip">en cours</span></td></tr>
+    <tr><td><b>VIES</b> (Commission européenne)</td><td>N° de TVA calculé depuis le SIREN et vérifié.</td><td><span class="tag t-wip">en cours</span></td></tr>
+    <tr><td><b>BODACC</b> (DILA, open data)</td><td>Procédures collectives, radiations, changements de dirigeant : le contexte typique des faux RIB.</td><td><span class="tag t-wip">en cours</span></td></tr>
+    <tr><td><b>ARCEP</b> (plan de numérotation)</td><td>Type de ligne, numéros surtaxés.</td><td><span class="tag t-wip">en cours</span></td></tr>
+    <tr><td><b>Liste noire AMF</b>, <b>RNE INPI</b>, <b>ORIAS</b>, <b>annuaire de la facturation électronique</b></td><td>Enrichir la base de menaces, vérifier les dirigeants et les partenaires, contrôler l'adresse de facturation.</td><td><span class="tag t-plan">prévu</span></td></tr>
+  </table>
+
+  <h3>API publique de Sentinelle</h3>
+  <p class="small">Authentification par clé <code>Authorization: Bearer stl_live_…</code>, créée dans Réglages &gt; API et intégrations.</p>
+  <table>
+    <tr><th style="width:38%">Point d'accès</th><th>Rôle</th></tr>
+    <tr><td><code>POST /api/v1/events</code></td><td>Envoyer un événement au format pivot (compte bancaire, mail, paiement, salarié, absence, facture).</td></tr>
+    <tr><td><code>POST /api/v1/webhooks/{connecteur}</code></td><td>Recevoir le format natif d'un outil : CRM de démo, logiciel RH (<code>demo-sirh</code>), plateforme de facturation (<code>demo-pa</code>).</td></tr>
+    <tr><td><code>POST /api/v1/checks</code></td><td>Vérification instantanée d'un IBAN ou d'un mail pour un tiers.</td></tr>
+    <tr><td><code>GET /badge.js</code>, <code>GET /api/badge/&lt;slug&gt;</code></td><td>Badge « Entreprise vérifiée » à poser sur un site.</td></tr>
+  </table>
+
+  <div class="box brand avoid">
+    <h4>Facture électronique : un positionnement clair</h4>
+    <p class="small">Réception obligatoire depuis le 1<sup>er</sup> septembre 2026, émission pour les PME et TPE au 1<sup>er</sup> septembre 2027. Sentinelle <b>n'est pas une plateforme agréée</b> et ne transporte pas les factures. Il reçoit une copie des données (norme EN 16931) et vérifie qu'on paiera la bonne personne : <b>« les plateformes garantissent qu'une facture est valide, Sentinelle qu'elle est légitime »</b>. Les plateformes agréées peuvent intégrer Sentinelle en marque blanche, ce qui en fait aussi un canal de distribution.</p>
+  </div>
+</section>
+
+<!-- ============================ 7. PARTENAIRES ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>7 · Partenaires et distribution</span></div>
+  <h2><span class="num">7</span>Partenaires et distribution</h2>
+  <p class="lead">Vendre directement à 5 millions de TPE est trop coûteux, et « ça n'arrive qu'aux autres ». Nous passons par ceux qui ont déjà leur confiance, et chaque partenaire amorce l'effet réseau.</p>
+
+  <div class="grid3">
+    <div class="box">
+      <div class="icon" style="background:#7c3aed">EC</div>
+      <h4>Experts-comptables</h4>
+      <p class="small">Environ <b>20 000 cabinets</b>, plus de <b>22 000 experts-comptables</b> et environ 3,5 millions de structures accompagnées (Ordre, 2025). Le cabinet équipe son portefeuille de clients et <b>les relie entre eux</b> : c'est ce qui amorce le réseau. Il atteste l'identité et le dirigeant de ses clients.</p>
+    </div>
+    <div class="box">
+      <div class="icon" style="background:#0d9488">AS</div>
+      <h4>Assureurs et courtiers</h4>
+      <p class="small">Ils financent Sentinelle pour <b>réduire les sinistres de fraude</b> (contrats fraude et cyber). Ils sont vérifiés à l'ORIAS et ne voient que des indicateurs agrégés.</p>
+    </div>
+    <div class="box">
+      <div class="icon" style="background:#1a56cf">BQ</div>
+      <h4>Banques</h4>
+      <p class="small">À l'<b>ouverture du compte pro</b>, la banque a déjà vérifié le SIREN, le dirigeant et l'IBAN (obligations de connaissance du client). Avec l'accord du client, elle certifie l'entreprise au <b>niveau 3 ou 4 dès le premier jour</b>.</p>
+    </div>
+  </div>
+
+  <h3>Deux façons de rejoindre le réseau</h3>
+  <div class="grid2">
+    <div class="box soft"><h4>Seul</h4><p class="small">L'entreprise s'inscrit (<code>/signup</code>) et prouve elle-même chaque élément : SIREN, domaine, IBAN, contacts, dirigeant.</p></div>
+    <div class="box soft"><h4>Via un partenaire agréé</h4><p class="small">Un cabinet, un assureur ou une banque, dont l'habilitation a été vérifiée, l'équipe par SIREN. Le client accepte explicitement (ce qu'il verra, ce qu'il ne verra jamais) et peut retirer l'accès à tout moment. Il ne lui reste qu'à prouver son domaine pour atteindre le niveau 4.</p></div>
+  </div>
+
+  <h3>Concurrence</h3>
+  <table>
+    <tr><th style="width:24%">Acteur</th><th>Ce qu'il fait</th><th style="width:34%">Notre différence</th></tr>
+    <tr><td><b>Sis ID</b>, <b>Trustpair</b></td><td>Vérification des coordonnées bancaires des fournisseurs.</td><td>Grands comptes, sur devis. Nous visons la TPE sans service financier, gratuitement.</td></tr>
+    <tr><td><b>Vérification du bénéficiaire</b> (banques)</td><td>Compare le nom et l'IBAN au moment du virement.</td><td>Nous jugeons toute la situation (mail, domaine, agenda, habitudes, réseau) et nous faisons confirmer par le partenaire.</td></tr>
+    <tr><td><b>Filtres anti-hameçonnage</b></td><td>Filtrent les mails malveillants.</td><td>Nous visons la fraude humaine : un mail « propre » d'un domaine sosie avec un faux RIB.</td></tr>
+  </table>
+
+  <figure class="avoid" style="margin-top:3mm">
+    <div class="shot"><img src="20-annuaire.png" alt="Annuaire des entreprises" style="height:42mm" /></div>
+    <figcaption>Annuaire : les membres du réseau sortent en premier, avec leur niveau. Les autres sont « non revendiquées », à inviter.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ 8. MODÈLE ÉCONOMIQUE ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>8 · Modèle économique</span></div>
+  <h2><span class="num">8</span>Modèle économique</h2>
+  <p class="lead">Gratuit pour exister dans le réseau, payant pour être protégé. La gratuité de l'identité nourrit l'effet réseau : plus il y a d'entreprises certifiées, plus la protection vaut cher.</p>
+
+  <div class="grid3">
+    <div class="box">
+      <h4>Gratuit</h4>
+      <p class="kpi"><span class="v">0 €</span></p>
+      <ul class="small">
+        <li>Se déclarer et être certifié</li>
+        <li>Fiche publique et badge</li>
+        <li>Répondre aux demandes de confirmation</li>
+        <li>Alertes d'usurpation de son identité</li>
+      </ul>
+    </div>
+    <div class="box brand">
+      <h4>Protection <span class="tag t-wip">hypothèse</span></h4>
+      <p class="kpi"><span class="v">29–199 €</span> <span class="small muted">HT / mois</span></p>
+      <ul class="small">
+        <li>TPE (moins de 10 salariés) : 29 €</li>
+        <li>PME (moins de 50) : 79 €</li>
+        <li>PME (50 à 250) : 199 €</li>
+        <li>Analyse, surveillance des domaines, formations, connecteurs</li>
+      </ul>
+    </div>
+    <div class="box teal">
+      <h4>Partenaires <span class="tag t-wip">hypothèse</span></h4>
+      <p class="kpi"><span class="v">1,5–9 €</span> <span class="small muted">/ client / mois</span></p>
+      <ul class="small">
+        <li>Cabinet : 9 € par client équipé</li>
+        <li>Assureur : 3 € par contrat, inclus dans la police</li>
+        <li>Banque, en marque blanche : 1,5 € par compte pro</li>
+        <li>API et vérifications à l'acte</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Pourquoi chacun paie</h3>
+  <table>
+    <tr><th style="width:22%">Payeur</th><th>Valeur pour lui</th></tr>
+    <tr><td><b>PME</b></td><td>Un seul faux virement évité rembourse des années d'abonnement. Dans notre démo, la fraude au président porte sur 48 500 €.</td></tr>
+    <tr><td><b>Cabinet</b></td><td>Nouvelle mission de conseil facturable, fidélisation, moins de clients sinistrés. Il revend Sentinelle avec sa marge.</td></tr>
+    <tr><td><b>Assureur</b></td><td>Moins de sinistres « fraude » et une prévention mesurable (score de résilience), donc des primes mieux calculées.</td></tr>
+    <tr><td><b>Banque</b></td><td>Moins de fraudes à rembourser et un service différenciant pour le compte pro. La certification à l'ouverture lui coûte presque rien.</td></tr>
+  </table>
+
+  <div class="box soft small avoid">Prix et taux de conversion : <b>hypothèses de travail</b> à valider auprès de 10 à 20 cabinets et d'un assureur pilote. Les prix de Sis ID et Trustpair (sur devis, grands comptes) ne sont pas publics.</div>
+</section>
+
+<!-- ============================ 9. VIABILITÉ ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>9 · Viabilité chiffrée</span></div>
+  <h2><span class="num">9</span>Viabilité chiffrée</h2>
+
+  <h3 style="margin-top:0">Le marché</h3>
+  <div class="grid4">
+    <div class="box soft kpi"><div class="v">≈ 5,0 M</div><div class="l">microentreprises en France (INSEE, 2023)</div></div>
+    <div class="box soft kpi"><div class="v">174 600</div><div class="l">PME hors microentreprises (INSEE, 2023)</div></div>
+    <div class="box soft kpi"><div class="v">≈ 20 000</div><div class="l">cabinets d'expertise comptable</div></div>
+    <div class="box soft kpi"><div class="v">85 %</div><div class="l">des ETI et grandes entreprises visées par une tentative de fraude en un an</div></div>
+  </div>
+
+  <h3>Projection sur 3 ans <span class="tag t-wip">hypothèses</span></h3>
+  <table>
+    <tr><th>Revenu annuel récurrent</th><th class="n">Année 1</th><th class="n">Année 2</th><th class="n">Année 3</th></tr>
+    <tr><td>Cabinets : nombre × clients équipés × 9 €/mois</td><td class="n">40 × 40 → 173 k€</td><td class="n">200 × 50 → 1,08 M€</td><td class="n">600 × 60 → 3,89 M€</td></tr>
+    <tr><td>Assureurs : contrats × 3 €/mois</td><td class="n">pilote → 0</td><td class="n">20 000 → 720 k€</td><td class="n">100 000 → 3,60 M€</td></tr>
+    <tr><td>Banque en marque blanche : comptes × 1,5 €/mois</td><td class="n">—</td><td class="n">—</td><td class="n">100 000 → 1,80 M€</td></tr>
+    <tr><td>PME en direct : abonnés × 79 €/mois</td><td class="n">150 → 142 k€</td><td class="n">600 → 569 k€</td><td class="n">1 500 → 1,42 M€</td></tr>
+    <tr class="total"><td>Total</td><td class="n">≈ 0,32 M€</td><td class="n">≈ 2,37 M€</td><td class="n">≈ 10,7 M€</td></tr>
+    <tr><td class="muted">Entreprises protégées</td><td class="n muted">≈ 1 750</td><td class="n muted">≈ 30 600</td><td class="n muted">≈ 237 500</td></tr>
+    <tr><td class="muted">Part des TPE et PME françaises</td><td class="n muted">0,03 %</td><td class="n muted">0,6 %</td><td class="n muted">4,6 %</td></tr>
+  </table>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>Coûts et marge</h4>
+      <ul class="small">
+        <li><b>Coût d'infrastructure</b> estimé à moins de 0,30 € par entreprise et par mois. Le score est calculé sans IA ; le LLM n'intervient que pour expliquer une alerte, quelques fois par mois.</li>
+        <li><b>Marge brute visée : 85 à 90 %</b> (logiciel en ligne).</li>
+        <li><b>Équipe</b> : 5 personnes la 1<sup>re</sup> année (≈ 0,4 M€), 15 la 2<sup>e</sup> (≈ 1,3 M€), 35 la 3<sup>e</sup> (≈ 3,0 M€), plus le commercial et la conformité.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Lecture</h4>
+      <ul class="small">
+        <li><b>Point mort visé pendant l'année 2</b>, grâce à la distribution par les partenaires : le coût d'acquisition d'un client est porté par le cabinet ou l'assureur, pas par une force de vente directe.</li>
+        <li>L'année 3 ne suppose que <b>3 % des cabinets</b>, 2 assureurs et 1 banque.</li>
+        <li>Le risque principal n'est pas technique : c'est la <b>vitesse de signature</b> des premiers partenaires.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Prochaines étapes</h3>
+  <ol class="small" style="padding-left:5mm">
+    <li><b>Pilote</b> avec 3 cabinets d'expertise comptable : 100 clients équipés, mesure des alertes utiles et des fraudes évitées.</li>
+    <li><b>Assureur pilote</b> : indicateurs agrégés et effet sur la sinistralité.</li>
+    <li><b>Production</b> : traiter les limites du § 5 (région UE, HMAC, vraies preuves, test d'intrusion), mise en ligne sur Vercel.</li>
+    <li><b>Produit</b> : photo d'un RIB avec lecture de l'IBAN, notifications push avec réponse directe, clés d'accès, ProConnect.</li>
+  </ol>
+</section>
+
+<!-- ============================ 10. ÉTAT ============================ -->
+<section class="section">
+  <div class="runhead"><span class="brand"><svg viewBox="0 0 44 28" style="height:4.5mm"><circle cx="14" cy="14" r="13" fill="#1a56cf"/><circle cx="30" cy="14" r="13" fill="#0d9488" fill-opacity="0.85"/></svg>sentinelle</span><span>10 · État du projet</span></div>
+  <h2><span class="num">10</span>Réel, simulé, à faire : état honnête</h2>
+
+  <div class="grid3">
+    <div class="box" style="border-color:#a7f3d0">
+      <h4><span class="tag t-real">Réel</span></h4>
+      <ul class="small">
+        <li>Console complète, multi-entreprises, rôles</li>
+        <li>Connexion par code et validation sur le téléphone</li>
+        <li>Analyse, règles, score, explication par Claude</li>
+        <li>Réseau : invitations, demandes de confirmation</li>
+        <li>Badge et fiche publique</li>
+        <li>Annuaire Sirene (import réel)</li>
+        <li>Preuve DNS, âge des domaines (RDAP)</li>
+        <li>API publique, connecteurs, webhooks</li>
+        <li>Espace partenaire et portefeuille</li>
+        <li>PWA, présence en temps réel</li>
+        <li>Base en ligne (Supabase), lien public</li>
+      </ul>
+    </div>
+    <div class="box" style="border-color:#fde68a">
+      <h4><span class="tag t-sim">Simulé en démo</span></h4>
+      <ul class="small">
+        <li>Registre (entreprises fictives)</li>
+        <li>Preuve bancaire de l'IBAN</li>
+        <li>Envoi des SMS et des mails d'invitation</li>
+        <li>Habilitations des partenaires (Ordre, ORIAS, ACPR)</li>
+        <li>Surveillance des domaines sosies (sans requête DNS réelle)</li>
+        <li>Outils tiers du bureau simulé (génériques, aucune marque réelle)</li>
+      </ul>
+      <p class="small muted">Ces simulations sont toujours étiquetées dans l'interface.</p>
+    </div>
+    <div class="box" style="border-color:#cbd5e1">
+      <h4><span class="tag t-wip">En cours</span> / <span class="tag t-plan">prévu</span></h4>
+      <ul class="small">
+        <li>Autocomplétion entreprise et adresse</li>
+        <li>TVA et VIES, BODACC, aides à la saisie (IBAN, téléphone, mail)</li>
+        <li>Déploiement Vercel (compte personnel requis)</li>
+        <li>Notifications push, photo de RIB</li>
+        <li>ProConnect, clés d'accès</li>
+        <li>Limites de production (§ 5)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Démonstration</h3>
+  <div class="grid2">
+    <div class="box soft small">
+      <p><b>Comptes</b> (mot de passe <code>Demo-Sentinelle-2026</code>) :</p>
+      <ul>
+        <li><code>demo@sentinelle.test</code> : Nova Services (client). Raccourcis « demo » et « demo 2 ».</li>
+        <li><code>elodie@trr.test</code> : TRR (partenaire). Raccourci « trr ».</li>
+        <li><code>marc.roux@cabinet-fidelis.test</code> : cabinet. Raccourci « cabinet ».</li>
+        <li><code>claire.martin@banque-pro.test</code> : banque. Raccourci « banque ».</li>
+      </ul>
+    </div>
+    <div class="box soft small">
+      <p><b>Parcours conseillé (5 minutes)</b> :</p>
+      <ol style="padding-left:5mm">
+        <li>Bureau simulé, puis Simuler « faux RIB » : le bandeau rouge apparaît.</li>
+        <li>Demander confirmation à TRR, basculer sur TRR, répondre « Ce n'est pas nous ».</li>
+        <li>Badge : vrai site puis faux site.</li>
+        <li>Mobile : écran « Vérifier » sur le mail du fraudeur.</li>
+        <li>Espace cabinet : portefeuille et graphe du réseau.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Sources des chiffres</h3>
+  <ul class="sources">
+    <li>INSEE, « L'essentiel sur… les entreprises » et Insee Analyses n° 115 (décembre 2025) : données 2023. <span class="mono">insee.fr/fr/statistiques/5424748</span></li>
+    <li>Ordre des experts-comptables, « Les chiffres de la profession 2025 » (14 octobre 2025), cité par les-experts-comptables.fr et keobiz.fr.</li>
+    <li>Allianz Trade et Odoxa, baromètre de la fraude 2026 (315 dirigeants d'ETI et de grandes entreprises, avril-mai 2026), cité par Option Finance (21 septembre 2026) et Economie Matin.</li>
+    <li>Projections, prix et coûts : hypothèses de l'équipe, à valider en pilote.</li>
+  </ul>
+</section>
+
+</body>
+</html>
