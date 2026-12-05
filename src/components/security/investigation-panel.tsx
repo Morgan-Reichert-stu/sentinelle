@@ -3,6 +3,7 @@ import { resolveAlert } from "@/app/(app)/alerts/actions";
 import { cn } from "@/components/ui";
 import { DimensionBars, LEVEL_META, StepList, type Level } from "./risk";
 import { ScoreRing } from "./score-ring";
+import type { SimCheck } from "@/core/lookups/sim-swap";
 
 export type InvestigationView = {
   id: string;
@@ -15,7 +16,7 @@ export type InvestigationView = {
   recommendation: string | null;
   steps: { id: number; label: string; outcome: string }[];
   alert: { id: string; status: string } | null;
-  callback: { full_name: string; phone: string | null } | null;
+  callback: { full_name: string; phone: string | null; sim?: SimCheck | null } | null;
 };
 
 /**
@@ -95,6 +96,15 @@ export function InvestigationPanel({
           >
             <Phone className="h-4 w-4" /> Appeler {inv.callback.full_name} · {inv.callback.phone}
           </a>
+        )}
+        {open && inv.callback?.sim && inv.callback.sim.kind !== "unavailable" && (
+          <p className={cn("-mt-1 text-center text-xs", inv.callback.sim.kind === "recent_swap" ? "rounded-xl bg-red-50 px-3 py-2 font-medium text-red-800" : "text-slate-500")}>
+            {inv.callback.sim.kind === "recent_swap"
+              ? `⚠ Carte SIM changée il y a ${inv.callback.sim.days} jour${inv.callback.sim.days > 1 ? "s" : ""} : ce numéro a peut-être été détourné. Joignez ${inv.callback.full_name} autrement.`
+              : inv.callback.sim.kind === "landline"
+                ? "Ligne fixe : pas de carte SIM à détourner."
+                : "Carte SIM inchangée récemment (contrôle opérateur simulé en démo)."}
+          </p>
         )}
 
         {/* 4. Trancher soi-même */}

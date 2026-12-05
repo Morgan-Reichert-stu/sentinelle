@@ -2,7 +2,7 @@
 
 > Read this first. It tells you **where things are** so you don't have to scan the repo.
 > Product and decisions: `CLAUDE.md` (French). Database, security, GDPR: `docs/DATABASE.md`.
-> Up to date as of 2026-12-05 (migrations 0001–0017).
+> Up to date as of 2026-12-05 (migrations 0001–0018).
 
 ## 1. In one paragraph
 Next.js 16 (App Router, Server Actions) + Supabase (Postgres with RLS, Auth, Realtime) + Claude for plain-language explanations.
@@ -74,7 +74,7 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `network/` | Network: certification levels, channels (domain / IBAN / contact hashes), invitations, verification requests, outcomes. `registry-data.ts` = fictional demo companies. |
 | `partners/portfolio.ts` | Partner space (Ordre / ORIAS / ACPR approval simulated). Aggregates only. |
 | `protection/` | Threat base, look-alikes (`lookalike.ts`, simulated in demo), certified IBAN changes, KPIs, `savings.ts` (protected money, weekly summary). |
-| `lookups/` | Public APIs with a timeout and cache: company search, address (IGN), VAT/VIES, domain age (RDAP), BODACC. Fixed values for the fictional demo companies. |
+| `lookups/` | Public APIs with a timeout and cache: company search, address (IGN), VAT/VIES, domain age (RDAP), BODACC, **RNE directors** (`representatives.ts`), **SIM swap** (`sim-swap.ts`, simulated in demo). Fixed values for the fictional demo companies. |
 | `verify/quick-check.ts` | Engine behind the "Verify" screen. |
 | `team/` | Alert routing (categories, recipients, absent people replaced by their manager), demo HR sync. |
 | `badge/badge.ts`, `directory/`, `training/`, `inbox.ts`, `resilience.ts` | Badge, directory, trainings, unified inbox, resilience score. |
@@ -88,7 +88,7 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 - `lib/env.ts`: validated environment variables. `lib/iban.ts`: IBAN checksum and formatting.
 
 ### Other
-- `supabase/migrations/` (0001 → 0017; next file `20261205000018_*.sql`), `supabase/templates/magic_link.html`.
+- `supabase/migrations/` (0001 → 0018; next file `20261205000019_*.sql`), `supabase/templates/magic_link.html`.
 - `scripts/seed.ts` = demo data. **It resets everything and deletes API keys.**
 - `docs/DATABASE.md` (schema, RLS, GDPR, pre-production gaps) and `docs/sentinelle-point-etape.pdf` (status report).
 - `video/scripts/` = generator for the demo video (output not versioned).
@@ -108,7 +108,8 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 4. Anything **simulated in demo** is labelled in the UI:
    - the registry for fictional companies, bank proof, SMS, partner approvals;
    - look-alike detection (no real DNS lookup);
-   - the connector wizard, which makes no real connection.
+   - the connector wizard, which makes no real connection;
+   - SIM swap, URSSAF certificate checks, digital-ID and ID-document flows.
 5. The simulated office never imitates a real brand (no Gmail, Outlook or real bank look-alike).
 6. Commit only your own files, then `git push origin sentinelle-mvp:main`. Several AI sessions work in the same folder.
 7. Before `pnpm build`, stop any `next start` running on the same folder.

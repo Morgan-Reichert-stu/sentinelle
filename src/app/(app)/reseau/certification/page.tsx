@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { maskIban } from "@/lib/iban";
 import { Badge, cn } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
+import { IdentityMethods } from "@/components/network/identity-methods";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { addContact, addDomain, addIban, verifyContact, verifyDomain, verifyIbanWithBank, verifyIdentity, verifyRepresentative } from "../actions";
 import { publishRibChange } from "../../protection/actions";
@@ -22,10 +24,13 @@ export default async function CertificationPage({ searchParams }: { searchParams
   const session = await getSession();
   const supabase = await createClient();
   const [{ data: org }, { data: channels }] = await Promise.all([
-    supabase.from("organizations").select("name, siren, address, certification_level, registry_verified, representative_name, representative_verified").eq("id", session.organization.id).single(),
+    supabase.from("organizations").select("name, siren, address, certification_level, registry_verified, representative_name, representative_verified, representative_registry_match, representative_role, representative_identity_method").eq("id", session.organization.id).single(),
     supabase.from("org_channels").select("*").eq("organization_id", session.organization.id).order("created_at"),
   ]);
   if (!org) return null;
+  // Partenaire agréé (cabinet, banque) qui a déjà attesté l'identité du dirigeant
+  const { data: attest } = await createAdminClient().from("partner_portfolios").select("partner_org_id").eq("client_org_id", session.organization.id).eq("status", "active").eq("attest_identity", true).limit(1).maybeSingle();
+  const { data: attester } = attest ? await createAdminClient().from("organizations").select("name").eq("id", attest.partner_org_id).single() : { data: null };
   const level = org.certification_level;
   const ch = channels ?? [];
   const of = (k: string) => ch.filter((c) => c.kind === k);
@@ -183,17 +188,25 @@ export default async function CertificationPage({ searchParams }: { searchParams
 
                   {/* --- Étape 5 --- */}
                   {s.n === 5 && s.available && (s.done ? (
-                    <p className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200"><b>{org.representative_name}</b>, représentant légal vérifié au registre.</p>
-                  ) : manage && (
-                    <ActionForm action={verifyRepresentative} submit="Vérifier" className="mt-3">
-                      {registry && registry.representatives.length > 0 && <p className="text-xs text-slate-500">Représentant(s) inscrit(s) au registre : {registry.representatives.join(", ")}</p>}
-                      <input name="fullName" required placeholder="Nom et prénom du dirigeant" defaultValue={session.member.fullName} className={cn(input, "max-w-sm")} />
-                      <label className="flex items-start gap-2 text-sm text-slate-600">
-                        <input type="checkbox" name="attest" className="mt-1" />
-                        J&apos;atteste être le représentant légal de {org.name} ou agir sur son mandat. (En production : vérification d&apos;identité.)
-                      </label>
+                    <div className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200">
+                      <p><b>{org.representative_name}</b>{org.representative_role ? `, ${org.representative_role}` : ""}</p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {org.representative_registry_match ? "Inscrit au Registre national des entreprises" : "Déclaré (démo)"} · identité prouvée par {IDENTITY_LABEL[org.representative_identity_method ?? ""] ?? "vérification"}
+                      </p>
+                    </div>
+                  ) : manage && (org.representative_name ? (
+                    <>
+                      <p className="mt-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                        <b>{org.representative_name}</b>{org.representative_role ? ` · ${org.representative_role}` : ""} : {org.representative_registry_match ? "inscrit au Registre national des entreprises ✓" : "déclaré (démo : aucun dirigeant publié pour ce SIREN)"}
+                      </p>
+                      <IdentityMethods partnerName={attester?.name ?? null} />
+                    </>
+                  ) : (
+                    <ActionForm action={verifyRepresentative} submit="Vérifier au registre" className="mt-3">
+                      <p className="text-xs text-slate-500">Comparé aux dirigeants inscrits au Registre national des entreprises (INPI), en direct. Rien n&apos;est conservé d&apos;autre que le résultat.</p>
+                      <input name="fullName" required placeholder="Prénom et nom du dirigeant" defaultValue={session.member.fullName} className={cn(input, "max-w-sm")} />
                     </ActionForm>
-                  ))}
+                  )))}
 
                   {!s.available && <p className="mt-2 text-xs text-slate-400">Disponible après l&apos;étape précédente.</p>}
                 </div>
@@ -221,3 +234,5 @@ export default async function CertificationPage({ searchParams }: { searchParams
     </div>
   );
 }
+
+const IDENTITY_LABEL: Record<string, string> = { digital_id: "identité numérique certifiée", id_document: "pièce d'identité et selfie", partner: "attestation d'un partenaire agréé" };

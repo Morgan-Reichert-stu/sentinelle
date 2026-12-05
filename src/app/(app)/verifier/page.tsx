@@ -16,4 +16,5 @@ const EXAMPLES = [
   { label: "IBAN certifié de TRR", value: "FR62 3000 4100 0310 0000 2375 703" },
   { label: "Mail du fraudeur", value: "compta@trr-transport.fr" },
   { label: "Site sosie", value: "nova-servises.fr" },
+  { label: "Numéro donné dans un mail", value: "06 12 98 44 10" },
 ];

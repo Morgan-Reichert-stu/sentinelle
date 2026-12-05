@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Briefcase, Building2, Inbox, LayoutDashboard, MonitorPlay, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
+import { MadeInFrance } from "@/components/made-in-france";
 import { cn } from "@/components/ui";
 
 const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings, Briefcase };
@@ -56,6 +57,7 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
           <span className="block text-xs font-normal text-slate-500">Voir Sentinelle dans les outils du quotidien</span>
         </span>
       </Link>
+      <MadeInFrance className="ml-3 mt-3 px-4" />
     </nav>
   );
 }

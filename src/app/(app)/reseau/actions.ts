@@ -17,7 +17,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export type StepState = { error?: string; ok?: string; link?: string } | undefined;
 
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 const done = (msg: string): StepState => {
   revalidatePath("/reseau", "layout");
   return { ok: msg };
@@ -176,20 +175,48 @@ export async function verifyContact(_: StepState, form: FormData): Promise<StepS
 // =============================================================================
 export async function verifyRepresentative(_: StepState, form: FormData): Promise<StepState> {
   const session = await requirePermission("network.manage");
-  const fullName = String(form.get("fullName") ?? "").trim();
-  if (form.get("attest") !== "on") return { error: "Cochez l'attestation pour continuer." };
+  const fullName = String(form.get("fullName") ?? "").trim().slice(0, 120);
+  if (fullName.split(/\s+/).length < 2) return { error: "Indiquez le prénom et le nom du dirigeant." };
   const db = createAdminClient();
   const { data: org } = await db.from("organizations").select("siren").eq("id", session.organization.id).single();
-  const entry = org?.siren ? await lookupCompanyRecord(org.siren) : null;
-  const match = entry?.representatives.some((r) => norm(r) === norm(fullName));
-  // Dirigeants inconnus localement (annuaire Sirene : non stockés) → en démo, déclaratif ; en production, consultation du RNE
-  if (!match && !(env.DEMO_MODE && !entry?.representatives.length)) {
-    return { error: "Ce nom ne correspond à aucun représentant légal inscrit au registre pour cette entreprise." };
+  if (!org?.siren) return { error: "Vérifiez d'abord l'entreprise au registre (étape 1)." };
+  const { registryRepresentatives, matchRepresentative } = await import("@/core/lookups/representatives");
+  const reg = await registryRepresentatives(org.siren);
+  if (!reg) return { error: "Registre national des entreprises momentanément indisponible. Réessayez dans un instant." };
+  const found = matchRepresentative(fullName, reg.list);
+  // Démo : entreprise réelle sans dirigeant personne physique publié → déclaratif, étiqueté
+  if (!found && !(env.DEMO_MODE && !reg.list.length)) {
+    return { error: `« ${fullName} » ne figure pas parmi les dirigeants inscrits au Registre national des entreprises pour ce SIREN.` };
   }
-  await db.from("organizations").update({ representative_name: fullName, representative_verified: true }).eq("id", session.organization.id);
+  await db.from("organizations").update({
+    representative_name: found?.name && reg.source === "demo" ? found.name : fullName,
+    representative_registry_match: !!found,
+    representative_role: found?.role ?? null,
+  }).eq("id", session.organization.id);
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_registry", metadata: { match: !!found, source: reg.source } });
+  return done(found ? `${fullName} est bien inscrit au registre (${found.role ?? "dirigeant"}). Dernière étape : prouver son identité.` : "Dirigeant déclaré (démo : aucun dirigeant publié pour ce SIREN). Dernière étape : prouver son identité.");
+}
+
+const METHOD_LABEL = { digital_id: "identité numérique certifiée", id_document: "pièce d'identité et selfie", partner: "attestation d'un partenaire agréé" } as const;
+
+/** Preuve d'identité de la personne (parcours simulés en démo ; seul le résultat est conservé). */
+export async function proveIdentity(method: keyof typeof METHOD_LABEL): Promise<StepState> {
+  const session = await requirePermission("network.manage");
+  if (!(method in METHOD_LABEL)) return { error: "Méthode inconnue." };
+  const db = createAdminClient();
+  const { data: org } = await db.from("organizations").select("representative_name, representative_registry_match").eq("id", session.organization.id).single();
+  if (!org?.representative_name) return { error: "Indiquez d'abord le dirigeant." };
+  if (method === "partner") {
+    const { data: att } = await db.from("partner_portfolios").select("id").eq("client_org_id", session.organization.id).eq("status", "active").eq("attest_identity", true).limit(1).maybeSingle();
+    if (!att) return { error: "Aucun cabinet ni aucune banque n'a encore attesté votre identité." };
+  } else if (!env.DEMO_MODE) {
+    return { error: "Vérification d'identité non configurée." };
+  }
+  await db.from("organizations").update({ representative_identity_method: method, representative_identity_at: new Date().toISOString(), representative_verified: true }).eq("id", session.organization.id);
   await recomputeLevel(session.organization.id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_verified", metadata: { registry_match: !!match } });
-  return done(match ? `${fullName} est bien représentant légal au registre.` : "Dirigeant déclaré (mode démo : registre non consulté).");
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_verified", metadata: { method, simulated: method !== "partner" } });
+  revalidatePath("/reseau/certification");
+  return done(`Identité de ${org.representative_name} prouvée par ${METHOD_LABEL[method]}.`);
 }
 
 // =============================================================================

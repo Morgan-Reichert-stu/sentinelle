@@ -1,5 +1,6 @@
 import { AlertTriangle, BadgeCheck, Lock, Network, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { MadeInFrance } from "@/components/made-in-france";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Chiffres réels du réseau (agrégats uniquement, aucune donnée d'entreprise). */
@@ -25,6 +26,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="mx-auto w-full max-w-md">
           <Logo className="mb-10" />
           {children}
+          <MadeInFrance className="mt-8 flex justify-center lg:hidden" />
         </div>
       </div>
 
@@ -113,6 +115,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <p className="mt-4 flex items-center gap-2 text-xs text-brand-100">
             <Lock className="h-3.5 w-3.5" /> Données cloisonnées par entreprise · jamais de liste noire publique · conçu pour le RGPD
           </p>
+          <MadeInFrance inverted className="mt-3" />
         </div>
       </aside>
     </div>

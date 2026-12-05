@@ -123,6 +123,13 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
     const phone = normalizeChannel("contact", raw);
     display = raw.trim();
     owner = await certifiedBy("contact", phone);
+    const { simSwapCheck, simLabel } = await import("@/core/lookups/sim-swap");
+    const sim = await simSwapCheck(raw);
+    if (sim && sim.kind !== "landline" && sim.kind !== "unavailable") {
+      const l = simLabel(sim);
+      if (l.tone === "bad") bad(l.text);
+      else ok(l.text);
+    }
     if (owner) ok(`Numéro de confiance déclaré par ${owner.name}.`);
     else warn("Ce numéro n'est pas un numéro de confiance certifié : rappelez plutôt celui que vous connaissez déjà.");
     const rep = await reputation("phone", raw);
@@ -163,6 +170,12 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
   if (counterparty) {
     const { data: c } = await db.from("contacts").select("full_name, phone").eq("counterparty_id", counterparty.id).eq("is_verified", true).not("phone", "is", null).limit(1).maybeSingle();
     if (c?.phone) callback = { name: c.full_name, phone: c.phone };
+  }
+  // Le numéro de confiance lui-même : sa carte SIM a-t-elle changé récemment ?
+  if (callback) {
+    const { simSwapCheck } = await import("@/core/lookups/sim-swap");
+    const sim = await simSwapCheck(callback.phone);
+    if (sim?.kind === "recent_swap") warn(`La carte SIM du numéro de ${callback.name} a changé il y a ${sim.days} jour${sim.days > 1 ? "s" : ""} : confirmez par un autre moyen (mail connu, visite).${sim.simulated ? " (Simulé en démo.)" : ""}`);
   }
 
   const verdict: QuickVerdict = danger ? "danger" : caution ? "caution" : "ok";

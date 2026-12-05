@@ -98,7 +98,7 @@ async function main() {
         email_domains: ["nova-services.fr"],
         slug: "nova-services",
         registry_verified: true,
-        representative_name: "Camille Laurent",
+        representative_name: "Camille Laurent", representative_registry_match: true, representative_role: "Représentant légal (SAS)",
         certification_level: 2,
         description: "Conseil et accompagnement des entreprises de la région lyonnaise.",
         website: "https://www.nova-services.fr",
@@ -181,6 +181,11 @@ async function main() {
     "tiers",
   );
   const CP = Object.fromEntries(cps.map((c, i) => [c.key, cpRows[i]])) as Record<string, (typeof cpRows)[number]>;
+  // Attestations de vigilance URSSAF (fournisseurs)
+  const urssaf: Record<string, { status: string; until: number }> = { trr: { status: "valid", until: 120 }, cloudnet: { status: "valid", until: 75 }, bureau: { status: "valid", until: -10 } };
+  for (const [key, u] of Object.entries(urssaf)) {
+    await db.from("counterparties").update({ urssaf_status: u.status, urssaf_checked_at: iso(daysAgo(180 - u.until)), urssaf_valid_until: iso(daysAgo(-u.until)).slice(0, 10) }).eq("id", CP[key].id);
+  }
 
   const contactRows = await must(
     db
@@ -637,7 +642,7 @@ async function main() {
     db.from("organizations").insert({
       name: "Transports Rapides du Rhône", siren: "812456788", vat_number: "FR40812456788",
       address: "4 avenue des Frères Lumière, 69200 Vénissieux", email_domains: ["trr-transports.fr"],
-      slug: "transports-rapides-du-rhone", registry_verified: true, representative_name: "Karim Mansouri",
+      slug: "transports-rapides-du-rhone", registry_verified: true, representative_name: "Karim Mansouri", representative_registry_match: true, representative_role: "Représentant légal (SAS)", representative_identity_method: "partner",
       representative_verified: true, certification_level: 4,
       description: "Transport routier et livraisons express en région Auvergne-Rhône-Alpes depuis 2015.",
       website: "https://www.trr-transports.fr", payment_terms: "Paiement à 30 jours par virement.",
