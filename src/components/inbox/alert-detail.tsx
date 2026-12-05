@@ -105,8 +105,8 @@ function Context({ icon: Icon, title, children }: { icon: typeof Mail; title: st
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 py-1 text-sm">
-      <span className="w-28 shrink-0 text-slate-500">{k}</span>
+    <div className="flex flex-col gap-0.5 py-1.5 text-sm sm:flex-row sm:gap-3 sm:py-1">
+      <span className="text-xs text-slate-500 sm:w-28 sm:shrink-0 sm:text-sm">{k}</span>
       <span className="min-w-0 flex-1 break-words text-slate-800">{children}</span>
     </div>
   );
@@ -133,7 +133,7 @@ async function Recipients({ alertId, category }: { alertId: string; category: st
       </div>
       <ul className="space-y-1.5">
         {data.map((r, i) => (
-          <li key={i} className="flex items-baseline gap-2 text-sm">
+          <li key={i} className="flex flex-col text-sm sm:flex-row sm:items-baseline sm:gap-2">
             <span className="font-medium text-slate-800">{r.organization_members?.full_name}</span>
             <span className="text-xs text-slate-500">{r.reason}</span>
           </li>

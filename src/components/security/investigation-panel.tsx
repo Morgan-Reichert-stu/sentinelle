@@ -99,20 +99,22 @@ export function InvestigationPanel({
 
         {/* 4. Trancher soi-même */}
         {open && inv.alert && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-            <span className="mr-auto text-xs text-slate-500">Déjà vérifié ?</span>
-            <form action={resolveAlert}>
-              <input type="hidden" name="alertId" value={inv.alert.id} />
-              <input type="hidden" name="verdict" value="fraud" />
-              <input type="hidden" name="returnTo" value={returnTo} />
-              <button className="rounded-full px-3 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">C&apos;est une fraude</button>
-            </form>
-            <form action={resolveAlert}>
-              <input type="hidden" name="alertId" value={inv.alert.id} />
-              <input type="hidden" name="verdict" value="legit" />
-              <input type="hidden" name="returnTo" value={returnTo} />
-              <button className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">C&apos;est légitime</button>
-            </form>
+          <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center">
+            <span className="text-xs text-slate-500 sm:mr-auto">Déjà vérifié ?</span>
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <form action={resolveAlert}>
+                <input type="hidden" name="alertId" value={inv.alert.id} />
+                <input type="hidden" name="verdict" value="fraud" />
+                <input type="hidden" name="returnTo" value={returnTo} />
+                <button className="w-full whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50 sm:py-1.5 sm:text-xs">C&apos;est une fraude</button>
+              </form>
+              <form action={resolveAlert}>
+                <input type="hidden" name="alertId" value={inv.alert.id} />
+                <input type="hidden" name="verdict" value="legit" />
+                <input type="hidden" name="returnTo" value={returnTo} />
+                <button className="w-full whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 sm:py-1.5 sm:text-xs">C&apos;est légitime</button>
+              </form>
+            </div>
           </div>
         )}
 
