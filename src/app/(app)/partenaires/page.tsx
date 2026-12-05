@@ -82,8 +82,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <div className="flex h-full min-h-0">
-      <section className={cn("flex min-h-0 w-full flex-col border-r border-slate-100 md:w-[340px] md:shrink-0 xl:w-[380px]", selected && "hidden md:flex")}>
+    <div className="flex min-h-full md:h-full md:min-h-0">
+      <section className={cn("flex w-full flex-col border-slate-100 md:min-h-0 md:w-[340px] md:shrink-0 md:border-r xl:w-[380px]", selected && "hidden md:flex")}>
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">Partenaires</h1>
           <Link href="/annuaire" className="inline-flex items-center gap-2 rounded-2xl bg-brand-100 px-4 py-2.5 text-sm font-semibold text-brand-900 hover:shadow-soft">
@@ -132,7 +132,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             </Link>
           ))}
         </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto py-1">
+        <ul className="py-1 md:min-h-0 md:flex-1 md:overflow-y-auto">
           {list.map((c) => {
             const main = (contacts ?? []).find((x) => x.counterparty_id === c.id);
             return (
@@ -156,7 +156,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
         </ul>
       </section>
 
-      <section className={cn("min-w-0 flex-1 overflow-y-auto", !selected && "hidden md:block")}>
+      <section className={cn("min-w-0 flex-1 md:overflow-y-auto", !selected && "hidden md:block")}>
         {selected && detail ? (
           <div className="px-6 py-6 xl:px-10">
             <Link href={qs({})} className="mb-4 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
