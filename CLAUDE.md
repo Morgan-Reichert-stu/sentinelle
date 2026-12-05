@@ -1,4 +1,6 @@
 
+> **IA / nouveaux arrivants : lire d'abord `docs/CODEMAP.md`** (carte du code, commandes, recettes, règles) — évite de parcourir tout le dépôt.
+
 Je suis a un hackaton vibe coding. 
 Je travail sur la thématique de la cyber sécurité pour les TPE & PME. 
 

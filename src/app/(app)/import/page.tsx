@@ -4,7 +4,7 @@ import { EmptyState, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Importer mes données" };
 
-// 🚧 Module à construire — voir docs/modules.md
+// 🚧 Import du FEC prévu — voir docs/CODEMAP.md (§6)
 export default function Page() {
   return (
     <div className="px-8 py-6">
