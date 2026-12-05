@@ -33,7 +33,7 @@ export default async function TrainingPage() {
   return (
     <div className="space-y-6">
       {cw && (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 p-6 text-white">
+        <section className="relative overflow-hidden rounded-2xl bg-brand-600 p-6 text-white">
           <div className="absolute -right-12 -top-12 size-48 rounded-full bg-white/10" />
           <p className="relative flex items-center gap-2 text-sm text-brand-100"><Sparkles className="size-4" /> Cas de la semaine · tiré d&apos;une vraie alerte de {session.organization.name}</p>
           <h2 className="relative mt-2 text-2xl font-semibold">{cw.module.title}</h2>

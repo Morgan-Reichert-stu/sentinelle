@@ -7,7 +7,7 @@ import { LevelBadge, LevelProgress } from "./level-badge";
 export function ProfileView({ p, showContacts = true }: { p: PartnerProfile; showContacts?: boolean }) {
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="relative bg-gradient-to-br from-brand-600 to-indigo-700 px-6 pb-6 pt-8 text-white">
+      <div className="relative bg-brand-600 px-6 pb-6 pt-8 text-white">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="relative flex flex-wrap items-center gap-4">
           <div className="rounded-2xl bg-white p-1"><Avatar name={p.name} size="lg" /></div>

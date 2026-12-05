@@ -55,7 +55,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr_1fr_1fr]">
         {/* Ma page */}
-        <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-indigo-700 p-5 text-white">
+        <div className="rounded-3xl bg-brand-600 p-5 text-white">
           <p className="text-xs text-brand-100">Ma page entreprise</p>
           <p className="mt-1 text-lg font-semibold">{me?.name}</p>
           <div className="mt-2"><LevelBadge level={level} className="bg-white/15 text-white ring-white/30" /></div>

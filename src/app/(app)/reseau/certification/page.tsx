@@ -44,7 +44,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
     <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
       <ol className="space-y-4">
         {welcome && (
-          <li className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white">
+          <li className="rounded-3xl bg-emerald-500 p-5 text-white">
             <p className="text-lg font-semibold">Votre espace est prêt</p>
             <p className="text-sm text-emerald-50">
               Dernière ligne droite : certifiez votre domaine, vos coordonnées bancaires et vos contacts (environ 10 minutes). Vos partenaires pourront alors vérifier vos mails et vos IBAN, et vous protéger des usurpations.

@@ -177,7 +177,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
       {on && selected && (
         <aside className="hidden w-[380px] shrink-0 flex-col border-l border-slate-200 bg-slate-50 lg:flex">
           <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500 text-white">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="leading-tight">

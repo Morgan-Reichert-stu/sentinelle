@@ -127,7 +127,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <div className="space-y-6">
           <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
             {/* Carte compte */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 p-6 text-white">
+            <div className="relative overflow-hidden rounded-3xl bg-brand-600 p-6 text-white">
               <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
               <div className="absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/5" />
               <div className="relative flex items-start justify-between">
@@ -358,7 +358,7 @@ function ExtensionCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed right-6 top-[124px] z-40 w-[400px] animate-[fadein_.3s_ease-out] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-300">
       <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-brand-500 to-indigo-600 text-white">
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-500 text-white">
           <ShieldCheck className="h-3.5 w-3.5" />
         </span>
         <p className="text-sm font-semibold">Sentinelle</p>

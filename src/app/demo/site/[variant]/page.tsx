@@ -27,7 +27,7 @@ export default async function DemoCompanySite({ params }: { params: Promise<{ va
       </header>
       {site.banner && <p className="bg-orange-50 px-8 py-2.5 text-sm font-medium text-orange-900">{site.banner}</p>}
 
-      <section className="bg-gradient-to-br from-orange-600 to-amber-500 px-8 py-14 text-white">
+      <section className="bg-orange-600 px-8 py-14 text-white">
         <h1 className="max-w-xl text-3xl font-bold leading-tight">Votre fret régional livré à l&apos;heure, depuis 2015.</h1>
         <p className="mt-3 max-w-lg text-orange-50">Messagerie, palettes et lots complets dans toute la région Auvergne-Rhône-Alpes.</p>
       </section>
