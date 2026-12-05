@@ -4,6 +4,7 @@ import { resolveTxt } from "node:dns/promises";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { consumeApproval } from "@/core/auth/approvals";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { channelHash, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
@@ -106,6 +107,8 @@ export async function addIban(_: StepState, form: FormData): Promise<StepState> 
   const iban = normalizeChannel("iban", String(form.get("iban") ?? ""));
   const bank = String(form.get("bank") ?? "").slice(0, 80);
   if (!isValidIban(iban)) return { error: "IBAN invalide (clé de contrôle incorrecte)." };
+  const refused = await consumeApproval(session, "iban.add", form.get("approval_id"), String(form.get("iban") ?? ""));
+  if (refused) return { error: refused };
   const db = createAdminClient();
   const { error } = await db.from("org_channels").insert({
     organization_id: session.organization.id,

@@ -2,17 +2,20 @@
 
 import { useActionState, useState } from "react";
 import { Check, Copy, KeyRound } from "lucide-react";
+import { useApprovalGate } from "@/components/approval/use-approval-gate";
 import { createApiKey } from "./actions";
 
 export function KeyForm() {
   const [state, action, pending] = useActionState(createApiKey, undefined);
   const [copied, setCopied] = useState(false);
+  const { formRef: gateRef, onSubmit: gateSubmit, input: gateInput, asking } = useApprovalGate("api_key.create");
   return (
     <div className="space-y-3">
-      <form action={action} className="flex flex-wrap gap-2">
+      <form ref={gateRef} action={action} onSubmit={gateSubmit} className="flex flex-wrap gap-2">
+        {gateInput}
         <input name="name" required maxLength={80} placeholder="Nom de la clé (ex. CRM commercial)" className="min-w-60 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-        <button disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
-          <KeyRound className="h-4 w-4" /> {pending ? "Création…" : "Créer une clé"}
+        <button disabled={pending || asking} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+          <KeyRound className="h-4 w-4" /> {pending ? "Création…" : asking ? "Validation…" : "Créer une clé"}
         </button>
       </form>
       {state?.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}

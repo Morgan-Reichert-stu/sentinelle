@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { CheckCircle2, Copy, ExternalLink } from "lucide-react";
 import { cn } from "@/components/ui";
+import type { ApprovalAction } from "@/core/auth/approval-actions";
+import { useApprovalGate } from "@/components/approval/use-approval-gate";
 
 type State = { error?: string; ok?: string; link?: string } | undefined;
 
@@ -19,6 +21,7 @@ export function ActionForm({
   className,
   submitClassName,
   hidden,
+  approval,
 }: {
   action: (state: State, form: FormData) => Promise<State>;
   children?: ReactNode;
@@ -26,7 +29,10 @@ export function ActionForm({
   className?: string;
   submitClassName?: string;
   hidden?: Record<string, string>;
+  /** Action sensible : à valider sur le téléphone avant l'envoi. */
+  approval?: ApprovalAction;
 }) {
+  const { formRef: gateRef, onSubmit: gateSubmit, input: gateInput, asking } = useApprovalGate(approval);
   const [state, formAction, pending] = useActionState(action, undefined);
   // Retour d'action : notification (toast) ; le lien d'invitation reste affiché sous le formulaire.
   useEffect(() => {
@@ -35,17 +41,18 @@ export function ActionForm({
   }, [state]);
   const visible = state;
   return (
-    <form action={formAction} className={cn("space-y-3", className)}>
+    <form ref={gateRef} action={formAction} onSubmit={gateSubmit} className={cn("space-y-3", className)}>
+      {gateInput}
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <button
-        disabled={pending}
+        disabled={pending || asking}
         className={cn(
           "inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-50",
           submitClassName,
         )}
       >
-        {pending ? "Un instant…" : submit}
+        {pending ? "Un instant…" : asking ? "Validation sur le téléphone…" : submit}
       </button>
       {visible?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{visible.error}</p>}
       {visible?.link && (

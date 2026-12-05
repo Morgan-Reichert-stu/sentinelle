@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { consumeApproval } from "@/core/auth/approvals";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { generateApiKey } from "@/core/integrations/api-keys";
@@ -14,6 +15,8 @@ export async function createApiKey(_: KeyState, form: FormData): Promise<KeyStat
   const session = await requirePermission("settings.manage");
   const name = z.string().trim().min(1).max(80).safeParse(form.get("name"));
   if (!name.success) return { error: "Donnez un nom à la clé (ex. « CRM commercial »)." };
+  const refused = await consumeApproval(session, "api_key.create", form.get("approval_id"), name.data);
+  if (refused) return { error: refused };
   const { key, prefix, hash } = generateApiKey();
   const supabase = await createClient();
   const { data, error } = await supabase

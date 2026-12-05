@@ -132,3 +132,9 @@ D'un mvp safe, documenté et fonctionel.
 - En `DEMO_MODE` uniquement : taper « demo » (Julien, Nova), « demo 2 » (Sophie, Nova), « trr », « cabinet » ou « banque » à la place de l'adresse connecte directement ; boutons « Démo rapide » sous le formulaire.
 - Présence en temps réel (`src/components/layout/presence.tsx`, Supabase Realtime, canal par entreprise) : bulles des collègues connectés en haut à droite, avec la page où ils se trouvent. Production : passer en canal privé avec autorisation.
 - Slogan : « Sachez à qui vous parlez et qui vous payez. » (« payer quelqu'un », sans « à »).
+
+## Validation des actions sensibles sur le téléphone
+- Principe (« number matching ») : l'ordinateur affiche un **code à 2 chiffres** ; la personne le **saisit** sur son téléphone déjà connecté (un simple « Accepter » ne suffit pas). 2 minutes, 3 essais, usage unique, liée à la valeur validée (empreinte de l'IBAN, du nom de clé). « Ce n'est pas moi » refuse et trace dans le journal d'audit.
+- Actions protégées : publier un RIB certifié, déclarer un IBAN, créer une clé d'API (`src/core/auth/approval-actions.ts` pour en ajouter). Côté serveur : `consumeApproval()` (`src/core/auth/approvals.ts`) au début de l'action ; côté formulaire : `<ActionForm approval="…">` ou `useApprovalGate()`.
+- Table `action_approvals` (migration 0016, sans politique RLS : serveur seulement, le code n'est jamais envoyé au téléphone). Canal Realtime `approvals:user:<id>` (ne transporte que des signaux ; production : canal privé).
+- Téléphone : la demande s'affiche sur tout autre appareil connecté au même compte ; écran `/valider`. Démo sur un seul écran : lien « Ouvrir l'écran de validation » dans la fenêtre du code.

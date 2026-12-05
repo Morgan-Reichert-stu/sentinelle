@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "alert_recipients": {
+            "action_approvals": {
+                  Row: {
+                    "action": string,"attempts": number,"binding_hash": string,"code": string,"consumed_at": string | null,"created_at": string,"decided_at": string | null,"detail": string | null,"expires_at": string,"id": string,"organization_id": string,"requester_agent": string | null,"requester_device": string | null,"status": string,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"attempts"?: number,"binding_hash": string,"code": string,"consumed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"detail"?: string | null,"expires_at"?: string,"id"?: string,"organization_id": string,"requester_agent"?: string | null,"requester_device"?: string | null,"status"?: string,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "action"?: string,"attempts"?: number,"binding_hash"?: string,"code"?: string,"consumed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"detail"?: string | null,"expires_at"?: string,"id"?: string,"organization_id"?: string,"requester_agent"?: string | null,"requester_device"?: string | null,"status"?: string,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "action_approvals_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alert_recipients": {
                   Row: {
                     "alert_id": string,"created_at": string,"id": string,"member_id": string,"organization_id": string,"read_at": string | null,"reason": string,"replaces_member_id": string | null
                   }

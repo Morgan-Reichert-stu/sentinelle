@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { consumeApproval } from "@/core/auth/approvals";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { scanLookalikes } from "@/core/protection/lookalike";
@@ -65,6 +66,8 @@ export async function publishRibChange(_: ActionState, form: FormData): Promise<
   const iban = String(form.get("iban") ?? "");
   const bank = String(form.get("bank") ?? "").slice(0, 80) || undefined;
   if (form.get("bankProof") !== "on") return { error: "Connectez votre banque pour prouver que le nouveau compte vous appartient." };
+  const refused = await consumeApproval(session, "rib.publish", form.get("approval_id"), iban);
+  if (refused) return { error: refused };
   try {
     const r = await publishIbanChange({ organizationId: session.organization.id, userId: session.userId, iban, bank });
     revalidatePath("/", "layout");

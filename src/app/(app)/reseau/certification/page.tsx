@@ -129,7 +129,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                           <p className="mt-2 text-sm text-muted-foreground">
                             Déclarez votre nouvel IBAN une seule fois : après preuve par votre banque, <b>tous vos clients reliés sont prévenus</b> par un canal sûr et mettent à jour leur fiche en un clic. Tout « changement de RIB » reçu par mail à votre nom sera alors démasqué.
                           </p>
-                          <ActionForm action={publishRibChange} submit="Publier le changement certifié" className="mt-3">
+                          <ActionForm action={publishRibChange} approval="rib.publish" submit="Publier le changement certifié" className="mt-3">
                             <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
                               <input name="iban" required placeholder="Nouvel IBAN" className={cn(input, "font-mono")} />
                               <input name="bank" placeholder="Banque" className={input} />
@@ -141,7 +141,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                           </ActionForm>
                         </details>
                       ) : manage && (
-                        <ActionForm action={addIban} submit="Déclarer l'IBAN">
+                        <ActionForm action={addIban} approval="iban.add" submit="Déclarer l'IBAN">
                           <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
                             <input name="iban" required placeholder="FR76 3000 4000 …" className={cn(input, "font-mono")} />
                             <input name="bank" placeholder="Banque (optionnel)" className={input} />

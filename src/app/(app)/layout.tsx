@@ -7,6 +7,7 @@ import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ApprovalProvider } from "@/components/approval/approval-provider";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TooltipProvider>
+    <ApprovalProvider userId={session.userId}>
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopBar
         name={session.member.fullName}
@@ -46,6 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
       <MobileTabBar modules={modules} badges={{ inbox: inboxCount }} />
     </div>
+    </ApprovalProvider>
     </TooltipProvider>
   );
 }
