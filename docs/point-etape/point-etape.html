@@ -459,15 +459,15 @@
   <h3 style="margin-top:0">API externes utilisées</h3>
   <table>
     <tr><th style="width:30%">API</th><th>Usage</th><th style="width:17%">État</th></tr>
-    <tr><td><b>Recherche d'entreprises</b> (api.gouv.fr, sans clé)</td><td>Import de l'annuaire (base Sirene) et autocomplétion par nom ou SIREN.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>Recherche d'entreprises</b> (api.gouv.fr, sans clé)</td><td>Import de l'annuaire (base Sirene) et autocomplétion par nom ou SIREN à l'inscription.</td><td><span class="tag t-real">réel</span></td></tr>
     <tr><td><b>RDAP</b> (AFNIC pour les .fr, rdap.org)</td><td>Âge des domaines : un domaine sosie tout récent est un signal fort.</td><td><span class="tag t-real">réel</span></td></tr>
     <tr><td><b>DNS</b> (enregistrement TXT)</td><td>Preuve de possession du domaine.</td><td><span class="tag t-real">réel</span></td></tr>
     <tr><td><b>Anthropic, Claude</b></td><td>Explication des alertes en langage clair.</td><td><span class="tag t-real">réel</span></td></tr>
     <tr><td><b>Supabase</b> (Auth, Realtime, PostgreSQL)</td><td>Comptes, temps réel, données.</td><td><span class="tag t-real">réel</span></td></tr>
-    <tr><td><b>Base Adresse Nationale</b> (Géoplateforme IGN)</td><td>Autocomplétion et correction des adresses.</td><td><span class="tag t-wip">en cours</span></td></tr>
-    <tr><td><b>VIES</b> (Commission européenne)</td><td>N° de TVA calculé depuis le SIREN et vérifié.</td><td><span class="tag t-wip">en cours</span></td></tr>
-    <tr><td><b>BODACC</b> (DILA, open data)</td><td>Procédures collectives, radiations, changements de dirigeant : le contexte typique des faux RIB.</td><td><span class="tag t-wip">en cours</span></td></tr>
-    <tr><td><b>ARCEP</b> (plan de numérotation)</td><td>Type de ligne, numéros surtaxés.</td><td><span class="tag t-wip">en cours</span></td></tr>
+    <tr><td><b>Base Adresse Nationale</b> (Géoplateforme IGN)</td><td>Autocomplétion et correction des adresses.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>VIES</b> (Commission européenne)</td><td>N° de TVA calculé depuis le SIREN et vérifié.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>BODACC</b> (DILA, open data)</td><td>Procédures collectives, radiations, changements de dirigeant : le contexte typique des faux RIB.</td><td><span class="tag t-real">réel</span></td></tr>
+    <tr><td><b>ARCEP</b> (plan de numérotation)</td><td>Type de ligne, numéros surtaxés.</td><td><span class="tag t-real">réel</span></td></tr>
     <tr><td><b>Liste noire AMF</b>, <b>RNE INPI</b>, <b>ORIAS</b>, <b>annuaire de la facturation électronique</b></td><td>Enrichir la base de menaces, vérifier les dirigeants et les partenaires, contrôler l'adresse de facturation.</td><td><span class="tag t-plan">prévu</span></td></tr>
   </table>
 
@@ -655,6 +655,8 @@
         <li>Espace partenaire et portefeuille</li>
         <li>PWA, présence en temps réel</li>
         <li>Base en ligne (Supabase), lien public</li>
+        <li>Autocomplétion entreprise et adresse, TVA et VIES</li>
+        <li>Annonces légales (BODACC), aides de saisie</li>
       </ul>
     </div>
     <div class="box" style="border-color:#fde68a">
@@ -670,10 +672,8 @@
       <p class="small muted">Ces simulations sont toujours étiquetées dans l'interface.</p>
     </div>
     <div class="box" style="border-color:#cbd5e1">
-      <h4><span class="tag t-wip">En cours</span> / <span class="tag t-plan">prévu</span></h4>
+      <h4><span class="tag t-plan">Prévu</span></h4>
       <ul class="small">
-        <li>Autocomplétion entreprise et adresse</li>
-        <li>TVA et VIES, BODACC, aides à la saisie (IBAN, téléphone, mail)</li>
         <li>Déploiement Vercel (compte personnel requis)</li>
         <li>Notifications push, photo de RIB</li>
         <li>ProConnect, clés d'accès</li>
