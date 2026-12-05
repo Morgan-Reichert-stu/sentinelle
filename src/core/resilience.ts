@@ -14,9 +14,11 @@ import { MODULES } from "@/core/training/modules";
  */
 export type NextAction = { label: string; href: string; effort: string; gain: number };
 
-export async function resilience(session: Session) {
-  const supabase = await createClient();
-  const org = session.organization.id;
+// Client Supabase (utilisateur ou système) : la même formule sert à l'entreprise et à ses partenaires.
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** Calcul du score pour une entreprise donnée (utilisé aussi par l'espace partenaire, en lecture système). */
+export async function resilienceParts(supabase: Db, org: string) {
   const [{ data: me }, { data: suppliers }, { data: rels }, { data: alerts }, { data: members }, { data: trainings }, { count: lookalikes }] = await Promise.all([
     supabase.from("organizations").select("certification_level").eq("id", org).single(),
     supabase.from("counterparties").select("id").eq("organization_id", org).eq("kind", "supplier"),
@@ -44,14 +46,19 @@ export async function resilience(session: Session) {
     domains: lookalikes ? 5 : 15,
   };
   const score = Object.values(parts).reduce((a, b) => a + b, 0);
+  return { score, parts, level, openAlerts, lookalikes: lookalikes ?? 0, sup, linked, trainings: trainings ?? [] };
+}
 
+export async function resilience(session: Session) {
+  const supabase = await createClient();
+  const { score, parts, level, openAlerts, lookalikes, sup, linked, trainings } = await resilienceParts(supabase, session.organization.id);
   const actions: NextAction[] = [];
   if (openAlerts) actions.push({ label: `Vérifier ${openAlerts} situation${openAlerts > 1 ? "s" : ""} à risque`, href: "/a-traiter", effort: "2 min", gain: 20 - parts.alerts });
   if (lookalikes) actions.push({ label: `Traiter ${lookalikes} domaine${lookalikes > 1 ? "s" : ""} qui imite${lookalikes > 1 ? "nt" : ""} le vôtre`, href: "/protection/domaines", effort: "1 clic", gain: 10 });
   if (level < 4) actions.push({ label: `Terminer la certification (${level}/4)`, href: "/reseau/certification", effort: "5 min", gain: 25 - parts.certification });
   const missing = sup.length - sup.filter((s) => linked.has(s.id)).length;
   if (missing) actions.push({ label: `Inviter ${missing} fournisseur${missing > 1 ? "s" : ""} non certifié${missing > 1 ? "s" : ""}`, href: "/partenaires?n=invite", effort: "1 clic", gain: 25 - parts.network });
-  const myModules = new Set((trainings ?? []).filter((t) => t.member_id === session.member.id).map((t) => t.module_id));
+  const myModules = new Set(trainings.filter((t) => t.member_id === session.member.id).map((t) => t.module_id));
   const nextModule = MODULES.find((m) => !myModules.has(m.id));
   if (nextModule) actions.push({ label: `Formation : ${nextModule.title.toLowerCase()}`, href: `/protection/formations/${nextModule.id}`, effort: `${nextModule.minutes} min`, gain: 15 - parts.training });
 

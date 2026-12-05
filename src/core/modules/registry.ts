@@ -16,7 +16,9 @@ export type ModuleDefinition = {
   name: string;
   description: string;
   href: string;
-  icon: "LayoutDashboard" | "Inbox" | "Users" | "ShieldCheck" | "Building2" | "Settings";
+  icon: "LayoutDashboard" | "Inbox" | "Users" | "ShieldCheck" | "Building2" | "Settings" | "Briefcase";
+  /** Réservé à certains types d'organisation (partenaires : cabinet, assureur, banque). */
+  kinds?: string[];
   permission?: Permission;
   /** Préfixes d'URL qui activent cette entrée (en plus de href). */
   matches?: string[];
@@ -24,6 +26,7 @@ export type ModuleDefinition = {
 
 export const MODULES: ModuleDefinition[] = [
   { id: "dashboard", name: "Accueil", description: "État de la protection", href: "/", icon: "LayoutDashboard" },
+  { id: "portfolio", name: "Portefeuille", description: "Mes clients équipés, leur protection, le réseau entre eux", href: "/portefeuille", icon: "Briefcase", kinds: ["accountant", "insurer", "bank"] },
   { id: "inbox", name: "À traiter", description: "Alertes, demandes de confirmation, tâches", href: "/a-traiter", icon: "Inbox", matches: ["/alerts"] },
   { id: "partners", name: "Partenaires", description: "Fournisseurs et clients, niveau de confiance", href: "/partenaires", icon: "Users", matches: ["/reseau/entreprises", "/annuaire"] },
   { id: "protection", name: "Protection", description: "Base de menaces, domaines surveillés, formations", href: "/protection", icon: "ShieldCheck" },

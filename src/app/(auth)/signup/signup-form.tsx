@@ -2,10 +2,18 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, Building2, Check, Circle, Loader2, Lock, Search, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Check, Circle, Landmark, Loader2, Lock, Search, ShieldCheck, Umbrella, UserRound } from "lucide-react";
 import { lookupCompany, signup, type CompanyLookup } from "../actions";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { Button, Field, FormError, Input, cn } from "@/components/ui";
+
+/** Qui s'inscrit : une entreprise, ou un partenaire qui équipera ses clients (après vérification de son habilitation). */
+const KINDS = [
+  { id: "company", icon: Building2, title: "Une entreprise", text: "TPE, PME, association : je protège mon entreprise." },
+  { id: "accountant", icon: Calculator, title: "Un cabinet d'expertise comptable", text: "J'équipe mes clients et je suis leur protection." },
+  { id: "insurer", icon: Umbrella, title: "Un assureur ou un courtier", text: "Je réduis les sinistres de fraude de mes assurés." },
+  { id: "bank", icon: Landmark, title: "Une banque", text: "Je certifie mes clients à l'ouverture du compte pro." },
+] as const;
 
 const STEPS = [
   { title: "Votre entreprise", icon: Building2 },
@@ -21,8 +29,10 @@ const FUNCTIONS = ["Dirigeant(e)", "Directeur / directrice administratif et fina
  *  2. la personne, avec son adresse PROFESSIONNELLE ;
  *  3. un mot de passe solide et l'accord sur les conditions.
  */
-export function SignupForm({ invite, defaults }: { invite?: string; defaults?: { companyName: string; email: string; siren: string } }) {
+export function SignupForm({ invite, defaults, partner }: { invite?: string; defaults?: { companyName: string; email: string; siren: string }; partner?: { token: string; name: string } }) {
   const [step, setStep] = useState(0);
+  // Invitation (réseau ou partenaire) : forcément une entreprise
+  const [kind, setKind] = useState<(typeof KINDS)[number]["id"] | null>(invite || partner ? "company" : null);
   const [state, action, pending] = useActionState(signup, undefined);
 
   // Étape 1
@@ -65,8 +75,43 @@ export function SignupForm({ invite, defaults }: { invite?: string; defaults?: {
   const step2Ok = fullName.trim().length >= 2 && jobTitle.trim().length >= 2 && emailOk;
   const step3Ok = checks.every((c) => c.ok);
 
+  if (!kind) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-slate-700">Vous êtes…</p>
+        {KINDS.map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            onClick={() => setKind(k.id)}
+            className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-300 hover:shadow-soft focus-visible:outline-3 focus-visible:outline-brand-500"
+          >
+            <span className={cn("rounded-xl p-2.5", k.id === "company" ? "bg-brand-50 text-brand-600" : "bg-violet-50 text-violet-600")}><k.icon className="h-5 w-5" /></span>
+            <span className="flex-1">
+              <span className="block font-semibold text-slate-900">{k.title}</span>
+              <span className="block text-sm text-slate-500">{k.text}</span>
+            </span>
+            <ArrowRight className="h-4 w-4 text-slate-300" />
+          </button>
+        ))}
+        <p className="pt-2 text-xs text-slate-500">
+          <Briefcase className="mr-1 inline h-3.5 w-3.5" /> Les partenaires (cabinets, assureurs, banques) font vérifier leur habilitation (Ordre, ORIAS, ACPR) avant de pouvoir équiper des clients.
+        </p>
+        <p className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
+          Déjà un compte ?{" "}
+          <Link href="/login" className="font-medium text-brand-600 hover:underline">Se connecter</Link>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div>
+      {kind !== "company" && !invite && !partner && (
+        <button type="button" onClick={() => { setKind(null); setStep(0); }} className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-800 hover:bg-violet-100">
+          {KINDS.find((k) => k.id === kind)?.title} · changer
+        </button>
+      )}
       {/* Étapes */}
       <ol className="mb-8 flex items-center gap-2" aria-label="Étapes de l'inscription">
         {STEPS.map((s, i) => (
@@ -180,6 +225,8 @@ export function SignupForm({ invite, defaults }: { invite?: string; defaults?: {
       {step === 2 && (
         <form action={action} className="space-y-4">
           {invite && <input type="hidden" name="invite" value={invite} />}
+          {partner && <input type="hidden" name="partner" value={partner.token} />}
+          <input type="hidden" name="kind" value={kind} />
           {!noSiren && company && company.status !== "invalid" && <input type="hidden" name="siren" value={company.siren} />}
           <input type="hidden" name="companyName" value={companyName} />
           <input type="hidden" name="fullName" value={fullName} />
@@ -208,6 +255,7 @@ export function SignupForm({ invite, defaults }: { invite?: string; defaults?: {
             <span>
               J&apos;accepte les conditions d&apos;utilisation et je confirme agir pour le compte de <span className="font-medium text-slate-800">{companyName}</span>.
               Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
+              {partner && <> J&apos;accepte que <span className="font-medium text-slate-800">{partner.name}</span> suive notre niveau de protection (jamais nos mails ni nos coordonnées bancaires).</>}
             </span>
           </label>
           <FormError message={state?.error} />

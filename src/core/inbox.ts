@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
  * Les éléments « en attente » (une confirmation demandée à un partenaire) sont
  * listés à part : ils ne demandent pas d'action de notre part.
  */
-export type InboxKind = "alert" | "request" | "impersonation" | "lookalike" | "certified_change" | "task";
+export type InboxKind = "alert" | "request" | "impersonation" | "lookalike" | "certified_change" | "partner" | "task";
 
 export type InboxItem = {
   key: string;
@@ -34,7 +34,7 @@ export const getInbox = cache(async (session: Session) => {
   const supabase = await createClient();
   const org = session.organization.id;
 
-  const [alerts, requests, notifs, me, waiting, lookalikes, receipts, recipients, routes] = await Promise.all([
+  const [alerts, requests, notifs, me, waiting, lookalikes, receipts, recipients, routes, partnerAsks] = await Promise.all([
     supabase.from("alerts").select("id, level, title, created_at, investigations(summary)").eq("organization_id", org).eq("status", "open"),
     supabase.from("verification_requests").select("id, requester_org_id, question, created_at").eq("target_org_id", org).eq("status", "pending"),
     supabase.from("org_notifications").select("id, title, body, created_at").eq("organization_id", org).eq("kind", "impersonation").eq("is_read", false),
@@ -44,6 +44,7 @@ export const getInbox = cache(async (session: Session) => {
     supabase.from("certified_change_receipts").select("id, created_at, certified_changes(organization_id, new_bank)").eq("customer_org_id", org).eq("status", "pending"),
     supabase.from("alert_recipients").select("alert_id, member_id").eq("organization_id", org),
     supabase.from("alert_routes").select("category, member_id").eq("organization_id", org),
+    supabase.from("partner_portfolios").select("id, partner_org_id, created_at, attest_identity").eq("client_org_id", org).eq("status", "pending"),
   ]);
 
   // À qui s'adresse chaque élément ?
@@ -59,7 +60,7 @@ export const getInbox = cache(async (session: Session) => {
   };
 
   const changeOrg = (r: { certified_changes: { organization_id: string } | null }) => r.certified_changes?.organization_id ?? "";
-  const orgIds = [...new Set([...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id), ...(receipts.data ?? []).map(changeOrg)].filter(Boolean))];
+  const orgIds = [...new Set([...(partnerAsks.data ?? []).map((r) => r.partner_org_id), ...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id), ...(receipts.data ?? []).map(changeOrg)].filter(Boolean))];
   const { data: orgs } = orgIds.length
     ? await createAdminClient().from("organizations").select("id, name").in("id", orgIds)
     : { data: [] as { id: string; name: string }[] };
@@ -118,6 +119,18 @@ export const getInbox = cache(async (session: Session) => {
       forMe: routedToMe("fake_rib", ["owner", "admin", "accountant"].includes(session.member.role)),
     })),
   ];
+  for (const p of partnerAsks.data ?? []) {
+    items.push({
+      key: `partner:${p.id}`,
+      kind: "partner",
+      id: p.id,
+      title: `${nameOf(p.partner_org_id)} souhaite suivre votre protection`,
+      subtitle: p.attest_identity ? "Avec une attestation de vos données : votre certification avancera d'un coup." : "Il verra votre niveau de protection, jamais vos mails ni vos coordonnées bancaires.",
+      createdAt: p.created_at,
+      urgent: false,
+      forMe: isAdmin,
+    });
+  }
   const level = me.data?.certification_level ?? 0;
   if (level < 4 && session.member.role !== "viewer") {
     items.push({

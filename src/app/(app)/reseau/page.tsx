@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, ArrowRight, Bell, CheckCircle2, Circle, Clock, Eye, Inbox, Landmark, Mail, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, Briefcase, CheckCircle2, Circle, Clock, Eye, Inbox, Landmark, Mail, Users } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { LEVELS } from "@/core/network/levels";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -10,6 +10,8 @@ import { smartTime } from "@/lib/format";
 import { Avatar, Badge, cn } from "@/components/ui";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { markNotificationsRead } from "./actions";
+import { revokePartner } from "../portefeuille/actions";
+import { PARTNER_KINDS, partnersOf } from "@/core/partners/portfolio";
 
 export const metadata: Metadata = { title: "Mon entreprise" };
 
@@ -37,6 +39,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
     : { data: [] as { id: string; name: string; certification_level: number }[] };
   const clientOf = (id: string) => (clientOrgs ?? []).find((o) => o.id === id);
 
+  const followers = await partnersOf(org);
   const level = me?.certification_level ?? 0;
   const next = LEVELS[Math.min(4, level + 1)];
   const unread = (notifications ?? []).filter((n) => !n.is_read).length;
@@ -131,6 +134,32 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
                   Aucun client ne vous a encore relié à sa fiche. Partagez votre page : vos clients vous retrouvent par nom, SIREN ou domaine.
                 </li>
               )}
+            </ul>
+          </section>
+
+          {/* Partenaires qui suivent la protection (cabinet, assureur, banque) */}
+          <section className="rounded-2xl border bg-card p-5">
+            <h2 className="mb-1 flex items-center gap-2 font-semibold"><Briefcase className="h-4 w-4 text-slate-400" /> Vos partenaires de confiance</h2>
+            <p className="mb-3 text-sm text-slate-500">Votre expert-comptable, votre assureur ou votre banque voient votre niveau de protection et le nombre d&apos;alertes, jamais vos mails ni vos coordonnées bancaires.</p>
+            <ul className="divide-y divide-slate-100">
+              {followers.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                  <Avatar name={f.name} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{f.name}</p>
+                    <p className="text-xs text-slate-500">{PARTNER_KINDS[f.kind]?.label ?? "Partenaire"}{f.attested ? " · a attesté vos données" : ""}</p>
+                  </div>
+                  {f.status === "active" ? (
+                    <form action={revokePartner}>
+                      <input type="hidden" name="id" value={f.id} />
+                      <button className="rounded-full px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50">Retirer l&apos;accès</button>
+                    </form>
+                  ) : (
+                    <Link href="/a-traiter" className="text-xs font-medium text-brand-700 hover:underline">Répondre à sa demande</Link>
+                  )}
+                </li>
+              ))}
+              {!followers.length && <li className="py-3 text-sm text-slate-500">Aucun partenaire ne suit votre protection.</li>}
             </ul>
           </section>
         </div>

@@ -14,7 +14,7 @@ import { routeOpenAlerts } from "./route-alerts.ts";
 const DEMO_EMAIL = DEMO_ACCOUNTS[0].email;
 const DEMO_PASSWORD = SHARED_PASSWORD;
 const PARTNER_EMAIL = DEMO_ACCOUNTS[1].email;
-const DEMO_SIRENS = ["912345675", "812456788", "833123458", "792456121", "841339716"];
+const DEMO_SIRENS = ["912345675", "812456788", "833123458", "792456121", "841339716", "845123678", "902678135"];
 const ORG_NAME = "Nova Services";
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -68,7 +68,7 @@ async function cleanup() {
   for (const o of [...(byName ?? []), ...(bySiren ?? [])]) await db.from("organizations").delete().eq("id", o.id);
   const { data: users } = await db.auth.admin.listUsers({ perPage: 1000 });
   for (const u of users?.users ?? []) {
-    if (u.email === DEMO_EMAIL || u.email === PARTNER_EMAIL) await db.auth.admin.deleteUser(u.id);
+    if (DEMO_ACCOUNTS.some((a) => a.email === u.email)) await db.auth.admin.deleteUser(u.id);
   }
 }
 
@@ -718,6 +718,46 @@ async function main() {
     { organization_id: O, category: "ceo_fraud", member_id: M.julien.id },
   ]), "destinataires des alertes");
   console.log(`🔔 ${await routeOpenAlerts(db)} alerte(s) routée(s)`);
+
+  // ------------------------------------------------------------ partenaires agréés
+  console.log("💼 Partenaires agréés (cabinet comptable, banque)…");
+  const partnerAccount = async (key: "cabinet" | "banque", fullName: string) => {
+    const acc = DEMO_ACCOUNTS.find((a) => a.key === key)!;
+    const { data, error } = await db.auth.admin.createUser({ email: acc.email, password: DEMO_PASSWORD, email_confirm: true, user_metadata: { full_name: fullName } });
+    if (error || !data.user) throw new Error(error?.message);
+    return { user: data.user, email: acc.email };
+  };
+  const cab = await partnerAccount("cabinet", "Marc Roux");
+  const cabinet = await must(db.from("organizations").insert({
+    name: "Cabinet Fidelis Expertise", kind: "accountant", siren: "845123678", address: "40 rue de la Charité, 69002 Lyon",
+    email_domains: ["cabinet-fidelis.fr"], slug: "cabinet-fidelis-expertise", registry_verified: true, certification_level: 1,
+    partner_status: "approved", partner_registration: "Ordre ARA 14-2019-0452 (fictif)", partner_approved_at: iso(daysAgo(90)),
+    description: "Expertise comptable pour les TPE et PME de la métropole lyonnaise.", created_at: iso(daysAgo(300)),
+  }).select().single(), "cabinet");
+  await must(db.from("organization_members").insert({ organization_id: cabinet.id, user_id: cab.user.id, full_name: "Marc Roux", email: "marc.roux@cabinet-fidelis.fr", job_title: "Expert-comptable associé", role: "owner", approval_limit: 0 } as never), "membre cabinet");
+
+  const bk = await partnerAccount("banque", "Claire Martin");
+  const banque = await must(db.from("organizations").insert({
+    name: "Banque Pro", kind: "bank", siren: "902678135", address: "12 place Bellecour, 69002 Lyon",
+    email_domains: ["banque-pro.fr"], slug: "banque-pro", registry_verified: true, certification_level: 1,
+    partner_status: "approved", partner_registration: "ACPR 99901 (fictif)", partner_approved_at: iso(daysAgo(200)),
+    description: "Banque des professionnels et des TPE (banque fictive de démonstration).", created_at: iso(daysAgo(400)),
+  }).select().single(), "banque");
+  await must(db.from("organization_members").insert({ organization_id: banque.id, user_id: bk.user.id, full_name: "Claire Martin", email: "claire.martin@banque-pro.fr", job_title: "Conseillère professionnels", role: "admin", approval_limit: 0 } as never), "membre banque");
+
+  const tok = () => createHash("sha256").update(crypto.randomUUID()).digest("hex"); // jetons de démo inutilisables (empreintes aléatoires)
+  // Colonnes identiques sur chaque ligne (un insert groupé met NULL aux colonnes absentes)
+  const row = (r: Record<string, unknown>) => ({ client_org_id: null, email: null, token_hash: null, attest_identity: false, attest_iban: null, attest_iban_bank: null, via: "partner", responded_at: null, ...r });
+  await must(db.from("partner_portfolios").insert(([
+    // Cabinet Fidelis : 3 clients actifs, reliés entre eux, et 3 invitations en cours
+    { partner_org_id: cabinet.id, client_org_id: O, siren: "912345675", company_name: ORG_NAME, status: "active", attest_identity: true, responded_at: iso(daysAgo(40)), created_at: iso(daysAgo(41)) },
+    { partner_org_id: cabinet.id, client_org_id: trr.id, siren: "812456788", company_name: "Transports Rapides du Rhône", status: "active", responded_at: iso(daysAgo(30)), created_at: iso(daysAgo(31)) },
+    { partner_org_id: cabinet.id, client_org_id: cloud.id, siren: "833123458", company_name: "CloudNet Solutions", status: "active", responded_at: iso(daysAgo(20)), created_at: iso(daysAgo(21)) },
+    { partner_org_id: cabinet.id, siren: "792456121", company_name: "Bureau Plus Fournitures", email: "olivier.marchand@bureau-plus.fr", status: "invited", token_hash: tok(), created_at: iso(daysAgo(3)) },
+    { partner_org_id: cabinet.id, siren: "841339716", company_name: "Clean & Net Services", email: "sandrine.lopez@cleannet-services.fr", status: "invited", token_hash: tok(), created_at: iso(daysAgo(2)) },
+    // Banque Pro : Nova certifiée à l'ouverture du compte
+    { partner_org_id: banque.id, client_org_id: O, siren: "912345675", company_name: ORG_NAME, status: "active", via: "bank_account_opening", attest_identity: true, attest_iban: "FR7630004000031234567890143", attest_iban_bank: "Banque Pro", responded_at: iso(daysAgo(190)), created_at: iso(daysAgo(190)) },
+  ] as Record<string, unknown>[]).map(row) as never), "portefeuilles");
 
   await db.from("audit_logs").insert([
     { organization_id: O, actor_kind: "system", action: "demo.seeded", metadata: { by: "scripts/seed.ts" } },

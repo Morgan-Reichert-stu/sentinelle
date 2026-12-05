@@ -90,6 +90,8 @@ const signupSchema = z.object({
     .regex(/[0-9]/, "Mot de passe : au moins un chiffre"),
   consent: z.literal("on", { error: "Acceptez les conditions d'utilisation pour continuer." }),
   invite: z.string().trim().optional(),
+  partner: z.string().trim().optional(),
+  kind: z.enum(["company", "accountant", "insurer", "bank"]).default("company"),
 });
 
 export type CompanyLookup =
@@ -116,7 +118,7 @@ export async function lookupCompany(rawSiren: string): Promise<CompanyLookup> {
 export async function signup(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { fullName, companyName, jobTitle, email, password, siren, invite } = parsed.data;
+  const { fullName, companyName, jobTitle, email, password, siren, invite, partner, kind } = parsed.data;
 
   // Une entreprise = une page : on vérifie le SIREN avant de créer le compte
   let company: CompanyLookup | null = null;
@@ -149,6 +151,9 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   const { recomputeLevel } = await import("@/core/network/registry");
   const admin = createAdminClient();
   await admin.from("organization_members").update({ job_title: jobTitle }).eq("organization_id", orgId).eq("user_id", data.user!.id);
+  // Partenaire (cabinet, assureur, banque) : habilitation à faire vérifier avant d'équiper des clients
+  const isPartnerOrg = kind !== "company" && !invite && !partner;
+  if (isPartnerOrg) await admin.from("organizations").update({ kind, partner_status: "none" }).eq("id", orgId);
   if (company) {
     const found = company.status === "found" ? company : null;
     await admin
@@ -172,7 +177,18 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
       // L'entreprise est créée ; l'invitation (expirée ?) n'a simplement pas pu être liée.
     }
   }
-  redirect("/reseau/certification?welcome=1");
+  // Équipé par un partenaire agréé (cabinet, assureur, banque) : lien actif, attestation appliquée
+  if (partner) {
+    const { hashToken } = await import("@/core/network/identity");
+    const { activatePortfolio } = await import("@/core/partners/portfolio");
+    const { data: row } = await admin.from("partner_portfolios").select("id, status, siren").eq("token_hash", hashToken(partner)).maybeSingle();
+    if (row?.status === "invited") {
+      // L'attestation ne vaut que pour l'entreprise attestée : SIREN différent → lien sans attestation
+      if (row.siren && company?.siren !== row.siren) await admin.from("partner_portfolios").update({ attest_identity: false, attest_iban: null }).eq("id", row.id);
+      await activatePortfolio(row.id, orgId, data.user!.id);
+    }
+  }
+  redirect(isPartnerOrg ? "/portefeuille" : "/reseau/certification?welcome=1");
 }
 
 const orgSchema = z.object({

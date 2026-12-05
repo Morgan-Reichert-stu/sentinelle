@@ -4,13 +4,14 @@ import { MODULES } from "@/core/modules/registry";
 import { getInbox } from "@/core/inbox";
 import { createClient } from "@/lib/supabase/server";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   const supabase = await createClient();
-  const modules = MODULES.filter((m) => !m.permission || can(session.member.role, m.permission));
+  const modules = MODULES.filter((m) => (!m.permission || can(session.member.role, m.permission)) && (!m.kinds || m.kinds.includes(session.organization.kind)));
   const org = session.organization.id;
 
   const { mine: inboxCount } = await getInbox(session);
@@ -38,10 +39,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <aside className="hidden w-64 shrink-0 flex-col pb-4 pt-2 lg:flex">
           <SidebarNav modules={modules} badges={{ inbox: inboxCount }} />
         </aside>
-        <main className="min-w-0 flex-1 overflow-hidden pb-3 pr-3">
+        <main className="min-w-0 flex-1 overflow-hidden px-2 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-3 lg:pl-0 lg:pr-3">
           <div className="h-full overflow-y-auto overflow-x-hidden rounded-2xl border bg-card">{children}</div>
         </main>
       </div>
+      <MobileTabBar modules={modules} badges={{ inbox: inboxCount }} />
     </div>
     </TooltipProvider>
   );

@@ -33,6 +33,7 @@ D'un mvp safe, documenté et fonctionel.
 - **Différenciation :** on juge une *situation* entière (mail + IBAN + agenda + habitudes + réseau) ET on fait confirmer par le vrai partenaire ; chaque membre protège les autres (effet réseau).
 - **Principe :** on **alerte, on ne bloque pas**. Zéro friction, une explication claire, l'action à faire.
 - **Modèle :** gratuit pour se déclarer et être vérifié (fiche, badge, réponses, alertes d'usurpation) ; payant pour la protection, la surveillance, l'API et les formations ; offres partenaires (experts-comptables, banques, assureurs).
+- **Distribution (décidé le 5 décembre 2026) :** porte d'entrée du réseau = **experts-comptables, assureurs et banques**. La banque certifie l'entreprise dès l'ouverture du compte pro (elle a déjà vérifié SIREN, dirigeant et IBAN : niveau 3-4 immédiat). La TPE est gratuite ; l'expert-comptable équipe son portefeuille de clients (et les relie entre eux : amorçage de l'effet réseau), l'assureur finance pour réduire les sinistres de fraude. Concurrents à citer : Sis ID et Trustpair (grands comptes, sur devis), vérification du bénéficiaire par les banques (nom + IBAN seulement).
 - **Démo :** console Sentinelle + bureau simulé (outils tiers génériques avec Sentinelle intégré).
 - **Hors périmètre pour la démo :** configuration des pages, rôles personnalisés, facturation complète.
 
@@ -104,3 +105,19 @@ D'un mvp safe, documenté et fonctionel.
 ## Vidéo de démo
 - `video/sentinelle-demo.mp4` (1080p, 30 i/s, ~86 s, muette ; non versionnée). Régénérer : `node --env-file=.env.local --experimental-strip-types video/scripts/capture.ts` (captures de la vraie interface, Chrome du système), puis `node --experimental-strip-types video/scripts/render.ts` (`--stills 12,30` pour des images de contrôle).
 - Scénario et zooms : `video/scripts/scenes.js` (coordonnées CSS 1920×1080 des captures) ; moteur : `video/scripts/render.js` (canvas + encodeur H.264 de Chrome + mp4-muxer).
+
+## Espace partenaire (cabinets, assureurs, banques) — deux voies d'inscription
+- **Seul** : l'entreprise s'inscrit et prouve elle-même chaque élément (parcours `/signup` + certification).
+- **Via un partenaire AGRÉÉ** : à l'inscription on choisit « Une entreprise / un cabinet d'expertise comptable / un assureur ou courtier / une banque » (`organizations.kind`). Un partenaire fait d'abord vérifier son habilitation (`partner_status` : Ordre des experts-comptables, ORIAS, ACPR ; simulé en `DEMO_MODE`), puis équipe ses clients par SIREN dans `/portefeuille`.
+- Client déjà inscrit → demande dans « À traiter » (ce qu'il verra / ne verra jamais), acceptation ou refus, retrait d'accès dans Mon entreprise. Client sans espace → lien `/signup?partner=<jeton>` avec accord explicite.
+- Le partenaire ne voit que des agrégats (niveau, score de résilience, nombre d'alertes et gravité, liens entre ses clients), jamais mails, IBAN ni montants (`src/core/partners/portfolio.ts`). Graphe du réseau entre ses clients.
+- Attestation : cabinet/assureur attestent identité + dirigeant ; la banque, à l'ouverture du compte pro, atteste aussi l'IBAN. Appliquée seulement si le SIREN correspond ; le client n'a plus qu'à prouver son domaine pour atteindre le niveau 4.
+- Comptes de démo : `marc.roux@cabinet-fidelis.test` (Cabinet Fidelis Expertise) et `claire.martin@banque-pro.test` (Banque Pro), mot de passe `Demo-Sentinelle-2026`.
+
+## Application installable (PWA)
+- `src/app/manifest.ts` (plein écran, couleurs, raccourcis À traiter / Vérifier / Annuaire), icônes `public/icons/` (générées par `scripts/make-icons.ts`), service worker `public/sw.js` (production seulement ; pages et données jamais en cache, page `public/offline.html` hors ligne).
+- Mobile : barre d'onglets en bas (`src/components/layout/mobile-tab-bar.tsx`), zones sûres des encoches respectées.
+
+## Mise en ligne
+- Base en ligne : projet Supabase `sentinelle` (compte Epitech, réf. `mcycdvqigknsczacgvdl`), migrations poussées avec `pnpm exec supabase db push --remote`, données de démo avec `node --env-file=.env.production.local --experimental-strip-types scripts/seed.ts` (`.env.production.local` : non versionné).
+- Vercel : pas encore déployé (équipes STARIAX GROUP et Epitech Lille bloquées par Vercel) ; il faut un compte Vercel personnel.

@@ -791,17 +791,49 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "address": string | null,"alert_threshold": number,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"name": string,"payment_terms": string | null,"registry_verified": boolean,"representative_name": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
+                    "address": string | null,"alert_threshold": number,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"kind": string,"name": string,"partner_approved_at": string | null,"partner_registration": string | null,"partner_status": string,"payment_terms": string | null,"registry_verified": boolean,"representative_name": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name": string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"kind"?: string,"name": string,"partner_approved_at"?: string | null,"partner_registration"?: string | null,"partner_status"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"name"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"kind"?: string,"name"?: string,"partner_approved_at"?: string | null,"partner_registration"?: string | null,"partner_status"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     
+                  ]
+                },"partner_portfolios": {
+                  Row: {
+                    "attest_iban": string | null,"attest_iban_bank": string | null,"attest_identity": boolean,"client_org_id": string | null,"company_name": string,"created_at": string,"email": string | null,"id": string,"invited_by": string | null,"partner_org_id": string,"responded_at": string | null,"siren": string | null,"status": string,"token_hash": string | null,"via": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attest_iban"?: string | null,"attest_iban_bank"?: string | null,"attest_identity"?: boolean,"client_org_id"?: string | null,"company_name": string,"created_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string | null,"partner_org_id": string,"responded_at"?: string | null,"siren"?: string | null,"status"?: string,"token_hash"?: string | null,"via"?: string
+                  }
+                  Update: {
+                    "attest_iban"?: string | null,"attest_iban_bank"?: string | null,"attest_identity"?: boolean,"client_org_id"?: string | null,"company_name"?: string,"created_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string | null,"partner_org_id"?: string,"responded_at"?: string | null,"siren"?: string | null,"status"?: string,"token_hash"?: string | null,"via"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "partner_portfolios_client_org_id_fkey"
+      columns: ["client_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partner_portfolios_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partner_portfolios_partner_org_id_fkey"
+      columns: ["partner_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"payments": {
                   Row: {

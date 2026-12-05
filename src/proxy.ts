@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/rejoindre", "/v", "/badge.js", "/api/badge"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/rejoindre", "/v", "/badge.js", "/api/badge", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons"];
 
 /**
  * Rafraîchit la session Supabase à chaque requête et redirige les visiteurs
@@ -49,5 +49,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|sw.js|offline.html|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Inbox, LayoutDashboard, MonitorPlay, Settings, ShieldCheck, Users } from "lucide-react";
+import { Briefcase, Building2, Inbox, LayoutDashboard, MonitorPlay, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { cn } from "@/components/ui";
 
-const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings };
+const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings, Briefcase };
 
 function isActive(m: ModuleDefinition, pathname: string) {
   if (m.href === "/") return pathname === "/";

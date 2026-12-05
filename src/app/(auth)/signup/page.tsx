@@ -1,16 +1,27 @@
 import type { Metadata } from "next";
 import { Network } from "lucide-react";
 import { invitationByToken } from "@/core/network/invitations";
+import { PARTNER_KINDS, portfolioInvitation } from "@/core/partners/portfolio";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Déclarer mon entreprise" };
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
-  const { invite } = await searchParams;
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string; partner?: string }> }) {
+  const { invite, partner } = await searchParams;
+  const viaPartner = partner ? await portfolioInvitation(partner) : null;
   const inv = invite ? await invitationByToken(invite) : null;
   const valid = inv && !inv.expired && !inv.joined;
   return (
     <>
+      {viaPartner && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl bg-violet-50 p-4 text-sm text-violet-900">
+          <Network className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+          <p>
+            <span className="font-semibold">{viaPartner.partnerName}</span> ({PARTNER_KINDS[viaPartner.partnerKind].label.toLowerCase()}) vous équipe de Sentinelle.
+            {viaPartner.attested ? " Ses vérifications sont reprises : votre certification démarre avancée." : ""}
+          </p>
+        </div>
+      )}
       {valid && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl bg-brand-50 p-4 text-sm text-brand-900">
           <Network className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
@@ -23,7 +34,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       </p>
       <SignupForm
         invite={valid ? invite : undefined}
-        defaults={valid ? { companyName: inv.company_name, email: inv.email, siren: inv.siren ?? "" } : undefined}
+        defaults={valid ? { companyName: inv.company_name, email: inv.email, siren: inv.siren ?? "" } : viaPartner ? { companyName: viaPartner.companyName, email: viaPartner.email ?? "", siren: viaPartner.siren ?? "" } : undefined}
+        partner={viaPartner && partner ? { token: partner, name: viaPartner.partnerName } : undefined}
       />
     </>
   );

@@ -14,7 +14,8 @@ export type Member = {
   managerId: string | null;
 };
 
-export type Organization = { id: string; name: string; emailDomains: string[] };
+export type OrgKind = "company" | "accountant" | "insurer" | "bank";
+export type Organization = { id: string; name: string; emailDomains: string[]; kind: OrgKind };
 
 export type Session = {
   userId: string;
@@ -38,7 +39,7 @@ export const getSession = cache(async (): Promise<Session> => {
 
   const { data: m } = await supabase
     .from("organization_members")
-    .select("id, organization_id, full_name, email, role, approval_limit, manager_id, organizations(id, name, email_domains)")
+    .select("id, organization_id, full_name, email, role, approval_limit, manager_id, organizations(id, name, email_domains, kind)")
     .eq("user_id", user.id)
     .eq("is_active", true)
     .order("created_at")
@@ -47,7 +48,7 @@ export const getSession = cache(async (): Promise<Session> => {
 
   if (!m) redirect("/onboarding");
 
-  const org = m.organizations as unknown as { id: string; name: string; email_domains: string[] };
+  const org = m.organizations as unknown as { id: string; name: string; email_domains: string[]; kind: OrgKind };
   return {
     userId: user.id,
     email: user.email ?? "",
@@ -60,7 +61,7 @@ export const getSession = cache(async (): Promise<Session> => {
       approvalLimit: Number(m.approval_limit),
       managerId: m.manager_id,
     },
-    organization: { id: org.id, name: org.name, emailDomains: org.email_domains },
+    organization: { id: org.id, name: org.name, emailDomains: org.email_domains, kind: org.kind ?? "company" },
   };
 });
 

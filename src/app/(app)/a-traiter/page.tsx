@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Ban, CheckCircle2, Clock, Inbox, Landmark, Mail, Megaphone, Radar, ShieldAlert, UserX } from "lucide-react";
+import { ArrowRight, BadgeCheck, Ban, Briefcase, CheckCircle2, Clock, EyeOff, Inbox, Landmark, Mail, Megaphone, Radar, ShieldAlert, UserX } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { can } from "@/core/auth/permissions";
 import { getInbox, type InboxItem, type InboxKind } from "@/core/inbox";
@@ -14,6 +14,8 @@ import { RequestCard } from "@/components/network/request-card";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { markNotificationHandled } from "../reseau/actions";
 import { handleLookalike, handleRibChange } from "../protection/actions";
+import { respondToPartner } from "../portefeuille/actions";
+import { PARTNER_KINDS, isPartnerKind } from "@/core/partners/portfolio";
 import { maskIban } from "@/lib/iban";
 
 export const metadata: Metadata = { title: "À traiter" };
@@ -33,6 +35,7 @@ const KIND_META: Record<InboxKind, { label: string; icon: typeof Mail; chip: str
   lookalike: { label: "Domaine sosie", icon: Radar, chip: "bg-amber-50 text-amber-800" },
   certified_change: { label: "Changement certifié", icon: Landmark, chip: "bg-emerald-50 text-emerald-700" },
   task: { label: "Mise en route", icon: BadgeCheck, chip: "bg-brand-50 text-brand-700" },
+  partner: { label: "Partenaire", icon: Briefcase, chip: "bg-violet-50 text-violet-700" },
 };
 
 /**
@@ -216,6 +219,68 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
           {btn("dismiss", "C'est à nous / ignorer", "rounded-full px-4 py-2.5 text-sm text-amber-900 hover:bg-amber-100")}
         </div>
         {h.clients_warned && <p className="mt-3 text-sm font-medium">✓ Vos partenaires ont été prévenus.</p>}
+      </div>
+    );
+  }
+
+  if (item.kind === "partner") {
+    const admin = createAdminClient();
+    const { data: row } = await admin.from("partner_portfolios").select("id, partner_org_id, attest_identity, attest_iban, attest_iban_bank, client_org_id").eq("id", item.id).single();
+    if (!row || row.client_org_id !== session.organization.id) return null;
+    const { data: p } = await admin.from("organizations").select("name, kind, partner_status, partner_registration").eq("id", row.partner_org_id).single();
+    const K = p && isPartnerKind(p.kind) ? PARTNER_KINDS[p.kind] : PARTNER_KINDS.accountant;
+    const canAnswer = can(session.member.role, "settings.manage");
+    return (
+      <div className="space-y-4">
+        <div className="rounded-3xl border border-violet-200 bg-violet-50/40 p-6">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-violet-700"><Briefcase className="h-4 w-4" /> {K.label}</p>
+          <h2 className="mt-1 text-xl font-semibold">{p?.name} souhaite suivre votre protection</h2>
+          {p?.partner_status === "approved" && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-emerald-700"><BadgeCheck className="h-4 w-4" /> Partenaire agréé · {K.registry} n° {p.partner_registration}</p>
+          )}
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+              <p className="mb-2 font-semibold text-emerald-800">Ce qu&apos;il verra</p>
+              <ul className="space-y-1 text-slate-600">
+                <li>Votre niveau de certification</li>
+                <li>Votre score de résilience</li>
+                <li>Le nombre d&apos;alertes ouvertes et leur gravité</li>
+                <li>Vos liens avec ses autres clients</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+              <p className="mb-2 flex items-center gap-1.5 font-semibold text-slate-800"><EyeOff className="h-4 w-4" /> Ce qu&apos;il ne verra jamais</p>
+              <ul className="space-y-1 text-slate-600">
+                <li>Vos mails et leur contenu</li>
+                <li>Vos coordonnées bancaires et montants</li>
+                <li>Le détail de vos alertes et vos salariés</li>
+              </ul>
+            </div>
+          </div>
+          {row.attest_identity && (
+            <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <span className="font-semibold">Bonus :</span> {p?.name} atteste {K.attests}
+              {row.attest_iban && ` (IBAN se terminant par ${row.attest_iban.slice(-4)})`}. En acceptant, ces preuves sont ajoutées à votre certification.
+            </p>
+          )}
+          {canAnswer ? (
+            <div className="mt-5 flex flex-wrap gap-2">
+              <form action={respondToPartner}>
+                <input type="hidden" name="id" value={row.id} />
+                <input type="hidden" name="accept" value="true" />
+                <button className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">Accepter</button>
+              </form>
+              <form action={respondToPartner}>
+                <input type="hidden" name="id" value={row.id} />
+                <input type="hidden" name="accept" value="false" />
+                <button className="rounded-full px-5 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">Refuser</button>
+              </form>
+            </div>
+          ) : (
+            <p className="mt-4 text-sm text-slate-500">Seul un administrateur peut répondre.</p>
+          )}
+        </div>
+        <p className="text-xs text-slate-500">Vous pourrez retirer cet accès à tout moment dans « Mon entreprise ».</p>
       </div>
     );
   }
