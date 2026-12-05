@@ -86,9 +86,9 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <section className={cn("flex min-h-0 w-full flex-col border-r border-slate-100 md:w-[340px] md:shrink-0 xl:w-[380px]", selected && "hidden md:flex")}>
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">Partenaires</h1>
-          <button className="inline-flex items-center gap-2 rounded-2xl bg-brand-100 px-4 py-2.5 text-sm font-semibold text-brand-900 hover:shadow-soft">
-            <UserPlus className="h-4 w-4" /> Créer
-          </button>
+          <Link href="/annuaire" className="inline-flex items-center gap-2 rounded-2xl bg-brand-100 px-4 py-2.5 text-sm font-semibold text-brand-900 hover:shadow-soft">
+            <UserPlus className="h-4 w-4" /> Ajouter
+          </Link>
         </div>
         <nav className="flex gap-1 border-b border-slate-100 px-3">
           {TABS.map((t) => (

@@ -93,7 +93,7 @@ const signupSchema = z.object({
 });
 
 export type CompanyLookup =
-  | { status: "found"; siren: string; name: string; legalForm: string; address: string; activity: string; createdOn: string; representatives: string[] }
+  | { status: "found"; siren: string; name: string; legalForm: string; address: string; activity: string; createdOn: string; representatives: string[]; fromSirene: boolean }
   | { status: "unknown"; siren: string }
   | { status: "taken"; siren: string }
   | { status: "invalid"; error: string };
@@ -101,14 +101,16 @@ export type CompanyLookup =
 /** Étape 1 de l'inscription : on retrouve l'entreprise par son SIREN (registre public). */
 export async function lookupCompany(rawSiren: string): Promise<CompanyLookup> {
   const { isValidSiren, normalizeSiren } = await import("@/core/network/identity");
-  const { lookupRegistry } = await import("@/core/network/registry-data");
+  const { lookupCompanyRecord } = await import("@/core/directory/directory");
   const siren = normalizeSiren(rawSiren);
   if (!isValidSiren(siren)) return { status: "invalid", error: "Ce SIREN n'est pas valide : 9 chiffres, avec une clé de contrôle correcte." };
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const { data: taken } = await createAdminClient().from("organizations").select("id").eq("siren", siren).maybeSingle();
   if (taken) return { status: "taken", siren };
-  const e = lookupRegistry(siren);
-  return e ? { status: "found", ...e } : { status: "unknown", siren };
+  const e = await lookupCompanyRecord(siren);
+  if (!e) return { status: "unknown", siren };
+  const { source: _source, ...entry } = e;
+  return { status: "found", ...entry, fromSirene: e.source === "sirene" };
 }
 
 export async function signup(_: FormState, formData: FormData): Promise<FormState> {

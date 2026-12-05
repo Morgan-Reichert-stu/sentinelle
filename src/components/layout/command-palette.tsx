@@ -14,6 +14,7 @@ const PAGES = [
   { label: "Accueil", href: "/", icon: LayoutDashboard },
   { label: "À traiter", href: "/a-traiter", icon: Inbox },
   { label: "Partenaires", href: "/partenaires", icon: Users },
+  { label: "Annuaire des entreprises", href: "/annuaire", icon: Building2 },
   { label: "Mon entreprise", href: "/reseau", icon: Building2 },
   { label: "Certification", href: "/reseau/certification", icon: Building2 },
   { label: "Réglages", href: "/settings", icon: Settings },

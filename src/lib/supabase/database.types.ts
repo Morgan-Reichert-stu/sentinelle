@@ -373,6 +373,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"directory_companies": {
+                  Row: {
+                    "address": string | null,"city": string | null,"created_on": string | null,"department": string | null,"employees_band": string | null,"imported_at": string,"legal_form_code": string | null,"naf_code": string | null,"naf_section": string | null,"name": string,"postal_code": string | null,"siren": string,"size_category": string | null,"source": string,"source_updated_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"city"?: string | null,"created_on"?: string | null,"department"?: string | null,"employees_band"?: string | null,"imported_at"?: string,"legal_form_code"?: string | null,"naf_code"?: string | null,"naf_section"?: string | null,"name": string,"postal_code"?: string | null,"siren": string,"size_category"?: string | null,"source"?: string,"source_updated_at"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"city"?: string | null,"created_on"?: string | null,"department"?: string | null,"employees_band"?: string | null,"imported_at"?: string,"legal_form_code"?: string | null,"naf_code"?: string | null,"naf_section"?: string | null,"name"?: string,"postal_code"?: string | null,"siren"?: string,"size_category"?: string | null,"source"?: string,"source_updated_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"domain_watch": {
                   Row: {
                     "clients_warned": boolean,"first_seen": string,"id": string,"lookalike_domain": string,"organization_id": string,"resolved_at": string | null,"resolved_by": string | null,"source": string,"status": string,"technique": string,"watched_domain": string

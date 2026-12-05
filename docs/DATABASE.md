@@ -73,6 +73,7 @@ Migrations are applied in order. Each one covers one domain.
 | 8 | `team_kpi` | `alert_routes` | Who receives which alert category; HR sync source on members and absences. |
 | 9 | `vigilance` | (`organizations.alert_threshold`) | Per-company alert threshold (Relaxed 55 / Balanced 40 / Strict 25). |
 | 10 | `alert_recipients` | `alert_recipients`, `alerts.category` | Who was notified for each alert, and why (route, default, or stand-in for an absent colleague). |
+| 11 | `directory` | `directory_companies` | Public company directory imported from the INSEE Sirene base (legal entities only, publishable units only, no executives' names). |
 
 ### Key relationships
 

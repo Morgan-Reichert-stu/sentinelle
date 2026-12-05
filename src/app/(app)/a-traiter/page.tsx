@@ -59,14 +59,19 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           <h1 className="text-2xl font-semibold">À traiter</h1>
           <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
         </div>
-        <nav className="flex gap-1 px-4 pb-3">
+        <nav className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label="Filtrer">
           {FILTERS.map((x) => (
             <Link
               key={x.id}
               href={`/a-traiter?f=${x.id}`}
-              className={cn("rounded-full px-3 py-1.5 text-xs font-medium transition", f === x.id ? "bg-brand-600 text-white" : "bg-surface-2 text-slate-600 hover:bg-brand-50")}
+              aria-current={f === x.id ? "page" : undefined}
+              className={cn(
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-3 pr-1.5 text-xs font-medium transition",
+                f === x.id ? "bg-brand-600 text-white" : "bg-surface-2 text-slate-600 hover:bg-brand-50",
+              )}
             >
-              {x.label} <span className="opacity-70">{countFor(x.id)}</span>
+              {x.label}
+              <span className={cn("min-w-5 rounded-full px-1.5 text-center text-[11px] tabular-nums", f === x.id ? "bg-white/20" : "bg-white text-slate-500")}>{countFor(x.id)}</span>
             </Link>
           ))}
         </nav>

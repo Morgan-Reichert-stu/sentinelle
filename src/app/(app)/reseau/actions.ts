@@ -7,7 +7,7 @@ import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { channelHash, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
-import { lookupRegistry } from "@/core/network/registry-data";
+import { lookupCompanyRecord } from "@/core/directory/directory";
 import { recomputeLevel } from "@/core/network/registry";
 import { env } from "@/lib/env";
 import { isValidIban } from "@/lib/iban";
@@ -34,7 +34,7 @@ export async function verifyIdentity(_: StepState, form: FormData): Promise<Step
   const { data: taken } = await db.from("organizations").select("id").eq("siren", siren).neq("id", session.organization.id).maybeSingle();
   if (taken) return { error: "Ce SIREN est déjà revendiqué par une autre page. Contactez-nous pour une contestation." };
 
-  const entry = lookupRegistry(siren);
+  const entry = await lookupCompanyRecord(siren);
   const org = session.organization;
   await db
     .from("organizations")
@@ -177,9 +177,10 @@ export async function verifyRepresentative(_: StepState, form: FormData): Promis
   if (form.get("attest") !== "on") return { error: "Cochez l'attestation pour continuer." };
   const db = createAdminClient();
   const { data: org } = await db.from("organizations").select("siren").eq("id", session.organization.id).single();
-  const entry = org?.siren ? lookupRegistry(org.siren) : null;
+  const entry = org?.siren ? await lookupCompanyRecord(org.siren) : null;
   const match = entry?.representatives.some((r) => norm(r) === norm(fullName));
-  if (!match && !(env.DEMO_MODE && !entry)) {
+  // Dirigeants inconnus localement (annuaire Sirene : non stockés) → en démo, déclaratif ; en production, consultation du RNE
+  if (!match && !(env.DEMO_MODE && !entry?.representatives.length)) {
     return { error: "Ce nom ne correspond à aucun représentant légal inscrit au registre pour cette entreprise." };
   }
   await db.from("organizations").update({ representative_name: fullName, representative_verified: true }).eq("id", session.organization.id);

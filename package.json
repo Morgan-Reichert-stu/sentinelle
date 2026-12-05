@@ -14,6 +14,7 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed": "node --env-file=.env.local --experimental-strip-types scripts/seed.ts",
     "demo:crm": "node --experimental-strip-types scripts/demo-crm.ts",
+    "directory:import": "node --env-file=.env.local --experimental-strip-types scripts/import-sirene.ts",
     "alerts:route": "node --env-file=.env.local --experimental-strip-types scripts/route-alerts.ts"
   },
   "dependencies": {
@@ -45,6 +46,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "mp4-muxer": "^5.2.2",
+    "playwright": "^1.65.2",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

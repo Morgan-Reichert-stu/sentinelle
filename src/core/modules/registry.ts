@@ -25,7 +25,7 @@ export type ModuleDefinition = {
 export const MODULES: ModuleDefinition[] = [
   { id: "dashboard", name: "Accueil", description: "État de la protection", href: "/", icon: "LayoutDashboard" },
   { id: "inbox", name: "À traiter", description: "Alertes, demandes de confirmation, tâches", href: "/a-traiter", icon: "Inbox", matches: ["/alerts"] },
-  { id: "partners", name: "Partenaires", description: "Fournisseurs et clients, niveau de confiance", href: "/partenaires", icon: "Users", matches: ["/reseau/entreprises"] },
+  { id: "partners", name: "Partenaires", description: "Fournisseurs et clients, niveau de confiance", href: "/partenaires", icon: "Users", matches: ["/reseau/entreprises", "/annuaire"] },
   { id: "protection", name: "Protection", description: "Base de menaces, domaines surveillés, formations", href: "/protection", icon: "ShieldCheck" },
   { id: "company", name: "Mon entreprise", description: "Ma page certifiée, certification, clients reliés", href: "/reseau", icon: "Building2" },
   { id: "settings", name: "Réglages", description: "Connecteurs, import, règles, équipe", href: "/settings", icon: "Settings", matches: ["/connectors", "/import", "/rules"] },

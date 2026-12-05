@@ -94,3 +94,13 @@ D'un mvp safe, documenté et fonctionel.
 - Un clic ouvre la fiche officielle publique `/v/<slug>` (sans connexion, aucune donnée sensible) qui alerte si l'on vient d'un site non officiel.
 - Démo : onglets « Transports Rapides du Rhône » du bureau simulé — vrai site `trr-transports.fr` et faux site `trr-transport.fr` qui a copié le badge. Le site simulé (`demo_host` / `demo_from`) n'est accepté qu'en `DEMO_MODE`.
 - Limites assumées : une simple image copiée n'interroge pas Sentinelle (d'où « cliquez sur le badge ») ; un site qui supprime l'en-tête Referer obtient sur la fiche un message neutre (« vérifiez l'adresse »), jamais une validation.
+
+## Annuaire des entreprises (base Sirene)
+- `pnpm directory:import [--dep 69,38] [--pages 20] [--category PME,ETI]` : import depuis l'API publique « Recherche d'entreprises » (recherche-entreprises.api.gouv.fr, sans clé, ≤ 4 req/s). Table `directory_companies` (migration 0011). Le filtre département porte sur les établissements : le siège peut être ailleurs.
+- Minimisation : personnes morales uniquement, unités diffusibles et actives, aucun dirigeant stocké. Les SIREN des entreprises fictives de la démo ne sont jamais écrasés.
+- `/annuaire` (bouton « Ajouter » de Partenaires, ⌘K) : recherche par nom, SIREN ou domaine certifié ; membres du réseau en premier (niveau), sinon « Non revendiquée » ; « Ajouter » crée la fiche partenaire pré-remplie.
+- Inscription et certification consultent `src/core/directory/directory.ts` (registre de démo puis Sirene). Production : fichier stock Sirene (data.gouv.fr) + mises à jour quotidiennes, dirigeants vérifiés en direct au RNE.
+
+## Vidéo de démo
+- `video/sentinelle-demo.mp4` (1080p, 30 i/s, ~86 s, muette ; non versionnée). Régénérer : `node --env-file=.env.local --experimental-strip-types video/scripts/capture.ts` (captures de la vraie interface, Chrome du système), puis `node --experimental-strip-types video/scripts/render.ts` (`--stills 12,30` pour des images de contrôle).
+- Scénario et zooms : `video/scripts/scenes.js` (coordonnées CSS 1920×1080 des captures) ; moteur : `video/scripts/render.js` (canvas + encodeur H.264 de Chrome + mp4-muxer).

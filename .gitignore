@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Vidéo de démo : captures et images de contrôle régénérables
+/video/captures/
+/video/frames/
+/video/*.mp4
+/*.mp4

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Building2, Check, Globe, Landmark, Lock, Phone, UserCheck } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { can } from "@/core/auth/permissions";
-import { lookupRegistry } from "@/core/network/registry-data";
+import { lookupCompanyRecord } from "@/core/directory/directory";
 import { createClient } from "@/lib/supabase/server";
 import { maskIban } from "@/lib/iban";
 import { Badge, cn } from "@/components/ui";
@@ -28,7 +28,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
   const level = org.certification_level;
   const ch = channels ?? [];
   const of = (k: string) => ch.filter((c) => c.kind === k);
-  const registry = org.siren ? lookupRegistry(org.siren) : null;
+  const registry = org.siren ? await lookupCompanyRecord(org.siren) : null;
   const manage = can(session.member.role, "network.manage");
 
   const steps = [
@@ -68,7 +68,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                     <div className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200">
                       <p className="font-semibold">{org.name}</p>
                       <p className="text-slate-500">SIREN {org.siren} · {org.address ?? "adresse non communiquée"}</p>
-                      {registry && <p className="mt-1 text-xs text-slate-500">{registry.legalForm} · {registry.activity} · créée le {new Date(registry.createdOn).toLocaleDateString("fr-FR")}</p>}
+                      {registry && <p className="mt-1 text-xs text-slate-500">{registry.legalForm} · {registry.activity} · {registry.createdOn && <>créée le {new Date(registry.createdOn).toLocaleDateString("fr-FR")}</>}</p>}
                     </div>
                   ) : manage && (
                     <ActionForm action={verifyIdentity} submit="Vérifier au registre" className="mt-3">
@@ -185,7 +185,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                     <p className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200"><b>{org.representative_name}</b>, représentant légal vérifié au registre.</p>
                   ) : manage && (
                     <ActionForm action={verifyRepresentative} submit="Vérifier" className="mt-3">
-                      {registry && <p className="text-xs text-slate-500">Représentant(s) inscrit(s) au registre : {registry.representatives.join(", ")}</p>}
+                      {registry && registry.representatives.length > 0 && <p className="text-xs text-slate-500">Représentant(s) inscrit(s) au registre : {registry.representatives.join(", ")}</p>}
                       <input name="fullName" required placeholder="Nom et prénom du dirigeant" defaultValue={session.member.fullName} className={cn(input, "max-w-sm")} />
                       <label className="flex items-start gap-2 text-sm text-slate-600">
                         <input type="checkbox" name="attest" className="mt-1" />
