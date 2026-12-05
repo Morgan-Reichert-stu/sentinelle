@@ -28,7 +28,7 @@ export function TopBar({
   const ok = openAlerts === 0;
   const Icon = ok ? ShieldCheck : ShieldAlert;
   return (
-    <header className="flex h-16 items-center gap-4 px-4">
+    <header className="flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center gap-4 px-4 pt-[env(safe-area-inset-top)]">
       <div className="w-[15.5rem] shrink-0 pl-2">
         <Logo />
       </div>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { default: "Sentinelle", template: "%s · Sentinelle" },
   description: "Le registre de confiance des entreprises : identité vérifiée, alertes expliquées, confirmation par le vrai partenaire.",
   applicationName: "Sentinelle",
-  appleWebApp: { capable: true, title: "Sentinelle", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Sentinelle", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };

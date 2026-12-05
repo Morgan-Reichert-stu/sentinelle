@@ -28,7 +28,7 @@ export default async function DemoLayout({ children }: { children: React.ReactNo
     .eq("status", "open");
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950 p-3">
+    <div className="flex h-dvh flex-col overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       {/* Barre de pilotage de la démo (hors navigateur) */}
       <div className="mb-3 flex items-center gap-3 px-1 text-sm text-slate-300">
         <Link href="/" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:bg-white/10">
