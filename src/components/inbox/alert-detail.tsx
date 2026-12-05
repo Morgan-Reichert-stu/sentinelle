@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Landmark, Mail, MonitorPlay } from "lucide-react";
+import { BellRing, Landmark, Mail, MonitorPlay } from "lucide-react";
 import { latestInvestigations } from "@/core/security/investigations";
 import { createClient } from "@/lib/supabase/server";
 import { dateTime, eur } from "@/lib/format";
@@ -71,6 +71,7 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       ) : (
         <p className="text-sm text-slate-500">Analyse introuvable.</p>
       )}
+      <Recipients alertId={alert.id} category={alert.category} />
       {context}
       <Link href={demoHref} className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
         <MonitorPlay className="h-4 w-4" /> Voir dans le bureau simulé
@@ -94,5 +95,37 @@ function Row({ k, children }: { k: string; children: React.ReactNode }) {
       <span className="w-28 shrink-0 text-slate-500">{k}</span>
       <span className="min-w-0 flex-1 break-words text-slate-800">{children}</span>
     </div>
+  );
+}
+
+const CATEGORY: Record<string, string> = {
+  fake_rib: "Faux changement de RIB",
+  ceo_fraud: "Fraude au président",
+  phishing: "Hameçonnage",
+  lookalike: "Domaine sosie",
+  partner_request: "Demande d'un partenaire",
+};
+
+/** Qui a été prévenu, et pourquoi (Réglages > Équipe > Qui reçoit quelles alertes). */
+async function Recipients({ alertId, category }: { alertId: string; category: string | null }) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("alert_recipients").select("reason, organization_members!alert_recipients_member_id_fkey(full_name, job_title)").eq("alert_id", alertId).order("created_at");
+  if (!data?.length) return null;
+  return (
+    <section className="rounded-2xl border border-slate-200 p-5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-semibold"><BellRing className="h-4 w-4 text-slate-400" /> Personnes prévenues</h3>
+        {category && <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-slate-600">Catégorie : {CATEGORY[category] ?? category}</span>}
+      </div>
+      <ul className="space-y-1.5">
+        {data.map((r, i) => (
+          <li key={i} className="flex items-baseline gap-2 text-sm">
+            <span className="font-medium text-slate-800">{r.organization_members?.full_name}</span>
+            <span className="text-xs text-slate-500">{r.reason}</span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/settings/equipe" className="mt-2 inline-block text-xs font-medium text-brand-700 hover:underline">Changer les destinataires</Link>
+    </section>
   );
 }

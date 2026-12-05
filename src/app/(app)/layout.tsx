@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const modules = MODULES.filter((m) => !m.permission || can(session.member.role, m.permission));
   const org = session.organization.id;
 
-  const { count: inboxCount } = await getInbox(session);
+  const { mine: inboxCount } = await getInbox(session);
   const [{ count: openAlerts }, { data: partners }, { data: alertList }] = await Promise.all([
     supabase.from("alerts").select("*", { count: "exact", head: true }).eq("organization_id", org).eq("status", "open"),
     supabase.from("counterparties").select("id, name, kind").eq("organization_id", org).order("name"),

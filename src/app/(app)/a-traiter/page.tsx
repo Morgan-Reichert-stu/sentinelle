@@ -18,7 +18,8 @@ import { maskIban } from "@/lib/iban";
 
 export const metadata: Metadata = { title: "À traiter" };
 
-const FILTERS: { id: "all" | InboxKind; label: string }[] = [
+const FILTERS: { id: "all" | "mine" | InboxKind; label: string }[] = [
+  { id: "mine", label: "Pour moi" },
   { id: "all", label: "Tout" },
   { id: "alert", label: "Alertes" },
   { id: "request", label: "Demandes" },
@@ -44,10 +45,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const session = await getSession();
   const { items, pending } = await getInbox(session);
 
-  const visible = items.filter((i) => f === "all" || i.kind === f || (f === "alert" && i.kind === "impersonation"));
+  const matches = (i: InboxItem, id: string) => id === "all" || (id === "mine" && i.forMe) || i.kind === id || (id === "alert" && i.kind === "impersonation");
+  const visible = items.filter((i) => matches(i, f));
   const selected = visible.find((i) => i.key === item) ?? (item ? items.find((i) => i.key === item) : visible[0]);
   const hrefFor = (i: InboxItem) => `/a-traiter?${new URLSearchParams({ f, item: i.key })}`;
-  const countFor = (id: string) => items.filter((i) => id === "all" || i.kind === id || (id === "alert" && i.kind === "impersonation")).length;
+  const countFor = (id: string) => items.filter((i) => matches(i, id)).length;
 
   return (
     <div className="flex h-full">
@@ -83,6 +85,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       <p className="flex-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                         {i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].label : meta.label}
                       </p>
+                      {i.forMe && i.kind !== "task" && f !== "mine" && (
+                        <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">Pour vous</span>
+                      )}
                       {i.kind !== "task" && <span className="shrink-0 text-xs text-slate-400">{smartTime(i.createdAt)}</span>}
                     </div>
                     <p className="text-sm font-semibold leading-snug text-slate-900">{i.title}</p>

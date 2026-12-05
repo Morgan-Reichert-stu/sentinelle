@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Landmark, Lock, Mail, Plus, RotateCw, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Globe, Landmark, Lock, Mail, Plus, RotateCw, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/components/ui";
 
 const TABS = [
   { href: "/demo/mail", title: "Messagerie — Boîte de réception", icon: Mail, url: "mail.nova-services.fr/boite-de-reception" },
   { href: "/demo/agenda", title: "Agenda de l'équipe", icon: CalendarDays, url: "agenda.nova-services.fr/semaine" },
   { href: "/demo/banque", title: "Banque Pro — Espace entreprise", icon: Landmark, url: "pro.banque-exemple.fr/entreprise/comptes" },
+  { href: "/demo/site/officiel", title: "Transports Rapides du Rhône", icon: Globe, url: "www.trr-transports.fr/contact" },
+  { href: "/demo/site/copie", title: "Transports Rapides du Rhône", icon: Globe, url: "www.trr-transport.fr/reglement" },
 ];
 
 /** Barre d'onglets + barre d'adresse d'un navigateur générique (bureau simulé). */
@@ -33,7 +35,7 @@ export function BrowserChrome({ sentinelleOn, alertCount }: { sentinelleOn: bool
               key={t.href}
               href={t.href}
               className={cn(
-                "group flex w-56 items-center gap-2 rounded-t-xl px-3 py-2 text-xs transition",
+                "group flex w-48 min-w-0 items-center gap-2 rounded-t-xl px-3 py-2 text-xs transition",
                 isActive ? "bg-white text-slate-800" : "text-slate-600 hover:bg-white/60",
               )}
             >

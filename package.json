@@ -13,7 +13,8 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed": "node --env-file=.env.local --experimental-strip-types scripts/seed.ts",
-    "demo:crm": "node --experimental-strip-types scripts/demo-crm.ts"
+    "demo:crm": "node --experimental-strip-types scripts/demo-crm.ts",
+    "alerts:route": "node --env-file=.env.local --experimental-strip-types scripts/route-alerts.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

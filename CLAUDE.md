@@ -83,7 +83,14 @@ D'un mvp safe, documenté et fonctionel.
 - Score de résilience : `src/core/resilience.ts` (certification 25, fournisseurs certifiés 25, alertes traitées 20, formation 15, domaines 15).
 
 ## Équipe et logiciel RH
-- `/settings/equipe` (permission `team.manage`) : membres (rôle, responsable, plafond de validation, source Manuel / Logiciel RH, désactivation), organigramme, absences et déplacements (utilisés par la détection de fraude au président), **destinataires des alertes** par catégorie (table `alert_routes`, aucun choix = toute l'équipe concernée).
+- `/settings/equipe` (permission `team.manage`) : membres (rôle, responsable, plafond de validation, source Manuel / Logiciel RH, désactivation), organigramme, absences et déplacements (utilisés par la détection de fraude au président), **destinataires des alertes** par catégorie (table `alert_routes`, aucun choix = personne concernée + dirigeants/admins). À la création d'une alerte : catégorie déduite des règles, destinataires enregistrés dans `alert_recipients`, absents remplacés par leur responsable (`src/core/team/alert-routing.ts`). Filtre « Pour moi » et pastille « Pour vous » dans À traiter ; `pnpm alerts:route` route les alertes ouvertes plus anciennes.
 - Garde-fous : pas de modification de son propre rôle, on ne modifie que les membres placés sous soi, pas d'attribution d'un rôle ≥ au sien (sauf dirigeant), pas de boucle hiérarchique, jamais sans dirigeant actif.
 - Connecteur RH de démonstration `demo-sirh` (`src/core/integrations/connectors/demo-sirh.ts`) : arrivées, mises à jour, départs (accès coupé + notification), congés et déplacements → modèle pivot `employee` / `absence`. Bouton « Synchroniser maintenant » (`src/core/team/sirh-demo.ts`) ou webhook `POST /api/v1/webhooks/demo-sirh`. Rejouable sans doublon.
 - Indicateurs : `/protection/indicateurs` (base de menaces + protection de l'entreprise, calculés en base, `src/core/protection/kpi.ts`).
+
+## Badge « Entreprise vérifiée » (à poser sur son site)
+- Code à coller : `<div data-sentinelle-badge="<slug>"></div><script src="<app>/badge.js" async></script>` — donné dans Mon entreprise > Badge pour mon site (`/reseau/badge`), dès le Niveau 2 (un domaine prouvé).
+- `GET /badge.js` (script, Shadow DOM) → `GET /api/badge/<slug>` : le serveur juge d'après l'origine envoyée par le navigateur (Origin/Referer) ; vert sur un domaine certifié (sous-domaines compris), rouge « Badge non valide sur ce site » ailleurs. Logique : `src/core/badge/badge.ts`.
+- Un clic ouvre la fiche officielle publique `/v/<slug>` (sans connexion, aucune donnée sensible) qui alerte si l'on vient d'un site non officiel.
+- Démo : onglets « Transports Rapides du Rhône » du bureau simulé — vrai site `trr-transports.fr` et faux site `trr-transport.fr` qui a copié le badge. Le site simulé (`demo_host` / `demo_from`) n'est accepté qu'en `DEMO_MODE`.
+- Limites assumées : une simple image copiée n'interroge pas Sentinelle (d'où « cliquez sur le badge ») ; un site qui supprime l'en-tête Referer obtient sur la fiche un message neutre (« vérifiez l'adresse »), jamais une validation.

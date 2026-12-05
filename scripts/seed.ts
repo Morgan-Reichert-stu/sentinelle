@@ -9,6 +9,7 @@
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD as SHARED_PASSWORD } from "../src/core/demo/accounts.ts";
+import { routeOpenAlerts } from "./route-alerts.ts";
 
 const DEMO_EMAIL = DEMO_ACCOUNTS[0].email;
 const DEMO_PASSWORD = SHARED_PASSWORD;
@@ -709,6 +710,14 @@ async function main() {
     done("julien", "ceo_fraud", 3, 4), done("julien", "fake_rib", 2, 3),
     done("thomas", "phishing", 2, 2), done("lea", "phishing", 3, 1), done("ines", "phishing", 3, 7),
   ]), "formations");
+
+  // Destinataires des alertes : les faux RIB vont à Julien et Sophie, la fraude au président à Julien
+  await must(db.from("alert_routes").insert([
+    { organization_id: O, category: "fake_rib", member_id: M.julien.id },
+    { organization_id: O, category: "fake_rib", member_id: M.sophie.id },
+    { organization_id: O, category: "ceo_fraud", member_id: M.julien.id },
+  ]), "destinataires des alertes");
+  console.log(`🔔 ${await routeOpenAlerts(db)} alerte(s) routée(s)`);
 
   await db.from("audit_logs").insert([
     { organization_id: O, actor_kind: "system", action: "demo.seeded", metadata: { by: "scripts/seed.ts" } },

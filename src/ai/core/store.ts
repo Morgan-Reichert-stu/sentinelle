@@ -81,15 +81,20 @@ export function createAiStore(organizationId: string) {
       title: string;
       callbackContactId: string | null;
     }) {
-      await db.from("alerts").insert({
-        organization_id: organizationId,
-        investigation_id: input.investigationId,
-        entity_type: input.entityType,
-        entity_id: input.entityId,
-        level: input.level,
-        title: input.title,
-        callback_contact_id: input.callbackContactId,
-      });
+      const { data } = await db
+        .from("alerts")
+        .insert({
+          organization_id: organizationId,
+          investigation_id: input.investigationId,
+          entity_type: input.entityType,
+          entity_id: input.entityId,
+          level: input.level,
+          title: input.title,
+          callback_contact_id: input.callbackContactId,
+        })
+        .select("id")
+        .single();
+      return data?.id ?? null;
     },
 
     /** Seule écriture sur une table métier : le score affiché sur le paiement. */

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/rejoindre"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/rejoindre", "/v", "/badge.js", "/api/badge"];
 
 /**
  * Rafraîchit la session Supabase à chaque requête et redirige les visiteurs

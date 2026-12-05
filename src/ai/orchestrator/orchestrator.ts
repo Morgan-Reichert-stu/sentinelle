@@ -5,6 +5,7 @@ import { AI_MODEL, getClaude } from "@/ai/core/llm";
 import { createAiStore } from "@/ai/core/store";
 import { buildRuleSet } from "@/ai/rules/engine";
 import { ALERT_THRESHOLD, LEVEL_LABELS } from "@/ai/scoring";
+import { routeAlert } from "@/core/team/alert-routing";
 import type { Situation } from "@/ai/types";
 import { audit } from "@/core/audit/log";
 import { env } from "@/lib/env";
@@ -67,7 +68,7 @@ export async function processEvent(eventId: string): Promise<void> {
     // Seuil propre à l'entreprise (niveau de vigilance), jamais sous le plancher « faible »
     const threshold = await ai.alertThreshold().catch(() => ALERT_THRESHOLD);
     if (risk.score >= threshold && risk.level !== "none") {
-      await store.createAlert({
+      const alertId = await store.createAlert({
         investigationId,
         entityType: situation.entityType,
         entityId: situation.entityId,
@@ -75,6 +76,13 @@ export async function processEvent(eventId: string): Promise<void> {
         title: `${LEVEL_LABELS[risk.level]} — ${situation.title}`,
         callbackContactId: result.callback.contact?.id ?? null,
       });
+      // Qui prévenir : catégorie déduite des règles, destinataires de l'équipe, absents remplacés
+      if (alertId) {
+        const concerned = [situation.actorMember?.id, situation.email?.assigned_to].filter((id): id is string => !!id);
+        await routeAlert(createAdminClient(), event.organization_id, alertId, result.findings.filter((f) => f.weight > 0).map((f) => f.code), concerned).catch((e) =>
+          console.error("[alertes] routage impossible", e),
+        );
+      }
     }
 
     await audit({

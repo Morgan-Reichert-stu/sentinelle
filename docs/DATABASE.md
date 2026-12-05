@@ -71,6 +71,8 @@ Migrations are applied in order. Each one covers one domain.
 | 6 | `protection` | `domain_watch`, `certified_changes`, `certified_change_receipts`, `reputation_disputes`, `training_completions` | Lookalike domains, certified bank detail changes, threat disputes, training. |
 | 7 | `certified_changes_access` | (policy) | A client can read a certified change only if it was sent to them. |
 | 8 | `team_kpi` | `alert_routes` | Who receives which alert category; HR sync source on members and absences. |
+| 9 | `vigilance` | (`organizations.alert_threshold`) | Per-company alert threshold (Relaxed 55 / Balanced 40 / Strict 25). |
+| 10 | `alert_recipients` | `alert_recipients`, `alerts.category` | Who was notified for each alert, and why (route, default, or stand-in for an absent colleague). |
 
 ### Key relationships
 
@@ -190,5 +192,5 @@ Honest list of what the MVP does **not** yet do:
 5. **Data export** for the right of access and portability (per organization and per person).
 6. **Real proofs**: plug in the official company registry (INSEE / RNE), bank verification (open banking / IBAN check) and an SMS provider in place of the demo simulations.
 7. **Transactional email**: a real SMTP provider for login codes and invitations, with SPF / DKIM / DMARC on our own domain.
-8. **Alert routing**: `alert_routes` is stored and editable, but notifications do not use it yet.
+8. **Alert delivery channels**: alerts are routed to the right people (`alert_recipients`) and shown in their inbox; email / chat push to those people is not wired yet.
 9. **Security review**: a penetration test and an RLS policy review before opening to real customers.

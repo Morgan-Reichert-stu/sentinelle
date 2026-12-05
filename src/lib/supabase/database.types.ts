@@ -23,7 +23,45 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "alert_routes": {
+            "alert_recipients": {
+                  Row: {
+                    "alert_id": string,"created_at": string,"id": string,"member_id": string,"organization_id": string,"read_at": string | null,"reason": string,"replaces_member_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_id": string,"created_at"?: string,"id"?: string,"member_id": string,"organization_id": string,"read_at"?: string | null,"reason": string,"replaces_member_id"?: string | null
+                  }
+                  Update: {
+                    "alert_id"?: string,"created_at"?: string,"id"?: string,"member_id"?: string,"organization_id"?: string,"read_at"?: string | null,"reason"?: string,"replaces_member_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_recipients_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_recipients_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_recipients_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_recipients_replaces_member_id_fkey"
+      columns: ["replaces_member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alert_routes": {
                   Row: {
                     "category": string,"id": string,"member_id": string | null,"organization_id": string
                   }
@@ -51,14 +89,14 @@ isOneToOne: false
                   ]
                 },"alerts": {
                   Row: {
-                    "callback_contact_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
+                    "callback_contact_id": string | null,"category": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "callback_contact_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
+                    "callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
                   }
                   Update: {
-                    "callback_contact_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
+                    "callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
                   }
                   Relationships: [
                     {

@@ -24,6 +24,8 @@ export type InboxItem = {
   level?: string; // pour les alertes
   createdAt: string;
   urgent: boolean;
+  /** L'élément est adressé au membre connecté (destinataires des alertes, Réglages > Équipe) */
+  forMe: boolean;
 };
 
 const LEVEL_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -32,7 +34,7 @@ export const getInbox = cache(async (session: Session) => {
   const supabase = await createClient();
   const org = session.organization.id;
 
-  const [alerts, requests, notifs, me, waiting, lookalikes, receipts] = await Promise.all([
+  const [alerts, requests, notifs, me, waiting, lookalikes, receipts, recipients, routes] = await Promise.all([
     supabase.from("alerts").select("id, level, title, created_at, investigations(summary)").eq("organization_id", org).eq("status", "open"),
     supabase.from("verification_requests").select("id, requester_org_id, question, created_at").eq("target_org_id", org).eq("status", "pending"),
     supabase.from("org_notifications").select("id, title, body, created_at").eq("organization_id", org).eq("kind", "impersonation").eq("is_read", false),
@@ -40,7 +42,21 @@ export const getInbox = cache(async (session: Session) => {
     supabase.from("verification_requests").select("id, target_org_id, alert_id, created_at").eq("requester_org_id", org).eq("status", "pending"),
     supabase.from("domain_watch").select("id, lookalike_domain, watched_domain, technique, first_seen").eq("organization_id", org).eq("status", "open"),
     supabase.from("certified_change_receipts").select("id, created_at, certified_changes(organization_id, new_bank)").eq("customer_org_id", org).eq("status", "pending"),
+    supabase.from("alert_recipients").select("alert_id, member_id").eq("organization_id", org),
+    supabase.from("alert_routes").select("category, member_id").eq("organization_id", org),
   ]);
+
+  // À qui s'adresse chaque élément ?
+  const myId = session.member.id;
+  const isAdmin = session.member.role === "owner" || session.member.role === "admin";
+  const recipientsOf = new Map<string, string[]>();
+  for (const r of recipients.data ?? []) recipientsOf.set(r.alert_id, [...(recipientsOf.get(r.alert_id) ?? []), r.member_id]);
+  // Alerte sans destinataire enregistré (anciennes alertes) : toute l'équipe
+  const alertForMe = (id: string) => !recipientsOf.has(id) || recipientsOf.get(id)!.includes(myId);
+  const routedToMe = (category: string, fallback: boolean) => {
+    const chosen = (routes.data ?? []).filter((r) => r.category === category && r.member_id).map((r) => r.member_id);
+    return chosen.length ? chosen.includes(myId) : fallback;
+  };
 
   const changeOrg = (r: { certified_changes: { organization_id: string } | null }) => r.certified_changes?.organization_id ?? "";
   const orgIds = [...new Set([...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id), ...(receipts.data ?? []).map(changeOrg)].filter(Boolean))];
@@ -59,6 +75,7 @@ export const getInbox = cache(async (session: Session) => {
       level: a.level,
       createdAt: a.created_at,
       urgent: a.level === "critical" || a.level === "high",
+      forMe: alertForMe(a.id),
     })),
     ...(requests.data ?? []).map((r) => ({
       key: `request:${r.id}`,
@@ -68,6 +85,7 @@ export const getInbox = cache(async (session: Session) => {
       subtitle: r.question,
       createdAt: r.created_at,
       urgent: true,
+      forMe: routedToMe("partner_request", ["owner", "admin", "manager", "accountant"].includes(session.member.role)),
     })),
     ...(notifs.data ?? []).map((n) => ({
       key: `impersonation:${n.id}`,
@@ -77,6 +95,7 @@ export const getInbox = cache(async (session: Session) => {
       subtitle: n.body ?? "",
       createdAt: n.created_at,
       urgent: true,
+      forMe: isAdmin,
     })),
     ...(lookalikes.data ?? []).map((l) => ({
       key: `lookalike:${l.id}`,
@@ -86,6 +105,7 @@ export const getInbox = cache(async (session: Session) => {
       subtitle: `${l.technique} à partir de ${l.watched_domain}. Prévenez vos partenaires avant qu'il ne serve.`,
       createdAt: l.first_seen,
       urgent: true,
+      forMe: routedToMe("lookalike", isAdmin),
     })),
     ...(receipts.data ?? []).map((r) => ({
       key: `certified_change:${r.id}`,
@@ -95,6 +115,7 @@ export const getInbox = cache(async (session: Session) => {
       subtitle: "Nouvel IBAN prouvé par la banque. Mettez à jour votre fiche fournisseur en un clic.",
       createdAt: r.created_at,
       urgent: false,
+      forMe: routedToMe("fake_rib", ["owner", "admin", "accountant"].includes(session.member.role)),
     })),
   ];
   const level = me.data?.certification_level ?? 0;
@@ -107,6 +128,7 @@ export const getInbox = cache(async (session: Session) => {
       subtitle: "Vos partenaires pourront vérifier automatiquement vos mails et votre IBAN.",
       createdAt: new Date(0).toISOString(),
       urgent: false,
+      forMe: isAdmin,
     });
   }
 
@@ -119,5 +141,5 @@ export const getInbox = cache(async (session: Session) => {
   });
 
   const pending = (waiting.data ?? []).map((w) => ({ id: w.id, alertId: w.alert_id, partner: nameOf(w.target_org_id), createdAt: w.created_at }));
-  return { items, pending, count: items.filter((i) => i.kind !== "task").length };
+  return { items, pending, count: items.filter((i) => i.kind !== "task").length, mine: items.filter((i) => i.forMe && i.kind !== "task").length };
 });
