@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BrandLogo, type BrandName } from "@/components/brand-logo";
 import { LogoMark } from "@/components/logo";
 import { Badge, cn, type Tone } from "@/components/ui";
+import { ConnectButton, type ConnectorKind } from "./connect-wizard";
+import { disconnectDemo } from "./actions";
 
 export const metadata: Metadata = { title: "Connecteurs" };
 
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Connecteurs" };
  * par les apps intégrées ; les autres sont la feuille de route.
  */
 type Status = "demo" | "available" | "soon";
-type Connector = { name: string; initials: string; tone: Tone; brands?: BrandName[]; own?: boolean; data: string; status: Status; source?: "emails" | "calendar_events" | "counterparties" | "bank_transactions" | "invoices" };
+type Connector = { name: string; initials: string; tone: Tone; brands?: BrandName[]; own?: boolean; data: string; status: Status; kind?: ConnectorKind; source?: "emails" | "calendar_events" | "counterparties" | "bank_transactions" | "invoices" };
 
 const CATEGORIES: { title: string; description: string; items: Connector[] }[] = [
   {
@@ -22,8 +24,8 @@ const CATEGORIES: { title: string; description: string; items: Connector[] }[] =
     description: "Là où arrivent les tentatives de fraude.",
     items: [
       { name: "Messagerie Sentinelle", initials: "S", tone: "blue", own: true, data: "Mails entrants, expéditeurs, en-têtes", status: "demo", source: "emails" },
-      { name: "Microsoft 365 / Outlook", initials: "M", tone: "blue", brands: ["microsoft-icon"], data: "Mails entrants en temps réel (Microsoft Graph)", status: "available" },
-      { name: "Google Workspace / Gmail", initials: "G", tone: "red", brands: ["google-gmail"], data: "Mails entrants en temps réel (Gmail API)", status: "available" },
+      { name: "Microsoft 365 / Outlook", kind: "mail", initials: "M", tone: "blue", brands: ["microsoft-icon"], data: "Mails entrants en temps réel (Microsoft Graph)", status: "available" },
+      { name: "Google Workspace / Gmail", kind: "mail", initials: "G", tone: "red", brands: ["google-gmail"], data: "Mails entrants en temps réel (Gmail API)", status: "available" },
     ],
   },
   {
@@ -31,8 +33,8 @@ const CATEGORIES: { title: string; description: string; items: Connector[] }[] =
     description: "Pour savoir qui est absent ou en déplacement.",
     items: [
       { name: "Agenda Sentinelle", initials: "S", tone: "blue", own: true, data: "Réunions, absences, déplacements", status: "demo", source: "calendar_events" },
-      { name: "Outlook / Google Agenda", initials: "A", tone: "teal", brands: ["microsoft-icon", "google-calendar"], data: "Agendas de l'équipe", status: "available" },
-      { name: "Lucca, PayFit, Factorial", initials: "RH", tone: "violet", brands: ["lucca", "payfit", "factorial"], data: "Congés et absences validés", status: "soon" },
+      { name: "Outlook / Google Agenda", kind: "calendar", initials: "A", tone: "teal", brands: ["microsoft-icon", "google-calendar"], data: "Agendas de l'équipe", status: "available" },
+      { name: "Lucca, PayFit, Factorial", kind: "hr", initials: "RH", tone: "violet", brands: ["lucca", "payfit", "factorial"], data: "Congés et absences validés", status: "soon" },
     ],
   },
   {
@@ -40,8 +42,8 @@ const CATEGORIES: { title: string; description: string; items: Connector[] }[] =
     description: "Pour connaître vos interlocuteurs de confiance.",
     items: [
       { name: "Contacts Sentinelle", initials: "S", tone: "blue", own: true, data: "Tiers, interlocuteurs, numéros vérifiés", status: "demo", source: "counterparties" },
-      { name: "HubSpot, Salesforce, Pipedrive", initials: "CRM", tone: "orange", brands: ["hubspot", "salesforce", "pipedrive"], data: "Entreprises et contacts", status: "soon" },
-      { name: "Sellsy, Axonaut", initials: "FR", tone: "pink", brands: ["sellsy", "axonaut"], data: "Clients et fournisseurs", status: "soon" },
+      { name: "HubSpot, Salesforce, Pipedrive", kind: "crm", initials: "CRM", tone: "orange", brands: ["hubspot", "salesforce", "pipedrive"], data: "Entreprises et contacts", status: "soon" },
+      { name: "Sellsy, Axonaut", kind: "crm", initials: "FR", tone: "pink", brands: ["sellsy", "axonaut"], data: "Clients et fournisseurs", status: "soon" },
     ],
   },
   {
@@ -49,9 +51,9 @@ const CATEGORIES: { title: string; description: string; items: Connector[] }[] =
     description: "Pour connaître vos habitudes de paiement et vos IBAN.",
     items: [
       { name: "Banque Sentinelle", initials: "S", tone: "blue", own: true, data: "Relevé, virements, IBAN", status: "demo", source: "bank_transactions" },
-      { name: "Open banking (DSP2)", initials: "€", tone: "green", data: "Opérations de toutes vos banques, en lecture seule", status: "available" },
-      { name: "Pennylane, Sage, Cegid, EBP, Odoo", initials: "C", tone: "amber", brands: ["pennylane", "sage", "cegid", "ebp", "odoo"], data: "Fournisseurs, factures, IBAN", status: "soon" },
-      { name: "Import FEC / CSV / Excel", initials: "FEC", tone: "slate", data: "Reprise de l'historique comptable", status: "available" },
+      { name: "Open banking (DSP2)", kind: "bank", initials: "€", tone: "green", data: "Opérations de toutes vos banques, en lecture seule", status: "available" },
+      { name: "Pennylane, Sage, Cegid, EBP, Odoo", kind: "accounting", initials: "C", tone: "amber", brands: ["pennylane", "sage", "cegid", "ebp", "odoo"], data: "Fournisseurs, factures, IBAN", status: "soon" },
+      { name: "Import FEC / CSV / Excel", kind: "accounting", initials: "FEC", tone: "slate", data: "Reprise de l'historique comptable", status: "available" },
     ],
   },
 ];
@@ -73,6 +75,8 @@ export default async function ConnectorsPage() {
   const session = await getSession();
   const supabase = await createClient();
   const org = session.organization.id;
+  const { data: integrations } = await supabase.from("integrations").select("provider, last_sync_at, settings").eq("organization_id", org).like("provider", "demo-%");
+  const connected = new Map((integrations ?? []).map((i) => [i.provider.replace(/^demo-/, ""), i]));
   const tables = ["emails", "calendar_events", "counterparties", "bank_transactions", "invoices"] as const;
   const counts = Object.fromEntries(
     await Promise.all(
@@ -132,9 +136,11 @@ export default async function ConnectorsPage() {
           <p className="mb-3 text-sm text-slate-500">{cat.description}</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {cat.items.map((c) => {
-              const st = STATUS[c.status];
+              const slug = slugify(c.name);
+              const link = connected.get(slug);
+              const st = link ? { label: "Connecté · démo", tone: "green" as Tone } : STATUS[c.status];
               return (
-                <div key={c.name} className={cn("flex flex-col rounded-2xl border p-4", c.status === "demo" ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200")}>
+                <div key={c.name} className={cn("flex flex-col rounded-2xl border p-4 transition", c.status === "demo" || link ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200")}>
                   <Logo initials={c.initials} tone={c.tone} brands={c.brands} own={c.own} />
                   <p className="mt-3 text-sm font-semibold text-slate-900">{c.name}</p>
                   <p className="text-xs text-slate-500">{c.data}</p>
@@ -144,10 +150,19 @@ export default async function ConnectorsPage() {
                       <span className="flex items-center gap-1 text-xs text-slate-500">
                         <RefreshCw className="h-3 w-3" /> {counts[c.source]} {unit[c.source]} synchronisés
                       </span>
-                    ) : c.status === "available" ? (
-                      <button className="rounded-full px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Connecter</button>
+                    ) : c.kind ? (
+                      <ConnectButton provider={slug} name={c.name} kind={c.kind} connected={!!link} logos={c.brands?.map((b) => <BrandLogo key={b} name={b} className="h-5 w-5" />)} />
                     ) : null}
                   </div>
+                  {link && (
+                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-emerald-700">
+                      <span className="flex items-center gap-1"><Check className="h-3 w-3" /> Synchronisé {link.last_sync_at ? new Date(link.last_sync_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                      <form action={disconnectDemo}>
+                        <input type="hidden" name="provider" value={slug} />
+                        <button className="text-slate-500 underline-offset-2 hover:text-red-700 hover:underline">Déconnecter</button>
+                      </form>
+                    </div>
+                  )}
                   {c.status === "demo" && (
                     <p className="mt-2 flex items-center gap-1 text-xs text-emerald-700"><Check className="h-3 w-3" /> Analyse en temps réel active</p>
                   )}
@@ -224,3 +239,5 @@ function Logo({ initials, tone, brands, own }: { initials: string; tone: Tone; b
   }
   return <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold", LOGO_TONES[tone])}>{initials}</div>;
 }
+
+const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
