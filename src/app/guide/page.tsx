@@ -1,89 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Siren } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { GuideFooterCta, GuideHeader } from "@/components/guide/learn-more-link";
 import { getSituation } from "@/core/guide/situations";
 import { GuideSearch } from "./guide-search";
 
 export const metadata: Metadata = {
   title: "Que faire si… ?",
-  description: "Faux RIB, faux patron, faux lien, faux conseiller : les bons réflexes en quelques étapes simples, pour les TPE et PME.",
+  description: "Faux RIB, faux dirigeant, faux lien, faux conseiller : les bons réflexes, étape par étape, pour les TPE et PME.",
 };
 
 /**
- * GUIDE PUBLIC « QUE FAIRE SI… ? » (sans connexion, aucune donnée de session).
+ * GUIDE PUBLIC « QUE FAIRE SI… ? » (sans connexion, aucune donnée de session), format document.
  * Contenu : src/core/guide/situations.ts. Les alertes y renvoient (« En savoir plus »).
  */
 export default function GuidePage() {
   const paid = getSituation("deja-paye")!;
 
   return (
-    <div className="min-h-screen bg-surface-2/60">
+    <div className="min-h-screen bg-white">
       <GuideHeader />
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-        {/* Titre */}
-        <section className="enter text-center">
-          <p className="text-5xl sm:text-6xl" aria-hidden>
-            🛟
+      <main className="mx-auto max-w-2xl px-5 pb-20 pt-10 sm:px-6 sm:pt-14">
+        <header className="border-b border-slate-200 pb-6">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-[34px]">Que faire si… ?</h1>
+          <p className="mt-3 text-lg leading-relaxed text-slate-600">
+            Un mail inhabituel, un RIB qui change, un appel « de la banque » : pour chaque situation, comment la reconnaître et quoi faire, étape par étape.
           </p>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Que faire si… ?</h1>
-          <p className="mx-auto mt-3 max-w-xl text-lg text-slate-600">
-            Un mail bizarre, un RIB qui change, un appel « de la banque » ? <strong className="text-slate-800">Les bons réflexes, en 3 minutes.</strong>
-          </p>
-        </section>
+        </header>
 
-        {/* Urgence : déjà payé */}
-        <section aria-labelledby="urgent-title" className="pop">
-          <Link
-            href={`/guide/${paid.slug}`}
-            className="group flex flex-col gap-4 rounded-3xl bg-red-600 p-6 text-white shadow-lg shadow-red-600/20 transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-300 sm:flex-row sm:items-center sm:p-7"
-          >
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-red-600">
-              <Siren className="h-8 w-8" aria-hidden />
+        {/* Urgence */}
+        <aside className="mt-8 border-l-4 border-red-600 bg-red-50/60 py-4 pl-5 pr-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-red-700">Urgence</p>
+          <Link href={`/guide/${paid.slug}`} className="group mt-1 flex items-center justify-between gap-4">
+            <span>
+              <span className="block text-base font-semibold text-slate-900 group-hover:underline">J&apos;ai déjà payé un fraudeur</span>
+              <span className="block text-sm text-slate-700">Chaque heure compte : les gestes à faire maintenant.</span>
             </span>
-            <span className="flex-1">
-              <span className="block text-sm font-semibold uppercase tracking-wide text-red-100">Urgence</span>
-              <span id="urgent-title" className="mt-0.5 block text-2xl font-extrabold leading-tight sm:text-3xl">
-                J&apos;ai déjà payé un fraudeur
-              </span>
-              <span className="mt-1 block text-base text-red-50">Chaque heure compte. Les 5 gestes à faire maintenant.</span>
-            </span>
-            <span className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-base font-bold text-red-700 transition group-hover:gap-3">
-              Que faire <ArrowRight className="h-5 w-5" aria-hidden />
-            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-red-700" aria-hidden />
           </Link>
-        </section>
+        </aside>
 
-        {/* Recherche + grille */}
-        <GuideSearch />
+        <div className="mt-10">
+          <GuideSearch />
+        </div>
 
-        {/* Bons réflexes universels */}
-        <section aria-labelledby="golden-title" className="rounded-3xl bg-white p-6 ring-1 ring-slate-200 sm:p-8">
-          <h2 id="golden-title" className="text-2xl font-bold text-slate-900">
-            3 réflexes qui évitent presque tout
-          </h2>
-          <ol className="stagger mt-5 grid gap-3 sm:grid-cols-3">
+        {/* Réflexes */}
+        <section aria-labelledby="golden-title" className="mt-12">
+          <h2 id="golden-title" className="text-xl font-semibold text-slate-900">Trois réflexes qui évitent presque tout</h2>
+          <ol className="mt-4 space-y-4">
             {[
-              { emoji: "⏸️", title: "Ralentir", text: "L'urgence est l'arme de l'escroc." },
-              { emoji: "☎️", title: "Rappeler", text: "Sur le numéro habituel, jamais celui du message." },
-              { emoji: "👥", title: "En parler", text: "Un collègue repère souvent ce qu'on ne voit plus." },
+              { title: "Ralentir", text: "L'urgence est l'arme de l'escroc : une vraie demande supporte une vérification." },
+              { title: "Rappeler", text: "Sur le numéro que vous connaissez déjà, jamais celui donné dans le message." },
+              { title: "En parler", text: "Un collègue ou votre expert-comptable repère souvent ce qu'on ne voit plus." },
             ].map((r, i) => (
-              <li key={r.title} className="flex items-start gap-3 rounded-2xl bg-brand-50 p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-base font-bold text-white">{i + 1}</span>
-                <span>
-                  <span className="block text-lg font-bold text-slate-900">
-                    <span aria-hidden>{r.emoji} </span>
-                    {r.title}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-slate-700">{r.text}</span>
-                </span>
+              <li key={r.title} className="flex gap-4">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-700">{i + 1}</span>
+                <p className="pt-0.5 text-[15px] leading-relaxed text-slate-600"><span className="font-semibold text-slate-900">{r.title}.</span> {r.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <GuideFooterCta />
+        <div className="mt-14">
+          <GuideFooterCta />
+        </div>
       </main>
     </div>
   );
