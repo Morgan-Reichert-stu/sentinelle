@@ -53,7 +53,7 @@ export function SocialLogin({ next, logos }: { next?: string; logos: { google: R
       >
         {/* Logo officiel ProConnect */}
         {/* eslint-disable-next-line @next/next/no-img-element -- petite image statique */}
-        <img src="/logos/proconnect-logo.png" alt="" className="h-8 w-8 rounded-md" />
+        <img src="/logos/proconnect-logo.png" alt="" className="h-7 w-auto" />
         S&apos;identifier avec ProConnect
       </button>
       <div className="grid grid-cols-2 gap-2.5">
