@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Siren, Newspaper, Activity, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, Newspaper, Activity, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
@@ -97,13 +97,6 @@ export default async function HomePage() {
         <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/a-traiter" />
         <Tile icon={Users} label="Partenaires surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité à jour" href="/partenaires" tone="violet" />
       </section>
-
-      {/* Urgence : l'argent est déjà parti */}
-      <Link href="/urgence" className="lift flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50/60 px-4 py-3 text-sm text-red-900 hover:bg-red-50">
-        <Siren className="h-5 w-5 shrink-0 text-red-600" />
-        <span className="flex-1"><span className="font-semibold">Vous avez déjà payé un fraudeur ?</span> Chaque heure compte : suivez la procédure d&apos;urgence.</span>
-        <ArrowRight className="h-4 w-4 shrink-0" />
-      </Link>
 
       {/* Bilan de la semaine : le travail fait en silence */}
       <section className="enter rounded-2xl border bg-card p-4 sm:p-5">

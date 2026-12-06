@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
+import { Siren, Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { cn } from "@/components/ui";
 
@@ -46,6 +46,17 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
           );
         })}
       </ul>
+      {/* Urgence : toujours à portée, quel que soit l'écran */}
+      <Link
+        href="/urgence"
+        aria-current={pathname.startsWith("/urgence") ? "page" : undefined}
+        className={cn(
+          "ml-3 mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition",
+          pathname.startsWith("/urgence") ? "bg-red-600 text-white" : "text-red-700 ring-1 ring-red-200 hover:bg-red-50",
+        )}
+      >
+        <Siren className="h-5 w-5" /> J&apos;ai payé un fraudeur
+      </Link>
     </nav>
   );
 }
