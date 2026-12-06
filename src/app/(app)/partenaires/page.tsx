@@ -135,7 +135,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               key={f.id}
               href={qs({ n: f.id })}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-colors",
+                "rounded-md px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors",
                 n === f.id ? "bg-brand-600 text-white ring-brand-600" : "text-slate-600 ring-slate-200 hover:bg-surface-2",
               )}
             >

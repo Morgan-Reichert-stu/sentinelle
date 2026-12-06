@@ -75,12 +75,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               href={`/a-traiter?f=${x.id}`}
               aria-current={f === x.id ? "page" : undefined}
               className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md py-1 pl-2.5 pr-1.5 text-xs font-medium transition-colors",
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md py-1.5 pl-3 pr-2 text-sm font-medium transition-colors",
                 f === x.id ? "bg-brand-600 text-white" : "bg-surface-2 text-slate-600 hover:bg-brand-50",
               )}
             >
               {x.label}
-              <span className={cn("min-w-5 rounded-full px-1.5 text-center text-[11px] tabular-nums", f === x.id ? "bg-white/20" : "bg-white text-slate-500")}>{countFor(x.id)}</span>
+              <span className={cn("min-w-6 rounded-full px-1.5 text-center text-xs tabular-nums", f === x.id ? "bg-white/20" : "bg-white text-slate-500")}>{countFor(x.id)}</span>
             </Link>
           ))}
         </nav>
