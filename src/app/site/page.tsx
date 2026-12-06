@@ -12,7 +12,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { HeroStamp } from "@/components/site/hero-stamp";
 import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { Marquee } from "@/components/ui/marquee";
-import Threads from "@/components/Threads";
+import { BackgroundBeams } from "@/components/ui/background-beams";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
 import { IlluAction, IlluMail, IlluNetwork, IlluShop, IlluSimple } from "@/components/site/illustrations";
@@ -60,7 +60,7 @@ export default function SitePage() {
 
       {/* Héros : bleu nuit, hexagones du logo, le mail qui se fait tamponner */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
-        <div className="absolute inset-0"><Threads color={[0.55, 0.68, 0.95]} amplitude={1} distance={0} enableMouseInteraction /></div>
+        <BackgroundBeams />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
             <div>
@@ -69,7 +69,7 @@ export default function SitePage() {
                 Sachez à qui vous parlez <span className="text-brand-300">et qui vous payez.</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-100">
-                Sentinelle repère les faux RIB, la fraude au président et l&apos;hameçonnage directement dans votre messagerie, et fait confirmer par le vrai partenaire avant que l&apos;argent ne parte.
+                Les faux RIB et les faux dirigeants, repérés dans votre messagerie.
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -124,7 +124,7 @@ export default function SitePage() {
             <Kicker>Dans votre boîte de réception</Kicker>
             <H2>Chaque mail porte son verdict</H2>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-slate-600">
-              « Vérifié » quand tout va bien, « Ne payez pas » quand un faux fournisseur ou un faux dirigeant écrit. Votre équipe sait où regarder, sans changer ses habitudes.
+              Votre équipe sait où regarder, sans changer ses habitudes.
             </p>
           </Reveal>
           <Reveal delay={150}><LiveInbox /></Reveal>
@@ -151,7 +151,7 @@ export default function SitePage() {
           <Kicker>Sur l&apos;ordinateur et le téléphone</Kicker>
           <H2>Décider en un geste, valider sur son téléphone</H2>
           <p className="mt-4 text-lg leading-relaxed text-slate-600">
-            La console dit ce qu&apos;il faut faire. Pour les actions sensibles, comme publier un nouveau RIB, un code à deux chiffres s&apos;affiche à l&apos;écran et se tape sur le téléphone : un simple « accepter » ne suffit pas.
+            Chaque action sensible se confirme par un code sur le téléphone.
           </p>
         </Reveal>
         <Reveal delay={150}><Devices /></Reveal>
@@ -163,7 +163,7 @@ export default function SitePage() {
           <Reveal className="mx-auto max-w-3xl text-center">
             <Kicker>Comment ça marche</Kicker>
             <H2>Les outils observent, les règles jugent, l&apos;agent explique</H2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">Le score est calculé par des règles fixes : identique d&apos;une fois sur l&apos;autre, et toujours explicable.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">Un score fixe, toujours explicable.</p>
           </Reveal>
           <div className="mt-12"><HowItWorks /></div>
         </div>
@@ -178,7 +178,7 @@ export default function SitePage() {
               <H2>« Ce n&apos;est pas nous. »</H2>
             </div>
             <p className="text-lg leading-relaxed text-slate-600">
-              Un doute sur un nouvel IBAN ? Sentinelle pose la question au vrai fournisseur. S&apos;il dément, la fraude est confirmée et ses autres clients sont protégés avant même de recevoir le faux mail.
+              Le vrai fournisseur dément, tous ses clients sont protégés.
             </p>
           </Reveal>
           <div className="mt-10"><NetworkAnimation /></div>
@@ -229,7 +229,7 @@ export default function SitePage() {
           <div>
             <Kicker dark>Projet présenté lors de la Vibe Coding Arena II</Kicker>
             <p className="mt-1 text-2xl font-semibold">Porté par le groupe BRUTECH</p>
-            <p className="mt-2 max-w-xl text-brand-100">Conçu et livré en 32 heures : un produit utilisable, sécurisé et documenté pour protéger les TPE et PME de la fraude.</p>
+            <p className="mt-2 max-w-xl text-brand-100">Conçu et livré en 32 heures.</p>
           </div>
           <Link href="/visite" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md bg-white px-5 text-[15px] font-medium text-brand-900 transition-colors hover:bg-brand-50 sm:ml-auto">
             Voir la démo <ArrowRight className="h-4 w-4" />

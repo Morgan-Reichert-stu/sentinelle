@@ -36,7 +36,7 @@ export function NetworkAnimation() {
       <div className={cn(card, "border-slate-200", shown(1))}>
         <p className="text-xs font-semibold text-brand-700">Chez Nova Services</p>
         <p className="mt-1 font-semibold text-slate-900">Un doute sur le nouvel IBAN</p>
-        <p className="mt-2 text-sm text-slate-600">La question part vers la page certifiée de TRR, jamais vers l&apos;expéditeur du mail.</p>
+        <p className="mt-2 text-sm text-slate-600">La question part vers la page certifiée de TRR.</p>
         <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand-700 px-3 py-2 text-sm font-medium text-white">
           <Send className="h-4 w-4" /> Vérifier auprès de TRR
         </p>
@@ -52,14 +52,14 @@ export function NetworkAnimation() {
             Ce n&apos;est pas nous
           </span>
         </div>
-        <p className={cn("mt-3 text-sm text-red-700 transition-opacity duration-300", step >= 4 ? "opacity-100" : "opacity-0")}>TRR est prévenue qu&apos;on se fait passer pour elle.</p>
+        <p className={cn("mt-3 text-sm text-red-700 transition-opacity duration-300", step >= 4 ? "opacity-100" : "opacity-0")}>TRR est prévenue de l&apos;usurpation.</p>
       </div>
       <Arrow visible={step >= 5} />
       {/* 3. La protection de tous */}
       <div className={cn(card, step >= 6 ? "border-emerald-300" : "border-slate-200", shown(5))}>
         <p className="text-xs font-semibold text-brand-700">Dans tout le réseau</p>
         <p className="mt-1 font-semibold text-slate-900">Fraude confirmée</p>
-        <p className="mt-2 text-sm text-slate-600">L&apos;IBAN et le faux domaine entrent dans la base de menaces.</p>
+        <p className="mt-2 text-sm text-slate-600">L&apos;IBAN rejoint la base de menaces.</p>
         <ul className="mt-3 space-y-1.5">
           {CLIENTS.map((c, i) => (
             <li key={c} className={cn("flex items-center gap-2 text-sm transition-all duration-300", step >= 6 ? "opacity-100" : "opacity-0")} style={{ transitionDelay: `${i * 120}ms` }}>
