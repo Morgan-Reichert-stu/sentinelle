@@ -87,7 +87,7 @@ export default function SitePage() {
       </section>
 
       {/* Sources et outils */}
-      <section className="border-b border-slate-200">
+      <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl space-y-5 px-6 py-7">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-500">
             <span className="font-semibold text-slate-900">Vérifié à la source</span>
@@ -116,7 +116,7 @@ export default function SitePage() {
       </section>
 
       {/* Dans la boîte de réception */}
-      <section id="preuves" className="relative scroll-mt-20 overflow-hidden bg-slate-50">
+      <section id="preuves" className="relative scroll-mt-20 overflow-hidden border-y border-brand-100 bg-brand-50">
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_1.1fr]">
           <Reveal>
             <Kicker>Dans votre boîte de réception</Kicker>
@@ -156,14 +156,14 @@ export default function SitePage() {
       </section>
 
       {/* Comment ça marche */}
-      <section id="fonctionnement" className="scroll-mt-20 border-y border-slate-200 bg-slate-50">
-        <div className="mx-auto max-w-6xl px-6 py-16">
+      <section id="fonctionnement" className="scroll-mt-20 bg-brand-900 text-white">
+        <div className="mx-auto max-w-6xl px-6 py-20">
           <Reveal className="mx-auto max-w-3xl text-center">
-            <Kicker>Comment ça marche</Kicker>
-            <H2>Les outils observent, les règles jugent, l&apos;agent explique</H2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">Un score fixe, toujours explicable.</p>
+            <Kicker dark>Comment ça marche</Kicker>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Les outils observent, les règles jugent, l&apos;agent explique</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-brand-100">Un score fixe, toujours explicable.</p>
           </Reveal>
-          <div className="mt-12"><HowItWorks /></div>
+          <div className="mt-12"><HowItWorks dark /></div>
         </div>
       </section>
 
@@ -190,7 +190,7 @@ export default function SitePage() {
       </section>
 
       {/* Tarifs */}
-      <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50">
+      <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-y border-brand-100 bg-brand-50">
         <div className="relative mx-auto max-w-6xl px-6 py-16">
           <Reveal>
             <Kicker>Tarifs</Kicker>

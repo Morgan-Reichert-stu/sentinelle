@@ -17,7 +17,7 @@ const STEPS = [
   { icon: BellRing, title: "Les bonnes personnes", text: "Le gérant et la comptable ; un absent est remplacé.", example: <>Julien et Sophie prévenus</> },
 ];
 
-export function HowItWorks() {
+export function HowItWorks({ dark = false }: { dark?: boolean }) {
   const ref = useRef<HTMLOListElement>(null);
   const [lit, setLit] = useState(0);
   useEffect(() => {
@@ -40,20 +40,20 @@ export function HowItWorks() {
           <li key={s.title} className="relative flex flex-col items-center px-3 text-center">
             {/* Trait vers l'étape suivante */}
             {i < STEPS.length - 1 && (
-              <span aria-hidden className="absolute left-[calc(50%+32px)] right-[calc(-50%+32px)] top-6 hidden h-0.5 bg-slate-200 md:block">
-                <span className={cn("block h-full bg-brand-600 transition-[width] duration-300 ease-out", i + 1 < lit ? "w-full" : "w-0")} />
+              <span aria-hidden className={cn("absolute left-[calc(50%+32px)] right-[calc(-50%+32px)] top-6 hidden h-0.5 md:block", dark ? "bg-white/15" : "bg-slate-200")}>
+                <span className={cn("block h-full transition-[width] duration-300 ease-out", dark ? "bg-brand-300" : "bg-brand-600", i + 1 < lit ? "w-full" : "w-0")} />
               </span>
             )}
             <div className="flex items-center justify-center gap-3">
-              <span className={cn("relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 transition-colors duration-300", on ? "border-brand-700 bg-brand-700 text-white" : "border-slate-200 bg-white text-slate-400")}>
+              <span className={cn("relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 transition-colors duration-300", on ? (dark ? "border-white bg-white text-brand-900" : "border-brand-700 bg-brand-700 text-white") : dark ? "border-white/20 bg-white/5 text-white/40" : "border-slate-200 bg-white text-slate-400")}>
                 <s.icon className="h-5 w-5" />
               </span>
               <span className={cn("text-xs font-semibold tabular-nums transition-colors md:hidden", on ? "text-brand-700" : "text-slate-400")}>0{i + 1}</span>
             </div>
-            <p className="mt-4 flex items-baseline justify-center gap-2 font-semibold text-slate-900">
-              <span className="hidden text-xs tabular-nums text-brand-700 md:inline">0{i + 1}</span> {s.title}
+            <p className={cn("mt-4 flex items-baseline justify-center gap-2 font-semibold", dark ? "text-white" : "text-slate-900")}>
+              <span className={cn("hidden text-xs tabular-nums md:inline", dark ? "text-brand-300" : "text-brand-700")}>0{i + 1}</span> {s.title}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600 md:mb-4">{s.text}</p>
+            <p className={cn("mt-1 text-sm leading-relaxed md:mb-4", dark ? "text-brand-100" : "text-slate-600")}>{s.text}</p>
             <p className={cn("mt-4 self-center rounded-md border bg-white px-2.5 py-1 text-xs text-slate-700 transition-all duration-300 md:mt-auto", on ? "translate-y-0 border-slate-200 opacity-100" : "translate-y-1 border-transparent opacity-0")}>
               {s.example}
             </p>
