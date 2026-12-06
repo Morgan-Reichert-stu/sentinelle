@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Globe, Info, Lock, ShieldCheck } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Globe, Handshake, Info, Lock, ShieldCheck, Users } from "lucide-react";
 import { badgeProfile, hostMatches, lastVerification, MIN_BADGE_LEVEL } from "@/core/badge/badge";
 import { LEVELS } from "@/core/network/levels";
 import { longDate } from "@/lib/format";
 import { Logo } from "@/components/logo";
 import { LevelBadge } from "@/components/network/level-badge";
 import { cn } from "@/components/ui";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await badgeProfile((await params).slug);
@@ -41,6 +42,7 @@ export default async function VerifiedProfilePage({ params, searchParams }: { pa
   const verifiedAt = await lastVerification(p.id);
   const eligible = p.level >= MIN_BADGE_LEVEL;
   const official = from ? hostMatches(from, p.domains) : null;
+  const trust = await trustNetwork(p.id);
 
   return (
     <div className="min-h-screen bg-surface-2/60">
@@ -114,6 +116,26 @@ export default async function VerifiedProfilePage({ params, searchParams }: { pa
           {verifiedAt && <p className="mt-3 text-xs text-slate-400">Dernière preuve vérifiée le {longDate(verifiedAt)}.</p>}
         </section>
 
+        {/* Confiance mutuelle : la preuve sociale du réseau (chiffres uniquement) */}
+        <section className="rounded-3xl border bg-white p-6">
+          <h2 className="flex items-center gap-2 font-semibold"><Handshake className="h-4 w-4 text-slate-400" /> Ils lui font confiance</h2>
+          <div className="stagger mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl bg-emerald-50/70 p-4">
+              <p className="text-2xl font-semibold tabular-nums text-emerald-800">{trust.customers}</p>
+              <p className="text-xs text-emerald-900">entreprise{trust.customers > 1 ? "s" : ""} vérifie{trust.customers > 1 ? "nt" : ""} ses mails et IBAN via Sentinelle</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-2xl font-semibold tabular-nums text-slate-900">{trust.suppliers}</p>
+              <p className="text-xs text-slate-600">fournisseur{trust.suppliers > 1 ? "s" : ""} qu&apos;elle vérifie elle-même sur le réseau</p>
+            </div>
+            <div className="rounded-2xl bg-brand-50/70 p-4">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-900"><Users className="h-4 w-4" /> {trust.attesters.length ? "Identité attestée" : "Identité prouvée par l'entreprise"}</p>
+              <p className="mt-1 text-xs text-brand-900/80">{trust.attesters.length ? `par ${trust.attesters.join(" et ")}` : "Chaque preuve a été vérifiée par Sentinelle."}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">Chiffres seulement : Sentinelle ne publie jamais le nom de ses clients ni de ses partenaires.</p>
+        </section>
+
         {/* Sites officiels */}
         <section className="rounded-3xl border bg-white p-6">
           <h2 className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4 text-slate-400" /> Sites officiels</h2>
@@ -141,4 +163,20 @@ export default async function VerifiedProfilePage({ params, searchParams }: { pa
       </main>
     </div>
   );
+}
+
+const ATTESTER_LABEL: Record<string, string> = { accountant: "un cabinet d'expertise comptable", insurer: "un assureur", bank: "sa banque" };
+
+/** Combien d'entreprises s'appuient sur cette fiche (agrégats uniquement, aucun nom). */
+async function trustNetwork(orgId: string) {
+  const db = createAdminClient();
+  const [{ count: customers }, { count: suppliers }, { data: portfolios }] = await Promise.all([
+    db.from("org_relationships").select("*", { count: "exact", head: true }).eq("supplier_org_id", orgId).eq("status", "active"),
+    db.from("org_relationships").select("*", { count: "exact", head: true }).eq("customer_org_id", orgId).eq("status", "active"),
+    db.from("partner_portfolios").select("partner_org_id").eq("client_org_id", orgId).eq("status", "active").eq("attest_identity", true),
+  ]);
+  const ids = (portfolios ?? []).map((p) => p.partner_org_id);
+  const { data: kinds } = ids.length ? await db.from("organizations").select("kind").in("id", ids) : { data: [] as { kind: string }[] };
+  const attesters = [...new Set((kinds ?? []).map((k) => ATTESTER_LABEL[k.kind]).filter(Boolean))];
+  return { customers: customers ?? 0, suppliers: suppliers ?? 0, attesters };
 }

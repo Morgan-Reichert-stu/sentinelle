@@ -42,7 +42,7 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `(app)/settings/*` | Settings: API keys (`settings/api`), team and HR (`settings/equipe`). |
 | `(app)/rules` | Detection rules and vigilance level. |
 | `(app)/connectors` | Connector catalogue plus the **simulated** add-connector wizard (`connect-wizard.tsx`). |
-| `(app)/import` | Data import (FEC, still to be built). |
+| `(app)/import` | FEC import: parsed **in the browser** (`fec-import.tsx`, only 401 suppliers + payment dates/amounts are sent), `actions.ts` `importFec` (match by `external_refs` provider `fec` > normalized name, else create; payments into `bank_transactions` labelled `FEC · Règlement`, idempotent) and `inviteSuppliers` (bulk network invitations, links shown in demo). Demo file: `public/demo/FEC-nova-services.txt`. |
 | `(app)/urgence` | "I paid a fraudster" emergency flow (countdown, checklist, pre-filled dossier). |
 | `newsletter/` | Public monthly newsletter (network attack stats + tips), subscribe/unsubscribe. Logic in `src/core/newsletter/`. |
 | `auth/callback` | OAuth return (Google, Microsoft, later ProConnect): professional email only. |

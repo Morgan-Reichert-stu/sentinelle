@@ -45,9 +45,11 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
     }
   }
 
-  const [{ data: stats }, { data: mine }] = await Promise.all([
+  const [{ data: stats }, { data: mine }, { data: partners }] = await Promise.all([
     supabase.rpc("threat_stats"),
     supabase.from("reputation_reports").select("entry_id, verdict, created_at").eq("organization_id", session.organization.id).order("created_at", { ascending: false }).limit(6),
+    // Partenaires proposés pour l'alerte de quartier (« au nom de qui circule cette fraude ? »)
+    supabase.from("counterparties").select("id, name").eq("organization_id", session.organization.id).order("name").limit(300),
   ]);
   const count = (status: string) => (stats ?? []).filter((s) => s.status === status).reduce((n, s) => n + Number(s.n), 0);
   const { data: mineEntries } = mine?.length
@@ -116,6 +118,16 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
                   <select name="category" className={field} defaultValue="fake_rib">
                     {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
+                  {["iban", "domain", "email"].includes(detected.kind) && (
+                    <>
+                      <label htmlFor="report-cp" className="block text-xs font-medium text-slate-700">Au nom de quel partenaire ? (facultatif)</label>
+                      <select id="report-cp" name="counterpartyId" className={field} defaultValue="">
+                        <option value="">Aucun partenaire en particulier</option>
+                        {(partners ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      </select>
+                      <p className="text-xs text-muted-foreground">Les autres entreprises du réseau qui travaillent avec ce partenaire seront prévenues tout de suite (alerte réseau).</p>
+                    </>
+                  )}
                   <p className="text-xs text-muted-foreground">Votre entreprise reste anonyme pour les autres membres. Une entreprise = une voix.</p>
                 </ActionForm>
               </details>

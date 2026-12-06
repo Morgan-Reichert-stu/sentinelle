@@ -13,13 +13,13 @@ const ESSENTIALS: Section[] = [
   { href: "/connectors", icon: Plug, title: "Connecter mes outils", text: "Votre messagerie, votre banque et le logiciel de votre comptable : Sentinelle veille ensuite tout seul." },
   { href: "/rules", icon: Gauge, title: "Niveau de vigilance", text: "Détendu, équilibré ou strict : choisissez à partir de quand Sentinelle vous prévient." },
   { href: "/settings/equipe", icon: Users, title: "Mon équipe", text: "Qui utilise Sentinelle, et qui est absent (une demande urgente pendant des congés est suspecte)." },
+  { href: "/import", icon: Upload, title: "Importer mes fournisseurs", text: "Le fichier des écritures comptables (FEC) de votre comptable : fournisseurs et habitudes de paiement en une fois, puis invitation au réseau." },
 ];
 
 // Pour les plus grandes structures, les éditeurs et les DSI
 const ADVANCED: Section[] = [
   { href: "/settings/api", icon: Braces, title: "API et intégrations", text: "Clés d'API, webhooks, documentation pour brancher un CRM ou un ERP." },
   { href: "/rules", icon: SlidersHorizontal, title: "Règles de détection en détail", text: "Signaux, poids, formule du score, activation règle par règle." },
-  { href: "/import", icon: Upload, title: "Importer des données (bientôt)", text: "Reprendre fournisseurs et historique depuis un fichier FEC, CSV ou Excel." },
 ];
 
 /** Réglages : l'essentiel d'abord (mode TPE automatique sous 10 personnes), le reste replié. */

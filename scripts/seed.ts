@@ -618,6 +618,29 @@ async function main() {
     alert: { level: "high", title: "Fausse facture — Énergie Verte Pro", amount: 4980, status: "fraud", resolvedAt: daysAgo(41, 9, 40), note: "Fraude confirmée, domaine signalé au réseau." },
   });
 
+  // Faux RIB chez un fournisseur HORS RÉSEAU avec un contact de confiance (mobile) :
+  // démontre la confirmation sans compte (lien à usage unique par SMS, /confirmer/<jeton>).
+  const [mClean] = await must(
+    db.from("emails").insert(mail({
+      from: ["Sandrine Lopez — Clean & Net Services", "facturation@cleannet-service.fr"], cp: "clean", at: hoursAgo(1.5), read: false,
+      subject: "Nouvelles coordonnées bancaires pour vos règlements",
+      body: "Bonjour,\n\nSuite à un changement de banque, merci de régler dorénavant nos factures sur le compte ci-dessous, à commencer par la facture de décembre (2 640,00 € TTC).\n\nNouvel IBAN : LT84 7330 0012 3456 7891\nBIC : DEMOLT22\n\nMerci de faire le nécessaire rapidement.\n\nSandrine Lopez\nClean & Net Services",
+      headers: { spf: "pass", dkim: "none", dmarc: "fail", domain_created_days: 9 },
+    })).select(),
+    "mail Clean & Net",
+  );
+  await investigation({
+    entityType: "email", entityId: mClean.id, score: 78, level: "high", n: 90, p: 45, s: 30, at: hoursAgo(1.5),
+    summary: "Ce mail imite Clean & Net Services depuis « cleannet-service.fr » (sans « s »), un domaine créé il y a 9 jours, et demande de payer sur un nouvel IBAN lituanien.",
+    recommendation: "N'utilisez pas ces coordonnées. Demandez confirmation à Sandrine Lopez, votre contact de confiance, avant tout paiement.",
+    steps: [
+      ["check_domain", "Domaine « cleannet-service.fr » ≠ « cleannet-services.fr » habituel (sosie)", "fail", "novelty", 45],
+      ["check_iban", "IBAN lituanien pour un fournisseur français", "fail", "novelty", 30],
+      ["analyze_message", "Demande de changement de RIB", "fail", "pressure", 30],
+    ],
+    alert: { level: "high", title: "Faux changement de RIB — Clean & Net Services", amount: 2640 },
+  });
+
 
   // ------------------------------------------------------------ réseau Sentinelle
   console.log("🌐 Réseau Sentinelle…");
@@ -786,6 +809,29 @@ async function main() {
     description: "Banque des professionnels et des TPE (banque fictive de démonstration).", created_at: iso(daysAgo(400)),
   }).select().single(), "banque");
   await must(db.from("organization_members").insert({ organization_id: banque.id, user_id: bk.user.id, full_name: "Claire Martin", email: "claire.martin@banque-pro.fr", job_title: "Conseillère professionnels", role: "admin", approval_limit: 0 } as never), "membre banque");
+
+  // ------------------------------------------------------------ alerte de quartier (alerte réseau)
+  // CloudNet et le Cabinet Fidelis font aussi appel à TRR : quand TRR dément le faux RIB reçu par Nova,
+  // ils sont prévenus dans « À traiter » (sans savoir que c'est Nova).
+  for (const orgId of [cloud.id, cabinet.id]) {
+    const cp = await must(db.from("counterparties").insert({
+      organization_id: orgId, kind: "supplier", name: "Transports Rapides du Rhône", legal_name: "Transports Rapides du Rhône SAS", siren: "812456788",
+      country: "FR", address: "Vénissieux", website: "https://www.trr-transports.fr", email_domains: ["trr-transports.fr"], trust_status: "trusted", created_at: iso(daysAgo(150)),
+    }).select().single(), "tiers TRR (autres clients)");
+    await must(db.from("bank_accounts").insert({
+      organization_id: orgId, counterparty_id: cp.id, iban: BANK.trr.iban, bic: "DEMOFRPPXXX", bank_name: BANK.trr.bank_name, holder_name: "Transports Rapides du Rhône SAS",
+      verification: "callback_ok", source: "import", created_at: iso(daysAgo(150)),
+    }), "IBAN TRR (autres clients)");
+  }
+  // Une alerte réseau déjà reçue par Nova : un faux expéditeur imite CloudNet (signalé par une autre entreprise)
+  await must(db.from("network_broadcasts").insert({
+    organization_id: O, counterparty_id: CP.cloudnet.id, category: "phishing",
+    title: "Alerte réseau : un faux expéditeur se fait passer pour CloudNet Solutions",
+    body: "Une entreprise du réseau a reçu des messages depuis « cloudnet-facturation.com », qui imite CloudNet Solutions. Elle l'a signalé comme une fraude.\nNe répondez pas à ces messages et ne changez aucune coordonnée bancaire sur leur demande. N'écrivez qu'aux adresses habituelles en @cloudnet-solutions.fr.",
+    identifiers_masked: [{ kind: "domain", display: "cloudnet-facturation.com", role: "fraud" }],
+    identifier_hashes: [createHash("sha256").update("broadcast:domain:cloudnet-facturation.com").digest("hex")],
+    created_at: iso(hoursAgo(2)),
+  }), "alerte réseau");
 
   const tok = () => createHash("sha256").update(crypto.randomUUID()).digest("hex"); // jetons de démo inutilisables (empreintes aléatoires)
   // Colonnes identiques sur chaque ligne (un insert groupé met NULL aux colonnes absentes)

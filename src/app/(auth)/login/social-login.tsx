@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/components/ui";
 
 /**
  * CONNEXION EN UN CLIC : Google (Workspace), Microsoft (365) et ProConnect (identité
@@ -41,15 +40,20 @@ export function SocialLogin({ next, logos }: { next?: string; logos: { google: R
     }
   };
 
-  const btn = "flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-white text-sm font-medium text-slate-800 ring-1 ring-slate-200 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60";
+  const btn = "flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-white text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60";
   return (
     <div className="space-y-2.5">
+      <div className="flex items-center gap-3 pb-1 text-xs text-slate-400">
+        <span className="h-px flex-1 bg-slate-200" /> ou <span className="h-px flex-1 bg-slate-200" />
+      </div>
       <button
         type="button"
         onClick={() => toast.info("ProConnect, l'identité professionnelle de l'État : connexion disponible dès la signature de la convention avec l'administration.")}
-        className={cn(btn, "bg-[#000091] text-white ring-[#000091] hover:bg-[#1212ff]")}
+        className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#000091] px-5 text-[15px] font-semibold text-white transition hover:bg-[#1212ff] active:scale-[0.98]"
       >
-        <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#000091]">P</span>
+        {/* Logo officiel ProConnect */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- petite image statique */}
+        <img src="/logos/proconnect-logo.png" alt="" className="h-8 w-8 rounded-md" />
         S&apos;identifier avec ProConnect
       </button>
       <div className="grid grid-cols-2 gap-2.5">
@@ -60,10 +64,7 @@ export function SocialLogin({ next, logos }: { next?: string; logos: { google: R
           {busy === "azure" ? <Loader2 className="h-4 w-4 animate-spin" /> : logos.microsoft} Microsoft
         </button>
       </div>
-      <p className="text-center text-xs text-slate-400">Comptes professionnels uniquement (Google Workspace, Microsoft 365).</p>
-      <div className="flex items-center gap-3 py-1 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" /> ou avec votre adresse mail <span className="h-px flex-1 bg-slate-200" />
-      </div>
+      <p className="text-center text-[11px] text-slate-400">Comptes professionnels uniquement.</p>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { audit } from "@/core/audit/log";
 import { scanLookalikes } from "@/core/protection/lookalike";
 import { applyIbanChange, publishIbanChange } from "@/core/protection/rib-changes";
 import { detectKind } from "@/core/protection/threats";
+import { broadcastFraudForCounterparty } from "@/core/network/collective-alert";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -97,6 +98,8 @@ export async function handleRibChange(form: FormData) {
 const reportSchema = z.object({
   value: z.string().min(3).max(300),
   category: z.enum(["fake_rib", "ceo_fraud", "phishing", "fake_advisor", "investment_scam", "other"]),
+  /** Partenaire au nom duquel la fraude circule (facultatif) : déclenche l'alerte de quartier */
+  counterpartyId: z.uuid().optional().or(z.literal("")),
 });
 
 export async function reportThreat(_: ActionState, form: FormData): Promise<ActionState> {
@@ -114,8 +117,22 @@ export async function reportThreat(_: ActionState, form: FormData): Promise<Acti
     await createAdminClient().from("reputation_entries").update({ category: parsed.data.category }).eq("id", entry[0].entry_id);
   }
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "threat.reported", metadata: { kind: d.kind, category: parsed.data.category } });
+  // Alerte de quartier : les autres clients du partenaire usurpé (ou les détenteurs de ce faux IBAN) sont prévenus, sans savoir qui a signalé.
+  const counterpartyId = parsed.data.counterpartyId || null;
+  let warned = 0;
+  if ((counterpartyId || d.kind === "iban") && (d.kind === "iban" || d.kind === "domain" || d.kind === "email")) {
+    const r = await broadcastFraudForCounterparty({
+      reporterOrgId: session.organization.id,
+      counterpartyId,
+      identifiers: [{ kind: d.kind, value: d.value }, ...(d.kind === "email" ? [{ kind: "domain" as const, value: d.value.split("@")[1] }] : [])],
+      category: parsed.data.category,
+    });
+    warned = r.recipients;
+  }
   revalidatePath("/protection");
-  return { ok: "Merci : signalement enregistré. Il deviendra « confirmé » quand une autre entreprise le signalera aussi." };
+  return {
+    ok: `Merci : signalement enregistré. Il deviendra « confirmé » quand une autre entreprise le signalera aussi.${warned ? ` ${warned} entreprise(s) du réseau concernée(s) ont été prévenue(s), sans savoir qui a signalé.` : ""}`,
+  };
 }
 
 const disputeSchema = z.object({

@@ -29,9 +29,9 @@ export default async function RequestsPage() {
 
   const [{ data: received }, { data: sent }] = await Promise.all([
     supabase.from("verification_requests").select("*").eq("target_org_id", org).order("created_at", { ascending: false }),
-    supabase.from("verification_requests").select("*").eq("requester_org_id", org).order("created_at", { ascending: false }).limit(10),
+    supabase.from("verification_requests").select("*, contacts(full_name)").eq("requester_org_id", org).order("created_at", { ascending: false }).limit(10),
   ]);
-  const orgIds = [...new Set([...(received ?? []).map((r) => r.requester_org_id), ...(sent ?? []).map((r) => r.target_org_id)])];
+  const orgIds = [...new Set([...(received ?? []).map((r) => r.requester_org_id), ...(sent ?? []).map((r) => r.target_org_id)].filter((id): id is string => Boolean(id)))];
   const { data: orgs } = orgIds.length
     ? await createAdminClient().from("organizations").select("id, name").in("id", orgIds)
     : { data: [] as { id: string; name: string }[] };
@@ -80,7 +80,7 @@ export default async function RequestsPage() {
           <ul className="space-y-2">
             {(sent ?? []).map((r) => (
               <li key={r.id} className="flex items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1 truncate">{nameOf(r.target_org_id)}</span>
+                <span className="min-w-0 flex-1 truncate">{r.target_org_id ? nameOf(r.target_org_id) : `${r.contacts?.full_name ?? "Contact"} (sans compte)`}</span>
                 <Badge tone={STATUS[r.status as keyof typeof STATUS].tone}>{STATUS[r.status as keyof typeof STATUS].label}</Badge>
               </li>
             ))}

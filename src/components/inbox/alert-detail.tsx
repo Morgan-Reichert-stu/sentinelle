@@ -6,6 +6,8 @@ import { dateTime, eur } from "@/lib/format";
 import { maskIban } from "@/lib/iban";
 import { InvestigationPanel } from "@/components/security/investigation-panel";
 import { PartnerVerification } from "@/components/network/partner-verification";
+import { LearnMoreLink } from "@/components/guide/learn-more-link";
+import { guideSlugForAlert } from "@/core/guide/situations";
 
 /** Détail d'une alerte : l'analyse (avec l'action « Vérifier ») puis le contexte. */
 export async function AlertDetail({ alertId, returnTo }: { alertId: string; returnTo: string }) {
@@ -85,6 +87,8 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       ) : (
         <p className="text-sm text-slate-500">Analyse introuvable.</p>
       )}
+      {/* Comprendre la situation et quoi faire : guide public « Que faire si… ? » */}
+      <GuideLink alert={alert} />
       <Recipients alertId={alert.id} category={alert.category} />
       {context}
       <Link href={demoHref} className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
@@ -144,5 +148,20 @@ async function Recipients({ alertId, category }: { alertId: string; category: st
       </ul>
       <Link href="/settings/equipe" className="mt-2 inline-block text-xs font-medium text-brand-700 hover:underline">Changer les destinataires</Link>
     </section>
+  );
+}
+
+/** Lien vers la fiche du guide correspondant à l'alerte (catégorie, puis règles, puis titre). */
+async function GuideLink({ alert }: { alert: { investigation_id: string; category: string | null; title: string } }) {
+  const supabase = await createClient();
+  const { data: steps } = await supabase.from("investigation_steps").select("detail").eq("investigation_id", alert.investigation_id).gt("weight", 0);
+  const ruleCodes = (steps ?? []).map((s) => (s.detail as { rule?: string } | null)?.rule).filter((r): r is string => !!r);
+  const slug = guideSlugForAlert({ category: alert.category, ruleCodes, title: alert.title });
+  if (!slug) return null;
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-brand-50/60 px-4 py-3 text-sm text-brand-900">
+      <span>Comprendre cette arnaque et les bons réflexes, en 2 minutes.</span>
+      <LearnMoreLink slug={slug} />
+    </div>
   );
 }

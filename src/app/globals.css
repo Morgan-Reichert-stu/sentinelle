@@ -167,6 +167,10 @@
 @keyframes fade {
   from { opacity: 0; }
 }
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes pop {
   0% { opacity: 0; transform: scale(0.92); }
   60% { opacity: 1; transform: scale(1.02); }
@@ -188,6 +192,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Arrivée d'une page (fondu seul) ou d'un panneau */
   .page-in { animation: fade 0.25s ease-out both; }
+  .slide-in { animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .enter { animation: fadein 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   /* Listes : les éléments arrivent l'un après l'autre (10 premiers seulement) */
   .stagger > * { animation: fadein 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
