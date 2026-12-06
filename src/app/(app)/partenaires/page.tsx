@@ -30,7 +30,7 @@ const NETWORK_FILTERS = [
   { id: "all", label: "Tous" },
   { id: "member", label: "Certifiés" },
   { id: "invite", label: "À inviter" },
-  { id: "invited", label: "Invitations en cours" },
+  { id: "invited", label: "Invités" },
 ] as const;
 const matchesNetwork = (s: NetworkStatus | undefined, n: string) =>
   n === "all" || (n === "member" && s?.state === "member") || (n === "invited" && s?.state === "invited") || (n === "invite" && (!s || s.state === "none"));
@@ -129,13 +129,13 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             )}
           </p>
         )}
-        <div className="flex flex-wrap gap-1.5 px-4 pb-1 pt-3">
+        <div className="flex gap-1 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none]">
           {NETWORK_FILTERS.filter((f) => f.id === n || f.id === "all" || byKind.some((c) => matchesNetwork(network.status.get(c.id), f.id))).map((f) => (
             <Link
               key={f.id}
               href={qs({ n: f.id })}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors",
+                "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors",
                 n === f.id ? "bg-brand-600 text-white ring-brand-600" : "text-slate-600 ring-slate-200 hover:bg-surface-2",
               )}
             >

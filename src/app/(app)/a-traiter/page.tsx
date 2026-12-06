@@ -68,14 +68,14 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             <a download href="/api/evidence/journal?days=90" className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-900" title="Toutes les alertes des 90 derniers jours, pour l'assureur, l'expert-comptable ou une plainte">Exporter le journal (CSV)</a>
           </p>
         </div>
-        <nav className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label="Filtrer">
+        <nav className="flex gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none]" aria-label="Filtrer">
           {FILTERS.filter((x) => x.id === f || x.id === "all" || countFor(x.id) > 0).map((x) => (
             <Link
               key={x.id}
               href={`/a-traiter?f=${x.id}`}
               aria-current={f === x.id ? "page" : undefined}
               className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md py-1.5 pl-3 pr-2 text-sm font-medium transition-colors",
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md py-1.5 pl-2.5 pr-1.5 text-sm font-medium transition-colors",
                 f === x.id ? "bg-brand-600 text-white" : "bg-surface-2 text-slate-600 hover:bg-brand-50",
               )}
             >
