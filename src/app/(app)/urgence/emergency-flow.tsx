@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { CheckCircle2, Circle, Clock, Copy, ExternalLink, FileText, HeartHandshake, Printer, ShieldAlert } from "lucide-react";
-import { Badge, cn } from "@/components/ui";
+import { CheckCircle2, Circle, Copy, ExternalLink, Printer } from "lucide-react";
+import { cn } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
 import { ibanHint } from "@/lib/smart-fields";
 import { reportThreat } from "../protection/actions";
@@ -125,45 +125,37 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-10">
+    <div className="mx-auto max-w-2xl px-5 pb-16 pt-8 sm:px-6 sm:pt-10">
       <style>{PRINT_CSS}</style>
 
       {/* En-tête : rassurer, puis le chrono */}
-      <header className="enter no-print rounded-3xl bg-red-600 p-5 text-white sm:p-7">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-7 w-7 shrink-0" />
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold sm:text-2xl">J&apos;ai payé un fraudeur</h1>
-            <p className="mt-1 text-sm text-red-50">
-              Respirez : <strong>ce n&apos;est pas votre faute.</strong> Ces escroqueries sont conçues par des professionnels pour tromper des gens attentifs.
-              On va faire les bonnes choses, dans le bon ordre.
-            </p>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-4 ring-1 ring-white/20">
-          <Clock className="h-6 w-6 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="text-2xl font-semibold tabular-nums sm:text-3xl" aria-live="polite">
-              {elapsedMin == null ? "Indiquez l'heure du paiement" : `Payé il y a ${formatElapsed(elapsedMin)}`}
-            </p>
-            <p className="mt-0.5 text-sm text-red-50">{urgencyText(elapsedMin)}</p>
-          </div>
-          <a href="#etape-1" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50">
-            Appeler ma banque d&apos;abord
-          </a>
-        </div>
+      <header className="no-print border-b border-slate-200 pb-6">
+        <p className="text-sm font-medium text-red-700">Procédure d&apos;urgence</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">J&apos;ai payé un fraudeur</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
+          Ce n&apos;est pas votre faute : ces escroqueries sont conçues par des professionnels pour tromper des gens attentifs. Suivez les étapes dans l&apos;ordre.
+        </p>
       </header>
 
+      <aside className="no-print mt-6 border-l-4 border-red-600 bg-red-50/60 py-4 pl-5 pr-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-red-700">Temps écoulé</p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900" aria-live="polite">
+          {elapsedMin == null ? "Indiquez l'heure du paiement ci-dessous" : `Payé il y a ${formatElapsed(elapsedMin)}`}
+        </p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-700">{urgencyText(elapsedMin)}</p>
+        <a href="#etape-1" className="mt-2 inline-block text-sm font-semibold text-red-700 underline underline-offset-2">Commencer par appeler ma banque</a>
+      </aside>
+
       {prefill && (
-        <p className="no-print enter rounded-2xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+        <p className="no-print mt-4 text-sm text-slate-500">
           Pré-rempli depuis l&apos;alerte <span className="font-medium text-foreground">« {prefill.alertTitle} »</span>. Corrigez si besoin.
         </p>
       )}
 
       {/* Formulaire */}
-      <section className="no-print enter rounded-3xl border bg-card p-5 sm:p-6">
-        <h2 className="text-[15px] font-semibold">Ce qui s&apos;est passé</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">Ces informations servent au dossier pour la banque et la plainte. Elles restent sur cet appareil.</p>
+      <section className="no-print mt-10">
+        <h2 className="text-xl font-semibold text-slate-900">1. Ce qui s&apos;est passé</h2>
+        <p className="mt-1 text-sm text-slate-500">Ces informations servent au dossier pour la banque et la plainte. Elles restent sur cet appareil.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Labeled label="Montant payé (€)" htmlFor="u-amount">
             <input id="u-amount" inputMode="decimal" className={field} placeholder="ex. 12 480,00" value={form.amount} onChange={(e) => setField("amount", e.target.value)} />
@@ -195,18 +187,16 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
       </section>
 
       {/* Étapes */}
-      <section className="no-print rounded-3xl border bg-card p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold">Les étapes, dans l&apos;ordre</h2>
-          <Badge tone={doneCount === STEPS.length ? "green" : "amber"}>
-            {doneCount} / {STEPS.length} faites
-          </Badge>
+      <section className="no-print mt-12">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-semibold text-slate-900">2. Les étapes, dans l&apos;ordre</h2>
+          <span className="text-sm tabular-nums text-slate-500">{doneCount} sur {STEPS.length} faites</span>
         </div>
-        <ol className="stagger space-y-3">
+        <ol className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
           {STEPS.map((s, i) => {
             const done = !!steps[s.id];
             return (
-              <li key={s.id} id={`etape-${i + 1}`} className={cn("scroll-mt-24 rounded-2xl border p-4 transition", done ? "border-emerald-200 bg-emerald-50/60" : i === 0 ? "border-red-200 bg-red-50/50" : "bg-white")}>
+              <li key={s.id} id={`etape-${i + 1}`} className="scroll-mt-24 py-5">
                 <div className="flex items-start gap-3">
                   <button
                     type="button"
@@ -218,14 +208,14 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
                     {done ? <CheckCircle2 className="pop h-6 w-6 text-emerald-600" /> : <Circle className="h-6 w-6" />}
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className={cn("text-sm font-semibold", done && "text-emerald-800")}>
-                      <span className="mr-1.5 tabular-nums text-muted-foreground">{i + 1}.</span>
+                    <p className={cn("text-base font-semibold", done ? "text-slate-400 line-through decoration-slate-300" : "text-slate-900")}>
+                      <span className="mr-1.5 tabular-nums text-slate-400">{i + 1}.</span>
                       {s.title}
-                      {s.urgent && !done && <span className="ml-2 align-middle"><Badge tone="red">Maintenant</Badge></span>}
+                      {s.urgent && !done && <span className="ml-2 align-middle text-xs font-semibold uppercase tracking-wider text-red-700">Maintenant</span>}
                     </p>
-                    <div className="mt-1 space-y-2 text-sm text-slate-600">{s.body}</div>
+                    <div className={cn("mt-1.5 space-y-2 text-[15px] leading-relaxed", done ? "text-slate-400" : "text-slate-600")}>{s.body}</div>
                     {s.id === "report" && (
-                      <div className="mt-3 rounded-xl bg-surface-2/60 p-3">
+                      <div className="mt-3 rounded-md border border-slate-200 p-3">
                         {hint?.valid ? (
                           <ActionForm action={reportThreat} submit="Signaler cet IBAN au réseau" submitClassName="bg-red-600 hover:bg-red-700" hidden={{ value: hint.formatted.replace(/\s/g, "") }}>
                             <label className="block text-xs font-medium text-slate-700" htmlFor="u-cat">Type de fraude</label>
@@ -252,26 +242,25 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
       </section>
 
       {/* Dossier pré-rempli */}
-      <section id="dossier-urgence" className="rounded-3xl border bg-card p-5 sm:p-6">
+      <section id="dossier-urgence" className="mt-12">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold"><FileText className="h-4 w-4 text-muted-foreground" /> Dossier pré-rempli</h2>
+            <h2 className="text-xl font-semibold text-slate-900">3. Le dossier pré-rempli</h2>
             <p className="no-print mt-0.5 text-sm text-muted-foreground">À envoyer à votre banque, à joindre à la plainte, à transmettre à l&apos;assureur.</p>
           </div>
           <div className="no-print flex gap-2">
-            <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700">
+            <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700">
               <Copy className="h-4 w-4" /> Copier
             </button>
-            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-sm font-medium transition hover:bg-slate-50">
+            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-slate-50">
               <Printer className="h-4 w-4" /> Imprimer
             </button>
           </div>
         </div>
-        <pre className="whitespace-pre-wrap break-words rounded-2xl bg-surface-2/60 p-4 font-sans text-[13px] leading-relaxed text-slate-800">{dossier}</pre>
+        <pre className="whitespace-pre-wrap break-words rounded-md border border-slate-300 bg-slate-50 p-4 font-sans text-[13px] leading-relaxed text-slate-800">{dossier}</pre>
       </section>
 
-      <p className="no-print flex items-start gap-2 px-1 text-xs text-muted-foreground">
-        <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0" />
+      <p className="no-print mt-10 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500">
         Sentinelle ne contacte pas votre banque à votre place : vous seul pouvez demander le rappel des fonds. Nous ne donnons aucun numéro de téléphone :
         utilisez uniquement ceux de votre application bancaire ou de votre carte, jamais un numéro reçu par mail ou SMS.
       </p>
