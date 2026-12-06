@@ -20,7 +20,8 @@ export function LiveInbox() {
     const io = new IntersectionObserver(([e]) => {
       clearInterval(timer);
       if (!e.isIntersecting) return;
-      timer = setInterval(() => setN((k) => (k >= MAILS.length * 2 + 2 ? 0 : k + 1)), 650);
+      io.disconnect();
+      timer = setInterval(() => setN((k) => { if (k >= MAILS.length * 2) { clearInterval(timer); return k; } return k + 1; }), 260);
     }, { threshold: 0.3 });
     if (ref.current) io.observe(ref.current);
     return () => { io.disconnect(); clearInterval(timer); };

@@ -61,7 +61,7 @@ export default function SitePage() {
         <HexPattern />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
-            <Reveal>
+            <div>
               <Kicker dark>Anti-fraude pour les TPE et PME</Kicker>
               <h1 className="mt-3 text-[44px] font-semibold leading-[1.05] tracking-tight sm:text-6xl">
                 Sachez à qui vous parlez <span className="text-brand-300">et qui vous payez.</span>
@@ -69,20 +69,20 @@ export default function SitePage() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-100">
                 Sentinelle repère les faux RIB, la fraude au président et l&apos;hameçonnage directement dans votre messagerie, et fait confirmer par le vrai partenaire avant que l&apos;argent ne parte.
               </p>
-            </Reveal>
-            <Reveal delay={150} className="mt-8 flex flex-wrap gap-3">
+            </div>
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex h-12 items-center gap-2 rounded-md bg-white px-6 text-[15px] font-semibold text-brand-900 transition-colors hover:bg-brand-50">
                 Essayer gratuitement <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/visite" className="inline-flex h-12 items-center rounded-md border border-white/30 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10">Voir la visite guidée</Link>
-            </Reveal>
-            <Reveal delay={250} className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-200">
+            </div>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-200">
               <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Inscription en 3 minutes</span>
               <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Alerte, ne bloque jamais</span>
               <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Lecture seule</span>
-            </Reveal>
+            </div>
           </div>
-          <Reveal delay={200}><HeroStamp /></Reveal>
+          <HeroStamp />
         </div>
       </section>
 

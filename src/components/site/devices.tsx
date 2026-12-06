@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function Devices() {
   const [typed, setTyped] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setTyped((n) => (n >= 4 ? 0 : n + 1)), 900);
+    const t = setInterval(() => setTyped((n) => (n >= 5 ? 0 : n + 1)), 550);
     return () => clearInterval(t);
   }, []);
   const digits = ["4", "2"].map((d, i) => (typed > i ? d : ""));
