@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sentinelle · visite guidée</title>
+  <link rel="icon" href="/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="visite.css" />
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <!-- L'écran réel, filmé par une « caméra » qui zoome -->
+      <div id="camera">
+        <img id="shot-a" class="shot" alt="" />
+        <img id="shot-b" class="shot" alt="" />
+        <div id="focus"></div>
+        <div id="cursor" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2l16 9.5-7 1.6-3.6 6.9z" fill="#0f172a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="ripple"></span>
+        </div>
+      </div>
+      <!-- Les coulisses : ce qui se passe derrière l'écran -->
+      <div id="backstage" aria-live="polite"></div>
+      <!-- Cartons titre (intro, actes, fin) -->
+      <div id="card"></div>
+
+      <header id="hud">
+        <img src="/brand/sentinelle-logo-white.svg" alt="Sentinelle" class="logo" />
+        <nav id="acts"></nav>
+        <span id="counter"></span>
+      </header>
+      <div id="progress"><span></span></div>
+      <aside id="caption">
+        <p class="kicker"></p>
+        <h2></h2>
+        <p class="text"></p>
+      </aside>
+      <p id="hint">Cliquez ou appuyez sur → pour avancer · ← pour revenir · F plein écran</p>
+    </div>
+  </div>
+  <script src="scenes.js"></script>
+  <script src="visite.js"></script>
+</body>
+</html>
