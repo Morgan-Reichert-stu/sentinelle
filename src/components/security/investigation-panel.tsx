@@ -1,8 +1,7 @@
-import { ChevronDown, Phone, Sparkles } from "lucide-react";
+import { ChevronDown, Frown, Meh, Phone, Smile, Sparkles } from "lucide-react";
 import { resolveAlert } from "@/app/(app)/alerts/actions";
 import { cn } from "@/components/ui";
 import { DimensionBars, LEVEL_META, StepList, type Level } from "./risk";
-import { ScoreRing } from "./score-ring";
 import type { SimCheck } from "@/core/lookups/sim-swap";
 
 export type InvestigationView = {
@@ -41,17 +40,18 @@ export function InvestigationPanel({
 }) {
   const level = (inv.risk_level ?? "none") as Level;
   const meta = LEVEL_META[level];
-  const Icon = meta.icon;
   const open = inv.alert?.status === "open";
   const resolved = inv.alert && !open;
   const risky = inv.steps.filter((s) => s.outcome === "fail" || s.outcome === "warn").length;
   const ok = inv.steps.filter((s) => s.outcome === "pass").length;
+  // Les raisons principales, en clair (les signaux suspects d'abord)
+  const reasons = [...inv.steps.filter((s) => s.outcome === "fail"), ...inv.steps.filter((s) => s.outcome === "warn")].slice(0, 3);
 
   // Situation normale : une ligne rassurante, rien de plus.
   if (level === "none" || level === "low") {
     return (
       <div className={cn("flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm", meta.banner)}>
-        <Icon className="mt-0.5 h-5 w-5 shrink-0" />
+        <Face level={level} small />
         <p className="flex-1"><span className="font-semibold">Vérifié par Sentinelle. </span>{inv.summary}</p>
       </div>
     );
@@ -61,11 +61,11 @@ export function InvestigationPanel({
     <div className={cn("overflow-hidden rounded-2xl border", meta.banner)}>
       {/* 1. Verdict */}
       <div className="flex items-start gap-3 p-4">
-        <ScoreRing score={inv.risk_score ?? 0} color={level === "critical" ? "#dc2626" : level === "high" ? "#ea580c" : "#d97706"} />
+        <Face level={level} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Icon className="size-4" />
-            <p className="font-semibold">{meta.label}</p>
+            <p className="text-base font-semibold">{VERDICT[level] ?? meta.label}</p>
+            <span className="rounded-sm border border-current/30 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide opacity-80">{meta.label}</span>
             {resolved && (
               <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold">
                 {inv.alert!.status === "fraud" ? "Fraude confirmée" : inv.alert!.status === "legit" ? "Marquée légitime" : "Ignorée"}
@@ -77,6 +77,21 @@ export function InvestigationPanel({
       </div>
 
       <div className="space-y-3 bg-white p-4 text-slate-800">
+        {/* 1 bis. Pourquoi : les raisons principales */}
+        {reasons.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Pourquoi</p>
+            <ul className="mt-1 space-y-1">
+              {reasons.map((r) => (
+                <li key={r.id} className="flex gap-2 text-sm text-slate-700">
+                  <span className={cn("mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full", r.outcome === "fail" ? "bg-red-600" : "bg-amber-500")} aria-hidden />
+                  {r.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* 2. Ce qu'il faut faire */}
         {open && inv.recommendation && (
           <div>
@@ -137,6 +152,11 @@ export function InvestigationPanel({
             </span>
             <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
           </summary>
+          {inv.risk_score != null && (
+            <p className="px-3 pb-2 text-xs text-slate-500">
+              Score de risque : <span className="font-semibold tabular-nums text-slate-700">{inv.risk_score} / 100</span>. Calculé sans IA à partir des signaux ci-dessous ; l&apos;alerte se déclenche selon votre niveau de vigilance.
+            </p>
+          )}
           <div className={cn("grid gap-4 px-3 pb-3", !compact && "2xl:grid-cols-[1fr_220px]")}>
             <StepList steps={inv.steps} />
             <DimensionBars novelty={inv.novelty ?? 0} pressure={inv.pressure ?? 0} stakes={inv.stakes ?? 0} />
@@ -144,5 +164,23 @@ export function InvestigationPanel({
         </details>
       </div>
     </div>
+  );
+}
+
+/** Le verdict, en mots : ce que la personne doit retenir en deux secondes. */
+const VERDICT: Partial<Record<Level, string>> = {
+  critical: "Ne payez pas et ne répondez pas",
+  high: "Ne donnez pas suite avant d'avoir vérifié",
+  medium: "Prudence : vérifiez avant d'agir",
+};
+
+/** Le niveau de risque en un visage : triste (ne payez pas), neutre (prudence), souriant (tout va bien). */
+function Face({ level, small = false }: { level: Level; small?: boolean }) {
+  const F = level === "critical" || level === "high" ? Frown : level === "medium" ? Meh : Smile;
+  const label = level === "critical" || level === "high" ? "Risque élevé" : level === "medium" ? "Prudence" : "Rien d'anormal";
+  return (
+    <span role="img" aria-label={label} className={cn("flex shrink-0 items-center justify-center rounded-full bg-white", small ? "mt-px h-6 w-6" : "h-12 w-12 ring-1 ring-current/20")}>
+      <F className={small ? "h-5 w-5" : "h-8 w-8"} strokeWidth={small ? 2 : 1.75} aria-hidden />
+    </span>
   );
 }
