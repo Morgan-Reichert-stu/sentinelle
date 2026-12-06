@@ -10,7 +10,6 @@ import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
 import { HeroStamp } from "@/components/site/hero-stamp";
-import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { Marquee } from "@/components/ui/marquee";
 import Aurora from "@/components/Aurora";
 import { HoverLink } from "@/components/site/hover-link";
@@ -222,7 +221,7 @@ export default function SitePage() {
 
       {/* Vibe Coding Arena II */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
-        <FlickeringGrid className="absolute inset-0" squareSize={4} gridGap={7} color="#5a8ae9" maxOpacity={0.22} flickerChance={0.06} />
+        <div className="absolute inset-0 opacity-60"><Aurora colorStops={["#1a56cf", "#5a8ae9", "#0d2556"]} amplitude={0.7} blend={0.5} /></div>
         <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-14 sm:flex-row">
           <Image src="/site/vca-ii.webp" alt="Vibe Coding Arena II" width={1406} height={944} className="h-28 w-auto" />
           <div>
