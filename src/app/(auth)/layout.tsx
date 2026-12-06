@@ -31,11 +31,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </div>
 
       <aside className="relative hidden overflow-hidden bg-brand-700 text-white lg:flex lg:flex-col lg:justify-center lg:gap-8 lg:px-14 lg:py-10 [@media(max-height:820px)]:lg:gap-5 [@media(max-height:820px)]:lg:py-6">
-        {/* Les deux cercles du logo, en grand : deux entreprises qui se confirment l'une l'autre */}
-        <div aria-hidden className="pointer-events-none absolute -right-40 top-1/2 h-[520px] w-[820px] -translate-y-1/2">
-          <span className="absolute left-0 top-0 h-[520px] w-[520px] rounded-full bg-white/[0.06]" />
-          <span className="absolute left-[300px] top-0 h-[520px] w-[520px] rounded-full bg-teal-300/[0.10]" />
-        </div>
+        {/* Le cube du logo, en filigrane */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- image décorative statique */}
+        <img src="/brand/sentinelle-mark-white.png" alt="" aria-hidden className="pointer-events-none absolute -right-24 top-1/2 h-[560px] w-auto -translate-y-1/2 opacity-[0.07]" />
 
         <div className="relative max-w-lg">
           <h2 className="text-[30px] font-semibold leading-[1.15] tracking-tight [@media(max-height:820px)]:text-[26px]">

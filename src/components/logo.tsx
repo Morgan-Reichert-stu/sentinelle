@@ -1,16 +1,19 @@
 import { cn } from "@/lib/utils";
 
 /**
- * LOGO SENTINELLE — deux cercles qui se chevauchent : deux entreprises qui se
- * confirment l'une l'autre (le Réseau Sentinelle). Le nom, en minuscules rondes.
- * Couleurs : bleu action #1a56cf, vert vérifié #0d9488.
+ * LOGO SENTINELLE — le cube (fichiers dans public/brand/) :
+ * couleur (bleu #1a56cf + vert #0d9488), noir, et blanc pour les fonds sombres.
+ * Le nom, en minuscules rondes, à côté.
  */
 export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
-    <svg viewBox="0 0 44 28" className={cn("h-7 w-auto shrink-0", className)} aria-hidden>
-      <circle cx="14" cy="14" r="13" fill={inverted ? "#ffffff" : "#1a56cf"} />
-      <circle cx="30" cy="14" r="13" fill={inverted ? "#5eead4" : "#0d9488"} fillOpacity={0.85} />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- petit logo statique, déjà optimisé
+    <img
+      src={inverted ? "/brand/sentinelle-mark-white.png" : "/brand/sentinelle-mark.png"}
+      alt=""
+      aria-hidden
+      className={cn("h-7 w-auto shrink-0", className)}
+    />
   );
 }
 

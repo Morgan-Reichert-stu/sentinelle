@@ -1,30 +1,30 @@
-/** Génère les icônes de la PWA (logo Sentinelle) : node --experimental-strip-types scripts/make-icons.ts */
+/**
+ * Génère les icônes de la PWA à partir du logo (public/brand/sentinelle-mark.png) :
+ *   node --experimental-strip-types scripts/make-icons.ts
+ * Fond blanc ; icônes « any » arrondies, « maskable » avec le logo dans la zone sûre (≈ 52 %).
+ */
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const out = fileURLToPath(new URL("../public/icons/", import.meta.url));
-// fond plein (bleu nuit dégradé) + deux cercles du logo ; maskable = logo dans la zone sûre (≈ 60 %)
-const svg = (size: number, logoScale: number, radius: number) => `
-<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14205a"/><stop offset="1" stop-color="#0b1430"/></linearGradient></defs>
-  <rect width="100" height="100" rx="${radius}" fill="url(#g)"/>
-  <g transform="translate(50 50) scale(${logoScale}) translate(-22 -14)">
-    <circle cx="14" cy="14" r="13" fill="#2563eb"/>
-    <circle cx="30" cy="14" r="13" fill="#14b8a6" fill-opacity="0.9"/>
-  </g>
-</svg>`;
+const mark = readFileSync(fileURLToPath(new URL("../public/brand/sentinelle-mark.png", import.meta.url))).toString("base64");
+const html = (size: number, ratio: number, radius: number) => `
+<div style="width:${size}px;height:${size}px;background:#fff;border-radius:${radius * size}px;display:flex;align-items:center;justify-content:center">
+  <img src="data:image/png;base64,${mark}" style="width:${ratio * size}px;height:auto">
+</div>`;
 const ICONS = [
-  { name: "icon-192.png", size: 192, scale: 1.55, radius: 22 },
-  { name: "icon-512.png", size: 512, scale: 1.55, radius: 22 },
-  { name: "icon-maskable-512.png", size: 512, scale: 1.25, radius: 0 },
-  { name: "apple-touch-icon.png", size: 180, scale: 1.45, radius: 0 },
+  { name: "icon-192.png", size: 192, ratio: 0.66, radius: 0.22 },
+  { name: "icon-512.png", size: 512, ratio: 0.66, radius: 0.22 },
+  { name: "icon-maskable-512.png", size: 512, ratio: 0.52, radius: 0 },
+  { name: "apple-touch-icon.png", size: 180, ratio: 0.66, radius: 0 },
 ];
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage();
 for (const i of ICONS) {
   await page.setViewportSize({ width: i.size, height: i.size });
-  await page.setContent(`<html><body style="margin:0;background:transparent">${svg(i.size, i.scale, i.radius)}</body></html>`);
-  await page.locator("svg").screenshot({ path: out + i.name, omitBackground: true });
+  await page.setContent(`<html><body style="margin:0;background:transparent">${html(i.size, i.ratio, i.radius)}</body></html>`);
+  await page.locator("div").screenshot({ path: out + i.name, omitBackground: true });
   console.log("🖼 ", i.name);
 }
 await browser.close();
