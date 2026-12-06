@@ -1,15 +1,17 @@
 import { cn } from "@/lib/utils";
 
 /**
- * LOGO SENTINELLE — le cube (fichiers dans public/brand/) :
- * couleur (bleu #1a56cf + vert #0d9488), noir, et blanc pour les fonds sombres.
+ * LOGO SENTINELLE — l'Hexagone à serrure (fichiers SVG dans public/brand/) :
+ * l'Hexagone (la France) fait de segments distincts (les entreprises du réseau),
+ * une touche rouge, et la serrure au centre (la sécurité).
+ * Versions : couleur, noir, blanc (fonds sombres). PNG régénérés par scripts/make-icons.ts.
  * Le nom, en minuscules rondes, à côté.
  */
 export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- petit logo statique, déjà optimisé
     <img
-      src={inverted ? "/brand/sentinelle-mark-white.png" : "/brand/sentinelle-mark.png"}
+      src={inverted ? "/brand/sentinelle-mark-white.svg" : "/brand/sentinelle-mark.svg"}
       alt=""
       aria-hidden
       className={cn("h-7 w-auto shrink-0", className)}

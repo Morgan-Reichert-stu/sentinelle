@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 380 100" width="380" height="100">
+  <title>Sentinelle</title>
+  <g id="hexagone" fill="none" stroke-width="6" stroke-linecap="round">
+    <path id="segment-1" d="M66.1 19.5 L92 34.5" stroke="#0b0b0b"/>
+    <path id="segment-2" d="M98.1 45 L98.1 75" stroke="#0b0b0b"/>
+    <path id="segment-3" d="M92 85.5 L66.1 100.5" stroke="#0b0b0b"/>
+    <path id="segment-4" d="M53.9 100.5 L28 85.5" stroke="#0b0b0b"/>
+    <path id="segment-5" d="M21.9 75 L21.9 45" stroke="#0b0b0b"/>
+    <path id="segment-6" d="M28 34.5 L53.9 19.5" stroke="#0b0b0b"/>
+  </g>
+  <g id="serrure" fill="#0b0b0b">
+    <circle cx="60" cy="53.7" r="9"/>
+    <path d="M55.05 59.1 L64.95 59.1 L68.1 76.2 L51.9 76.2 Z"/>
+  </g>
+  <text id="nom" x="122" y="76" font-family="Figtree, 'Segoe UI', Arial, sans-serif" font-size="56" font-weight="600" letter-spacing="-1.7" fill="#0b0b0b">sentinelle</text>
+</svg>

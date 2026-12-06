@@ -31,9 +31,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </div>
 
       <aside className="relative hidden overflow-hidden bg-brand-700 text-white lg:flex lg:flex-col lg:justify-center lg:gap-8 lg:px-14 lg:py-10 [@media(max-height:820px)]:lg:gap-5 [@media(max-height:820px)]:lg:py-6">
-        {/* Le cube du logo, en filigrane */}
+        {/* L'Hexagone du logo, en filigrane */}
         {/* eslint-disable-next-line @next/next/no-img-element -- image décorative statique */}
-        <img src="/brand/sentinelle-mark-white.png" alt="" aria-hidden className="pointer-events-none absolute -right-24 top-1/2 h-[560px] w-auto -translate-y-1/2 opacity-[0.07]" />
+        <img src="/brand/sentinelle-mark-white.svg" alt="" aria-hidden className="pointer-events-none absolute -right-24 top-1/2 h-[560px] w-auto -translate-y-1/2 opacity-[0.07]" />
 
         <div className="relative max-w-lg">
           <h2 className="text-[30px] font-semibold leading-[1.15] tracking-tight [@media(max-height:820px)]:text-[26px]">
