@@ -1,15 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 92 100" width="92" height="100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 112 112" width="112" height="112">
   <title>Sentinelle</title>
-  <g id="hexagone" fill="none" stroke-width="6" stroke-linecap="round">
-    <path id="segment-1" d="M66.1 19.5 L92 34.5" stroke="#ffffff"/>
-    <path id="segment-2" d="M98.1 45 L98.1 75" stroke="#ffffff"/>
-    <path id="segment-3" d="M92 85.5 L66.1 100.5" stroke="#ffffff"/>
-    <path id="segment-4" d="M53.9 100.5 L28 85.5" stroke="#ffffff"/>
-    <path id="segment-5" d="M21.9 75 L21.9 45" stroke="#ffffff"/>
-    <path id="segment-6" d="M28 34.5 L53.9 19.5" stroke="#ffffff"/>
+  <g id="communaute">
+    <g id="personne-1" fill="#ffffff" transform="translate(60.0 22.0) rotate(0)">
+      <circle cx="0" cy="-9" r="6.5"/>
+      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
+    </g>
+    <g id="personne-2" fill="#ffffff" transform="translate(92.9 41.0) rotate(60)">
+      <circle cx="0" cy="-9" r="6.5"/>
+      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
+    </g>
+    <g id="personne-3" fill="#ffffff" transform="translate(92.9 79.0) rotate(120)">
+      <circle cx="0" cy="-9" r="6.5"/>
+      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
+    </g>
+    <g id="personne-4" fill="#ffffff" transform="translate(60.0 98.0) rotate(180)">
+      <circle cx="0" cy="-9" r="6.5"/>
+      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
+    </g>
+    <g id="personne-5" fill="#ffffff" transform="translate(27.1 79.0) rotate(240)">
+      <circle cx="0" cy="-9" r="6.5"/>
+      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
+    </g>
+    <g id="personne-6" fill="#ffffff" transform="translate(27.1 41.0) rotate(300)">
+      <circle cx="0" cy="-9" r="6.5"/>
+      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
+    </g>
   </g>
-  <g id="serrure" fill="#ffffff">
-    <circle cx="60" cy="53.7" r="9"/>
-    <path d="M55.05 59.1 L64.95 59.1 L68.1 76.2 L51.9 76.2 Z"/>
+  <g id="serrure" fill="#ffffff" transform="translate(60 62) scale(0.95)">
+    <circle cx="0" cy="-8" r="10"/>
+    <path d="M-6 -2 L6 -2 L10 18 L-10 18 Z"/>
   </g>
 </svg>

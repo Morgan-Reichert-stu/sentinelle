@@ -8,7 +8,7 @@
 const SCRIPT = String.raw`(function () {
   var me = document.currentScript || document.querySelector('script[src*="/badge.js"]');
   var BASE = me ? new URL(me.src).origin : location.origin;
-  var LOGO = '<img src="' + BASE + '/brand/sentinelle-mark.svg" width="21" height="23" alt="" aria-hidden="true" style="display:block">';
+  var LOGO = '<img src="' + BASE + '/brand/sentinelle-mark.svg" width="26" height="26" alt="" aria-hidden="true" style="display:block">';
   var CSS = ':host{all:initial;display:inline-block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}' +
     'a{display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:14px;padding:10px 14px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:box-shadow .15s}' +
     'a:hover{box-shadow:0 4px 14px rgba(15,23,42,.12)}a:focus-visible{outline:3px solid #1a56cf;outline-offset:2px}' +

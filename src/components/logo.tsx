@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
 /**
- * LOGO SENTINELLE — l'Hexagone à serrure (fichiers SVG dans public/brand/) :
- * l'Hexagone (la France) fait de segments distincts (les entreprises du réseau),
- * une touche rouge, et la serrure au centre (la sécurité).
- * Versions : couleur, noir, blanc (fonds sombres). PNG régénérés par scripts/make-icons.ts.
+ * LOGO SENTINELLE — « le cercle de famille » (fichiers SVG dans public/brand/) :
+ * six personnes tournées vers le centre (la communauté des entreprises), une touche rouge
+ * (la France), et la serrure au cœur (la sécurité). Couleur, noir, blanc pour les fonds sombres.
+ * PNG, icônes et favicon régénérés par scripts/make-icons.ts.
  * Le nom, en minuscules rondes, à côté.
  */
 export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
@@ -14,7 +14,7 @@ export function LogoMark({ className, inverted = false }: { className?: string; 
       src={inverted ? "/brand/sentinelle-mark-white.svg" : "/brand/sentinelle-mark.svg"}
       alt=""
       aria-hidden
-      className={cn("h-7 w-auto shrink-0", className)}
+      className={cn("h-14 w-auto shrink-0", className)}
     />
   );
 }

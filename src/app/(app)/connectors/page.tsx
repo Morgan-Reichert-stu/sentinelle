@@ -246,7 +246,7 @@ function Logo({ initials, tone, brands, own }: { initials: string; tone: Tone; b
   if (own) {
     return (
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
-        <LogoMark className="h-4" />
+        <LogoMark className="h-8" />
       </div>
     );
   }
