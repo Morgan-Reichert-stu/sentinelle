@@ -16,7 +16,7 @@ export function MailVerdictDemo() {
   }, []);
   const on = step >= 1;
   return (
-    <div className="relative mx-auto w-full max-w-lg" aria-label="Exemple : un faux changement de RIB détecté dans la messagerie">
+    <div className="relative mx-auto w-full max-w-lg pb-20" aria-label="Exemple : un faux changement de RIB détecté dans la messagerie">
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-20px_rgba(13,37,86,0.35)]">
         <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50 px-4 py-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
@@ -50,7 +50,7 @@ export function MailVerdictDemo() {
       {/* Le verdict qui se pose à côté */}
       <div
         className={cn(
-          "absolute -bottom-10 -right-4 w-64 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_20px_50px_-15px_rgba(13,37,86,0.4)] transition-all duration-500 sm:-right-10",
+          "absolute -bottom-24 right-3 w-64 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_20px_50px_-15px_rgba(13,37,86,0.4)] transition-all duration-500 sm:-right-10",
           step >= 2 ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
         )}
       >
