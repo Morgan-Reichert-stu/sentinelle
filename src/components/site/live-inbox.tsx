@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+
+const MAILS = [
+  { from: "Nadia Benali · CloudNet", subject: "Votre facture de décembre est disponible", verdict: "ok" },
+  { from: "Claire Vasseur · Groupe Altitude", subject: "Re : proposition d'accompagnement 2027", verdict: "ok" },
+  { from: "compta@trr-transport.fr", subject: "Changement de coordonnées bancaires, URGENT", verdict: "danger", why: "Domaine sosie, IBAN lituanien" },
+  { from: "Camille Laurent (adresse extérieure)", subject: "Confidentiel : opération en cours", verdict: "danger", why: "Usurpation de la direction" },
+  { from: "Marc Roux · Cabinet Fidelis", subject: "Pièces à transmettre pour la clôture", verdict: "ok" },
+] as const;
+
+/** Boîte de réception vivante : les mails arrivent un à un et reçoivent leur verdict. */
+export function LiveInbox() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (!e.isIntersecting) return;
+      timer = setInterval(() => setN((k) => (k >= MAILS.length * 2 + 2 ? 0 : k + 1)), 650);
+    }, { threshold: 0.3 });
+    if (ref.current) io.observe(ref.current);
+    return () => { io.disconnect(); clearInterval(timer); };
+  }, []);
+  // n pair : un mail arrive ; n impair : il reçoit son verdict
+  return (
+    <div ref={ref} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-28px_rgba(13,37,86,0.35)]">
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+        <span className="text-sm font-semibold text-slate-900">Boîte de réception</span>
+        <span className="text-xs text-slate-500">Sentinelle activé</span>
+      </div>
+      <ul>
+        {MAILS.map((m, i) => {
+          const arrived = n >= i * 2;
+          const judged = n >= i * 2 + 1;
+          return (
+            <li
+              key={m.subject}
+              className={cn(
+                "flex items-center gap-4 border-b border-slate-100 px-5 py-3.5 transition-all duration-500 last:border-b-0",
+                arrived ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0",
+                judged && m.verdict === "danger" && "bg-red-50/60",
+              )}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs text-slate-500">{m.from}</p>
+                <p className="truncate text-sm font-medium text-slate-900">{m.subject}</p>
+              </div>
+              <span
+                className={cn(
+                  "shrink-0 rounded-md px-2 py-1 text-xs font-semibold transition-all duration-300",
+                  judged ? "scale-100 opacity-100" : "scale-75 opacity-0",
+                  m.verdict === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-red-600 text-white",
+                )}
+                title={"why" in m ? m.why : undefined}
+              >
+                {m.verdict === "ok" ? "Vérifié" : "Ne payez pas"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
