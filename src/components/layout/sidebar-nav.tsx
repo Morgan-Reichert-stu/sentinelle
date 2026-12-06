@@ -51,7 +51,7 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
         href="/urgence"
         aria-current={pathname.startsWith("/urgence") ? "page" : undefined}
         className={cn(
-          "ml-3 mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition",
+          "mb-2 ml-3 mr-1 mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition",
           pathname.startsWith("/urgence") ? "bg-red-600 text-white" : "text-red-700 ring-1 ring-red-200 hover:bg-red-50",
         )}
       >
