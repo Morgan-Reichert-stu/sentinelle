@@ -24,3 +24,13 @@ export function DotGrid({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/** Un grand hexagone du logo en filigrane (contour fin), placé derrière un élément. Un seul motif, pas de papier peint. */
+export function BigHex({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 400 460" className={`pointer-events-none absolute ${className}`} fill="none">
+      <path d="M200 4 396 117v226L200 456 4 343V117Z" stroke="#c7d4ee" strokeWidth="1.5" />
+      <path d="M200 74 335 152v156L200 386 65 308V152Z" stroke="#dbe4f6" strokeWidth="1.5" />
+    </svg>
+  );
+}

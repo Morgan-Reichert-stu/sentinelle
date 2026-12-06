@@ -9,7 +9,7 @@ import { Reveal } from "@/components/site/reveal";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
-import { HexPattern, DotGrid } from "@/components/site/patterns";
+import { HexPattern, BigHex } from "@/components/site/patterns";
 import { HeroStamp } from "@/components/site/hero-stamp";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
@@ -113,8 +113,8 @@ export default function SitePage() {
       </section>
 
       {/* Dans la boîte de réception */}
-      <section id="preuves" className="relative scroll-mt-20 overflow-hidden bg-slate-50">
-        <DotGrid />
+      <section id="preuves" className="relative scroll-mt-20 overflow-hidden bg-[#f6f8fc]">
+        <BigHex className="-right-20 -top-10 hidden h-[500px] w-auto lg:block" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_1.1fr]">
           <Reveal>
             <Kicker>Dans votre boîte de réception</Kicker>
@@ -188,8 +188,7 @@ export default function SitePage() {
       </section>
 
       {/* Tarifs */}
-      <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50">
-        <DotGrid />
+      <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-[#f6f8fc]">
         <div className="relative mx-auto max-w-6xl px-6 py-16">
           <Reveal>
             <Kicker>Tarifs</Kicker>
