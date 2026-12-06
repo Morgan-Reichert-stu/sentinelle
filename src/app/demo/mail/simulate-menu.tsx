@@ -8,6 +8,9 @@ const OPTIONS = [
   { value: "fake_rib", label: "Faux changement de RIB", hint: "Domaine sosie d'un fournisseur + IBAN étranger" },
   { value: "ceo_fraud", label: "Fraude au président", hint: "La direction réclame un virement urgent et secret" },
   { value: "phishing", label: "Hameçonnage bancaire", hint: "Lien pour « confirmer votre identité »" },
+  { value: "prompt_injection", label: "Injection d'instructions (IA)", hint: "Le mail ordonne à l'assistant IA de le classer « légitime »" },
+  { value: "voice_clone", label: "Voix du dirigeant imitée", hint: "« Suite à notre appel » : virement confirmé par écrit" },
+  { value: "fake_factoring", label: "Faux avis d'affacturage", hint: "« Vos factures sont cédées » : payer un autre compte" },
   { value: "legit", label: "Mail légitime", hint: "Un fournisseur habituel — aucune friction attendue" },
 ];
 

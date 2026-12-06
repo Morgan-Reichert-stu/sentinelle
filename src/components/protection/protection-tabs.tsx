@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Database, GraduationCap, Radar } from "lucide-react";
+import { BarChart3, Database, Fingerprint, GraduationCap, Radar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/protection", label: "Base de menaces", icon: Database, exact: true },
   { href: "/protection/domaines", label: "Domaines surveillés", icon: Radar },
+  { href: "/protection/pieges", label: "Pièges", icon: Fingerprint },
   { href: "/protection/formations", label: "Formations", icon: GraduationCap },
   { href: "/protection/indicateurs", label: "Indicateurs", icon: BarChart3 },
 ];

@@ -1,4 +1,5 @@
 import "server-only";
+import { secondFactorGate } from "./second-factor";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +32,15 @@ export type Session = {
  * - Connecté sans entreprise -> /onboarding
  */
 export const getSession = cache(async (): Promise<Session> => {
+  const session = await getSessionWithoutSecondFactor();
+  // Second facteur : la clé d'accès est demandée avant tout accès à la console ou à une action
+  const gate = await secondFactorGate(session.userId, session.member.role);
+  if (gate !== "ok") redirect(gate === "enrol" ? "/second-facteur?creer=1" : "/second-facteur");
+  return session;
+});
+
+/** Session sans contrôle du second facteur : réservée à l'écran /second-facteur lui-même. */
+export const getSessionWithoutSecondFactor = cache(async (): Promise<Session> => {
   const supabase = await createClient();
   const {
     data: { user },

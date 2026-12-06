@@ -16,7 +16,7 @@ export type ModuleDefinition = {
   name: string;
   description: string;
   href: string;
-  icon: "LayoutDashboard" | "Inbox" | "Users" | "ShieldCheck" | "Building2" | "Settings" | "Briefcase";
+  icon: "LayoutDashboard" | "Inbox" | "Users" | "ShieldCheck" | "Building2" | "Settings" | "Briefcase" | "Bot";
   /** Réservé à certains types d'organisation (partenaires : cabinet, assureur, banque). */
   kinds?: string[];
   permission?: Permission;
@@ -28,6 +28,7 @@ export const MODULES: ModuleDefinition[] = [
   { id: "dashboard", name: "Accueil", description: "État de la protection", href: "/", icon: "LayoutDashboard" },
   { id: "portfolio", name: "Portefeuille", description: "Mes clients équipés, leur protection, le réseau entre eux", href: "/portefeuille", icon: "Briefcase", kinds: ["accountant", "insurer", "bank"] },
   { id: "inbox", name: "À traiter", description: "Alertes, demandes de confirmation, tâches", href: "/a-traiter", icon: "Inbox", matches: ["/alerts"] },
+  { id: "agents", name: "Agents", description: "Ce que font vos agents, en direct", href: "/agents-direct", icon: "Bot" },
   { id: "partners", name: "Partenaires", description: "Fournisseurs et clients, niveau de confiance", href: "/partenaires", icon: "Users", matches: ["/reseau/entreprises", "/annuaire"] },
   { id: "protection", name: "Protection", description: "Base de menaces, domaines surveillés, formations", href: "/protection", icon: "ShieldCheck" },
   { id: "company", name: "Mon entreprise", description: "Ma page certifiée, certification, clients reliés", href: "/reseau", icon: "Building2" },

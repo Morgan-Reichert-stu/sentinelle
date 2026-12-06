@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
+import { disconnectGmail, syncGmail } from "@/core/integrations/gmail-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -32,5 +33,19 @@ export async function disconnectDemo(form: FormData) {
   const provider = z.string().regex(/^[a-z0-9-]{2,60}$/).parse(form.get("provider"));
   await createAdminClient().from("integrations").delete().eq("organization_id", session.organization.id).eq("provider", `demo-${provider}`);
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "integration.disconnected", entityType: "integration", metadata: { provider } });
+  revalidatePath("/connectors");
+}
+
+/** Gmail réel : relever la boîte maintenant. */
+export async function syncGmailNow() {
+  const session = await requirePermission("settings.manage");
+  await syncGmail(session.organization.id);
+  revalidatePath("/connectors");
+}
+
+/** Gmail réel : retirer l'accès (révoqué chez Google, jeton supprimé). */
+export async function disconnectGmailAction() {
+  const session = await requirePermission("settings.manage");
+  await disconnectGmail(session.organization.id, session.userId);
   revalidatePath("/connectors");
 }

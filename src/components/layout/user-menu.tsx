@@ -2,12 +2,12 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, LogOut, Settings } from "lucide-react";
+import { Building2, KeyRound, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/ui";
 
 /** Menu du compte : identité, raccourcis, déconnexion. */
-export function UserMenu({ name, email, orgName, roleLabel, logout }: { name: string; email: string; orgName: string; roleLabel: string; logout: () => Promise<void> }) {
+export function UserMenu({ name, email, orgName, roleLabel, admin, logout }: { name: string; email: string; orgName: string; roleLabel: string; admin?: boolean; logout: () => Promise<void> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -29,6 +29,8 @@ export function UserMenu({ name, email, orgName, roleLabel, logout }: { name: st
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/reseau")}><Building2 /> Mon entreprise</DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/settings")}><Settings /> Réglages</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push("/second-facteur?creer=1")}><KeyRound /> Clés d&apos;accès</DropdownMenuItem>
+        {admin && <DropdownMenuItem onClick={() => router.push("/admin")}><ShieldCheck /> Administration</DropdownMenuItem>}
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" disabled={pending} onClick={() => start(() => logout())}>
           <LogOut /> Se déconnecter

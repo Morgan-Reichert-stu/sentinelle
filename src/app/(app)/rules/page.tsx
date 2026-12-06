@@ -11,6 +11,7 @@ import { daysAgoIso } from "@/lib/format";
 import { Badge, PageHeader, cn } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
 import { setVigilance, toggleRule } from "./actions";
+import { GatedForm } from "@/components/approval/gated-form";
 import { RULE_EXAMPLES } from "./examples";
 
 export const metadata: Metadata = { title: "Règles de détection" };
@@ -67,7 +68,7 @@ export default async function RulesPage() {
         <p className="mb-4 text-sm text-slate-500">
           Choisissez à partir de quand Sentinelle vous interrompt. Les chiffres sont calculés sur vos {S.length} analyses des 30 derniers jours.
         </p>
-        <ActionForm action={setVigilance} submit="Appliquer ce niveau" className="space-y-4">
+        <ActionForm action={setVigilance} submit="Appliquer ce niveau" className="space-y-4" approval="vigilance.change">
           <div className="grid gap-3 md:grid-cols-3">
             {VIGILANCE.map((v) => (
               <label
@@ -119,7 +120,7 @@ export default async function RulesPage() {
                         </p>
                       </div>
                       {manage ? (
-                        <form action={toggleRule}>
+                        <GatedForm action={toggleRule} approval={r.enabled ? "rule.disable" : undefined}>
                           <input type="hidden" name="code" value={r.code} />
                           <input type="hidden" name="enabled" value={String(!r.enabled)} />
                           <button
@@ -130,7 +131,7 @@ export default async function RulesPage() {
                           >
                             <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", r.enabled ? "left-[18px]" : "left-0.5")} />
                           </button>
-                        </form>
+                        </GatedForm>
                       ) : (
                         <Badge tone={r.enabled ? "green" : "slate"}>{r.enabled ? "Active" : "Inactive"}</Badge>
                       )}

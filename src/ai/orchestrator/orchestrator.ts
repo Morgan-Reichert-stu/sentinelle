@@ -1,5 +1,11 @@
 import "server-only";
+import { notifyAlertOutOfBand } from "@/core/notify/out-of-band";
+import { recordHoneypotHits } from "@/core/honeypots/hits";
+import { callForAlert } from "@/core/voice/calls";
+import { leaderEscalation } from "@/ai/agents/leader";
 import { investigate } from "@/ai/agents/investigator";
+import { alertDecision } from "@/ai/pool/plan";
+import { runAgentPool } from "@/ai/pool/runner";
 import { createAiContext, type AiContext } from "@/ai/core/context";
 import { AI_MODEL, getClaude } from "@/ai/core/llm";
 import { createAiStore } from "@/ai/core/store";
@@ -46,10 +52,32 @@ export async function processEvent(eventId: string): Promise<void> {
 
   try {
     const rules = buildRuleSet(await ai.ruleOverrides());
-    const result = await investigate({ ai, rules, situation }, async (finding) => {
-      await store.addStep(investigationId, "investigator", finding);
-      if (env.INVESTIGATION_STEP_DELAY_MS) await new Promise((r) => setTimeout(r, env.INVESTIGATION_STEP_DELAY_MS));
-    });
+    const pause = () => (env.INVESTIGATION_STEP_DELAY_MS ? new Promise((r) => setTimeout(r, env.INVESTIGATION_STEP_DELAY_MS)) : Promise.resolve());
+    // Pool d'agents (AGENT_POOL=true) ou enquêteur classique : même résultat, même trace visible
+    const result = env.AGENT_POOL
+      ? await runAgentPool({
+          organizationId: event.organization_id,
+          eventId: event.id,
+          investigationId,
+          ai,
+          rules,
+          situation,
+          model: getClaude() ? AI_MODEL : "règles (hors ligne)",
+          writeStep: async (agent, runId, finding) => {
+            await store.addStep(investigationId, agent, finding, runId);
+            await pause();
+          },
+          options: { taskDelayMs: Math.round(env.INVESTIGATION_STEP_DELAY_MS / 2) },
+        })
+      : {
+          ...(await investigate({ ai, rules, situation }, async (finding) => {
+            await store.addStep(investigationId, "investigator", finding);
+            await pause();
+          })),
+          attackTypeId: null,
+          proposalIds: [] as string[],
+          incomplete: false,
+        };
 
     const { risk } = result;
     await store.completeInvestigation(investigationId, {
@@ -67,23 +95,42 @@ export async function processEvent(eventId: string): Promise<void> {
 
     // Seuil propre à l'entreprise (niveau de vigilance), jamais sous le plancher « faible »
     const threshold = await ai.alertThreshold().catch(() => ALERT_THRESHOLD);
-    if (risk.score >= threshold && risk.level !== "none") {
+    // Échec = fermé : une analyse incomplète (tâche d'agent en échec) alerte toujours une personne
+    const decision = alertDecision({ score: risk.score, level: risk.level, threshold, incomplete: result.incomplete });
+    if (decision.create) {
+      const level = decision.level;
       const alertId = await store.createAlert({
         investigationId,
         entityType: situation.entityType,
         entityId: situation.entityId,
-        level: risk.level,
-        title: `${LEVEL_LABELS[risk.level]} — ${situation.title}`,
+        level,
+        title: result.incomplete ? `Analyse incomplète — ${situation.title}` : `${LEVEL_LABELS[risk.level]} — ${situation.title}`,
         callbackContactId: result.callback.contact?.id ?? null,
+        attackTypeId: result.attackTypeId,
         // Montant en jeu : alimente le compteur « argent protégé »
         amountAtStake: situation.amount ?? (situation.payment ? Number(situation.payment.amount) : null),
       });
       // Qui prévenir : catégorie déduite des règles, destinataires de l'équipe, absents remplacés
+      // Propositions des agents rattachées à l'alerte (elles attendent la validation d'une personne)
+      if (alertId && result.proposalIds.length) {
+        await createAdminClient().from("agent_proposals").update({ alert_id: alertId }).in("id", result.proposalIds).eq("organization_id", event.organization_id);
+      }
       if (alertId) {
         const concerned = [situation.actorMember?.id, situation.email?.assigned_to].filter((id): id is string => !!id);
-        await routeAlert(createAdminClient(), event.organization_id, alertId, result.findings.filter((f) => f.weight > 0).map((f) => f.code), concerned).catch((e) =>
-          console.error("[alertes] routage impossible", e),
-        );
+        const routed = await routeAlert(createAdminClient(), event.organization_id, alertId, result.findings.filter((f) => f.weight > 0).map((f) => f.code), concerned).catch((e) => {
+          console.error("[alertes] routage impossible", e);
+          return null;
+        });
+        // Pièges déclenchés : tracés et comptés (l'attaquant n'en sait rien, aucune réponse ne lui est faite)
+        await recordHoneypotHits(event.organization_id, situation, result.findings, alertId).catch((e) => console.error("[pièges] enregistrement impossible", e));
+        // Hors messagerie (SMS / WhatsApp) : une boîte mail compromise ne doit pas pouvoir cacher l'alerte
+        if (routed?.recipients.length) {
+          await notifyAlertOutOfBand(event.organization_id, alertId, level, routed.recipients.map((r) => r.memberId)).catch((e) => console.error("[alertes] envoi hors messagerie impossible", e));
+          // Chef d'orchestre (Claude) : faut-il prévenir quelqu'un d'autre (dirigeant imité, valideur) ?
+          await leaderEscalation({ organizationId: event.organization_id, alertId, investigationId, level, kind: situation.kind, riskCodes: result.findings.filter((f) => f.outcome === "risk" && f.weight > 0).map((f) => f.code), alreadyNotified: routed.recipients.map((r) => r.memberId), impersonatedMemberId: situation.claimedMember?.id ?? null }).catch((e) => console.error("[agents] escalade impossible", e));
+          // Risque critique : appel vocal en plus (sans réponse → le responsable est appelé)
+          await callForAlert(event.organization_id, alertId, level, routed.recipients.map((r) => r.memberId)).catch((e) => console.error("[alertes] appel impossible", e));
+        }
       }
     }
 
@@ -93,7 +140,7 @@ export async function processEvent(eventId: string): Promise<void> {
       action: "investigation.completed",
       entityType: situation.entityType,
       entityId: situation.entityId,
-      metadata: { score: risk.score, level: risk.level, engine: result.engine, findings: result.findings.length },
+      metadata: { score: risk.score, level: risk.level, engine: result.engine, findings: result.findings.length, agent_pool: env.AGENT_POOL, incomplete: result.incomplete },
     });
     await store.setEventStatus(event.id, "done");
   } catch (e) {

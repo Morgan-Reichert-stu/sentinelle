@@ -28,11 +28,12 @@ export function createAiStore(organizationId: string) {
       return data.id;
     },
 
-    async addStep(investigationId: string, agent: string, f: Finding) {
+    async addStep(investigationId: string, agent: string, f: Finding, agentRunId?: string | null) {
       await db.from("investigation_steps").insert({
         investigation_id: investigationId,
         organization_id: organizationId,
         agent,
+        agent_run_id: agentRunId ?? null,
         tool: f.tool,
         label: f.label,
         outcome: f.outcome === "risk" ? (f.weight >= 30 ? "fail" : "warn") : f.outcome,
@@ -81,6 +82,7 @@ export function createAiStore(organizationId: string) {
       title: string;
       callbackContactId: string | null;
       amountAtStake?: number | null;
+      attackTypeId?: string | null;
     }) {
       const { data } = await db
         .from("alerts")
@@ -92,6 +94,7 @@ export function createAiStore(organizationId: string) {
           level: input.level,
           title: input.title,
           callback_contact_id: input.callbackContactId,
+          attack_type_id: input.attackTypeId ?? null,
           amount_at_stake: input.amountAtStake != null && input.amountAtStake > 0 ? Math.round(input.amountAtStake * 100) / 100 : null,
         })
         .select("id")

@@ -10,6 +10,7 @@ import { smartTime } from "@/lib/format";
 import { cn } from "@/components/ui";
 import { LEVEL_META, type Level } from "@/components/security/risk";
 import { AlertDetail } from "@/components/inbox/alert-detail";
+import { GatedForm } from "@/components/approval/gated-form";
 import { AlertActionBar } from "@/components/mobile/alert-action-bar";
 import { RequestCard } from "@/components/network/request-card";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
@@ -62,6 +63,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <div className="px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">À traiter</h1>
           <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
+          <Link href="/a-traiter/rib-recu" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200">
+            <Landmark className="size-3.5" /> RIB reçu par téléphone ou courrier
+          </Link>
         </div>
         <nav className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label="Filtrer">
           {FILTERS.map((x) => (
@@ -296,11 +300,11 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
     if (!r || !c) return null;
     const { data: org } = await createAdminClient().from("organizations").select("name, certification_level").eq("id", c.organization_id).single();
     const act = (action: string, label: string, cls: string) => (
-      <form action={handleRibChange}>
+      <GatedForm action={handleRibChange} approval={action === "apply" ? "rib.apply" : undefined}>
         <input type="hidden" name="receiptId" value={r.id} />
         <input type="hidden" name="action" value={action} />
         <button className={cls}>{label}</button>
-      </form>
+      </GatedForm>
     );
     return (
       <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
@@ -310,8 +314,12 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
           <div><dt className="text-xs text-muted-foreground">Ancien IBAN</dt><dd className="font-mono line-through opacity-60">{c.old_iban ? maskIban(c.old_iban) : "—"}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Nouvel IBAN certifié</dt><dd className="font-mono font-semibold">{maskIban(c.new_iban)}{c.new_bank ? ` · ${c.new_bank}` : ""}</dd></div>
         </dl>
+        <p className="mt-3 text-sm">
+          Niveau de certification de {org?.name} : <b>{org?.certification_level ?? 0}/4</b>
+          {(org?.certification_level ?? 0) >= 4 ? " — identité, domaine, IBAN et dirigeant vérifiés." : " — insuffisant pour appliquer ce changement : vérifiez par un contre-appel au numéro connu."}
+        </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          {act("apply", "Mettre à jour ma fiche fournisseur", "rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700")}
+          {(org?.certification_level ?? 0) >= 4 && act("apply", "Mettre à jour ma fiche fournisseur", "rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700")}
           {act("dismiss", "Plus tard", "rounded-full px-4 py-2.5 text-sm hover:bg-emerald-100")}
         </div>
       </div>

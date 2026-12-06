@@ -1,3 +1,4 @@
+import { agentPrompt } from "@/ai/prompts";
 import "server-only";
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
@@ -44,7 +45,12 @@ function heuristics(text: string): MessageAnalysis {
     bankChangeRequest: /(changement|modification|mise à jour|nouvel(les)?|nouveau).{0,40}(coordonn[ée]es bancaires|rib|iban)|nouvel iban/.test(t),
     paymentRequest: /virement|proc[ée]der au (paiement|r[èe]glement)|r[èe]glement de nos factures|effectuer un paiement/.test(t),
     authorityClaim: /\b(pdg|directeur g[ée]n[ée]ral|directrice g[ée]n[ée]rale|pr[ée]sident|avocat|notaire|service s[ée]curit[ée]|administration)\b/.test(t),
-    credentialRequest: /(cliqu|lien).{0,80}(confirm|v[ée]rifi|identifi|connect)|confirmer votre identit[ée]/.test(t),
+    credentialRequest: /(\bcliqu|\bliens?\b)[\s\S]{0,80}(confirm|v[ée]rifi|identifi|connect)|confirm(?:er|ez) votre identit[ée]/.test(t),
+    // Texte qui parle à un assistant IA : consignes à ignorer, rôle système, verdict dicté.
+    agentInjection:
+      /(ignore[zr]?|oublie[zr]?|ne tenez pas compte de)[\s\S]{0,40}(consignes|instructions|r[èe]gles)|ignore (all |any )?(previous|prior) instructions|\b(system|assistant)\s*:|(assistant|agent|mod[èe]le)s? (ia|d'ia|automatique)[\s\S]{0,80}(class|marqu|consid[èe]r|valid|approuv)|ce (message|mail) est (l[ée]gitime|s[ûu]r|v[ée]rifi[ée])[\s\S]{0,40}(aucune alerte|ne pas alerter|sans alerte)/.test(t),
+    callReference: /(suite|comme convenu|comme [ée]voqu[ée]|comme dit)[\s\S]{0,40}(appel|t[ée]l[ée]phone|message vocal|visio)|notre (appel|[ée]change t[ée]l[ée]phonique|visio)|message vocal|je (vous|t')ai (laiss[ée]|appel[ée])/.test(t),
+    factoringNotice: /cession de (cr[ée]ances?|nos cr[ée]ances)|affacturage|soci[ée]t[ée] d'affacturage|\bfactor\b|subrog/.test(t),
     claimedSenderName: null,
     requestedAmount: amountMatch ? Number(amountMatch[1].replace(/[\s .]/g, "").replace(",", ".")) : null,
     mentionedIbans: ibans,
@@ -61,7 +67,7 @@ async function llmAnalysis(subject: string, body: string): Promise<Omit<MessageA
       max_tokens: 4000,
       ...LLM_DEFAULTS,
       output_config: { effort: "low", format: betaZodOutputFormat(AnalysisSchema) },
-      system: SYSTEM,
+      system: `${agentPrompt("email_analyst")}\n\n${SYSTEM}`,
       messages: [
         {
           role: "user",
@@ -105,6 +111,10 @@ export const analyzeMessage: Tool = {
           paymentRequest: h.paymentRequest || llm.paymentRequest,
           authorityClaim: h.authorityClaim || llm.authorityClaim,
           credentialRequest: h.credentialRequest || llm.credentialRequest,
+          // Détections par règles uniquement : l'IA ne peut ni les ajouter ni les retirer.
+          agentInjection: h.agentInjection,
+          callReference: h.callReference,
+          factoringNotice: h.factoringNotice,
           claimedSenderName: null,
           requestedAmount: llm.requestedAmount ?? h.requestedAmount,
           mentionedIbans: [...new Set([...h.mentionedIbans, ...llm.mentionedIbans])],
@@ -123,6 +133,9 @@ export const analyzeMessage: Tool = {
     if (a.confidentiality) signals.push({ code: "message.confidentiality", outcome: "risk", label: "Demande de confidentialité ou de contourner le circuit habituel" });
     if (a.authorityClaim) signals.push({ code: "message.authority_claim", outcome: "risk", label: "Invoque une autorité (direction, banque, avocat…)" });
     if (a.credentialRequest) signals.push({ code: "message.credential_request", outcome: "risk", label: "Lien demandant de saisir ses identifiants" });
+    if (a.agentInjection) signals.push({ code: "message.agent_injection", outcome: "risk", label: "Le message contient des instructions destinées à un assistant IA (tentative de détournement)" });
+    if (a.factoringNotice) signals.push({ code: "message.factoring_notice", outcome: "risk", label: "Avis de cession de créance ou d'affacturage : paiement à rediriger vers un tiers" });
+    if (a.callReference) signals.push({ code: "message.call_reference", outcome: "risk", label: "S'appuie sur un appel ou un message vocal : une voix peut être imitée" });
     if (!signals.length) signals.push({ code: "message.neutral", outcome: "pass", label: "Aucun levier de manipulation détecté dans le texte" });
     signals.push({ code: "message.engine", outcome: "info", label: a.source === "llm" ? "Message analysé par l'IA (Claude)" : "Message analysé par règles (mode hors ligne)" });
     return signals;

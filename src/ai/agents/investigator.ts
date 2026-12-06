@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { CHARTER } from "@/ai/prompts";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { AI_MODEL, getClaude, LLM_DEFAULTS } from "@/ai/core/llm";
 import type { AiContext } from "@/ai/core/context";
@@ -43,7 +44,7 @@ export async function investigate(
 }
 
 /** Qui rappeler ? Toujours un numéro DÉJÀ connu, jamais celui du message. */
-async function pickCallbackContact({ ai, situation }: { ai: AiContext; situation: Situation }) {
+export async function pickCallbackContact({ ai, situation }: { ai: AiContext; situation: Situation }) {
   const cp = situation.counterparty;
   if (cp) {
     const contacts = (await ai.contactsOf(cp.id)).filter((c) => c.phone);
@@ -54,7 +55,7 @@ async function pickCallbackContact({ ai, situation }: { ai: AiContext; situation
   return { contact: null, member: null };
 }
 
-type Callback = Awaited<ReturnType<typeof pickCallbackContact>>;
+export type Callback = Awaited<ReturnType<typeof pickCallbackContact>>;
 type Risk = ReturnType<typeof computeRisk>;
 
 const ExplanationSchema = z.object({
@@ -62,7 +63,7 @@ const ExplanationSchema = z.object({
   recommendation: z.string().describe("1 phrase : l'action concrète à faire maintenant"),
 });
 
-async function explainWithClaude(situation: Situation, findings: Finding[], risk: Risk, cb: Callback) {
+export async function explainWithClaude(situation: Situation, findings: Finding[], risk: Risk, cb: Callback, context: { title: string; body: string }[] = []) {
   const claude = getClaude();
   if (!claude) return null;
   const facts = findings.filter((f) => f.outcome !== "info").map((f) => `- [${f.outcome === "risk" ? "ALERTE" : "OK"}] ${f.label}`).join("\n");
@@ -74,6 +75,7 @@ async function explainWithClaude(situation: Situation, findings: Finding[], risk
       ...LLM_DEFAULTS,
       output_config: { effort: "low", format: betaZodOutputFormat(ExplanationSchema) },
       system:
+        CHARTER + "\n\n" +
         "Tu es le conseiller cybersécurité d'une PME française. Tu expliques à un dirigeant ou une comptable, non technicien, " +
         "pourquoi une situation est suspecte et quoi faire. Ton ton est calme, clair, factuel. Tu ne changes jamais le niveau de risque fourni. " +
         "Si un contre-appel est possible, recommande d'appeler le numéro DÉJÀ ENREGISTRÉ fourni, jamais un numéro du message.",
@@ -84,19 +86,26 @@ async function explainWithClaude(situation: Situation, findings: Finding[], risk
             `Situation : ${situation.title}\nNiveau de risque calculé : ${risk.level} (${risk.score}/100)\n` +
             `Constats des vérifications :\n${facts}\n` +
             (who ? `Contact de confiance pour un contre-appel : ${who}\n` : "") +
+            // Repères de l'entreprise (fiches vérifiées, jamais le contenu du mail) : pour adapter le conseil, pas pour changer le risque
+            (context.length ? `Repères sur l'entreprise (vérifiés) :\n${context.map((c) => `- ${c.title} : ${c.body.slice(0, 400)}`).join("\n")}\n` : "") +
             `Rédige le résumé et la recommandation.`,
         },
       ],
     });
     if (res.stop_reason === "refusal" || !res.parsed_output) return null;
-    return { summary: res.parsed_output.summary, recommendation: res.parsed_output.recommendation, engine: "llm" as const };
+    return {
+      summary: res.parsed_output.summary,
+      recommendation: res.parsed_output.recommendation,
+      engine: "llm" as const,
+      usage: { input: res.usage?.input_tokens ?? 0, output: res.usage?.output_tokens ?? 0 },
+    };
   } catch (e) {
     console.error("[investigator] explication Claude indisponible :", (e as Error).message);
     return null;
   }
 }
 
-function explainWithTemplate(situation: Situation, findings: Finding[], risk: Risk, cb: Callback) {
+export function explainWithTemplate(situation: Situation, findings: Finding[], risk: Risk, cb: Callback) {
   const risks = findings.filter((f) => f.outcome === "risk").sort((a, b) => b.weight - a.weight);
   const has = (code: string) => risks.some((f) => f.code === code);
   const phone = cb.contact ? `${cb.contact.full_name} au numéro enregistré (${cb.contact.phone})` : cb.member ? `${cb.member.full_name} sur son numéro habituel (${cb.member.phone})` : null;

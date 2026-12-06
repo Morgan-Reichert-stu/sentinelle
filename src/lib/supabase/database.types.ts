@@ -43,6 +43,392 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"agent_eval_cases": {
+                  Row: {
+                    "agent_code": string | null,"attack_type_id": string | null,"expected": NonNullable<Json>,"id": string,"input": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_code"?: string | null,"attack_type_id"?: string | null,"expected": NonNullable<Json>,"id": string,"input": NonNullable<Json>
+                  }
+                  Update: {
+                    "agent_code"?: string | null,"attack_type_id"?: string | null,"expected"?: NonNullable<Json>,"id"?: string,"input"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_eval_cases_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "agent_eval_cases_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "agent_eval_cases_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_eval_results": {
+                  Row: {
+                    "case_id": string,"detail": Json | null,"model": string,"passed": boolean,"prompt_version": number,"run_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "case_id": string,"detail"?: Json | null,"model": string,"passed": boolean,"prompt_version": number,"run_at"?: string
+                  }
+                  Update: {
+                    "case_id"?: string,"detail"?: Json | null,"model"?: string,"passed"?: boolean,"prompt_version"?: number,"run_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_eval_results_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "agent_eval_cases"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_knowledge": {
+                  Row: {
+                    "attack_type_id": string | null,"body": string,"content_trust": string,"id": string,"kind": string,"organization_id": string | null,"title": string,"updated_at": string,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attack_type_id"?: string | null,"body": string,"content_trust": string,"id"?: string,"kind": string,"organization_id"?: string | null,"title": string,"updated_at"?: string,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "attack_type_id"?: string | null,"body"?: string,"content_trust"?: string,"id"?: string,"kind"?: string,"organization_id"?: string | null,"title"?: string,"updated_at"?: string,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_knowledge_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "agent_knowledge_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_knowledge_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_memory": {
+                  Row: {
+                    "confirmed_by": string | null,"expires_at": string | null,"id": string,"key": string,"organization_id": string,"source_run_id": string | null,"subject_id": string | null,"subject_type": string,"updated_at": string,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confirmed_by"?: string | null,"expires_at"?: string | null,"id"?: string,"key": string,"organization_id": string,"source_run_id"?: string | null,"subject_id"?: string | null,"subject_type": string,"updated_at"?: string,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "confirmed_by"?: string | null,"expires_at"?: string | null,"id"?: string,"key"?: string,"organization_id"?: string,"source_run_id"?: string | null,"subject_id"?: string | null,"subject_type"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_memory_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_memory_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_memory_source_run_id_fkey"
+      columns: ["source_run_id"]
+isOneToOne: false
+      referencedRelation: "agent_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_prompts": {
+                  Row: {
+                    "agent_code": string,"body": string,"body_hash": string,"created_at": string,"is_current": boolean,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_code": string,"body": string,"body_hash": string,"created_at"?: string,"is_current"?: boolean,"version": number
+                  }
+                  Update: {
+                    "agent_code"?: string,"body"?: string,"body_hash"?: string,"created_at"?: string,"is_current"?: boolean,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_prompts_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"agent_proposals": {
+                  Row: {
+                    "action": string,"action_approval_id": string | null,"alert_id": string | null,"binding_hash": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"entity_id": string,"entity_type": string,"expires_at": string,"id": string,"investigation_id": string | null,"organization_id": string,"payload": NonNullable<Json>,"reason": string,"run_id": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"action_approval_id"?: string | null,"alert_id"?: string | null,"binding_hash": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"entity_id": string,"entity_type": string,"expires_at"?: string,"id"?: string,"investigation_id"?: string | null,"organization_id": string,"payload"?: NonNullable<Json>,"reason": string,"run_id"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "action"?: string,"action_approval_id"?: string | null,"alert_id"?: string | null,"binding_hash"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"entity_id"?: string,"entity_type"?: string,"expires_at"?: string,"id"?: string,"investigation_id"?: string | null,"organization_id"?: string,"payload"?: NonNullable<Json>,"reason"?: string,"run_id"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_proposals_action_approval_id_fkey"
+      columns: ["action_approval_id"]
+isOneToOne: false
+      referencedRelation: "action_approvals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_proposals_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_proposals_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_proposals_investigation_id_fkey"
+      columns: ["investigation_id"]
+isOneToOne: false
+      referencedRelation: "investigations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_proposals_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_proposals_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "agent_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_runs": {
+                  Row: {
+                    "agent_code": string,"cost_eur": number,"error": string | null,"finished_at": string | null,"id": string,"injection_suspected": boolean,"input_tokens": number,"model": string,"organization_id": string,"output_tokens": number,"prompt_version": number | null,"started_at": string,"status": string,"task_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_code": string,"cost_eur"?: number,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"injection_suspected"?: boolean,"input_tokens"?: number,"model": string,"organization_id": string,"output_tokens"?: number,"prompt_version"?: number | null,"started_at"?: string,"status"?: string,"task_id": string
+                  }
+                  Update: {
+                    "agent_code"?: string,"cost_eur"?: number,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"injection_suspected"?: boolean,"input_tokens"?: number,"model"?: string,"organization_id"?: string,"output_tokens"?: number,"prompt_version"?: number | null,"started_at"?: string,"status"?: string,"task_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_runs_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "agent_runs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_runs_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "agent_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_tasks": {
+                  Row: {
+                    "agent_code": string,"attempts": number,"created_at": string,"event_id": string | null,"finished_at": string | null,"id": string,"idempotency_key": string,"input": NonNullable<Json>,"investigation_id": string | null,"kind": string,"last_error": string | null,"locked_by": string | null,"locked_until": string | null,"max_attempts": number,"organization_id": string,"output": Json | null,"parent_task_id": string | null,"priority": number,"run_after": string,"started_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_code": string,"attempts"?: number,"created_at"?: string,"event_id"?: string | null,"finished_at"?: string | null,"id"?: string,"idempotency_key": string,"input"?: NonNullable<Json>,"investigation_id"?: string | null,"kind": string,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"max_attempts"?: number,"organization_id": string,"output"?: Json | null,"parent_task_id"?: string | null,"priority"?: number,"run_after"?: string,"started_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "agent_code"?: string,"attempts"?: number,"created_at"?: string,"event_id"?: string | null,"finished_at"?: string | null,"id"?: string,"idempotency_key"?: string,"input"?: NonNullable<Json>,"investigation_id"?: string | null,"kind"?: string,"last_error"?: string | null,"locked_by"?: string | null,"locked_until"?: string | null,"max_attempts"?: number,"organization_id"?: string,"output"?: Json | null,"parent_task_id"?: string | null,"priority"?: number,"run_after"?: string,"started_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_tasks_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "agent_tasks_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_tasks_investigation_id_fkey"
+      columns: ["investigation_id"]
+isOneToOne: false
+      referencedRelation: "investigations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_tasks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_tasks_parent_task_id_fkey"
+      columns: ["parent_task_id"]
+isOneToOne: false
+      referencedRelation: "agent_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_tool_calls": {
+                  Row: {
+                    "arguments": NonNullable<Json>,"called_at": string,"duration_ms": number | null,"id": string,"organization_id": string,"result_summary": string | null,"run_id": string,"status": string,"tool_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arguments"?: NonNullable<Json>,"called_at"?: string,"duration_ms"?: number | null,"id"?: string,"organization_id": string,"result_summary"?: string | null,"run_id": string,"status": string,"tool_code": string
+                  }
+                  Update: {
+                    "arguments"?: NonNullable<Json>,"called_at"?: string,"duration_ms"?: number | null,"id"?: string,"organization_id"?: string,"result_summary"?: string | null,"run_id"?: string,"status"?: string,"tool_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_tool_calls_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_tool_calls_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "agent_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_tool_calls_tool_code_fkey"
+      columns: ["tool_code"]
+isOneToOne: false
+      referencedRelation: "agent_tools"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"agent_tool_grants": {
+                  Row: {
+                    "agent_code": string,"tool_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_code": string,"tool_code": string
+                  }
+                  Update: {
+                    "agent_code"?: string,"tool_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_tool_grants_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "agent_tool_grants_tool_code_fkey"
+      columns: ["tool_code"]
+isOneToOne: false
+      referencedRelation: "agent_tools"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"agent_tools": {
+                  Row: {
+                    "code": string,"description": string,"kind": string,"reads": (string)[],"writes": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"description": string,"kind": string,"reads"?: (string)[],"writes"?: (string)[]
+                  }
+                  Update: {
+                    "code"?: string,"description"?: string,"kind"?: string,"reads"?: (string)[],"writes"?: (string)[]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"agents": {
+                  Row: {
+                    "can_propose": boolean,"code": string,"created_at": string,"handles": (string)[],"is_enabled": boolean,"model": string,"name": string,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "can_propose"?: boolean,"code": string,"created_at"?: string,"handles"?: (string)[],"is_enabled"?: boolean,"model": string,"name": string,"role": string
+                  }
+                  Update: {
+                    "can_propose"?: boolean,"code"?: string,"created_at"?: string,"handles"?: (string)[],"is_enabled"?: boolean,"model"?: string,"name"?: string,"role"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"alert_calls": {
+                  Row: {
+                    "acknowledged_at": string | null,"alert_id": string,"call_sid": string | null,"created_at": string,"depth": number,"escalated_to": string | null,"id": string,"member_id": string,"organization_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acknowledged_at"?: string | null,"alert_id": string,"call_sid"?: string | null,"created_at"?: string,"depth"?: number,"escalated_to"?: string | null,"id"?: string,"member_id": string,"organization_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "acknowledged_at"?: string | null,"alert_id"?: string,"call_sid"?: string | null,"created_at"?: string,"depth"?: number,"escalated_to"?: string | null,"id"?: string,"member_id"?: string,"organization_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_calls_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_calls_escalated_to_fkey"
+      columns: ["escalated_to"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_calls_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_calls_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"alert_recipients": {
                   Row: {
                     "alert_id": string,"created_at": string,"id": string,"member_id": string,"organization_id": string,"read_at": string | null,"reason": string,"replaces_member_id": string | null
@@ -109,17 +495,29 @@ isOneToOne: false
                   ]
                 },"alerts": {
                   Row: {
-                    "amount_at_stake": number | null,"callback_contact_id": string | null,"category": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
+                    "amount_at_stake": number | null,"attack_type_id": string | null,"callback_contact_id": string | null,"category": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_at_stake"?: number | null,"callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
+                    "amount_at_stake"?: number | null,"attack_type_id"?: string | null,"callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"investigation_id": string,"level": string,"organization_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title": string
                   }
                   Update: {
-                    "amount_at_stake"?: number | null,"callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
+                    "amount_at_stake"?: number | null,"attack_type_id"?: string | null,"callback_contact_id"?: string | null,"category"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"investigation_id"?: string,"level"?: string,"organization_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"title"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "alerts_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "alerts_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "alerts_callback_contact_id_fkey"
       columns: ["callback_contact_id"]
 isOneToOne: false
@@ -170,6 +568,110 @@ isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
+                  ]
+                },"assistant_messages": {
+                  Row: {
+                    "body": string,"channel": string,"created_at": string,"id": string,"intent": string | null,"member_id": string,"organization_id": string,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"channel": string,"created_at"?: string,"id"?: string,"intent"?: string | null,"member_id": string,"organization_id": string,"role": string
+                  }
+                  Update: {
+                    "body"?: string,"channel"?: string,"created_at"?: string,"id"?: string,"intent"?: string | null,"member_id"?: string,"organization_id"?: string,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_messages_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assistant_messages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attack_controls": {
+                  Row: {
+                    "attack_id": string,"control_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attack_id": string,"control_code": string
+                  }
+                  Update: {
+                    "attack_id"?: string,"control_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attack_controls_attack_id_fkey"
+      columns: ["attack_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "attack_controls_attack_id_fkey"
+      columns: ["attack_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attack_controls_control_code_fkey"
+      columns: ["control_code"]
+isOneToOne: false
+      referencedRelation: "control_catalog"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"attack_signals": {
+                  Row: {
+                    "attack_id": string,"signal_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attack_id": string,"signal_code": string
+                  }
+                  Update: {
+                    "attack_id"?: string,"signal_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attack_signals_attack_id_fkey"
+      columns: ["attack_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "attack_signals_attack_id_fkey"
+      columns: ["attack_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attack_signals_signal_code_fkey"
+      columns: ["signal_code"]
+isOneToOne: false
+      referencedRelation: "signal_catalog"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"attack_types": {
+                  Row: {
+                    "ai_amplified": boolean,"channels": (string)[],"family": string,"id": string,"main_defence": string | null,"name_en": string,"name_fr": string,"product_coverage": string,"reviewed_on": string | null,"sector_notes": NonNullable<Json>,"severity": string,"target_roles": (string)[],"typical_pretext": string,"version": number,"warning_signs": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_amplified"?: boolean,"channels"?: (string)[],"family": string,"id": string,"main_defence"?: string | null,"name_en": string,"name_fr": string,"product_coverage": string,"reviewed_on"?: string | null,"sector_notes"?: NonNullable<Json>,"severity": string,"target_roles"?: (string)[],"typical_pretext": string,"version"?: number,"warning_signs"?: string | null
+                  }
+                  Update: {
+                    "ai_amplified"?: boolean,"channels"?: (string)[],"family"?: string,"id"?: string,"main_defence"?: string | null,"name_en"?: string,"name_fr"?: string,"product_coverage"?: string,"reviewed_on"?: string | null,"sector_notes"?: NonNullable<Json>,"severity"?: string,"target_roles"?: (string)[],"typical_pretext"?: string,"version"?: number,"warning_signs"?: string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"audit_logs": {
                   Row: {
@@ -295,6 +797,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"callback_logs": {
+                  Row: {
+                    "alert_id": string | null,"bank_account_id": string | null,"called_by": string,"created_at": string,"id": string,"note": string | null,"number_last4": string | null,"number_source": string,"organization_id": string,"outcome": string,"person_called": string,"proposal_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_id"?: string | null,"bank_account_id"?: string | null,"called_by": string,"created_at"?: string,"id"?: string,"note"?: string | null,"number_last4"?: string | null,"number_source": string,"organization_id": string,"outcome": string,"person_called": string,"proposal_id"?: string | null
+                  }
+                  Update: {
+                    "alert_id"?: string | null,"bank_account_id"?: string | null,"called_by"?: string,"created_at"?: string,"id"?: string,"note"?: string | null,"number_last4"?: string | null,"number_source"?: string,"organization_id"?: string,"outcome"?: string,"person_called"?: string,"proposal_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "callback_logs_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "callback_logs_bank_account_id_fkey"
+      columns: ["bank_account_id"]
+isOneToOne: false
+      referencedRelation: "bank_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "callback_logs_called_by_fkey"
+      columns: ["called_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "callback_logs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "callback_logs_proposal_id_fkey"
+      columns: ["proposal_id"]
+isOneToOne: false
+      referencedRelation: "agent_proposals"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"certified_change_receipts": {
                   Row: {
                     "applied_at": string | null,"applied_by": string | null,"change_id": string,"created_at": string,"customer_counterparty_id": string | null,"customer_org_id": string,"id": string,"status": string
@@ -373,6 +919,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"control_catalog": {
+                  Row: {
+                    "code": string,"description": string,"performed_by": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"description": string,"performed_by": string,"type": string
+                  }
+                  Update: {
+                    "code"?: string,"description"?: string,"performed_by"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"counterparties": {
                   Row: {
                     "address": string | null,"country": string,"created_at": string,"email_domains": (string)[],"id": string,"kind": Database["public"]['Enums']["counterparty_kind"],"legal_name": string | null,"name": string,"notes": string | null,"organization_id": string,"siren": string | null,"trust_status": string,"updated_at": string,"vat_number": string | null,"website": string | null
@@ -429,14 +989,14 @@ isOneToOne: false
                   ]
                 },"emails": {
                   Row: {
-                    "assigned_to": string | null,"body_text": string,"contact_id": string | null,"counterparty_id": string | null,"created_at": string,"direction": string,"folder": string,"from_address": string,"from_name": string | null,"headers": NonNullable<Json>,"id": string,"is_read": boolean,"organization_id": string,"received_at": string,"reply_to": string | null,"subject": string,"to_addresses": (string)[]
+                    "assigned_to": string | null,"body_erased_at": string | null,"body_text": string,"contact_id": string | null,"counterparty_id": string | null,"created_at": string,"direction": string,"folder": string,"from_address": string,"from_name": string | null,"headers": NonNullable<Json>,"id": string,"is_read": boolean,"organization_id": string,"received_at": string,"reply_to": string | null,"subject": string,"to_addresses": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"body_text"?: string,"contact_id"?: string | null,"counterparty_id"?: string | null,"created_at"?: string,"direction"?: string,"folder"?: string,"from_address": string,"from_name"?: string | null,"headers"?: NonNullable<Json>,"id"?: string,"is_read"?: boolean,"organization_id": string,"received_at"?: string,"reply_to"?: string | null,"subject"?: string,"to_addresses"?: (string)[]
+                    "assigned_to"?: string | null,"body_erased_at"?: string | null,"body_text"?: string,"contact_id"?: string | null,"counterparty_id"?: string | null,"created_at"?: string,"direction"?: string,"folder"?: string,"from_address": string,"from_name"?: string | null,"headers"?: NonNullable<Json>,"id"?: string,"is_read"?: boolean,"organization_id": string,"received_at"?: string,"reply_to"?: string | null,"subject"?: string,"to_addresses"?: (string)[]
                   }
                   Update: {
-                    "assigned_to"?: string | null,"body_text"?: string,"contact_id"?: string | null,"counterparty_id"?: string | null,"created_at"?: string,"direction"?: string,"folder"?: string,"from_address"?: string,"from_name"?: string | null,"headers"?: NonNullable<Json>,"id"?: string,"is_read"?: boolean,"organization_id"?: string,"received_at"?: string,"reply_to"?: string | null,"subject"?: string,"to_addresses"?: (string)[]
+                    "assigned_to"?: string | null,"body_erased_at"?: string | null,"body_text"?: string,"contact_id"?: string | null,"counterparty_id"?: string | null,"created_at"?: string,"direction"?: string,"folder"?: string,"from_address"?: string,"from_name"?: string | null,"headers"?: NonNullable<Json>,"id"?: string,"is_read"?: boolean,"organization_id"?: string,"received_at"?: string,"reply_to"?: string | null,"subject"?: string,"to_addresses"?: (string)[]
                   }
                   Relationships: [
                     {
@@ -511,6 +1071,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"honeypot_hits": {
+                  Row: {
+                    "alert_id": string | null,"details": NonNullable<Json>,"entity_id": string | null,"honeypot_id": string,"id": string,"occurred_at": string,"organization_id": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_id"?: string | null,"details"?: NonNullable<Json>,"entity_id"?: string | null,"honeypot_id": string,"id"?: string,"occurred_at"?: string,"organization_id": string,"source": string
+                  }
+                  Update: {
+                    "alert_id"?: string | null,"details"?: NonNullable<Json>,"entity_id"?: string | null,"honeypot_id"?: string,"id"?: string,"occurred_at"?: string,"organization_id"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "honeypot_hits_alert_id_fkey"
+      columns: ["alert_id"]
+isOneToOne: false
+      referencedRelation: "alerts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "honeypot_hits_honeypot_id_fkey"
+      columns: ["honeypot_id"]
+isOneToOne: false
+      referencedRelation: "honeypots"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "honeypot_hits_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"honeypots": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"hits": number,"id": string,"is_active": boolean,"kind": string,"label": string,"last_hit_at": string | null,"organization_id": string,"simulated": boolean,"value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"hits"?: number,"id"?: string,"is_active"?: boolean,"kind": string,"label": string,"last_hit_at"?: string | null,"organization_id": string,"simulated"?: boolean,"value": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"hits"?: number,"id"?: string,"is_active"?: boolean,"kind"?: string,"label"?: string,"last_hit_at"?: string | null,"organization_id"?: string,"simulated"?: boolean,"value"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "honeypots_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "honeypots_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"integration_secrets": {
+                  Row: {
+                    "account_email": string | null,"ciphertext": string,"connected_by": string | null,"created_at": string,"organization_id": string,"provider": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_email"?: string | null,"ciphertext": string,"connected_by"?: string | null,"created_at"?: string,"organization_id": string,"provider": string
+                  }
+                  Update: {
+                    "account_email"?: string | null,"ciphertext"?: string,"connected_by"?: string | null,"created_at"?: string,"organization_id"?: string,"provider"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "integration_secrets_connected_by_fkey"
+      columns: ["connected_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "integration_secrets_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"integrations": {
                   Row: {
                     "created_at": string,"id": string,"last_error": string | null,"last_sync_at": string | null,"organization_id": string,"provider": string,"settings": NonNullable<Json>,"status": string
@@ -533,17 +1177,23 @@ isOneToOne: false
                   ]
                 },"investigation_steps": {
                   Row: {
-                    "agent": string,"created_at": string,"detail": NonNullable<Json>,"dimension": string | null,"id": number,"investigation_id": string,"label": string,"organization_id": string,"outcome": string,"tool": string | null,"weight": number
+                    "agent": string,"agent_run_id": string | null,"created_at": string,"detail": NonNullable<Json>,"dimension": string | null,"id": number,"investigation_id": string,"label": string,"organization_id": string,"outcome": string,"tool": string | null,"weight": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent": string,"created_at"?: string,"detail"?: NonNullable<Json>,"dimension"?: string | null,"id"?: never,"investigation_id": string,"label": string,"organization_id": string,"outcome": string,"tool"?: string | null,"weight"?: number
+                    "agent": string,"agent_run_id"?: string | null,"created_at"?: string,"detail"?: NonNullable<Json>,"dimension"?: string | null,"id"?: never,"investigation_id": string,"label": string,"organization_id": string,"outcome": string,"tool"?: string | null,"weight"?: number
                   }
                   Update: {
-                    "agent"?: string,"created_at"?: string,"detail"?: NonNullable<Json>,"dimension"?: string | null,"id"?: never,"investigation_id"?: string,"label"?: string,"organization_id"?: string,"outcome"?: string,"tool"?: string | null,"weight"?: number
+                    "agent"?: string,"agent_run_id"?: string | null,"created_at"?: string,"detail"?: NonNullable<Json>,"dimension"?: string | null,"id"?: never,"investigation_id"?: string,"label"?: string,"organization_id"?: string,"outcome"?: string,"tool"?: string | null,"weight"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "investigation_steps_agent_run_id_fkey"
+      columns: ["agent_run_id"]
+isOneToOne: false
+      referencedRelation: "agent_runs"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "investigation_steps_investigation_id_fkey"
       columns: ["investigation_id"]
 isOneToOne: false
@@ -559,17 +1209,29 @@ isOneToOne: false
                   ]
                 },"investigations": {
                   Row: {
-                    "ai_model": string | null,"completed_at": string | null,"counterparty_id": string | null,"entity_id": string | null,"entity_type": string,"event_id": string | null,"id": string,"novelty": number | null,"organization_id": string,"pressure": number | null,"recommendation": string | null,"risk_level": string | null,"risk_score": number | null,"stakes": number | null,"started_at": string,"status": string,"summary": string | null
+                    "ai_model": string | null,"attack_type_id": string | null,"completed_at": string | null,"counterparty_id": string | null,"entity_id": string | null,"entity_type": string,"event_id": string | null,"id": string,"novelty": number | null,"organization_id": string,"pressure": number | null,"recommendation": string | null,"risk_level": string | null,"risk_score": number | null,"stakes": number | null,"started_at": string,"status": string,"summary": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_model"?: string | null,"completed_at"?: string | null,"counterparty_id"?: string | null,"entity_id"?: string | null,"entity_type": string,"event_id"?: string | null,"id"?: string,"novelty"?: number | null,"organization_id": string,"pressure"?: number | null,"recommendation"?: string | null,"risk_level"?: string | null,"risk_score"?: number | null,"stakes"?: number | null,"started_at"?: string,"status"?: string,"summary"?: string | null
+                    "ai_model"?: string | null,"attack_type_id"?: string | null,"completed_at"?: string | null,"counterparty_id"?: string | null,"entity_id"?: string | null,"entity_type": string,"event_id"?: string | null,"id"?: string,"novelty"?: number | null,"organization_id": string,"pressure"?: number | null,"recommendation"?: string | null,"risk_level"?: string | null,"risk_score"?: number | null,"stakes"?: number | null,"started_at"?: string,"status"?: string,"summary"?: string | null
                   }
                   Update: {
-                    "ai_model"?: string | null,"completed_at"?: string | null,"counterparty_id"?: string | null,"entity_id"?: string | null,"entity_type"?: string,"event_id"?: string | null,"id"?: string,"novelty"?: number | null,"organization_id"?: string,"pressure"?: number | null,"recommendation"?: string | null,"risk_level"?: string | null,"risk_score"?: number | null,"stakes"?: number | null,"started_at"?: string,"status"?: string,"summary"?: string | null
+                    "ai_model"?: string | null,"attack_type_id"?: string | null,"completed_at"?: string | null,"counterparty_id"?: string | null,"entity_id"?: string | null,"entity_type"?: string,"event_id"?: string | null,"id"?: string,"novelty"?: number | null,"organization_id"?: string,"pressure"?: number | null,"recommendation"?: string | null,"risk_level"?: string | null,"risk_score"?: number | null,"stakes"?: number | null,"started_at"?: string,"status"?: string,"summary"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "investigations_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "investigations_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "investigations_counterparty_id_fkey"
       columns: ["counterparty_id"]
 isOneToOne: false
@@ -673,6 +1335,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_passkeys": {
+                  Row: {
+                    "counter": number,"created_at": string,"credential_id": string,"id": string,"label": string | null,"last_used_at": string | null,"public_key": string,"transports": (string)[],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "counter"?: number,"created_at"?: string,"credential_id": string,"id"?: string,"label"?: string | null,"last_used_at"?: string | null,"public_key": string,"transports"?: (string)[],"user_id": string
+                  }
+                  Update: {
+                    "counter"?: number,"created_at"?: string,"credential_id"?: string,"id"?: string,"label"?: string | null,"last_used_at"?: string | null,"public_key"?: string,"transports"?: (string)[],"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"network_invitations": {
                   Row: {
                     "company_name": string,"counterparty_id": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"inviter_org_id": string,"joined_org_id": string | null,"message": string | null,"siren": string | null,"status": string,"token_hash": string
@@ -711,6 +1387,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"org_agent_settings": {
+                  Row: {
+                    "agent_code": string,"is_enabled": boolean,"monthly_token_limit": number | null,"organization_id": string,"params": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_code": string,"is_enabled"?: boolean,"monthly_token_limit"?: number | null,"organization_id": string,"params"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "agent_code"?: string,"is_enabled"?: boolean,"monthly_token_limit"?: number | null,"organization_id"?: string,"params"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_agent_settings_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "org_agent_settings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"org_channels": {
                   Row: {
                     "challenge": string | null,"contact_name": string | null,"created_at": string,"id": string,"kind": string,"label": string | null,"organization_id": string,"proof": string | null,"status": string,"value": string,"value_hash": string,"verified_at": string | null
@@ -725,6 +1427,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "org_channels_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"org_context_chunks": {
+                  Row: {
+                    "body": string,"content_trust": string,"dimension": string,"facts": NonNullable<Json>,"id": string,"key": string,"organization_id": string,"refreshed_at": string,"source": string,"title": string,"tsv": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"content_trust"?: string,"dimension": string,"facts"?: NonNullable<Json>,"id"?: string,"key": string,"organization_id": string,"refreshed_at"?: string,"source": string,"title": string,"tsv"?: never
+                  }
+                  Update: {
+                    "body"?: string,"content_trust"?: string,"dimension"?: string,"facts"?: NonNullable<Json>,"id"?: string,"key"?: string,"organization_id"?: string,"refreshed_at"?: string,"source"?: string,"title"?: string,"tsv"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_context_chunks_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -1005,6 +1727,72 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"signal_catalog": {
+                  Row: {
+                    "code": string,"data_needed": string | null,"description": string,"detected_by": string,"dimension": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"data_needed"?: string | null,"description": string,"detected_by": string,"dimension"?: string | null
+                  }
+                  Update: {
+                    "code"?: string,"data_needed"?: string | null,"description"?: string,"detected_by"?: string,"dimension"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"threat_watch_items": {
+                  Row: {
+                    "attack_type_id": string | null,"content_trust": string,"fetched_at": string,"id": string,"keywords": (string)[],"published_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"source_code": string,"status": string,"summary": string | null,"title": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attack_type_id"?: string | null,"content_trust"?: string,"fetched_at"?: string,"id"?: string,"keywords"?: (string)[],"published_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_code": string,"status": string,"summary"?: string | null,"title": string,"url": string
+                  }
+                  Update: {
+                    "attack_type_id"?: string | null,"content_trust"?: string,"fetched_at"?: string,"id"?: string,"keywords"?: (string)[],"published_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_code"?: string,"status"?: string,"summary"?: string | null,"title"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "threat_watch_items_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_type_activity"
+      referencedColumns: ["attack_type_id"]
+    },{
+      foreignKeyName: "threat_watch_items_attack_type_id_fkey"
+      columns: ["attack_type_id"]
+isOneToOne: false
+      referencedRelation: "attack_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "threat_watch_items_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "threat_watch_items_source_code_fkey"
+      columns: ["source_code"]
+isOneToOne: false
+      referencedRelation: "threat_watch_sources"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"threat_watch_sources": {
+                  Row: {
+                    "code": string,"is_enabled": boolean,"last_error": string | null,"last_item_count": number,"last_run_at": string | null,"last_status": string | null,"name": string,"publisher": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"is_enabled"?: boolean,"last_error"?: string | null,"last_item_count"?: number,"last_run_at"?: string | null,"last_status"?: string | null,"name": string,"publisher": string,"url": string
+                  }
+                  Update: {
+                    "code"?: string,"is_enabled"?: boolean,"last_error"?: string | null,"last_item_count"?: number,"last_run_at"?: string | null,"last_status"?: string | null,"name"?: string,"publisher"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"training_completions": {
                   Row: {
                     "alert_id": string | null,"completed_at": string,"id": string,"member_id": string,"module_id": string,"organization_id": string,"score": number,"total": number
@@ -1081,14 +1869,122 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"webauthn_challenges": {
+                  Row: {
+                    "challenge": string,"expires_at": string,"purpose": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "challenge": string,"expires_at": string,"purpose": string,"user_id": string
+                  }
+                  Update: {
+                    "challenge"?: string,"expires_at"?: string,"purpose"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "agent_usage_monthly": {
+                  Row: {
+                    "agent_code": string,"cost_eur": number | null,"input_tokens": number | null,"month": string | null,"organization_id": string,"output_tokens": number | null,"runs": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_runs_agent_code_fkey"
+      columns: ["agent_code"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "agent_runs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attack_type_activity": {
+                  Row: {
+                    "attack_type_id": string,"last_seen_at": string | null,"name_fr": string,"sightings_30d": number | null,"sightings_total": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
-            "create_organization":
+            "claim_agent_task":
+{ Args: { "p_agent_codes": (string)[],"p_lease"?: string,"p_worker": string }; Returns: {
+              "agent_code": string,
+"attempts": number,
+"created_at": string,
+"event_id": string | null,
+"finished_at": string | null,
+"id": string,
+"idempotency_key": string,
+"input": NonNullable<Json>,
+"investigation_id": string | null,
+"kind": string,
+"last_error": string | null,
+"locked_by": string | null,
+"locked_until": string | null,
+"max_attempts": number,
+"organization_id": string,
+"output": Json | null,
+"parent_task_id": string | null,
+"priority": number,
+"run_after": string,
+"started_at": string | null,
+"status": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "agent_tasks"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"claim_agent_task_in":
+{ Args: { "p_investigation": string,"p_lease"?: string,"p_worker": string }; Returns: {
+              "agent_code": string,
+"attempts": number,
+"created_at": string,
+"event_id": string | null,
+"finished_at": string | null,
+"id": string,
+"idempotency_key": string,
+"input": NonNullable<Json>,
+"investigation_id": string | null,
+"kind": string,
+"last_error": string | null,
+"locked_by": string | null,
+"locked_until": string | null,
+"max_attempts": number,
+"organization_id": string,
+"output": Json | null,
+"parent_task_id": string | null,
+"priority": number,
+"run_after": string,
+"started_at": string | null,
+"status": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "agent_tasks"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"context_fold":
+{ Args: { "t": string }; Returns: string
+                           },
+"create_organization":
 { Args: { "org_name": string,"owner_name": string }; Returns: string
+                           },
+"fail_agent_task":
+{ Args: { "p_error": string,"p_retry_in"?: string,"p_task": string }; Returns: undefined
                            },
 "has_org_role":
 { Args: { "org": string,"roles": (Database["public"]['Enums']["member_role"])[] }; Returns: boolean
@@ -1115,6 +2011,11 @@ isOneToOne: false
                            },
 "report_identifier_system":
 { Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
+                           },
+"search_org_context":
+{ Args: { "p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
+              "body": string,"dimension": string,"id": string,"key": string,"rank": number,"source": string,"title": string
+            }[]
                            },
 "seed_threat":
 { Args: { "category": string,"kind": string,"label": string,"raw": string,"status": string }; Returns: undefined

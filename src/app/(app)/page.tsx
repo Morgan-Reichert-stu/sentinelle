@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, Activity, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
 import { cn } from "@/components/ui";
-import { LEVEL_META, RiskChip, type Level } from "@/components/security/risk";
+import { LEVEL_META, type Level } from "@/components/security/risk";
 import { ScoreRing } from "@/components/security/score-ring";
 import { resilience } from "@/core/resilience";
 import { protectionSummary } from "@/core/protection/savings";
 
 
-const ENTITY_LABEL: Record<string, string> = { email: "Mail", payment: "Virement", bank_account: "IBAN" };
+const ENTITY_LABEL: Record<string, string> = { email: "Mail", payment: "Virement", bank_account: "IBAN", invoice: "Facture", honeypot: "Piège" };
 
 /** Accueil de la console : l'état de la protection, en un coup d'œil. */
 export default async function HomePage() {
@@ -31,186 +31,184 @@ export default async function HomePage() {
   const invs = investigations.data ?? [];
   const res = await resilience(session);
 
+  const firstName = session.member.fullName.split(" ")[0];
+  const hour = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hour12: false, timeZone: "Europe/Paris" }).format(new Date()));
+  const hello = hour < 5 || hour >= 18 ? "Bonsoir" : "Bonjour";
+  const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
+  const w = saved.week;
+  const checked = w.emails + w.payments + w.invoices + w.ibans;
+  const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
+  const scoreWord = res.score >= 80 ? "solide" : res.score >= 60 ? "en bonne voie" : "à renforcer";
+
   return (
-    <div className="space-y-4 p-3 sm:space-y-6 sm:p-5 xl:p-6">
-      {/* Bandeau : état de la protection, score de résilience, prochaines actions */}
-      <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-600 to-indigo-700 px-5 py-5 text-white sm:rounded-[28px] sm:px-7 sm:py-6">
-        <svg viewBox="0 0 440 280" className="pointer-events-none absolute -right-16 -top-10 h-[130%] opacity-[0.09]" aria-hidden>
-          <circle cx="140" cy="140" r="130" fill="#fff" />
-          <circle cx="300" cy="140" r="130" fill="#fff" />
-        </svg>
-        <div className="relative grid gap-6 lg:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <p className="text-sm text-brand-100">
-              <span className="capitalize">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span> · {session.organization.name}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold leading-tight sm:text-[28px]">Bonjour {session.member.fullName.split(" ")[0]}</h1>
-            <p className="mt-1 flex items-center gap-2 text-base text-white/95 sm:text-lg">
-              {res.openAlerts ? (
-                <><span className="size-2.5 rounded-full bg-amber-300" /> {res.openAlerts} situation{res.openAlerts > 1 ? "s" : ""} à vérifier</>
-              ) : (
-                <><span className="size-2.5 rounded-full bg-emerald-300" /> Votre entreprise est bien protégée</>
-              )}
-            </p>
-            {res.actions.length > 0 && (
-              <div className="mt-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">À faire ensuite</p>
-                <ul className="stagger grid gap-2 sm:grid-cols-3">
-                  {res.actions.map((a, i) => (
-                    <li key={a.href + a.label} className={i > 0 ? "hidden sm:block" : undefined}>
-                      <Link href={a.href} className="glass group flex h-full items-start justify-between gap-2 rounded-2xl px-4 py-3 text-sm transition hover:bg-white hover:text-brand-700">
-                        <span className="font-medium leading-snug">{a.label}</span>
-                        <span className="shrink-0 text-xs opacity-75">{a.effort}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:space-y-10 sm:px-8 sm:py-10">
+      {/* Le mot du jour : l'état de la protection, écrit comme un collègue le dirait */}
+      <section className="enter grid gap-6 lg:grid-cols-[1fr_auto] lg:gap-10">
+        <div className="min-w-0">
+          <p className="text-sm text-slate-500">
+            {today.charAt(0).toUpperCase() + today.slice(1)} · {session.organization.name}
+          </p>
+          <h1 className="mt-2 text-[34px] font-medium leading-tight text-slate-900 sm:text-[44px]">
+            {hello}{" "}
+            <span className="relative inline-block">
+              {firstName}
+              <svg viewBox="0 0 120 12" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2.5 w-full text-brand-500" aria-hidden>
+                <path d="M2 8 C 22 2, 38 11, 60 6 S 98 3, 118 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </span>
+            ,
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl sm:leading-relaxed">
+            {checked > 0 ? (
+              <>
+                Cette semaine, j&apos;ai relu pour vous {plural(w.emails, "mail")}, {plural(w.payments, "virement")} et {plural(w.invoices + w.ibans, "facture ou IBAN", "factures et IBAN")}.{" "}
+              </>
+            ) : (
+              <>Je veille sur vos mails, vos virements et vos factures. </>
             )}
-          </div>
-          <Link href="/protection" className="flex items-center gap-4 self-start rounded-2xl bg-white/10 p-4 text-white transition hover:bg-white/15 lg:flex-col lg:items-center lg:px-6">
-            <ScoreRing score={res.score} color="#5eead4" size="xl" label={`Score de résilience : ${res.score} sur 100`} />
-            <div className="lg:text-center">
-              <p className="font-semibold">Résilience</p>
-              <p className="text-xs text-brand-100">sur 100 · voir le détail</p>
-            </div>
-          </Link>
+            {open.length > 0 ? (
+              <>
+                <Link href="/a-traiter" className="marker hover:opacity-80">{plural(open.length, "situation")}</Link> {open.length > 1 ? "attendent" : "attend"} votre regard
+                {saved.atStake > 0 && <>, pour {eurRound(saved.atStake)} en jeu</>}.
+              </>
+            ) : (
+              <>
+                <span className="marker-ok">Tout va bien</span> : rien n&apos;attend votre décision.
+              </>
+            )}
+            {w.fraudsStopped > 0 && (
+              <>
+                {" "}
+                <span className="marker-ok">{plural(w.fraudsStopped, "fraude déjouée", "fraudes déjouées")}</span> ces sept derniers jours, rien n&apos;est parti.
+              </>
+            )}
+          </p>
+          <p className="mt-4 text-sm text-slate-500">— Sentinelle, qui relit avant que vous payiez</p>
         </div>
+        <Link href="/protection" className="lift flex items-center gap-4 self-start rounded-3xl border bg-canvas/60 p-4 lg:flex-col lg:px-7 lg:py-6 lg:text-center" aria-label={`Score de résilience : ${res.score} sur 100, ${scoreWord}`}>
+          <ScoreRing score={res.score} color="#1a56cf" size="xl" label={`Score de résilience : ${res.score} sur 100`} />
+          <div>
+            <p className="font-semibold text-slate-900">Résilience {scoreWord}</p>
+            <p className="text-xs text-slate-500">Voir ce qui compte dans ce score</p>
+          </div>
+        </Link>
       </section>
 
       {/* Mobile : les deux gestes du quotidien, en grand */}
       <section className="stagger grid grid-cols-2 gap-3 sm:hidden">
-        <Link href="/verifier" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lift">
+        <Link href="/verifier" className="lift flex flex-col justify-between gap-6 rounded-3xl border bg-white p-4">
           <span className="w-fit rounded-2xl bg-brand-50 p-2.5 text-brand-600"><ScanSearch className="h-5 w-5" /></span>
           <span className="text-[15px] font-semibold leading-snug text-slate-900">Vérifier un IBAN, un mail, un numéro</span>
         </Link>
-        <Link href="/a-traiter?f=mine" className="flex flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lift">
+        <Link href="/a-traiter?f=mine" className="lift flex flex-col justify-between gap-6 rounded-3xl border bg-white p-4">
           <span className={cn("w-fit rounded-2xl p-2.5", open.length ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600")}>{open.length ? <ShieldAlert className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}</span>
-          <span className="text-[15px] font-semibold leading-snug text-slate-900">{open.length ? `${open.length} situation${open.length > 1 ? "s" : ""} à traiter` : "Rien à traiter"}</span>
+          <span className="text-[15px] font-semibold leading-snug text-slate-900">{open.length ? `${plural(open.length, "situation")} à traiter` : "Rien à traiter"}</span>
         </Link>
-        <p className="col-span-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          <span className="font-semibold">{eurRound(saved.protectedAmount)}</span> protégés · {saved.fraudsStopped} fraude{saved.fraudsStopped > 1 ? "s" : ""} déjouée{saved.fraudsStopped > 1 ? "s" : ""}{saved.atStake > 0 && <> · {eurRound(saved.atStake)} en jeu</>}
-        </p>
       </section>
 
-      {/* Indicateurs */}
-      <section className="stagger hidden gap-4 sm:grid sm:grid-cols-2 xl:grid-cols-4">
-        <Tile icon={ShieldAlert} label="Alertes à traiter" value={String(open.length)} hint={`${allAlerts.length} au total`} href="/a-traiter" tone="amber" />
-        <Tile icon={Wallet} label="Argent protégé" value={eurRound(saved.protectedAmount)} hint={`${saved.fraudsStopped} fraude${saved.fraudsStopped > 1 ? "s" : ""} déjouée${saved.fraudsStopped > 1 ? "s" : ""} · ${eurRound(saved.atStake)} en jeu à traiter`} href="/a-traiter" tone="green" />
-        <Tile icon={Activity} label="Analyses sur 30 jours" value={String(invs.length)} hint="Mails, virements, IBAN" href="/a-traiter" />
-        <Tile icon={Users} label="Partenaires surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité à jour" href="/partenaires" tone="violet" />
-      </section>
+      {/* Par où commencer : trois gestes au plus, numérotés */}
+      {res.actions.length > 0 && (
+        <section>
+          <h2 className="text-xl font-medium text-slate-900">Par où commencer</h2>
+          <ol className="stagger mt-3 grid gap-3 sm:grid-cols-3">
+            {res.actions.map((a, i) => (
+              <li key={a.href + a.label}>
+                <Link href={a.href} className="lift group flex h-full items-start gap-3 rounded-2xl border bg-white p-4 hover:border-brand-300">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-900 font-heading text-sm text-white">{i + 1}</span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-snug text-slate-900">{a.label}</span>
+                    <span className="mt-1 block text-xs text-slate-500">{a.effort}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
-      {/* Bilan de la semaine : le travail fait en silence */}
-      <section className="enter rounded-2xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-semibold">Votre semaine avec Sentinelle</h2>
-          <p className="text-xs text-slate-500">7 derniers jours</p>
-        </div>
-        <ul className="stagger mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-          {[
-            { v: saved.week.emails, l: "mails vérifiés" },
-            { v: saved.week.payments, l: "virements contrôlés" },
-            { v: saved.week.invoices + saved.week.ibans, l: "factures et IBAN" },
-            { v: saved.week.alerts, l: "alertes levées" },
-            { v: saved.week.fraudsStopped, l: "fraudes déjouées" },
-            { v: eurRound(saved.week.protectedAmount), l: "protégés cette semaine" },
-          ].map((k) => (
-            <li key={k.l} className="rounded-xl bg-surface-2/70 px-3 py-2.5">
-              <p className="text-xl font-semibold tabular-nums text-slate-900">{k.v}</p>
-              <p className="text-xs text-slate-500">{k.l}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-sm text-slate-600">
-          {saved.week.fraudsStopped > 0
-            ? `Cette semaine, Sentinelle a évité ${saved.week.fraudsStopped} paiement${saved.week.fraudsStopped > 1 ? "s" : ""} frauduleux. Rien n'est parti.`
-            : saved.openCount > 0
-              ? `${saved.openCount} situation${saved.openCount > 1 ? "s" : ""} attend${saved.openCount > 1 ? "ent" : ""} votre décision : ${eurRound(saved.atStake)} en jeu.`
-              : "Tout ce qui est passé par Sentinelle était légitime. Bonne semaine !"}
-          {" "}Depuis le début : <span className="font-semibold text-emerald-700">{eurRound(saved.protectedAmount)} protégés</span>.
-        </p>
-      </section>
-
-      <div className="grid gap-6 xl:grid-cols-5">
-        {/* À vérifier */}
-        <section className="rounded-2xl border bg-card p-5 xl:col-span-3">
-          <Header icon={ShieldAlert} title="À vérifier" href="/a-traiter" />
+      <div className="grid gap-8 xl:grid-cols-5 xl:gap-10">
+        {/* Ce qui attend votre regard */}
+        <section className="xl:col-span-3">
+          <Header title="Ce qui attend votre regard" href="/a-traiter" />
           {open.length ? (
-            <ul className="space-y-1">
-              {open.map((a) => {
+            <ul className="stagger divide-y divide-slate-200 border-y border-slate-200">
+              {open.slice(0, 6).map((a) => {
                 const m = LEVEL_META[a.level as Level];
                 const Icon = m.icon;
                 return (
                   <li key={a.id}>
-                    <Link href={`/a-traiter?item=alert:${a.id}`} className="flex items-start gap-3 rounded-2xl px-3 py-3 transition hover:bg-surface-2">
+                    <Link href={`/a-traiter?item=alert:${a.id}`} className="group flex items-start gap-3 py-3.5 transition hover:bg-canvas/70 sm:px-2">
                       <span className={cn("mt-0.5 rounded-xl p-2", m.chip)}><Icon className="h-4 w-4" /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-slate-900">{a.title}</p>
-                        <p className="line-clamp-2 text-[13px] text-slate-500">{a.investigations?.summary}</p>
+                        <p className="text-[15px] font-semibold text-slate-900 group-hover:text-brand-700">{a.title}</p>
+                        <p className="line-clamp-2 text-[13px] leading-relaxed text-slate-500">{a.investigations?.summary}</p>
                       </div>
-                      <span className="shrink-0 text-xs text-slate-400">{smartTime(a.created_at)}</span>
+                      <span className="shrink-0 pt-0.5 text-xs text-slate-400">{smartTime(a.created_at)}</span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-6 text-sm text-emerald-800">
-              <ShieldCheck className="h-5 w-5" /> Tout est sous contrôle.
+            <p className="flex items-center gap-3 rounded-2xl bg-emerald-50 px-5 py-6 text-emerald-900">
+              <ShieldCheck className="h-5 w-5 shrink-0" /> Rien à vérifier. Profitez-en pour souffler.
             </p>
           )}
+          {open.length > 6 && <p className="mt-2 text-sm text-slate-500">et {open.length - 6} autre{open.length - 6 > 1 ? "s" : ""} dans « À traiter ».</p>}
         </section>
 
-        {/* Activité de l'IA */}
-        <section className="hidden rounded-2xl border bg-card p-5 sm:block xl:col-span-2">
-          <Header icon={Activity} title="Dernières analyses" href="/a-traiter" />
-          <ul className="divide-y divide-slate-100">
-            {invs.slice(0, 8).map((i) => (
-              <li key={i.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-16 shrink-0 text-xs font-medium uppercase tracking-wide text-slate-400">{ENTITY_LABEL[i.entity_type] ?? i.entity_type}</span>
-                <p className="min-w-0 flex-1 truncate text-sm text-slate-700">{i.summary}</p>
-                <RiskChip level={(i.risk_level ?? "none") as Level} />
-              </li>
-            ))}
-            {!invs.length && <li className="py-4 text-sm text-slate-500">Aucune analyse récente.</li>}
-          </ul>
+        {/* Pendant que vous travailliez */}
+        <section className="hidden sm:block xl:col-span-2">
+          <Header title="Pendant que vous travailliez" href="/a-traiter" />
+          <ol className="relative space-y-4 border-l border-slate-200 pl-5">
+            {invs.slice(0, 6).map((i) => {
+              const level = (i.risk_level ?? "none") as Level;
+              const quiet = level === "none" || level === "low";
+              return (
+                <li key={i.id} className="relative">
+                  <span className={cn("absolute -left-[25.5px] top-1.5 size-2.5 rounded-full ring-4 ring-white", quiet ? "bg-emerald-400" : level === "medium" ? "bg-amber-400" : "bg-red-500")} />
+                  <p className="text-xs text-slate-400">{ENTITY_LABEL[i.entity_type] ?? "Analyse"} · {smartTime(i.started_at)}</p>
+                  <p className="line-clamp-2 text-sm leading-snug text-slate-700">{i.summary}</p>
+                </li>
+              );
+            })}
+            {!invs.length && <li className="text-sm text-slate-500">Rien à signaler pour l&apos;instant.</li>}
+          </ol>
         </section>
       </div>
 
+      {/* Depuis le début : trois faits, sans tableau */}
+      <section className="grid gap-px overflow-hidden rounded-3xl border bg-slate-200 sm:grid-cols-3">
+        <Fact value={eurRound(saved.protectedAmount)} label="protégés depuis le début" detail={`${plural(saved.fraudsStopped, "fraude déjouée", "fraudes déjouées")}`} href="/a-traiter" />
+        <Fact value={String(invs.length)} label="analyses en 30 jours" detail="Mails, virements, factures, IBAN" href="/a-traiter" />
+        <Fact value={String(tiers.count ?? 0)} label={`partenaire${(tiers.count ?? 0) > 1 ? "s" : ""} dans votre carnet`} detail="Fournisseurs et clients suivis" href="/partenaires" />
+      </section>
+
       {/* Démo */}
-      <Link href="/demo" className="group flex items-center gap-5 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 p-6 transition hover:bg-brand-50">
-        <span className="rounded-2xl bg-brand-600 p-3 text-white"><MonitorPlay className="h-6 w-6" /></span>
-        <div className="flex-1">
-          <p className="font-semibold text-slate-900">Voir Sentinelle en situation réelle</p>
-          <p className="text-sm text-slate-500">Bureau simulé : messagerie, agenda et banque en ligne, avec Sentinelle intégré. Activez ou désactivez la protection pour comparer.</p>
-        </div>
-        <ArrowRight className="h-5 w-5 text-brand-600 transition group-hover:translate-x-1" />
+      <Link href="/demo" className="group flex items-center gap-4 rounded-2xl px-1 text-sm text-slate-600 hover:text-brand-700">
+        <MonitorPlay className="h-5 w-5 shrink-0 text-brand-600" />
+        <span><span className="font-semibold text-slate-900 group-hover:text-brand-700">Voir Sentinelle en situation réelle.</span> Un bureau simulé : messagerie, agenda et banque, avec et sans protection.</span>
+        <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
       </Link>
     </div>
   );
 }
 
-function Header({ icon: Icon, title, href }: { icon: typeof ShieldAlert; title: string; href: string }) {
+function Header({ title, href }: { title: string; href: string }) {
   return (
-    <div className="mb-3 flex items-center justify-between">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Icon className="h-4 w-4 text-slate-400" />{title}</h2>
-      <Link href={href} className="flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline">Voir tout <ArrowRight className="h-3 w-3" /></Link>
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-xl font-medium text-slate-900">{title}</h2>
+      <Link href={href} className="flex shrink-0 items-center gap-1 text-xs font-medium text-brand-600 hover:underline">Voir tout <ArrowRight className="h-3 w-3" /></Link>
     </div>
   );
 }
 
-function Tile({ icon: Icon, label, value, hint, href, tone = "blue" }: { icon: typeof ShieldAlert; label: string; value: string; hint: string; href: string; tone?: "blue" | "green" | "amber" | "violet" }) {
-  const tones = { blue: "bg-brand-50 text-brand-600", green: "bg-emerald-50 text-emerald-600", amber: "bg-amber-50 text-amber-600", violet: "bg-violet-50 text-violet-600" };
+function Fact({ value, label, detail, href }: { value: string; label: string; detail: string; href: string }) {
   return (
-    <Link href={href} className="lift group rounded-2xl border bg-card p-5 hover:border-brand-200 hover:shadow-soft">
-      <div className="flex items-center justify-between">
-        <span className={cn("rounded-xl p-2", tones[tone])}><Icon className="h-4 w-4" /></span>
-        <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
-      </div>
-      <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="text-sm font-medium text-slate-700">{label}</p>
-      <p className="text-xs text-slate-400">{hint}</p>
+    <Link href={href} className="group bg-white px-6 py-5 transition hover:bg-canvas/60">
+      <p className="font-heading text-3xl font-medium tabular-nums text-slate-900">{value}</p>
+      <p className="mt-0.5 text-sm font-medium text-slate-700 group-hover:text-brand-700">{label}</p>
+      <p className="text-xs text-slate-400">{detail}</p>
     </Link>
   );
 }

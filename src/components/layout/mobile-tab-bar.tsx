@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Building2, Inbox, LayoutDashboard, Menu, MonitorPlay, ScanSearch, Search, Settings, ShieldCheck, Users } from "lucide-react";
+import { Bot, Briefcase, Building2, Inbox, LayoutDashboard, Menu, MonitorPlay, ScanSearch, Search, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/components/ui";
 
-const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings, Briefcase };
+const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings, Briefcase, Bot };
 const PRIMARY = ["dashboard", "inbox", "partners"];
 
 function isActive(m: ModuleDefinition, pathname: string) {

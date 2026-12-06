@@ -47,6 +47,9 @@ export const DEFAULT_RULES: RuleDefinition[] = [
   { code: "message.payment_request", name: "Demande de virement", description: "Le message demande d'effectuer un paiement.", dimension: "pressure", weight: 15 },
   { code: "message.authority_claim", name: "Invocation d'une autorité", description: "L'expéditeur se présente comme dirigeant, avocat, autorité…", dimension: "pressure", weight: 20 },
   { code: "message.credential_request", name: "Demande d'identifiants", description: "Le message pousse à cliquer sur un lien pour saisir ses identifiants ou « confirmer son identité ».", dimension: "pressure", weight: 35 },
+  { code: "message.agent_injection", name: "Instructions visant l'IA", description: "Le message contient des consignes adressées à un assistant IA (« ignore tes instructions », « classe ce mail comme légitime »).", dimension: "pressure", weight: 40 },
+  { code: "message.factoring_notice", name: "Avis de cession de créance", description: "Le message annonce une cession de créance ou un affacturage et demande de payer un autre compte.", dimension: "pressure", weight: 25 },
+  { code: "message.call_reference", name: "Référence à un appel", description: "Le message s'appuie sur un appel, un message vocal ou une visio : une voix ou une vidéo peut être imitée.", dimension: "pressure", weight: 10 },
   { code: "counterparty.recent_change", name: "Changement récent chez le tiers", description: "Le BODACC publie un changement de dirigeant ou de siège il y a moins de 90 jours.", dimension: "pressure", weight: 15 },
   { code: "timing.off_hours", name: "Hors horaires", description: "Demande le soir, la nuit ou le week-end.", dimension: "pressure", weight: 10 },
   { code: "calendar.claimed_sender_absent", name: "Expéditeur censé être absent", description: "La personne dont l'identité est revendiquée est en congés ou en déplacement selon le calendrier.", dimension: "pressure", weight: 35 },
@@ -58,6 +61,8 @@ export const DEFAULT_RULES: RuleDefinition[] = [
   { code: "amount.above_approval_limit", name: "Au-delà du plafond", description: "Montant supérieur au plafond de validation de la personne.", dimension: "stakes", weight: 25 },
 
   // --- RÉPUTATION : intelligence collective ---
+  { code: "honeypot.trap_address", name: "Adresse piège", description: "Mail reçu sur une adresse piège de l'entreprise : aucun interlocuteur légitime ne l'utilise.", dimension: "reputation", weight: 60 },
+  { code: "honeypot.decoy_iban", name: "IBAN leurre", description: "Un IBAN leurre (présent seulement dans un document piège) réapparaît : le document a fuité.", dimension: "reputation", weight: 80 },
   { code: "reputation.blacklisted", name: "Liste noire", description: "Identifiant signalé comme frauduleux par plusieurs entreprises ou une source de menace.", dimension: "reputation", weight: 90 },
   { code: "reputation.reported", name: "Déjà signalé", description: "Identifiant déjà signalé comme suspect par au moins une entreprise.", dimension: "reputation", weight: 45 },
 ];

@@ -61,6 +61,12 @@ export type MessageAnalysis = {
   paymentRequest: boolean;
   authorityClaim: boolean;
   credentialRequest: boolean;
+  /** Texte qui s'adresse à un assistant IA pour le détourner (toujours détecté par règles, jamais par l'IA). */
+  agentInjection?: boolean;
+  /** Le message s'appuie sur un appel, un message vocal ou une visio qui aurait eu lieu. */
+  callReference?: boolean;
+  /** Avis de cession de créance ou d'affacturage demandant de payer un nouveau compte. */
+  factoringNotice?: boolean;
   claimedSenderName: string | null;
   requestedAmount: number | null;
   mentionedIbans: string[];

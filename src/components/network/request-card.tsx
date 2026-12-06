@@ -39,7 +39,7 @@ export function RequestCard({ r, requesterName, canRespond }: { r: Tables<"verif
           </div>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-emerald-200">
             <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> C&apos;est bien nous</p>
-            <ActionForm action={respondToVerification} submit="Confirmer" submitClassName="bg-emerald-600 hover:bg-emerald-700" hidden={{ requestId: r.id, verdict: "confirmed" }}>
+            <ActionForm action={respondToVerification} submit="Confirmer" submitClassName="bg-emerald-600 hover:bg-emerald-700" hidden={{ requestId: r.id, verdict: "confirmed" }} approval="verification.confirm">
               {ctx.iban_last4 && (
                 <label className="block text-xs text-slate-600">
                   Par sécurité, saisissez les 4 derniers caractères de VOTRE nouvel IBAN :

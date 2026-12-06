@@ -165,14 +165,18 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
     if (c?.phone) callback = { name: c.full_name, phone: c.phone };
   }
 
-  const verdict: QuickVerdict = danger ? "danger" : caution ? "caution" : "ok";
   const who = owner?.name ?? counterparty?.name;
+  // « Inconnu » n'est jamais « sûr » : sans propriétaire certifié ni partenaire reconnu, on ne rassure pas.
+  const unknown = !danger && !caution && !who;
+  if (unknown) reasons.unshift({ tone: "warn", text: "Inconnu de Sentinelle : ni l'un de vos partenaires, ni certifié sur le réseau. L'absence de signalement ne prouve rien." });
+  const verdict: QuickVerdict = danger ? "danger" : caution || unknown ? "caution" : "ok";
   const title =
     verdict === "danger"
       ? { iban: "Ne payez pas sur ce compte", email: "Ne faites pas confiance à cet expéditeur", domain: "Ne faites pas confiance à ce site", phone: "Ne rappelez pas ce numéro" }[kind]
       : verdict === "caution"
-        ? "Prudence : vérifiez avant d'agir"
-        : who ? `Fiable : c'est bien ${who}` : "Rien d'anormal détecté";
-  if (!reasons.length) ok("Aucun signal d'alerte connu.");
+        ? unknown
+          ? "Non vérifié : vérifiez par un autre canal avant d'agir"
+          : "Prudence : vérifiez avant d'agir"
+        : `Fiable : c'est bien ${who}`;
   return { kind, display, verdict, title, reasons, owner, counterparty, callback };
 }

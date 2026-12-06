@@ -1,5 +1,6 @@
 "use server";
 
+import { consumeApproval } from "@/core/auth/approvals";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
@@ -15,6 +16,8 @@ export async function setVigilance(_: RuleState, form: FormData): Promise<RuleSt
   const session = await requirePermission("rules.manage");
   const level = VIGILANCE.find((v) => v.id === form.get("level"));
   if (!level) return { error: "Niveau inconnu." };
+  const refused = await consumeApproval(session, "vigilance.change", form.get("approval_id"), level.id);
+  if (refused) return { error: refused };
   const supabase = await createClient();
   const { error } = await supabase.from("organizations").update({ alert_threshold: level.threshold }).eq("id", session.organization.id);
   if (error) return { error: "Enregistrement impossible." };
@@ -30,6 +33,11 @@ export async function toggleRule(form: FormData) {
   const enabled = form.get("enabled") === "true";
   const base = DEFAULT_RULES.find((r) => r.code === code);
   if (!base) return;
+  // Désactiver une règle affaiblit la détection : validation sur le téléphone (réactiver reste immédiat).
+  if (!enabled) {
+    const refused = await consumeApproval(session, "rule.disable", form.get("approval_id"), code);
+    if (refused) throw new Error(refused);
+  }
   const supabase = await createClient();
   const { data: existing } = await supabase.from("rules").select("weight, params").eq("organization_id", session.organization.id).eq("code", code).maybeSingle();
   await supabase.from("rules").upsert(

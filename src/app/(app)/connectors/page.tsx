@@ -7,6 +7,8 @@ import { LogoMark } from "@/components/logo";
 import { Badge, cn, type Tone } from "@/components/ui";
 import { ConnectButton, type ConnectorKind } from "./connect-wizard";
 import { disconnectDemo } from "./actions";
+import { GmailCard } from "./gmail-card";
+import { can } from "@/core/auth/permissions";
 
 export const metadata: Metadata = { title: "Connecteurs" };
 
@@ -71,11 +73,13 @@ const STATUS: Record<Status, { label: string; tone: Tone }> = {
   soon: { label: "Bientôt", tone: "slate" },
 };
 
-export default async function ConnectorsPage() {
+export default async function ConnectorsPage({ searchParams }: { searchParams: Promise<{ gmail?: string }> }) {
   const session = await getSession();
   const supabase = await createClient();
   const org = session.organization.id;
   const { data: integrations } = await supabase.from("integrations").select("provider, last_sync_at, settings").eq("organization_id", org).like("provider", "demo-%");
+  const { data: gmailLink } = await supabase.from("integrations").select("status, last_sync_at, last_error, settings").eq("organization_id", org).eq("provider", "gmail").maybeSingle();
+  const { gmail: gmailNotice } = await searchParams;
   const connected = new Map((integrations ?? []).map((i) => [i.provider.replace(/^demo-/, ""), i]));
   const tables = ["emails", "calendar_events", "counterparties", "bank_transactions", "invoices"] as const;
   const counts = Object.fromEntries(
@@ -128,6 +132,12 @@ export default async function ConnectorsPage() {
           );
         })}
       </section>
+
+      <GmailCard
+        link={gmailLink ? { status: gmailLink.status, last_sync_at: gmailLink.last_sync_at, last_error: gmailLink.last_error, account: ((gmailLink.settings ?? {}) as { account?: string }).account ?? null } : null}
+        canManage={can(session.member.role, "settings.manage")}
+        notice={gmailNotice}
+      />
 
       {/* Catégories */}
       {CATEGORIES.map((cat) => (

@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import { CommandPalette, type PaletteData } from "./command-palette";
 import { UserMenu } from "./user-menu";
+import { AgentsWindowButton } from "@/components/agents/agents-window-button";
 import { Presence } from "./presence";
 
 /** Barre du haut épurée : recherche ⌘K, état de la protection, mode démo, compte. */
@@ -16,6 +17,7 @@ export function TopBar({
   openAlerts,
   palette,
   presence,
+  admin,
 }: {
   name: string;
   email: string;
@@ -24,6 +26,7 @@ export function TopBar({
   openAlerts: number;
   palette: PaletteData;
   presence: { organizationId: string; memberId: string };
+  admin?: boolean;
 }) {
   const ok = openAlerts === 0;
   const Icon = ok ? ShieldCheck : ShieldAlert;
@@ -48,7 +51,8 @@ export function TopBar({
           </TooltipTrigger>
           <TooltipContent>{ok ? "Aucune situation à risque en attente." : "Des situations attendent votre vérification dans « À traiter »."}</TooltipContent>
         </Tooltip>
-        <UserMenu name={name} email={email} orgName={orgName} roleLabel={roleLabel} logout={logout} />
+        <AgentsWindowButton />
+        <UserMenu name={name} email={email} orgName={orgName} roleLabel={roleLabel} admin={admin} logout={logout} />
       </div>
     </header>
   );

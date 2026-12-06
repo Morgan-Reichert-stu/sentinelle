@@ -121,7 +121,7 @@ export default async function TeamPage() {
                 </summary>
                 {editable(m) && (
                   <div className="mt-3 rounded-2xl bg-surface-2/60 p-4">
-                    <ActionForm action={updateMember} submit="Enregistrer" hidden={{ id: m.id }}>
+                    <ActionForm action={updateMember} submit="Enregistrer" hidden={{ id: m.id }} approval="member.update">
                       <div className="grid gap-3 md:grid-cols-4">
                         <Labeled label="Poste"><input name="jobTitle" defaultValue={m.job_title ?? ""} className={input} /></Labeled>
                         <Labeled label="Rôle">
@@ -195,7 +195,7 @@ export default async function TeamPage() {
               <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-brand-700">
                 Ajouter une absence ou un déplacement <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
               </summary>
-              <ActionForm action={addAbsence} submit="Enregistrer" className="mt-3">
+              <ActionForm action={addAbsence} submit="Enregistrer" className="mt-3" approval="absence.add">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Labeled label="Membre">
                     <select name="memberId" required className={input}>

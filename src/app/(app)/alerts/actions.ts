@@ -1,5 +1,6 @@
 "use server";
 
+import { consumeApproval } from "@/core/auth/approvals";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -21,6 +22,11 @@ const schema = z.object({
 export async function resolveAlert(formData: FormData) {
   const session = await requirePermission("alerts.resolve");
   const { alertId, verdict, returnTo } = schema.parse(Object.fromEntries(formData));
+  // Classer « légitime » fait disparaître l'alerte et apprend que l'expéditeur est fiable : validation sur le téléphone.
+  if (verdict === "legit") {
+    const refused = await consumeApproval(session, "alert.legit", formData.get("approval_id"), alertId);
+    if (refused) throw new Error(refused);
+  }
   const supabase = await createClient();
 
   const { data: alert } = await supabase.from("alerts").select("*").eq("id", alertId).single();

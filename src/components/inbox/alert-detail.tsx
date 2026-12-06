@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BellRing, Landmark, Mail, MonitorPlay } from "lucide-react";
+import { AgentProposals } from "@/components/inbox/agent-proposals";
+import { BellRing, Landmark, Mail, MonitorPlay, FileText } from "lucide-react";
 import { latestInvestigations } from "@/core/security/investigations";
 import { createClient } from "@/lib/supabase/server";
 import { dateTime, eur } from "@/lib/format";
@@ -60,6 +61,19 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
           {f.due_date && <Row k="Échéance">{new Date(f.due_date).toLocaleDateString("fr-FR")}</Row>}
         </Context>
       );
+  } else if (alert.entity_type === "honeypot") {
+    const { data: t } = await supabase.from("honeypots").select("kind, label, hits, created_at").eq("id", alert.entity_id).maybeSingle();
+    const { data: last } = await supabase.from("honeypot_hits").select("occurred_at, details").eq("honeypot_id", alert.entity_id).order("occurred_at", { ascending: false }).limit(1).maybeSingle();
+    demoHref = "/protection/pieges";
+    if (t)
+      context = (
+        <Context icon={Landmark} title="Le piège déclenché">
+          <Row k="Piège">{t.kind === "link" ? "Lien piège" : t.kind === "email" ? "Adresse piège" : "IBAN leurre"} · {t.label}</Row>
+          <Row k="Posé le">{dateTime(t.created_at)}</Row>
+          <Row k="Déclenchements">{t.hits}</Row>
+          {last && <Row k="Dernier">{dateTime(last.occurred_at)}{(last.details as { browser?: string })?.browser ? ` · ${(last.details as { browser?: string }).browser!.slice(0, 60)}` : ""}</Row>}
+        </Context>
+      );
   } else if (alert.entity_type === "bank_account") {
     const { data: b } = await supabase.from("bank_accounts").select("iban, bank_name, holder_name, source, created_at, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
     const { data: refs } = await supabase.from("external_refs").select("provider").eq("entity_type", "bank_account").eq("entity_id", alert.entity_id).limit(1);
@@ -85,8 +99,12 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       ) : (
         <p className="text-sm text-slate-500">Analyse introuvable.</p>
       )}
+      <AgentProposals alertId={alert.id} />
       <Recipients alertId={alert.id} category={alert.category} />
       {context}
+      <Link href={`/alerts/${alert.id}/preuves`} className="mr-5 inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
+        <FileText className="h-4 w-4" /> Dossier de preuves
+      </Link>
       <Link href={demoHref} className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
         <MonitorPlay className="h-4 w-4" /> Voir dans le bureau simulé
       </Link>

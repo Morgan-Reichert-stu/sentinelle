@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Braces, Plug, SlidersHorizontal, Upload, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Braces, Plug, SlidersHorizontal, Upload, Users } from "lucide-react";
 import { PageHeader, cn } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Réglages" };
@@ -10,6 +10,7 @@ const SECTIONS = [
   { href: "/settings/api", icon: Braces, title: "API et intégrations", text: "Clés d'API, outils connectés, documentation pour brancher un CRM ou un ERP.", ready: true },
   { href: "/import", icon: Upload, title: "Importer des données", text: "Reprendre vos fournisseurs et votre historique (FEC, CSV, Excel).", ready: true },
   { href: "/rules", icon: SlidersHorizontal, title: "Règles de détection", text: "Comment Sentinelle évalue le risque : signaux, poids, seuils.", ready: true },
+  { href: "/settings/contexte", icon: BookOpen, title: "Ce que savent les agents", text: "Le contexte de votre entreprise que le chef d'orchestre consulte à chaque analyse.", ready: true },
   { href: "/settings/equipe", icon: Users, title: "Équipe et rôles", text: "Membres, hiérarchie, plafonds, absences, destinataires des alertes, logiciel RH.", ready: true },
 ];
 

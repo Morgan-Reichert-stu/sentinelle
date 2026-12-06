@@ -1,5 +1,6 @@
 import { ChevronDown, Phone, Sparkles } from "lucide-react";
 import { resolveAlert } from "@/app/(app)/alerts/actions";
+import { GatedForm } from "@/components/approval/gated-form";
 import { cn } from "@/components/ui";
 import { DimensionBars, LEVEL_META, StepList, type Level } from "./risk";
 import { ScoreRing } from "./score-ring";
@@ -108,12 +109,12 @@ export function InvestigationPanel({
                 <input type="hidden" name="returnTo" value={returnTo} />
                 <button className="w-full whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50 sm:py-1.5 sm:text-xs">C&apos;est une fraude</button>
               </form>
-              <form action={resolveAlert}>
+              <GatedForm action={resolveAlert} approval="alert.legit">
                 <input type="hidden" name="alertId" value={inv.alert.id} />
                 <input type="hidden" name="verdict" value="legit" />
                 <input type="hidden" name="returnTo" value={returnTo} />
                 <button className="w-full whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 sm:py-1.5 sm:text-xs">C&apos;est légitime</button>
-              </form>
+              </GatedForm>
             </div>
           </div>
         )}

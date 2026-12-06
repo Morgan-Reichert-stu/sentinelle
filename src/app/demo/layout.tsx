@@ -6,6 +6,7 @@ import { isSentinelleOn } from "@/core/demo/mode";
 import { createClient } from "@/lib/supabase/server";
 import { BrowserChrome } from "@/components/demo/browser-chrome";
 import { AlertToaster } from "@/components/demo/alert-toaster";
+import { ApprovalProvider } from "@/components/approval/approval-provider";
 import { cn } from "@/components/ui";
 import { toggleSentinelle } from "./actions";
 import { DemoMenuServer } from "@/components/demo/demo-menu-server";
@@ -56,7 +57,7 @@ export default async function DemoLayout({ children }: { children: React.ReactNo
       {/* Fenêtre du navigateur */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
         <BrowserChrome sentinelleOn={on} alertCount={count ?? 0} />
-        <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+        <div className="min-h-0 flex-1 overflow-hidden"><ApprovalProvider userId={session.userId}>{children}</ApprovalProvider></div>
       </div>
 
       {on && <AlertToaster />}

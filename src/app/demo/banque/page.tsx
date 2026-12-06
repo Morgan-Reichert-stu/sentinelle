@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { approveTransfer } from "@/app/(app)/a-traiter/actions";
+import { ActionForm } from "@/components/network/action-form";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Clock, CreditCard, FileText, Landmark, Send, ShieldCheck, Wallet, X } from "lucide-react";
 import { getSession } from "@/core/auth/session";
@@ -221,6 +223,12 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             </InvestigationPanel>
           ) : (
             <LiveInvestigation entityType="payment" entityId={selectedPayment.id} />
+          )}
+          {selectedPayment.status === "pending_approval" && (
+            <div className="mt-3 border-t border-slate-100 pt-3" data-approve-transfer>
+              <p className="mb-2 text-xs text-slate-500">Validation par une deuxième personne : refusée tant qu&apos;un contrôle n&apos;est pas levé (blocage, alerte ouverte, IBAN récent non vérifié, plafond).</p>
+              <ActionForm action={approveTransfer} hidden={{ paymentId: selectedPayment.id }} submit="Valider ce virement" />
+            </div>
           )}
         </ExtensionCard>
       )}

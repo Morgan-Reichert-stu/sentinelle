@@ -274,6 +274,11 @@ export async function respondToVerification(_: StepState, form: FormData): Promi
     await db.from("verification_requests").update({ status: "expired" }).eq("id", requestId);
     return { error: "Cette demande a expiré." };
   }
+  // Confirmer engage l'entreprise auprès de son client : validation sur le téléphone (démentir reste immédiat).
+  if (verdict === "confirmed") {
+    const refused = await consumeApproval(session, "verification.confirm", form.get("approval_id"), requestId);
+    if (refused) return { error: refused };
+  }
   const ctx = (req.context ?? {}) as Record<string, string | number | null>;
   // Confirmation renforcée : pour un IBAN, il faut connaître les 4 derniers chiffres du VRAI compte.
   if (verdict === "confirmed" && ctx.iban_last4 && (ibanLast4 ?? "").toUpperCase() !== String(ctx.iban_last4).toUpperCase()) {

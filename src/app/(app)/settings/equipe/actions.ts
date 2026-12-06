@@ -1,5 +1,6 @@
 "use server";
 
+import { consumeApproval } from "@/core/auth/approvals";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
@@ -96,6 +97,9 @@ export async function updateMember(_: TeamState, form: FormData): Promise<TeamSt
   if (!self && !canAssign(session.member.role, target.role as Role)) return { error: "Vous ne pouvez modifier que les membres placés sous vous dans la hiérarchie." };
   if (d.role !== target.role && !canAssign(session.member.role, d.role)) return { error: "Vous ne pouvez pas attribuer un rôle supérieur ou égal au vôtre." };
   if (await createsCycle(session.organization.id, d.id, d.managerId)) return { error: "Ce responsable créerait une boucle dans la hiérarchie." };
+  // Rôle, responsable et plafond de validation décident qui peut valider un paiement : validation sur le téléphone.
+  const refused = await consumeApproval(session, "member.update", form.get("approval_id"), d.id);
+  if (refused) return { error: refused };
   const { error } = await supabase
     .from("organization_members")
     .update({ job_title: d.jobTitle || null, role: d.role, manager_id: d.managerId, approval_limit: d.approvalLimit })
@@ -151,6 +155,9 @@ export async function addAbsence(_: TeamState, form: FormData): Promise<TeamStat
   const parsed = absenceSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  // Une fausse absence du dirigeant ouvre la voie à la fraude au président et détourne les alertes.
+  const refused = await consumeApproval(session, "absence.add", form.get("approval_id"), d.memberId);
+  if (refused) return { error: refused };
   const supabase = await createClient();
   const { error } = await supabase.from("calendar_events").insert({
     organization_id: session.organization.id,

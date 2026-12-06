@@ -83,6 +83,8 @@ export async function handleRibChange(form: FormData) {
   const session = await requirePermission("finance.write");
   const { receiptId, action } = receiptSchema.parse(Object.fromEntries(form));
   if (action === "apply") {
+    const refused = await consumeApproval(session, "rib.apply", form.get("approval_id"), receiptId);
+    if (refused) throw new Error(refused);
     await applyIbanChange({ organizationId: session.organization.id, userId: session.userId, receiptId });
   } else {
     await createAdminClient().from("certified_change_receipts").update({ status: "dismissed" }).eq("id", receiptId).eq("customer_org_id", session.organization.id);
