@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Camera, CheckCircle2, Fingerprint, IdCard, Landmark, Loader2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/components/ui";
+import { cn, DemoTag } from "@/components/ui";
 import { proveIdentity } from "@/app/(app)/reseau/actions";
 
 /**
@@ -20,7 +20,7 @@ type Method = "digital_id" | "id_document" | "partner";
 const METHODS: { id: Method; icon: typeof Fingerprint; title: string; text: string; time: string }[] = [
   { id: "digital_id", icon: Fingerprint, title: "Identité numérique certifiée", text: "L'Identité Numérique La Poste ou équivalent (niveau eIDAS substantiel). Déjà vérifiée une fois, réutilisable.", time: "1 min" },
   { id: "id_document", icon: IdCard, title: "Pièce d'identité et selfie", text: "Prestataire certifié par l'ANSSI : photo de la carte d'identité ou du passeport, puis courte vidéo.", time: "3 min" },
-  { id: "partner", icon: Landmark, title: "Attestation de votre cabinet ou banque", text: "Votre expert-comptable ou votre banque a déjà vérifié votre identité : il l'atteste en un clic.", time: "Immédiat" },
+  { id: "partner", icon: Landmark, title: "Attestation de votre cabinet ou banque", text: "Votre expert-comptable ou votre banque a déjà vérifié votre identité : il peut l'attester.", time: "Immédiat" },
 ];
 
 const FLOWS: Record<Method, string[]> = {
@@ -43,7 +43,7 @@ export function IdentityMethods({ partnerName }: { partnerName: string | null })
               type="button"
               disabled={disabled}
               onClick={() => setRunning(m.id)}
-              className="lift flex flex-col rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-brand-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="lift flex flex-col rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-brand-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               <span className="flex items-center justify-between">
                 <span className="rounded-xl bg-brand-50 p-2 text-brand-600"><m.icon className="h-4 w-4" /></span>
@@ -51,7 +51,7 @@ export function IdentityMethods({ partnerName }: { partnerName: string | null })
               </span>
               <span className="mt-3 text-sm font-semibold text-slate-900">{m.title}</span>
               <span className="mt-1 text-xs leading-snug text-slate-500">
-                {m.id === "partner" ? (partnerName ? `${partnerName} a déjà vérifié votre identité : il l'atteste en un clic.` : "Aucun cabinet ni aucune banque relié pour l'instant.") : m.text}
+                {m.id === "partner" ? (partnerName ? `${partnerName} a déjà vérifié votre identité : il peut l'attester.` : "Aucun cabinet ni aucune banque relié pour l'instant.") : m.text}
               </span>
             </button>
           );
@@ -89,14 +89,14 @@ function Flow({ method, partnerName, onClose }: { method: Method; partnerName: s
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal aria-label={meta.title}>
-      <div className="pop w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="pop w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <p className="flex items-center gap-2 font-semibold"><meta.icon className="h-5 w-5 text-brand-600" /> {meta.title}</p>
           {done && <button onClick={onClose} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Fermer"><X className="h-4 w-4" /></button>}
         </div>
         <div className="space-y-4 px-6 py-5">
           {method === "id_document" && !done && (
-            <div className="flex h-28 items-center justify-center rounded-2xl bg-slate-900 text-slate-400">
+            <div className="flex h-28 items-center justify-center rounded-xl bg-slate-900 text-slate-400">
               <Camera className={cn("h-8 w-8", i < steps.length && "animate-pulse")} />
             </div>
           )}
@@ -110,13 +110,13 @@ function Flow({ method, partnerName, onClose }: { method: Method; partnerName: s
           </ul>
           {done ? (
             <div className="pop space-y-3">
-              <p className="flex items-start gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <p className="flex items-start gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                 <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" /> Identité prouvée. Votre entreprise passe au niveau de certification le plus élevé que permettent vos preuves.
               </p>
-              <button onClick={onClose} className="h-11 w-full rounded-2xl bg-brand-600 font-semibold text-white hover:bg-brand-700">Terminer</button>
+              <button onClick={onClose} className="h-11 w-full rounded-xl bg-brand-600 font-semibold text-white hover:bg-brand-700">Terminer</button>
             </div>
           ) : (
-            <p className="text-center text-[11px] text-slate-400">{method === "partner" ? "Attestation réelle si un partenaire l'a donnée." : "Mode démo : parcours simulé, aucune donnée transmise."}</p>
+            <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500">{method === "partner" ? "Attestation réelle si un partenaire l'a donnée." : <><DemoTag /> Parcours simulé, aucune donnée transmise.</>}</p>
           )}
         </div>
       </div>

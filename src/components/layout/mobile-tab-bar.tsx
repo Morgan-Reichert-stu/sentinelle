@@ -31,7 +31,7 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
   const moreActive = more.some((m) => isActive(m, pathname));
 
   const tab = (active: boolean) =>
-    cn("relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-medium transition", active ? "text-brand-700" : "text-slate-500");
+    cn("relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition", active ? "text-brand-700" : "text-slate-500");
 
   return (
     <nav
@@ -69,14 +69,14 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
                   const Icon = ICONS[m.icon];
                   return (
                     <li key={m.id}>
-                      <Link href={m.href} className={cn("flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base", isActive(m, pathname) ? "bg-select font-semibold text-brand-900" : "hover:bg-surface-2")}>
+                      <Link href={m.href} className={cn("flex items-center gap-3 rounded-xl px-4 py-3.5 text-base", isActive(m, pathname) ? "bg-select font-semibold text-brand-900" : "hover:bg-surface-2")}>
                         <Icon className="h-5 w-5" /> {m.name}
                       </Link>
                     </li>
                   );
                 })}
-                <li><Link href="/annuaire" className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base hover:bg-surface-2"><Search className="h-5 w-5" /> Annuaire des entreprises</Link></li>
-                <li><Link href="/urgence" className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base font-medium text-red-700 hover:bg-red-50"><Siren className="h-5 w-5" /> J&apos;ai payé un fraudeur</Link></li>
+                <li><Link href="/annuaire" className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-base hover:bg-surface-2"><Search className="h-5 w-5" /> Annuaire des entreprises</Link></li>
+                <li><Link href="/urgence" className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-base font-medium text-red-700 hover:bg-red-50"><Siren className="h-5 w-5" /> J&apos;ai payé un fraudeur</Link></li>
               </ul>
               <MadeInFrance className="mt-2 flex justify-center" />
             </SheetContent>

@@ -36,8 +36,8 @@ export default async function PortfolioPage() {
       <PageHeader title={K.clients} description={K.pitch} />
 
       {/* Agrément */}
-      <section className={cn("flex flex-wrap items-center gap-4 rounded-2xl border p-5", approved ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/50")}>
-        <span className={cn("rounded-2xl p-3", approved ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>
+      <section className={cn("flex flex-wrap items-center gap-4 rounded-xl border p-5", approved ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/50")}>
+        <span className={cn("rounded-xl p-3", approved ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>
           {approved ? <BadgeCheck className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ export default async function PortfolioPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
         {/* Clients */}
-        <section className="rounded-2xl border bg-card p-5">
+        <section className="rounded-xl border bg-card p-5">
           <h2 className="mb-1 font-semibold">Votre portefeuille</h2>
           <p className="mb-4 text-sm text-slate-500">Vous voyez le niveau de protection de vos clients, jamais leurs mails, leurs IBAN ni le détail de leurs alertes.</p>
           <ul className="divide-y divide-slate-100">
@@ -103,7 +103,7 @@ export default async function PortfolioPage() {
 
         <div className="space-y-6">
           {/* Réseau */}
-          <section className="rounded-2xl border bg-card p-5">
+          <section className="rounded-xl border bg-card p-5">
             <h2 className="mb-1 flex items-center gap-2 font-semibold"><Network className="h-4 w-4 text-slate-400" /> Le réseau entre vos clients</h2>
             <p className="mb-2 text-sm text-slate-500">
               {links.length
@@ -114,7 +114,7 @@ export default async function PortfolioPage() {
           </section>
 
           {/* Équiper */}
-          <section className="rounded-2xl border border-brand-200 bg-brand-50/30 p-5">
+          <section className="rounded-xl border border-brand-200 bg-brand-50/30 p-5">
             <h2 className="mb-1 flex items-center gap-2 font-semibold">
               {isBank ? <Landmark className="h-4 w-4 text-brand-600" /> : <UserPlus className="h-4 w-4 text-brand-600" />}
               {isBank ? "Certifier à l'ouverture d'un compte pro" : "Équiper un client"}
@@ -158,7 +158,7 @@ export default async function PortfolioPage() {
 function Kpi({ icon: Icon, label, value, hint, tone = "blue" }: { icon: typeof Briefcase; label: string; value: number | string; hint: string; tone?: "blue" | "green" | "red" | "slate" }) {
   const tones = { blue: "bg-brand-50 text-brand-600", green: "bg-emerald-50 text-emerald-600", red: "bg-red-50 text-red-600", slate: "bg-slate-100 text-slate-500" };
   return (
-    <div className="flex flex-col rounded-2xl border bg-card p-4">
+    <div className="flex flex-col rounded-xl border bg-card p-4">
       <span className={cn("w-fit rounded-xl p-2", tones[tone])}><Icon className="h-4 w-4" /></span>
       <p className="mt-3 text-2xl font-semibold tabular-nums">{value}</p>
       <p className="text-sm font-medium text-slate-700">{label}</p>

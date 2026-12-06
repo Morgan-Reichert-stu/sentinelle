@@ -20,7 +20,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         <div className="mx-auto max-w-xl px-4 py-4 sm:px-6"><Logo /></div>
       </header>
       <main className="mx-auto max-w-xl px-4 py-10 sm:px-6">
-        <section className="rounded-2xl border bg-white p-6 text-center">
+        <section className="rounded-xl border bg-white p-6 text-center">
           {done ? (
             <>
               <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" />
@@ -34,7 +34,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
               <p className="mt-2 text-sm text-slate-600">Utilisez le lien de désinscription présent en bas du dernier mail reçu.</p>
             </>
           )}
-          <Link href="/newsletter" className="mt-6 inline-flex h-10 items-center rounded-full bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700">
+          <Link href="/newsletter" className="mt-6 inline-flex h-10 items-center rounded-md bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700">
             Voir le numéro du mois
           </Link>
         </section>

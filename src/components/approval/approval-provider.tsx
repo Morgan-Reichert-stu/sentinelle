@@ -131,7 +131,7 @@ function CodeDialog({ w, onClose }: { w: Waiting; onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal aria-labelledby="approval-title">
-      <div className="pop w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="pop w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="flex items-start justify-between gap-3 px-6 pt-6">
           <div>
             <p id="approval-title" className="text-lg font-semibold tracking-tight">Validez sur votre téléphone</p>

@@ -73,24 +73,23 @@ export function CommandPalette({ data }: { data: PaletteData }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Rechercher"
-        className="flex h-11 w-11 shrink-0 items-center justify-center gap-3 rounded-full bg-surface-2 text-left text-[15px] text-muted-foreground transition hover:bg-white hover:shadow-soft sm:w-full sm:max-w-2xl sm:justify-start sm:px-5"
+        className="flex h-11 w-11 shrink-0 items-center justify-center gap-3 rounded-full bg-surface-2 text-left text-[15px] text-slate-500 transition hover:bg-white sm:w-full sm:max-w-2xl sm:justify-start sm:px-5"
       >
         <Search className="size-5 shrink-0" />
         <span className="hidden flex-1 truncate sm:inline">Rechercher une alerte, un partenaire, une page…</span>
-        <kbd className="hidden rounded-md border bg-white px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline">Ctrl K</kbd>
       </button>
       {mobile ? (
         open && (
           <div className="fixed inset-0 z-50 flex flex-col bg-background animate-in fade-in-0 duration-150" role="dialog" aria-modal="true" aria-label="Recherche">
             <Command className="flex h-full flex-col bg-transparent" loop filter={textFilter}>
               {/* Barre de recherche : remplace tout l'en-tête */}
-              <div className="flex shrink-0 items-center gap-2 border-b px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] shadow-sm">
+              <div className="flex shrink-0 items-center gap-2 border-b px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
                 <button type="button" onClick={() => setOpen(false)} aria-label="Fermer la recherche" className="flex size-11 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-surface-2">
                   <ArrowLeft className="size-5" />
                 </button>
                 <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-surface-2 px-4">
-                  <Search className="size-4 shrink-0 text-muted-foreground" />
-                  <CommandPrimitive.Input autoFocus placeholder="Alerte, partenaire, page…" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
+                  <Search className="size-4 shrink-0 text-slate-500" />
+                  <CommandPrimitive.Input autoFocus placeholder="Alerte, partenaire, page…" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-500" />
                 </div>
               </div>
               {/* Résultats déroulés en dessous, sur toute la hauteur */}
@@ -129,7 +128,7 @@ export function CommandPalette({ data }: { data: PaletteData }) {
           </div>
         )
       ) : (
-        <CommandDialog open={open} onOpenChange={setOpen} title="Recherche" description="Rechercher dans Sentinelle" className="top-[12vh] w-[calc(100%-2rem)] max-w-2xl sm:max-w-2xl rounded-2xl! [&_[data-slot=command-list]]:max-h-[min(60vh,32rem)] [&_[data-slot=command-input-wrapper]]:p-2 [&_[data-slot=command-input-wrapper]>*]:h-12! [&_[data-slot=command-input-wrapper]>*]:rounded-xl! [&_[data-slot=command-input]]:text-base [&_[cmdk-group-heading]]:text-[13px] [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-xl [&_[cmdk-item]]:px-3 [&_[cmdk-item]]:py-2.5 [&_[cmdk-item]]:text-[15px] [&_[cmdk-item]_svg]:size-[18px]">
+        <CommandDialog open={open} onOpenChange={setOpen} title="Recherche" description="Rechercher dans Sentinelle" className="top-[12vh] w-[calc(100%-2rem)] max-w-2xl sm:max-w-2xl rounded-xl! [&_[data-slot=command-list]]:max-h-[min(60vh,32rem)] [&_[data-slot=command-input-wrapper]]:p-2 [&_[data-slot=command-input-wrapper]>*]:h-12! [&_[data-slot=command-input-wrapper]>*]:rounded-xl! [&_[data-slot=command-input]]:text-base [&_[cmdk-group-heading]]:text-[13px] [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-xl [&_[cmdk-item]]:px-3 [&_[cmdk-item]]:py-2.5 [&_[cmdk-item]]:text-[15px] [&_[cmdk-item]_svg]:size-[18px]">
           <Command filter={textFilter}>
           <CommandInput placeholder="Tapez pour rechercher…" />
           <CommandList>

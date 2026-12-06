@@ -15,7 +15,7 @@ export function UserMenu({ name, email, orgName, roleLabel, logout }: { name: st
       <DropdownMenuTrigger className="flex items-center gap-3 rounded-full py-1 pl-3 pr-1 transition hover:bg-surface-2" aria-label="Menu du compte">
         <div className="hidden text-right text-xs leading-tight sm:block">
           <p className="font-semibold text-foreground">{orgName}</p>
-          <p className="text-muted-foreground">{roleLabel}</p>
+          <p className="text-slate-500">{roleLabel}</p>
         </div>
         <Avatar name={name} />
       </DropdownMenuTrigger>
@@ -23,7 +23,7 @@ export function UserMenu({ name, email, orgName, roleLabel, logout }: { name: st
         <DropdownMenuGroup>
           <DropdownMenuLabel>
             <p className="font-semibold text-foreground">{name}</p>
-            <p className="truncate text-xs font-normal text-muted-foreground">{email}</p>
+            <p className="truncate text-xs font-normal text-slate-500">{email}</p>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -34,7 +34,7 @@ export function UserMenu({ name, email, orgName, roleLabel, logout }: { name: st
           <MonitorPlay className="mt-0.5" />
           <span className="leading-tight">
             Bureau simulé
-            <span className="block text-xs text-muted-foreground">Sentinelle dans les outils du quotidien</span>
+            <span className="block text-xs text-slate-500">Sentinelle dans les outils du quotidien</span>
           </span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

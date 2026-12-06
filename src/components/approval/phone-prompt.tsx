@@ -78,7 +78,7 @@ export function PhonePrompt({ signal, onAnswered, mode = "overlay" }: { signal: 
 
   if (mode === "page" && loaded && !item && !done) {
     return (
-      <div className="enter rounded-3xl bg-white p-8 text-center ring-1 ring-slate-200">
+      <div className="enter rounded-xl bg-white p-8 text-center ring-1 ring-slate-200">
         <ShieldCheck className="mx-auto h-10 w-10 text-slate-300" />
         <p className="mt-3 font-medium text-slate-700">Aucune demande en attente</p>
         <p className="mt-1 text-sm text-slate-500">Lancez une action sensible sur votre ordinateur (publier un RIB, créer une clé d&apos;API…) : elle apparaîtra ici.</p>
@@ -88,7 +88,7 @@ export function PhonePrompt({ signal, onAnswered, mode = "overlay" }: { signal: 
   if (!item && !done) return null;
 
   const body = (
-    <div className={cn("w-full max-w-sm overflow-hidden rounded-3xl bg-white", mode === "overlay" ? "pop shadow-2xl" : "enter ring-1 ring-slate-200")}>
+    <div className={cn("w-full max-w-sm overflow-hidden rounded-xl bg-white", mode === "overlay" ? "pop shadow-2xl" : "enter ring-1 ring-slate-200")}>
       {done ? (
         <div className="pop px-6 py-10 text-center">
           {done === "approved" ? <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-600" /> : <ShieldX className="mx-auto h-16 w-16 text-red-600" />}
@@ -98,7 +98,7 @@ export function PhonePrompt({ signal, onAnswered, mode = "overlay" }: { signal: 
       ) : item && (
         <>
           <div className="bg-brand-600 px-6 pb-5 pt-6 text-white">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-100">
+            <p className="flex items-center gap-2 text-[13px] font-semibold text-brand-100">
               <ShieldAlert className="h-4 w-4" /> Demande de validation
             </p>
             <p className="mt-2 text-xl font-semibold leading-snug">{item.title}</p>
@@ -131,13 +131,13 @@ export function PhonePrompt({ signal, onAnswered, mode = "overlay" }: { signal: 
               maxLength={2}
               placeholder="••"
               aria-describedby={error ? "approval-error" : undefined}
-              className="mx-auto block h-16 w-32 rounded-2xl bg-slate-50 text-center font-mono text-4xl font-bold tracking-[0.3em] ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-brand-500"
+              className="mx-auto block h-16 w-32 rounded-xl bg-slate-50 text-center font-mono text-4xl font-bold tracking-[0.3em] ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-brand-500"
             />
             {error && <p id="approval-error" role="alert" className="enter rounded-xl bg-red-50 px-3 py-2 text-center text-sm text-red-700">{error}</p>}
-            <button disabled={busy || code.length !== 2} className={cn("h-12 w-full rounded-2xl bg-brand-600 font-semibold text-white transition disabled:opacity-40 active:scale-[0.98]", busy && "shine")}>
+            <button disabled={busy || code.length !== 2} className={cn("h-12 w-full rounded-xl bg-brand-600 font-semibold text-white transition disabled:opacity-40 active:scale-[0.98]", busy && "shine")}>
               Valider
             </button>
-            <button type="button" disabled={busy} onClick={() => answer(null)} className="h-11 w-full rounded-2xl text-sm font-medium text-red-700 hover:bg-red-50">
+            <button type="button" disabled={busy} onClick={() => answer(null)} className="h-11 w-full rounded-xl text-sm font-medium text-red-700 hover:bg-red-50">
               Ce n&apos;est pas moi : refuser
             </button>
             <p className="text-center text-xs text-slate-400">Vous ne voyez pas de code à l&apos;écran ? Refusez : quelqu&apos;un d&apos;autre utilise votre compte.</p>

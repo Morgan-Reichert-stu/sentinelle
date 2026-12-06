@@ -15,7 +15,7 @@ export default async function AlertPage({ params }: { params: Promise<{ id: stri
   if (!alert) notFound();
   return (
     <div className="mx-auto max-w-4xl px-6 py-6 xl:px-8">
-      <Link href="/a-traiter" className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
+      <Link href="/a-traiter" className="mb-4 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
         <ArrowLeft className="h-4 w-4" /> À traiter
       </Link>
       <PageHeader title={alert.title} />

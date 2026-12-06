@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { StepList } from "./risk";
 
 type Live = {
@@ -59,14 +59,14 @@ export function LiveInvestigation({ entityType, entityId }: { entityType: string
   const current = steps.at(-1)?.tool;
 
   return (
-    <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
+    <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-5">
       <div className="flex items-center gap-3">
         <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-600">
           <Loader2 className="h-5 w-5 animate-spin" />
         </div>
         <div className="flex-1">
           <p className="flex items-center gap-2 font-semibold text-brand-900">
-            Sentinelle analyse {entityType === "payment" ? "ce virement" : entityType === "bank_account" ? "ce nouvel IBAN" : "ce message"}… <Sparkles className="h-4 w-4" />
+            Sentinelle analyse {entityType === "payment" ? "ce virement" : entityType === "bank_account" ? "ce nouvel IBAN" : "ce message"}…
           </p>
           <p className="text-xs text-brand-700">
             {current ? TOOL_LABELS[current] ?? "Vérification" : "Démarrage de l'enquête"} · {steps.length} vérification{steps.length > 1 ? "s" : ""}

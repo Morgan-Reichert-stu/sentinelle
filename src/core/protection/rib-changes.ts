@@ -55,7 +55,7 @@ export async function publishIbanChange(input: { organizationId: string; userId:
       organization_id: r.customer_org_id,
       kind: "relationship",
       title: `${me?.name ?? "Un fournisseur"} a changé de coordonnées bancaires (changement certifié)`,
-      body: `Nouvel IBAN ${maskIban(iban)}${input.bank ? ` (${input.bank})` : ""}, prouvé par la banque. Mettez à jour votre fiche en un clic.`,
+      body: `Nouvel IBAN ${maskIban(iban)}${input.bank ? ` (${input.bank})` : ""}, prouvé par la banque. Mettez à jour votre fiche.`,
       link: "/a-traiter",
     });
   }

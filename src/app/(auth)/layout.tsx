@@ -48,9 +48,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
         {/* Aperçu du produit */}
         <div className="relative max-w-md space-y-3">
-          <div className="rounded-2xl bg-white p-4 text-slate-800 shadow-2xl shadow-indigo-950/30">
+          <div className="rounded-xl bg-white p-4 text-slate-800 shadow-2xl shadow-brand-950/30">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-800">TR</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800">TR</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">Transports Rapides du Rhône</p>
                 <p className="text-xs text-slate-500">SIREN 812 456 788 · trr-transports.fr</p>
@@ -67,14 +67,14 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               ))}
             </div>
           </div>
-          <div className="ml-8 rounded-2xl bg-white p-4 text-slate-800 shadow-2xl shadow-indigo-950/30">
+          <div className="ml-8 rounded-xl bg-white p-4 text-slate-800 shadow-2xl shadow-brand-950/30">
             <p className="flex items-start gap-2 text-sm font-semibold">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
               Nouvel IBAN à l&apos;étranger pour un fournisseur certifié
             </p>
             <p className="mt-1 pl-6 text-xs text-slate-500">L&apos;IBAN reçu par mail ne correspond pas à celui certifié par sa banque.</p>
             <div className="mt-3 flex items-center gap-2 pl-6">
-              <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white">Demander confirmation</span>
+              <span className="rounded-md bg-brand-600 px-3 py-1 text-xs font-medium text-white">Demander confirmation</span>
               <span className="text-xs text-slate-500">réponse en un clic</span>
             </div>
           </div>

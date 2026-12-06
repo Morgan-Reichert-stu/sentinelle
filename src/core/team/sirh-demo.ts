@@ -57,7 +57,7 @@ export async function runDemoSirhSync(organizationId: string, emailDomain: strin
   if (traveler)
     events.push({
       event: "leave.approved",
-      leave: { id: "rh-depl-3310", employee_email: traveler.email, kind: "deplacement", label: "Déplacement — salon professionnel", from: day(2, 7), to: day(3, 21), place: "Milan", country_code: "IT" },
+      leave: { id: "rh-depl-3310", employee_email: traveler.email, kind: "deplacement", label: "Déplacement : salon professionnel", from: day(2, 7), to: day(3, 21), place: "Milan", country_code: "IT" },
     });
 
   const connector = CONNECTORS["demo-sirh"];

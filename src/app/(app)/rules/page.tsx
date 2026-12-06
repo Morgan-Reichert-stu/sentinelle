@@ -17,7 +17,7 @@ import { getSimpleMode } from "@/core/simple-mode";
 export const metadata: Metadata = { title: "Règles de détection" };
 
 const FAMILIES: { id: Dimension; title: string; text: string; icon: typeof Eye; tone: string }[] = [
-  { id: "novelty", title: "Ce qui est nouveau ou inhabituel", text: "Un domaine jamais vu, un IBAN qui change, un expéditeur qui imite un collègue.", icon: Eye, tone: "bg-violet-50 text-violet-700" },
+  { id: "novelty", title: "Ce qui est nouveau ou inhabituel", text: "Un domaine jamais vu, un IBAN qui change, un expéditeur qui imite un collègue.", icon: Eye, tone: "bg-brand-50 text-brand-700" },
   { id: "pressure", title: "Les techniques de manipulation", text: "Urgence, secret, autorité invoquée : les leviers classiques des fraudeurs.", icon: Siren, tone: "bg-amber-50 text-amber-700" },
   { id: "stakes", title: "Ce qui est en jeu", text: "Le montant, comparé à vos habitudes et aux plafonds de l'équipe.", icon: Scale, tone: "bg-red-50 text-red-700" },
   { id: "reputation", title: "Ce que le réseau sait déjà", text: "Les identifiants déjà signalés par d'autres entreprises ou des sources officielles.", icon: Network, tone: "bg-slate-100 text-slate-700" },
@@ -55,16 +55,16 @@ export default async function RulesPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-6 xl:px-8">
-      <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
+      <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
         <ArrowLeft className="h-4 w-4" /> Réglages
       </Link>
       <PageHeader
         title="Règles de détection"
-        description="Sentinelle observe chaque mail et chaque paiement, ces règles jugent ce qu'il voit, et l'IA vous explique le résultat en français. Elle ne peut ni baisser une alerte ni décider seule."
+        description="Ce qui déclenche une alerte, et à partir de quel niveau."
       />
 
       {/* Niveau de vigilance */}
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><Gauge className="h-4 w-4 text-slate-400" /> Niveau de vigilance</h2>
         <p className="mb-4 text-sm text-slate-500">
           Choisissez à partir de quand Sentinelle vous interrompt. Les chiffres sont calculés sur vos {S.length} analyses des 30 derniers jours.
@@ -74,7 +74,7 @@ export default async function RulesPage() {
             {VIGILANCE.map((v) => (
               <label
                 key={v.id}
-                className="relative flex cursor-pointer flex-col rounded-2xl p-4 ring-1 ring-slate-200 transition hover:bg-surface-2/60 has-[:checked]:bg-brand-50/60 has-[:checked]:ring-2 has-[:checked]:ring-brand-500"
+                className="relative flex cursor-pointer flex-col rounded-xl p-4 ring-1 ring-slate-200 transition hover:bg-surface-2/60 has-[:checked]:bg-brand-50/60 has-[:checked]:ring-2 has-[:checked]:ring-brand-500"
               >
                 <input type="radio" name="level" value={v.id} defaultChecked={v.threshold === threshold} disabled={!manage} className="sr-only" />
                 <span className="flex items-center gap-2 font-semibold">
@@ -99,7 +99,7 @@ export default async function RulesPage() {
         {FAMILIES.map((f) => {
           const list = rules.filter((r) => r.dimension === f.id);
           return (
-            <section key={f.id} className="rounded-2xl border bg-card p-5">
+            <section key={f.id} className="rounded-xl border bg-card p-5">
               <h2 className="flex items-center gap-2 font-semibold">
                 <span className={cn("rounded-xl p-2", f.tone)}><f.icon className="h-4 w-4" /></span>
                 {f.title}
@@ -149,17 +149,17 @@ export default async function RulesPage() {
       </RulesWrapper>
 
       {/* Détails techniques */}
-      <details className="group rounded-2xl border bg-card p-5">
+      <details className="group rounded-xl border bg-card p-5">
         <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">
           Détails techniques (audit, DSI) <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
         </summary>
         <div className="mt-4 space-y-4 text-sm">
-          <div className="rounded-2xl bg-surface-2/70 p-4">
+          <div className="rounded-xl bg-surface-2/70 p-4">
             <p className="font-semibold">Formule du risque</p>
             <p className="mt-1 font-mono text-[13px] text-slate-700">score = max( 1 − (1 − 0,6·N)(1 − 0,4·P)(1 − 0,4·E) , Réputation )</p>
             <p className="mt-2 text-slate-500">
               N, P, E = somme des poids des signaux de chaque famille (plafonnée à 100). Une seule famille élevée ne suffit pas : c&apos;est la combinaison qui déclenche une alerte.
-              Une liste noire impose un plancher. Seuil actuel : <strong>{threshold}/100</strong>. Calcul déterministe : l&apos;IA ne fait que l&apos;expliquer.
+              Une liste noire impose un plancher. Seuil actuel : <strong>{threshold}/100</strong>. Le calcul est fixe : l&apos;explication en français ne peut pas le modifier.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -190,7 +190,7 @@ export default async function RulesPage() {
 function RulesWrapper({ simple, children }: { simple: boolean; children: React.ReactNode }) {
   if (!simple) return <>{children}</>;
   return (
-    <details className="group rounded-2xl border bg-card">
+    <details className="group rounded-xl border bg-card">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
         <span className="flex-1">
           Voir les règles en détail

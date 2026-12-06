@@ -6,11 +6,11 @@ import { LevelBadge, LevelProgress } from "./level-badge";
 /** Page entreprise certifiée, telle que la voient les partenaires. */
 export function ProfileView({ p, showContacts = true }: { p: PartnerProfile; showContacts?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card">
       <div className="relative bg-brand-600 px-6 pb-6 pt-8 text-white">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="relative flex flex-wrap items-center gap-4">
-          <div className="rounded-2xl bg-white p-1"><Avatar name={p.name} size="lg" /></div>
+          <div className="rounded-xl bg-white p-1"><Avatar name={p.name} size="lg" /></div>
           <div className="flex-1">
             <h2 className="text-2xl font-semibold">{p.name}</h2>
             <p className="text-sm text-brand-100">SIREN {p.siren ?? "—"}{p.address ? ` · ${p.address}` : ""}</p>
@@ -24,7 +24,7 @@ export function ProfileView({ p, showContacts = true }: { p: PartnerProfile; sho
         {p.description && <p className="text-sm text-slate-600 md:col-span-2">{p.description}</p>}
 
         {p.securityPolicy && (
-          <div className="flex gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 md:col-span-2">
+          <div className="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 md:col-span-2">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
             <p><span className="font-semibold">Notre politique de sécurité : </span>{p.securityPolicy}</p>
           </div>
@@ -63,7 +63,7 @@ export function ProfileView({ p, showContacts = true }: { p: PartnerProfile; sho
 function Block({ icon: Icon, title, children }: { icon: typeof Globe; title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400"><Icon className="h-3.5 w-3.5" /> {title}</p>
+      <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-slate-400"><Icon className="h-3.5 w-3.5" /> {title}</p>
       <div className="space-y-1.5">{children}</div>
     </div>
   );

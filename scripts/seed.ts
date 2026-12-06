@@ -537,7 +537,7 @@ async function main() {
       ["analyze_message", "Ton urgent + menace de suspension des livraisons", "warn", "pressure", 20],
       ["compare_profile", "Montant cohérent avec les factures en attente", "pass", null, 0],
     ],
-    alert: { level: "critical", title: "Faux changement de RIB — Transports Rapides du Rhône", callback: elodie.id },
+    alert: { level: "critical", title: "Faux changement de RIB : Transports Rapides du Rhône", callback: elodie.id },
   });
   await investigation({
     entityType: "email", entityId: mCeo.id, score: 91, level: "critical", n: 90, p: 100, s: 70, at: hoursAgo(5),
@@ -553,7 +553,7 @@ async function main() {
       ["analyze_message", "Virement urgent de 48 500 €", "fail", "stakes", 35],
       ["compare_profile", "Aucun paiement de ce type dans l'historique", "warn", "stakes", 20],
     ],
-    alert: { level: "critical", title: "Usurpation de la direction — virement de 48 500 € demandé", amount: 48500 },
+    alert: { level: "critical", title: "Usurpation de la direction : virement de 48 500 € demandé", amount: 48500 },
   });
   await investigation({
     entityType: "email", entityId: mPhish.id, score: 72, level: "high", n: 85, p: 55, s: 0, at: hoursAgo(9),
@@ -603,7 +603,7 @@ async function main() {
       ["analyze_message", "Demande de changement de RIB", "fail", "pressure", 30],
       ["analyze_message", "Demande de virement de 7 340 €", "warn", "stakes", 15],
     ],
-    alert: { level: "critical", title: "Faux changement de RIB — Bureau Plus Fournitures", amount: 7340, status: "fraud", resolvedAt: daysAgo(23, 11, 0), note: "Olivier Marchand joint par téléphone : ce n'est pas eux." },
+    alert: { level: "critical", title: "Faux changement de RIB : Bureau Plus Fournitures", amount: 7340, status: "fraud", resolvedAt: daysAgo(23, 11, 0), note: "Olivier Marchand joint par téléphone : ce n'est pas eux." },
   });
   await investigation({
     entityType: "email", entityId: mOldEnergie.id, score: 79, level: "high", n: 85, p: 60, s: 35, at: daysAgo(41, 9, 3),
@@ -615,7 +615,7 @@ async function main() {
       ["analyze_message", "Urgence : coupure annoncée sous 48 h", "warn", "pressure", 20],
       ["analyze_message", "Demande de virement de 4 980 €", "warn", "stakes", 15],
     ],
-    alert: { level: "high", title: "Fausse facture — Énergie Verte Pro", amount: 4980, status: "fraud", resolvedAt: daysAgo(41, 9, 40), note: "Fraude confirmée, domaine signalé au réseau." },
+    alert: { level: "high", title: "Fausse facture : Énergie Verte Pro", amount: 4980, status: "fraud", resolvedAt: daysAgo(41, 9, 40), note: "Fraude confirmée, domaine signalé au réseau." },
   });
 
   // Faux RIB chez un fournisseur HORS RÉSEAU avec un contact de confiance (mobile) :
@@ -638,7 +638,7 @@ async function main() {
       ["check_iban", "IBAN lituanien pour un fournisseur français", "fail", "novelty", 30],
       ["analyze_message", "Demande de changement de RIB", "fail", "pressure", 30],
     ],
-    alert: { level: "high", title: "Faux changement de RIB — Clean & Net Services", amount: 2640 },
+    alert: { level: "high", title: "Faux changement de RIB : Clean & Net Services", amount: 2640 },
   });
 
 

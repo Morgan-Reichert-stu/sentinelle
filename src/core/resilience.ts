@@ -65,3 +65,10 @@ export async function resilience(session: Session) {
   actions.sort((a, b) => b.gain - a.gain);
   return { score, parts, openAlerts, actions: actions.slice(0, 3) };
 }
+
+/** La résilience en mots (le chiffre seul ne parle à personne). */
+export function resilienceLabel(score: number): { label: string; cls: string } {
+  if (score >= 80) return { label: "Excellente", cls: "text-emerald-800" };
+  if (score >= 55) return { label: "Bonne", cls: "text-slate-900" };
+  return { label: "À renforcer", cls: "text-amber-800" };
+}

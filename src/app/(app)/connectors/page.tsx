@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BellRing, Check, Globe, Database, Eye, Lock, Mail, MessageSquare, RefreshCw, ShieldCheck, Sparkles, Undo2 } from "lucide-react";
+import { ArrowRight, BellRing, Check, Globe, Database, Eye, Lock, Mail, MessageSquare, RefreshCw, ShieldCheck, ShieldHalf, Undo2 } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { BrandLogo, type BrandName } from "@/components/brand-logo";
@@ -61,7 +61,7 @@ const CATEGORIES: { title: string; description: string; items: Connector[] }[] =
 
 const SURFACES = [
   { icon: Mail, brand: "google-gmail" as BrandName, title: "Dans Outlook et Gmail", text: "Notre carte d'analyse s'affiche à côté du mail, via un complément officiel." },
-  { icon: ShieldCheck, title: "Dans le mail lui-même", text: "Un bandeau « ⚠ Sentinelle » en tête des mails suspects, visible partout, même sur mobile." },
+  { icon: ShieldCheck, title: "Dans le mail lui-même", text: "Un bandeau « Sentinelle » en tête des mails suspects, visible partout, même sur mobile." },
   { icon: Globe, brand: "chrome" as BrandName, title: "Sur votre banque en ligne", text: "L'extension navigateur signale un IBAN ou un virement à risque, sur n'importe quel site." },
   { icon: MessageSquare, brand: "slack-icon" as BrandName, title: "Dans Teams ou Slack", text: "Les alertes urgentes, avec les boutons « Rappeler », « Fraude » et « Légitime »." },
 ];
@@ -108,7 +108,7 @@ export default async function ConnectorsPage() {
               const link = connected.get(slug);
               const st = link ? { label: "Connecté · démo", tone: "green" as Tone } : STATUS[c.status];
               return (
-                <div key={c.name} className={cn("flex flex-col rounded-2xl border p-4 transition", c.status === "demo" || link ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200")}>
+                <div key={c.name} className={cn("flex flex-col rounded-xl border p-4 transition", c.status === "demo" || link ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200")}>
                   <Logo initials={c.initials} tone={c.tone} brands={c.brands} own={c.own} />
                   <p className="mt-3 text-sm font-semibold text-slate-900">{c.name}</p>
                   <p className="text-xs text-slate-500">{c.data}</p>
@@ -148,10 +148,10 @@ export default async function ConnectorsPage() {
       </header>
 
       {/* Flux */}
-      <section className="grid items-center gap-3 rounded-3xl bg-surface-2/70 p-5 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
+      <section className="grid items-center gap-3 rounded-xl bg-surface-2/70 p-5 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
         <Step icon={Database} title="Vos outils" text="Messagerie, agenda, CRM, banque, compta" />
         <ArrowRight className="mx-auto hidden h-5 w-5 text-slate-400 md:block" />
-        <Step icon={Sparkles} title="Sentinelle" text="Croise les données et enquête en arrière-plan" highlight />
+        <Step icon={ShieldHalf} title="Sentinelle" text="Croise les données et enquête en arrière-plan" highlight />
         <ArrowRight className="mx-auto hidden h-5 w-5 text-slate-400 md:block" />
         <Step icon={BellRing} title="Vos alertes" text="Dans Outlook, Gmail, votre navigateur, Teams" />
       </section>
@@ -185,7 +185,7 @@ export default async function ConnectorsPage() {
       ))}
 
       {others.length > 0 && (
-        <details className="group rounded-2xl border bg-card">
+        <details className="group rounded-xl border bg-card">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4">
             <span className="flex-1">
               <span className="font-semibold text-slate-800">Autres connecteurs</span>
@@ -203,7 +203,7 @@ export default async function ConnectorsPage() {
         <p className="mb-3 text-sm text-slate-500">Pas un outil de plus à ouvrir : l&apos;alerte vient à vous, au bon endroit, au bon moment.</p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {SURFACES.map(({ icon: Icon, title, text, ...rest }) => (
-            <div key={title} className="rounded-2xl border border-slate-200 p-4">
+            <div key={title} className="rounded-xl border border-slate-200 p-4">
               <span className="inline-flex rounded-xl bg-brand-50 p-2 text-brand-600">
                 {"brand" in rest && rest.brand ? <BrandLogo name={rest.brand} className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
               </span>
@@ -219,7 +219,7 @@ export default async function ConnectorsPage() {
 
 function Step({ icon: Icon, title, text, highlight }: { icon: typeof Mail; title: string; text: string; highlight?: boolean }) {
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl p-4", highlight ? "bg-brand-600 text-white" : "bg-white")}>
+    <div className={cn("flex items-center gap-3 rounded-xl p-4", highlight ? "bg-brand-600 text-white" : "bg-white")}>
       <span className={cn("rounded-xl p-2", highlight ? "bg-white/15" : "bg-brand-50 text-brand-600")}><Icon className="h-5 w-5" /></span>
       <div>
         <p className="text-sm font-semibold">{title}</p>
@@ -235,9 +235,9 @@ const LOGO_TONES: Record<Tone, string> = {
   amber: "bg-amber-100 text-amber-700",
   red: "bg-red-100 text-red-700",
   blue: "bg-brand-100 text-brand-700",
-  violet: "bg-violet-100 text-violet-700",
-  pink: "bg-pink-100 text-pink-700",
-  teal: "bg-teal-100 text-teal-700",
+  violet: "bg-brand-100 text-brand-700",
+  pink: "bg-slate-100 text-slate-700",
+  teal: "bg-slate-100 text-slate-700",
   orange: "bg-orange-100 text-orange-700",
 };
 
@@ -254,7 +254,7 @@ function Logo({ initials, tone, brands, own }: { initials: string; tone: Tone; b
     return (
       <div className="flex flex-wrap gap-1.5">
         {brands.map((b) => (
-          <div key={b} className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-soft ring-1 ring-slate-200">
+          <div key={b} className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200">
             <BrandLogo name={b} className="h-5 w-5" />
           </div>
         ))}

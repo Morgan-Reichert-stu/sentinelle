@@ -17,7 +17,7 @@ export function AnswerForm({ token, requesterName, needsIbanProof }: { token: st
       <input type="hidden" name="token" value={token} />
 
       {confirming && needsIbanProof && (
-        <label className="block rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
+        <label className="block rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
           <span className="text-sm font-medium text-slate-800">Pour confirmer, tapez les 4 derniers caractères de votre IBAN</span>
           <input
             name="ibanLast4"
@@ -26,7 +26,7 @@ export function AnswerForm({ token, requesterName, needsIbanProof }: { token: st
             maxLength={4}
             required
             autoFocus
-            className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-center font-mono text-xl tracking-[0.4em] uppercase focus:border-brand-500 focus:outline-none"
+            className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-center font-mono text-xl focus:border-brand-500 focus:outline-none"
             placeholder="••••"
           />
           <span className="mt-1 block text-xs text-slate-500">Vous ne savez pas ? Répondez « Ce n&apos;est pas nous », c&apos;est sans risque.</span>
@@ -45,7 +45,7 @@ export function AnswerForm({ token, requesterName, needsIbanProof }: { token: st
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-lg font-semibold text-white active:scale-[0.98]"
+            className="flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-lg font-semibold text-white active:scale-[0.98]"
           >
             <CheckCircle2 className="h-6 w-6" /> C&apos;est bien nous
           </button>
@@ -54,7 +54,7 @@ export function AnswerForm({ token, requesterName, needsIbanProof }: { token: st
             name="verdict"
             value="confirmed"
             disabled={pending}
-            className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-lg font-semibold text-white active:scale-[0.98] disabled:opacity-60"
+            className="flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-lg font-semibold text-white active:scale-[0.98] disabled:opacity-60"
           >
             {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : <CheckCircle2 className="h-6 w-6" />} C&apos;est bien nous
           </button>
@@ -64,7 +64,7 @@ export function AnswerForm({ token, requesterName, needsIbanProof }: { token: st
           value="denied"
           formNoValidate
           disabled={pending}
-          className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-red-600 text-lg font-semibold text-white active:scale-[0.98] disabled:opacity-60"
+          className="flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-lg font-semibold text-white active:scale-[0.98] disabled:opacity-60"
         >
           <XCircle className="h-6 w-6" /> Ce n&apos;est pas nous
         </button>
@@ -77,7 +77,7 @@ function Thanks({ verdict, requesterName }: { verdict: "confirmed" | "denied"; r
   const denied = verdict === "denied";
   return (
     <div className="space-y-5">
-      <div className={`rounded-2xl p-5 text-white ${denied ? "bg-red-600" : "bg-emerald-600"}`}>
+      <div className={`rounded-xl p-5 text-white ${denied ? "bg-red-600" : "bg-emerald-600"}`}>
         {denied ? <XCircle className="mb-2 h-8 w-8" /> : <CheckCircle2 className="mb-2 h-8 w-8" />}
         <p className="text-lg font-semibold">Merci, c&apos;est transmis.</p>
         <p className="mt-1 text-sm opacity-90">
@@ -94,12 +94,12 @@ function Thanks({ verdict, requesterName }: { verdict: "confirmed" | "denied"; r
 /** Invitation douce : l'invité découvre le réseau au bon moment. */
 export function SignupCta() {
   return (
-    <div className="rounded-2xl border border-brand-200 bg-brand-50 p-5">
+    <div className="rounded-xl border border-brand-200 bg-brand-50 p-5">
       <p className="flex items-center gap-2 font-semibold text-slate-900">
         <ShieldCheck className="h-5 w-5 text-brand-600" /> Vos clients vérifient vos mails et IBAN avec Sentinelle
       </p>
       <p className="mt-1 text-sm text-slate-600">Créez votre espace gratuit en 2 minutes : plus personne ne pourra se faire passer pour vous.</p>
-      <Link href="/signup" className="mt-4 flex h-12 w-full items-center justify-center rounded-2xl bg-brand-600 text-sm font-semibold text-white active:scale-[0.98]">
+      <Link href="/signup" className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-sm font-semibold text-white active:scale-[0.98]">
         Créer mon espace gratuit
       </Link>
     </div>

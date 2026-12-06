@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, ArrowRight, Bell, Briefcase, CheckCircle2, Circle, Clock, Eye, Inbox, Landmark, Mail, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, CheckCircle2, Circle, Mail } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { LEVELS } from "@/core/network/levels";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,7 +14,6 @@ import { revokePartner } from "../portefeuille/actions";
 import { PARTNER_KINDS, partnersOf } from "@/core/partners/portfolio";
 
 export const metadata: Metadata = { title: "Mon entreprise" };
-
 
 export default async function NetworkPage({ searchParams }: { searchParams: Promise<{ invite?: string; joined?: string }> }) {
   const { invite, joined } = await searchParams;
@@ -48,51 +47,47 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       {joined && (
-        <p className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <CheckCircle2 className="h-4 w-4" /> Bienvenue dans le Réseau Sentinelle ! Certifiez votre page pour que vos partenaires vous fassent confiance.
         </p>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr_1fr_1fr]">
-        {/* Ma page */}
-        <div className="rounded-3xl bg-brand-600 p-5 text-white">
-          <p className="text-xs text-brand-100">Ma page entreprise</p>
-          <p className="mt-1 text-lg font-semibold">{me?.name}</p>
-          <div className="mt-2"><LevelBadge level={level} className="bg-white/15 text-white ring-white/30" /></div>
-          <div className="mt-4 [&_span]:bg-white/25 [&_.bg-emerald-500]:bg-white"><LevelProgress level={level} /></div>
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-lg font-semibold text-slate-900">{me?.name}</p>
+            <div className="mt-1"><LevelBadge level={level} /></div>
+          </div>
           {level < 4 ? (
-            <Link href="/reseau/certification" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-white hover:underline">
-              Passer au {next.short} : {next.name.toLowerCase()} <ArrowRight className="h-4 w-4" />
+            <Link href="/reseau/certification" className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700">
+              Passer au {next.short} <ArrowRight className="h-4 w-4" />
             </Link>
           ) : (
-            <p className="mt-4 text-sm text-brand-100">Certification maximale atteinte.</p>
+            <p className="text-sm text-slate-500">Certification maximale atteinte.</p>
           )}
         </div>
-        <Stat icon={Users} label="Clients qui vous font confiance" value={String(clients.length)} hint="Ils vérifient vos mails et IBAN avec votre page" tone="green" />
-        <Stat icon={Inbox} label="Demandes à traiter" value={String(pending ?? 0)} hint="Confirmations demandées par vos clients" href="/a-traiter" tone={pending ? "red" : "slate"} />
-        <Stat
-          icon={Landmark}
-          label="Changements de RIB diffusés"
-          value={String(changes?.length ?? 0)}
-          hint={lastChange ? `Dernier : ${smartTime(lastChange.created_at)}` : "Prévenez tous vos clients en une fois"}
-          href="/reseau/certification"
-        />
-      </div>
+        <div className="mt-4"><LevelProgress level={level} /></div>
+        <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-slate-200 pt-4 text-sm">
+          <div><dt className="text-slate-500">Clients reliés</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{clients.length}</dd></div>
+          <div><dt className="text-slate-500"><Link href="/a-traiter" className="hover:underline">Demandes à traiter</Link></dt><dd className={cn("mt-0.5 text-lg font-semibold tabular-nums", pending ? "text-red-700" : "text-slate-900")}>{pending ?? 0}</dd></div>
+          <div><dt className="text-slate-500">RIB certifiés diffusés</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{changes?.length ?? 0}{lastChange && <span className="ml-1.5 text-xs font-normal text-slate-500">dernier {smartTime(lastChange.created_at)}</span>}</dd></div>
+        </dl>
+      </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <div className="space-y-6">
           {/* Ce que les partenaires voient */}
-          <section className="rounded-2xl border bg-card p-5">
+          <section className="rounded-xl border bg-card p-5">
             <div className="mb-1 flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-semibold"><Eye className="h-4 w-4 text-slate-400" /> Ce que vos partenaires voient de vous</h2>
+              <h2 className="font-semibold text-slate-900">Ce que vos partenaires voient de vous</h2>
               {me?.slug && <Link href={`/reseau/entreprises/${me.slug}`} className="text-sm font-medium text-brand-700 hover:underline">Voir ma page publique</Link>}
             </div>
-            <p className="mb-4 text-sm text-slate-500">Chaque preuve rend vos mails et vos coordonnées bancaires vérifiables par vos clients.</p>
+            <p className="mb-4 text-sm text-slate-500">Chaque preuve rend vos mails et votre IBAN vérifiables.</p>
             <ul className="space-y-2">
               {LEVELS.slice(1).map((l) => {
                 const done = l.level <= level;
                 return (
-                  <li key={l.level} className={cn("flex items-center gap-3 rounded-2xl px-4 py-3 text-sm", done ? "bg-emerald-50/60" : "bg-surface-2/60")}>
+                  <li key={l.level} className={cn("flex items-center gap-3 rounded-xl px-4 py-3 text-sm")}>
                     {done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" /> : <Circle className="h-5 w-5 shrink-0 text-slate-300" />}
                     <div className="flex-1">
                       <p className="font-medium">{l.name}</p>
@@ -101,7 +96,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
                     {done ? (
                       <Badge tone="green">Vérifié</Badge>
                     ) : l.level === level + 1 ? (
-                      <Link href="/reseau/certification" className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
+                      <Link href="/reseau/certification" className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
                         Faire maintenant <ArrowRight className="h-3 w-3" />
                       </Link>
                     ) : (
@@ -114,9 +109,9 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
           </section>
 
           {/* Mes clients */}
-          <section className="rounded-2xl border bg-card p-5">
-            <h2 className="mb-1 flex items-center gap-2 font-semibold"><Users className="h-4 w-4 text-slate-400" /> Ils vous font confiance</h2>
-            <p className="mb-3 text-sm text-slate-500">Ces clients ont relié votre page à leur fiche fournisseur. Ils reçoivent vos changements de RIB certifiés et peuvent vous demander confirmation.</p>
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="mb-1 font-semibold text-slate-900">Ils vous font confiance</h2>
+            <p className="mb-3 text-sm text-slate-500">Ils reçoivent vos changements de RIB certifiés.</p>
             <ul className="divide-y divide-slate-100">
               {clients.map((r) => {
                 const c = clientOf(r.customer_org_id);
@@ -125,7 +120,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
                     <Avatar name={c?.name ?? "?"} size="sm" />
                     <span className="flex-1 truncate font-medium">{c?.name}</span>
                     {c && <LevelBadge level={c.certification_level} />}
-                    <span className="flex items-center gap-1 text-xs text-slate-400"><Clock className="h-3 w-3" /> depuis {smartTime(r.created_at)}</span>
+                    <span className="text-xs text-slate-500">depuis {smartTime(r.created_at)}</span>
                   </li>
                 );
               })}
@@ -138,9 +133,9 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
           </section>
 
           {/* Partenaires qui suivent la protection (cabinet, assureur, banque) */}
-          <section className="rounded-2xl border bg-card p-5">
-            <h2 className="mb-1 flex items-center gap-2 font-semibold"><Briefcase className="h-4 w-4 text-slate-400" /> Vos partenaires de confiance</h2>
-            <p className="mb-3 text-sm text-slate-500">Votre expert-comptable, votre assureur ou votre banque voient votre niveau de protection et le nombre d&apos;alertes, jamais vos mails ni vos coordonnées bancaires.</p>
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="mb-1 font-semibold text-slate-900">Vos partenaires de confiance</h2>
+            <p className="mb-3 text-sm text-slate-500">Ils voient votre niveau de protection, jamais vos mails ni votre IBAN.</p>
             <ul className="divide-y divide-slate-100">
               {followers.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
@@ -152,7 +147,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
                   {f.status === "active" ? (
                     <form action={revokePartner}>
                       <input type="hidden" name="id" value={f.id} />
-                      <button className="rounded-full px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50">Retirer l&apos;accès</button>
+                      <button className="rounded-md px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50">Retirer l&apos;accès</button>
                     </form>
                   ) : (
                     <Link href="/a-traiter" className="text-xs font-medium text-brand-700 hover:underline">Répondre à sa demande</Link>
@@ -165,9 +160,9 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
         </div>
 
         {/* Notifications */}
-        <section className="h-fit rounded-2xl border bg-card p-5">
+        <section className="h-fit rounded-xl border bg-card p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-slate-400" /> Notifications {unread > 0 && <span className="rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">{unread}</span>}</h2>
+            <h2 className="font-semibold text-slate-900">Notifications {unread > 0 && <span className="text-sm font-normal text-slate-500">({unread} non lue{unread > 1 ? "s" : ""})</span>}</h2>
             {unread > 0 && (
               <form action={markNotificationsRead}>
                 <button className="text-xs font-medium text-brand-600 hover:underline">Tout marquer comme lu</button>
@@ -180,7 +175,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
                 <Link
                   href={n.link ?? "/reseau"}
                   className={cn(
-                    "block rounded-2xl px-3 py-2.5 text-sm transition",
+                    "block rounded-xl px-3 py-2.5 text-sm transition",
                     n.kind === "impersonation" ? "bg-red-50 text-red-900 hover:bg-red-100" : n.is_read ? "hover:bg-surface-2" : "bg-brand-50/60 hover:bg-brand-50",
                   )}
                 >
@@ -198,22 +193,5 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
         </section>
       </div>
     </div>
-  );
-}
-
-function Stat({ icon: Icon, label, value, hint, href, tone = "blue" }: { icon: typeof Users; label: string; value: string; hint: string; href?: string; tone?: "blue" | "green" | "red" | "slate" }) {
-  const tones = { blue: "bg-brand-50 text-brand-600", green: "bg-emerald-50 text-emerald-600", red: "bg-red-50 text-red-600", slate: "bg-slate-100 text-slate-500" };
-  const body = (
-    <>
-      <span className={cn("w-fit rounded-xl p-2", tones[tone])}><Icon className="h-4 w-4" /></span>
-      <p className="mt-3 text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="text-sm font-medium text-slate-700">{label}</p>
-      <p className="text-xs text-slate-400">{hint}</p>
-    </>
-  );
-  return href ? (
-    <Link href={href} className="flex flex-col rounded-2xl border bg-card p-5 transition hover:border-brand-200 hover:shadow-soft">{body}</Link>
-  ) : (
-    <div className="flex flex-col rounded-2xl border bg-card p-5">{body}</div>
   );
 }

@@ -11,7 +11,7 @@ import { EmailTypoHint } from "@/components/forms/smart-inputs";
 
 type CompanySuggestion = { siren: string; name: string; address: string; city: string; source: "demo" | "annuaire" | "registre" };
 type AddressSuggestion = { label: string };
-const FIELD = "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+const FIELD = "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors placeholder:text-slate-500 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
 /** N° de TVA calculé depuis le SIREN, et son état au registre européen VIES. */
 function VatStatus({ siren }: { siren: string }) {
@@ -110,9 +110,9 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             key={k.id}
             type="button"
             onClick={() => setKind(k.id)}
-            className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-300 hover:shadow-soft focus-visible:outline-3 focus-visible:outline-brand-500"
+            className="flex w-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-300 focus-visible:outline-3 focus-visible:outline-brand-500"
           >
-            <span className={cn("rounded-xl p-2.5", k.id === "company" ? "bg-brand-50 text-brand-600" : "bg-violet-50 text-violet-600")}><k.icon className="h-5 w-5" /></span>
+            <span className={cn("rounded-xl p-2.5", k.id === "company" ? "bg-brand-50 text-brand-600" : "bg-brand-50 text-brand-600")}><k.icon className="h-5 w-5" /></span>
             <span className="flex-1">
               <span className="block font-semibold text-slate-900">{k.title}</span>
               <span className="block text-sm text-slate-500">{k.text}</span>
@@ -134,7 +134,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   return (
     <div>
       {kind !== "company" && !invite && !partner && (
-        <button type="button" onClick={() => { setKind(null); setStep(0); }} className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-800 hover:bg-violet-100">
+        <button type="button" onClick={() => { setKind(null); setStep(0); }} className="mb-4 inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100">
           {KINDS.find((k) => k.id === kind)?.title} · changer
         </button>
       )}
@@ -172,7 +172,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                     itemKey={(c) => c.siren}
                     render={(c) => (
                       <span className="block">
-                        <span className="flex items-center gap-2 font-medium text-slate-900">{c.name}{c.source === "demo" && <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-medium text-violet-700">démo</span>}</span>
+                        <span className="flex items-center gap-2 font-medium text-slate-900">{c.name}{c.source === "demo" && <span className="rounded-md bg-brand-50 px-1.5 text-[10px] font-medium text-brand-700">démo</span>}</span>
                         <span className="block truncate text-xs text-slate-500">SIREN {c.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}{c.city ? ` · ${c.city}` : ""}</span>
                       </span>
                     )}
@@ -196,7 +196,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                 <FormError message="Cette entreprise a déjà un espace Sentinelle. Demandez une invitation à son administrateur, ou contactez-nous si vous pensez qu'il s'agit d'une usurpation." />
               )}
               {company?.status === "found" && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-emerald-800"><BadgeCheck className="h-4 w-4" /> Trouvée au registre des entreprises</p>
                   <p className="mt-2 font-semibold">{company.name} <span className="font-normal text-slate-500">· {company.legalForm}</span></p>
                   <dl className="mt-2 space-y-1 text-sm text-slate-600">
@@ -208,7 +208,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                 </div>
               )}
               {company?.status === "unknown" && (
-                <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+                <div className="space-y-3 rounded-xl bg-slate-50 p-4">
                   <p className="text-sm text-slate-600">SIREN valide, mais absent du registre de démonstration. Indiquez la raison sociale : elle sera vérifiée lors de la certification.</p>
                   <Field label="Raison sociale" name="companyName">
                     <Input id="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Martin Industries" />
@@ -287,7 +287,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           <input type="hidden" name="jobTitle" value={jobTitle} />
           <input type="hidden" name="email" value={email} />
 
-          <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+          <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm">
             <p className="font-medium">{companyName}</p>
             <p className="text-slate-500">{fullName} · {jobTitle} · {email}</p>
           </div>
@@ -304,7 +304,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
               </li>
             ))}
           </ul>
-          <label className="flex items-start gap-2.5 rounded-2xl border border-slate-200 p-3 text-sm text-slate-600">
+          <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 text-sm text-slate-600">
             <input type="checkbox" name="consent" required className="mt-0.5 accent-brand-600" />
             <span>
               J&apos;accepte les conditions d&apos;utilisation et je confirme agir pour le compte de <span className="font-medium text-slate-800">{companyName}</span>.

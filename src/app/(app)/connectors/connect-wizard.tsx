@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Eye, Loader2, Lock, ShieldCheck, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import { LogoMark } from "@/components/logo";
-import { cn } from "@/components/ui";
+import { cn, DemoTag } from "@/components/ui";
 import { connectDemo } from "./actions";
 
 /**
@@ -142,7 +142,7 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
   const n = plan.sync.length;
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal aria-label={`Connecter ${name}`}>
-      <div className="pop w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="pop w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
         {/* En-tête : Sentinelle ↔ outil */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -151,7 +151,7 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
               {[0, 1, 2].map((i) => <span key={i} className={cn("h-1.5 w-1.5 rounded-full bg-current", (step === "auth" || step === "sync") && "animate-pulse")} style={{ animationDelay: `${i * 150}ms` }} />)}
             </span>
             {logoFor(name) ? (
-              <span key={name} className="pop flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-soft ring-1 ring-slate-200 [&_img]:h-5 [&_img]:w-5 [&_svg]:h-5 [&_svg]:w-5">{logoFor(name)}</span>
+              <span key={name} className="pop flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 [&_img]:h-5 [&_img]:w-5 [&_svg]:h-5 [&_svg]:w-5">{logoFor(name)}</span>
             ) : (
               <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-slate-100 px-2 text-xs font-bold text-slate-600">{initials(name)}</span>
             )}
@@ -170,7 +170,7 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
               </div>
               {tools.length > 1 && (
                 <div>
-                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Votre outil</p>
+                  <p className="mb-1.5 text-[13px] font-semibold text-slate-500">Votre outil</p>
                   <div className="flex flex-wrap gap-1.5">
                     {tools.map((t) => (
                       <button key={t} type="button" onClick={() => setName(t)} aria-pressed={t === name} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ring-1 transition [&_img]:h-3.5 [&_img]:w-3.5 [&_svg]:h-3.5 [&_svg]:w-3.5", t === name ? "bg-brand-50 font-medium text-brand-800 ring-brand-500" : "text-slate-700 ring-slate-200 hover:bg-slate-50")}>
@@ -180,8 +180,8 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
                   </div>
                 </div>
               )}
-              <div className="rounded-2xl bg-surface-2/70 p-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Sentinelle pourra lire</p>
+              <div className="rounded-xl bg-surface-2/70 p-4">
+                <p className="mb-2 text-[13px] font-semibold text-slate-500">Sentinelle pourra lire</p>
                 <ul className="space-y-1.5 text-sm text-slate-700">
                   {plan.reads.map((r) => <li key={r} className="flex gap-2"><Eye className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" /> {r}</li>)}
                 </ul>
@@ -191,10 +191,10 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
                 <li className="rounded-xl bg-emerald-50 px-2 py-2 text-emerald-800"><ShieldCheck className="mx-auto mb-1 h-4 w-4" />Aucune action à votre place</li>
                 <li className="rounded-xl bg-emerald-50 px-2 py-2 text-emerald-800"><Undo2 className="mx-auto mb-1 h-4 w-4" />Révocable à tout moment</li>
               </ul>
-              <button onClick={() => setStep("auth")} className="h-11 w-full rounded-2xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]">
+              <button onClick={() => setStep("auth")} className="h-11 w-full rounded-xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]">
                 Autoriser l&apos;accès
               </button>
-              <p className="text-center text-[11px] text-slate-400">Mode démo : aucune connexion réelle à {name}, les données sont simulées.</p>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500"><DemoTag /> Aucune connexion réelle à {name}.</p>
             </div>
           )}
 
@@ -202,7 +202,7 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
             <div className="enter py-6 text-center">
               <Lock className="mx-auto h-10 w-10 text-brand-600" />
               <p className="mt-3 font-semibold">Autorisation en cours…</p>
-              <p className="mt-1 text-sm text-slate-500">Validation par l&apos;administrateur de {name} (simulée en démo).</p>
+              <p className="mt-1 text-sm text-slate-500">Validation par l&apos;administrateur de {name}. <DemoTag /></p>
               <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-slate-400" />
             </div>
           )}
@@ -233,10 +233,10 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
               </ul>
               {step === "done" && (
                 <>
-                  <p className="pop rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{plan.outcome}</p>
+                  <p className="pop rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{plan.outcome}</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={onClose} className="h-11 rounded-2xl text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">Fermer</button>
-                    <Link href={plan.next.href} onClick={onClose} className="flex h-11 items-center justify-center rounded-2xl bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">{plan.next.label}</Link>
+                    <button onClick={onClose} className="h-11 rounded-xl text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">Fermer</button>
+                    <Link href={plan.next.href} onClick={onClose} className="flex h-11 items-center justify-center rounded-xl bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">{plan.next.label}</Link>
                   </div>
                 </>
               )}

@@ -25,10 +25,10 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Calculés en temps réel à partir des données de Sentinelle. Aucune valeur sensible n&apos;est exposée : uniquement des totaux.</p>
+        <p className="text-sm text-slate-500">Calculés en temps réel à partir des données de Sentinelle. Aucune valeur sensible n&apos;est exposée : uniquement des totaux.</p>
         <nav className="inline-flex rounded-full bg-surface-2 p-1" aria-label="Période">
           {PERIODS.map((x) => (
-            <Link key={x} href={`/protection/indicateurs?p=${x}`} className={cn("rounded-full px-4 py-1.5 text-sm font-medium", x === period ? "bg-white shadow-soft" : "text-muted-foreground")}>
+            <Link key={x} href={`/protection/indicateurs?p=${x}`} className={cn("rounded-md px-4 py-1.5 text-sm font-medium", x === period ? "bg-white" : "text-slate-500")}>
               {x} jours
             </Link>
           ))}
@@ -37,7 +37,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
 
       {/* KPI : base de menaces */}
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><Database className="size-4 text-muted-foreground" /> Base de menaces partagée</h2>
+        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><Database className="size-4 text-slate-500" /> Base de menaces partagée</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Tile label="Fraudes confirmées" value={String(k.threats.confirmed)} hint="2 entreprises ou une source officielle" />
           <Tile label="Signalements en attente" value={String(k.threats.reported)} hint="1 signalement, à confirmer" />
@@ -57,14 +57,14 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
         </Section>
         <Section title="Par type de fraude" icon={<Scale />}>
           <BarList label="Menaces par catégorie" items={k.threats.byCategory.map((c) => ({ name: CATEGORY_LABEL[c.category] ?? "Autre", value: c.count }))} />
-          <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Par type d&apos;identifiant</p>
+          <p className="mb-2 mt-5 text-[13px] font-semibold text-slate-500">Par type d&apos;identifiant</p>
           <BarList label="Menaces par type d'identifiant" color="#0d9488" items={k.threats.byKind.map((c) => ({ name: KIND_LABEL[c.kind as ThreatKind] ?? c.kind, value: c.count }))} />
         </Section>
       </div>
 
       {/* KPI : protection de l'entreprise */}
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><ShieldCheck className="size-4 text-muted-foreground" /> Protection de {session.organization.name}</h2>
+        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><ShieldCheck className="size-4 text-slate-500" /> Protection de {session.organization.name}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <Tile label="Virements interceptés" value={eurRound(k.company.protectedAmount)} hint="Avant leur envoi" icon={<Wallet className="size-4" />} />
           <Tile label={`Tentatives détectées (${period} j)`} value={String(k.company.alertsRecent)} hint={`${k.company.alertsTotal} au total`} />
@@ -74,7 +74,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
         </div>
       </section>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-slate-500">
         Contestations : {k.disputes.total} au total · {k.disputes.open} en cours · {k.disputes.accepted} acceptée(s). En démo, l&apos;historique de la base provient de données fictives.
       </p>
     </div>
@@ -83,13 +83,13 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
 
 function Tile({ label, value, hint, trend, icon }: { label: string; value: string; hint: string; trend?: "up" | "down"; icon?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border bg-card p-5">
-      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">{icon}{label}</p>
+    <div className="rounded-xl border bg-card p-5">
+      <p className="flex items-center gap-1.5 text-sm text-slate-500">{icon}{label}</p>
       <p className="mt-2 flex items-baseline gap-2 text-3xl font-semibold tabular-nums">
         {value}
         {trend && (trend === "up" ? <ArrowUpRight className="size-5 text-amber-600" aria-label="en hausse" /> : <ArrowDownRight className="size-5 text-emerald-600" aria-label="en baisse" />)}
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+      <p className="mt-1 text-xs text-slate-500">{hint}</p>
     </div>
   );
 }

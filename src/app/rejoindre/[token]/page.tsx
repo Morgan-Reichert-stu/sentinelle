@@ -27,20 +27,20 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
       <div className="mx-auto max-w-3xl">
         <Logo className="mb-10" />
         {!inv || inv.expired || inv.joined ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+          <div className="rounded-xl bg-white p-8 text-center">
             <XCircle className="mx-auto mb-3 h-10 w-10 text-slate-400" />
             <h1 className="text-xl font-semibold">{inv?.joined ? "Invitation déjà utilisée" : "Invitation invalide ou expirée"}</h1>
             <p className="mt-2 text-sm text-slate-500">Demandez à votre partenaire de vous renvoyer une invitation.</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+          <div className="overflow-hidden rounded-xl bg-white">
             <div className="bg-brand-600 p-8 text-white">
               <p className="flex items-center gap-2 text-sm text-brand-100"><Network className="h-4 w-4" /> Réseau Sentinelle</p>
               <h1 className="mt-3 text-2xl font-semibold leading-snug">
                 {inv.inviter?.name} invite {inv.company_name} à certifier ses coordonnées
               </h1>
               {inv.inviter && <div className="mt-3"><LevelBadge level={inv.inviter.certification_level} className="bg-white/15 text-white ring-white/30" /></div>}
-              {inv.message && <p className="mt-5 rounded-2xl bg-white/10 p-4 text-sm italic">« {inv.message} »</p>}
+              {inv.message && <p className="mt-5 rounded-xl bg-white/10 p-4 text-sm italic">« {inv.message} »</p>}
             </div>
 
             <div className="grid gap-8 p-8 md:grid-cols-2">
@@ -58,7 +58,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
                 </ul>
                 <p className="mt-5 flex items-center gap-2 text-xs text-slate-400"><Clock className="h-3.5 w-3.5" /> Environ 10 minutes · expire le {new Date(inv.expires_at).toLocaleDateString("fr-FR")}</p>
               </div>
-              <div className="rounded-2xl bg-surface-2/60 p-5">
+              <div className="rounded-xl bg-surface-2/60 p-5">
                 <h2 className="font-semibold">Les étapes</h2>
                 <ol className="mt-3 space-y-2 text-sm text-slate-600">
                   {["Créer votre page entreprise (SIREN)", "Certifier votre domaine de messagerie", "Certifier vos coordonnées bancaires", "Ajouter vos contacts de confiance"].map((t, i) => (
@@ -72,13 +72,13 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
                   {user && currentOrg ? (
                     <form action={acceptInvitationAsCurrentOrg}>
                       <input type="hidden" name="token" value={token} />
-                      <button className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+                      <button className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
                         <BadgeCheck className="h-4 w-4" /> Accepter au nom de {currentOrg.name}
                       </button>
                     </form>
                   ) : (
                     <>
-                      <Link href={`/signup?invite=${token}`} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+                      <Link href={`/signup?invite=${token}`} className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
                         <ShieldCheck className="h-4 w-4" /> Créer la page de mon entreprise
                       </Link>
                       <Link href={`/login?next=/rejoindre/${token}`} className="block text-center text-sm text-brand-700 hover:underline">

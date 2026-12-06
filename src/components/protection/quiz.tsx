@@ -28,7 +28,7 @@ export function Quiz({ questions, moduleId, alertId, save }: { questions: QuizQu
   return (
     <div className="space-y-4">
       {questions.map((q, qi) => (
-        <fieldset key={qi} className="rounded-2xl border bg-card p-5">
+        <fieldset key={qi} className="rounded-xl border bg-card p-5">
           <legend className="sr-only">Question {qi + 1}</legend>
           <p className="mb-3 font-medium">{qi + 1}. {q.q}</p>
           <div className="space-y-2">
@@ -55,19 +55,19 @@ export function Quiz({ questions, moduleId, alertId, save }: { questions: QuizQu
               );
             })}
           </div>
-          {done && <p className="mt-3 rounded-xl bg-surface-2/70 px-3 py-2 text-sm text-muted-foreground">{q.explain}</p>}
+          {done && <p className="mt-3 rounded-xl bg-surface-2/70 px-3 py-2 text-sm text-slate-500">{q.explain}</p>}
         </fieldset>
       ))}
 
       {!done ? (
-        <button disabled={!complete || pending} onClick={finish} className="rounded-full bg-brand-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+        <button disabled={!complete || pending} onClick={finish} className="rounded-md bg-brand-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
           {pending ? "Correction…" : complete ? "Valider mes réponses" : "Répondez aux 3 questions"}
         </button>
       ) : (
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-emerald-50 p-5 text-emerald-900">
+        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-emerald-50 p-5 text-emerald-900">
           <PartyPopper className="size-6" />
           <p className="flex-1 font-semibold">{score === questions.length ? "Parfait, vous avez les bons réflexes !" : `${score}/${questions.length} : relisez les explications, c'est comme ça qu'on progresse.`}</p>
-          <Link href="/protection/formations" className="rounded-full bg-white px-4 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">Retour aux formations</Link>
+          <Link href="/protection/formations" className="rounded-md bg-white px-4 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">Retour aux formations</Link>
         </div>
       )}
     </div>

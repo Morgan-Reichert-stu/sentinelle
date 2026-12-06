@@ -4,7 +4,7 @@ import { createAiContext, type AiContext } from "@/ai/core/context";
 import { AI_MODEL, getClaude } from "@/ai/core/llm";
 import { createAiStore } from "@/ai/core/store";
 import { buildRuleSet } from "@/ai/rules/engine";
-import { ALERT_THRESHOLD, LEVEL_LABELS } from "@/ai/scoring";
+import { ALERT_THRESHOLD } from "@/ai/scoring";
 import { routeAlert } from "@/core/team/alert-routing";
 import type { Situation } from "@/ai/types";
 import { audit } from "@/core/audit/log";
@@ -73,7 +73,7 @@ export async function processEvent(eventId: string): Promise<void> {
         entityType: situation.entityType,
         entityId: situation.entityId,
         level: risk.level,
-        title: `${LEVEL_LABELS[risk.level]} — ${situation.title}`,
+        title: situation.title,
         callbackContactId: result.callback.contact?.id ?? null,
         // Montant en jeu : alimente le compteur « argent protégé »
         amountAtStake: situation.amount ?? (situation.payment ? Number(situation.payment.amount) : null),

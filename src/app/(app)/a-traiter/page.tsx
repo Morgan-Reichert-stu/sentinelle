@@ -37,7 +37,7 @@ const KIND_META: Record<InboxKind, { label: string; icon: typeof Mail; chip: str
   lookalike: { label: "Domaine sosie", icon: Radar, chip: "bg-amber-50 text-amber-800" },
   certified_change: { label: "Changement certifié", icon: Landmark, chip: "bg-emerald-50 text-emerald-700" },
   task: { label: "Mise en route", icon: BadgeCheck, chip: "bg-brand-50 text-brand-700" },
-  partner: { label: "Partenaire", icon: Briefcase, chip: "bg-violet-50 text-violet-700" },
+  partner: { label: "Partenaire", icon: Briefcase, chip: "bg-brand-50 text-brand-700" },
   network_broadcast: { label: "Alerte réseau", icon: Megaphone, chip: "bg-orange-50 text-orange-700" },
 };
 
@@ -62,20 +62,20 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       {/* Liste */}
       <section className={cn("flex w-full flex-col border-slate-100 md:min-h-0 md:w-[360px] md:border-r md:shrink-0 xl:w-[400px]", item && selected && "hidden md:flex")}>
         <div className="px-5 pb-3 pt-5">
-          <h1 className="text-2xl font-semibold">À traiter</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">À traiter</h1>
           <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
             <span>{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</span>
             <a download href="/api/evidence/journal?days=90" className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-900" title="Toutes les alertes des 90 derniers jours, pour l'assureur, l'expert-comptable ou une plainte">Exporter le journal (CSV)</a>
           </p>
         </div>
         <nav className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label="Filtrer">
-          {FILTERS.map((x) => (
+          {FILTERS.filter((x) => x.id === f || x.id === "all" || countFor(x.id) > 0).map((x) => (
             <Link
               key={x.id}
               href={`/a-traiter?f=${x.id}`}
               aria-current={f === x.id ? "page" : undefined}
               className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-3 pr-1.5 text-xs font-medium transition",
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md py-1 pl-2.5 pr-1.5 text-xs font-medium transition-colors",
                 f === x.id ? "bg-brand-600 text-white" : "bg-surface-2 text-slate-600 hover:bg-brand-50",
               )}
             >
@@ -92,27 +92,24 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             const active = selected?.key === i.key;
             return (
               <li key={i.key}>
-                <Link href={hrefFor(i)} className={cn("mb-1 flex gap-3 rounded-2xl px-3 py-3 transition", active ? "bg-select" : "hover:bg-surface-2")}>
+                <Link href={hrefFor(i)} className={cn("mb-1 flex gap-3 rounded-xl px-3 py-3 transition", active ? "bg-select" : "hover:bg-surface-2")}>
                   <span className={cn("mt-0.5 h-fit rounded-xl p-2", chip)}><Icon className="h-4 w-4" /></span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <p className="flex-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                      <p className="flex-1 text-[13px] font-semibold text-slate-400">
                         {i.kind === "alert" && i.level ? LEVEL_META[i.level as Level].label : meta.label}
                       </p>
-                      {i.forMe && i.kind !== "task" && f !== "mine" && (
-                        <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">Pour vous</span>
-                      )}
                       {i.kind !== "task" && <span className="shrink-0 text-xs text-slate-400">{smartTime(i.createdAt)}</span>}
                     </div>
                     <p className="text-sm font-semibold leading-snug text-slate-900">{i.title}</p>
-                    <p className="line-clamp-2 text-[13px] text-slate-500">{i.subtitle}</p>
+                    <p className="line-clamp-1 text-[13px] text-slate-500">{i.subtitle}</p>
                   </div>
                 </Link>
               </li>
             );
           })}
           {!visible.length && (
-            <li className="mx-3 mt-4 flex flex-col items-center rounded-3xl bg-emerald-50 px-6 py-10 text-center text-emerald-800">
+            <li className="mx-3 mt-4 flex flex-col items-center rounded-xl bg-emerald-50 px-6 py-10 text-center text-emerald-800">
               <CheckCircle2 className="mb-2 h-8 w-8" />
               <p className="font-semibold">Rien à traiter</p>
               <p className="text-sm opacity-80">Sentinelle veille en arrière-plan.</p>
@@ -122,12 +119,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
         {pending.length > 0 && (
           <div className="border-t border-slate-100 px-5 py-4">
-            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400"><Clock className="h-3.5 w-3.5" /> En attente de réponse</p>
+            <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-slate-400"><Clock className="h-3.5 w-3.5" /> En attente de réponse</p>
             <ul className="space-y-1.5">
               {pending.map((p) => (
                 <li key={p.id}>
                   <Link href={p.alertId ? `/alerts/${p.alertId}` : "/reseau/demandes"} className="flex items-center gap-2 text-sm text-slate-600 hover:text-brand-700">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
                     <span className="flex-1 truncate">Confirmation demandée à {p.partner}</span>
                     <span className="text-xs text-slate-400">{smartTime(p.createdAt)}</span>
                   </Link>
@@ -142,7 +139,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <section className={cn("min-w-0 flex-1 md:overflow-y-auto", !(item && selected) && "hidden md:block")}>
         {selected ? (
           <div className="mx-auto max-w-3xl px-6 py-6 xl:px-8">
-            <Link href={`/a-traiter?f=${f}`} className="mb-3 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
+            <Link href={`/a-traiter?f=${f}`} className="mb-3 inline-block rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
             <Detail item={selected} session={session} returnTo={hrefFor(selected)} />
           </div>
         ) : (
@@ -177,7 +174,7 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
     return (
       <>
         <RequestCard r={r} requesterName={org?.name ?? "Un client"} canRespond={can(session.member.role, "network.respond")} />
-        <p className="mt-4 rounded-2xl bg-surface-2/70 p-4 text-sm text-slate-600">
+        <p className="mt-4 rounded-xl bg-surface-2/70 p-4 text-sm text-slate-600">
           Un client a reçu un message à votre nom et vous demande si c&apos;est bien vous avant d&apos;agir. Si vous démentez, la fraude est signalée et vous êtes prévenu de l&apos;usurpation.
         </p>
       </>
@@ -186,10 +183,10 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
 
   if (item.kind === "impersonation") {
     return (
-      <div className="rounded-3xl border-2 border-red-200 bg-red-50 p-6 text-red-900">
+      <div className="rounded-xl border-2 border-red-200 bg-red-50 p-6 text-red-900">
         <p className="flex items-center gap-2 text-lg font-semibold"><UserX className="h-5 w-5" /> {item.title}</p>
         <p className="mt-2 text-sm">{item.subtitle}</p>
-        <div className="mt-5 rounded-2xl bg-white p-4 text-sm text-slate-700">
+        <div className="mt-5 rounded-xl bg-white p-4 text-sm text-slate-700">
           <p className="font-semibold text-slate-900">Ce que nous vous conseillons</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Prévenez vos autres clients qu&apos;un faux message circule à votre nom.</li>
@@ -199,7 +196,7 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
         </div>
         <form action={markNotificationHandled} className="mt-5">
           <input type="hidden" name="id" value={item.id} />
-          <button className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">C&apos;est noté</button>
+          <button className="rounded-md bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">C&apos;est noté</button>
         </form>
       </div>
     );
@@ -215,8 +212,8 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
     const KIND_TXT: Record<string, string> = { iban: "IBAN frauduleux", domain: "Domaine à éviter", email: "Adresse à éviter" };
     return (
       <div className="space-y-4">
-        <div className="rounded-3xl border-2 border-orange-200 bg-orange-50 p-6 text-orange-950">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-orange-700"><Megaphone className="size-4" /> Alerte réseau</p>
+        <div className="rounded-xl border-2 border-orange-200 bg-orange-50 p-6 text-orange-950">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-orange-700"><Megaphone className="size-4" /> Alerte réseau</p>
           <h2 className="mt-1 text-xl font-semibold">{b.title}</h2>
           <div className="mt-3 space-y-2 text-sm">
             {b.body.split("\n").map((line, n) => (
@@ -224,16 +221,16 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
             ))}
           </div>
           {(fraud.length > 0 || certified) && (
-            <dl className="mt-4 grid gap-3 rounded-2xl bg-white p-4 text-sm text-foreground sm:grid-cols-2">
+            <dl className="mt-4 grid gap-3 rounded-xl bg-white p-4 text-sm text-foreground sm:grid-cols-2">
               {fraud.map((i) => (
                 <div key={`${i.kind}:${i.display}`}>
-                  <dt className="text-xs text-muted-foreground">{KIND_TXT[i.kind] ?? "Identifiant"}</dt>
+                  <dt className="text-xs text-slate-500">{KIND_TXT[i.kind] ?? "Identifiant"}</dt>
                   <dd className="font-mono font-semibold text-red-700">{i.display}</dd>
                 </div>
               ))}
               {certified && (
                 <div>
-                  <dt className="text-xs text-muted-foreground">Seul IBAN certifié</dt>
+                  <dt className="text-xs text-slate-500">Seul IBAN certifié</dt>
                   <dd className="flex items-center gap-1.5 font-mono font-semibold text-emerald-700"><BadgeCheck className="size-4" /> {certified.display}</dd>
                 </div>
               )}
@@ -241,17 +238,17 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
           )}
           <div className="mt-5 flex flex-wrap gap-2">
             {b.counterparty_id && (
-              <Link href={`/partenaires?id=${b.counterparty_id}`} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
+              <Link href={`/partenaires?id=${b.counterparty_id}`} className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
                 Voir la fiche du partenaire <ArrowRight className="size-4" />
               </Link>
             )}
             <form action={dismissBroadcast}>
               <input type="hidden" name="id" value={b.id} />
-              <button className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-orange-900 ring-1 ring-orange-200 hover:bg-orange-100">C&apos;est noté</button>
+              <button className="rounded-md bg-white px-5 py-2.5 text-sm font-medium text-orange-900 ring-1 ring-orange-200 hover:bg-orange-100">C&apos;est noté</button>
             </form>
           </div>
         </div>
-        <p className="flex items-start gap-2 rounded-2xl bg-surface-2/70 p-4 text-sm text-slate-600">
+        <p className="flex items-start gap-2 rounded-xl bg-surface-2/70 p-4 text-sm text-slate-600">
           <EyeOff className="mt-0.5 size-4 shrink-0" />
           Une entreprise du réseau a vu passer cette fraude. Sentinelle ne révèle jamais qui l&apos;a signalée ni ses données : seuls les éléments utiles pour vous protéger sont partagés, masqués.
         </p>
@@ -272,16 +269,16 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
       </form>
     );
     return (
-      <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-amber-950">
+      <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-6 text-amber-950">
         <p className="flex items-center gap-2 text-lg font-semibold"><Radar className="size-5" /> Un domaine imite le vôtre</p>
         <p className="mt-3 font-mono text-xl font-semibold">{h.lookalike_domain}</p>
         <p className="mt-1 text-sm">{h.technique} à partir de <span className="font-mono">{h.watched_domain}</span>. Un fraudeur peut s&apos;en servir pour écrire à vos clients en se faisant passer pour vous.</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          {!h.clients_warned && btn("warn", <><Megaphone className="size-4" /> Prévenir mes partenaires</>, "inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700")}
+          {!h.clients_warned && btn("warn", <><Megaphone className="size-4" /> Prévenir mes partenaires</>, "inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700")}
           {btn("report", <><Ban className="size-4" /> Signaler à la base de menaces</>, "inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50")}
           {btn("dismiss", "C'est à nous / ignorer", "rounded-full px-4 py-2.5 text-sm text-amber-900 hover:bg-amber-100")}
         </div>
-        {h.clients_warned && <p className="mt-3 text-sm font-medium">✓ Vos partenaires ont été prévenus.</p>}
+        {h.clients_warned && <p className="mt-3 text-sm font-medium">Vos partenaires ont été prévenus.</p>}
       </div>
     );
   }
@@ -295,14 +292,14 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
     const canAnswer = can(session.member.role, "settings.manage");
     return (
       <div className="space-y-4">
-        <div className="rounded-3xl border border-violet-200 bg-violet-50/40 p-6">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-violet-700"><Briefcase className="h-4 w-4" /> {K.label}</p>
+        <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-6">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-brand-700"><Briefcase className="h-4 w-4" /> {K.label}</p>
           <h2 className="mt-1 text-xl font-semibold">{p?.name} souhaite suivre votre protection</h2>
           {p?.partner_status === "approved" && (
             <p className="mt-1 flex items-center gap-1.5 text-sm text-emerald-700"><BadgeCheck className="h-4 w-4" /> Partenaire agréé · {K.registry} n° {p.partner_registration}</p>
           )}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+            <div className="rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
               <p className="mb-2 font-semibold text-emerald-800">Ce qu&apos;il verra</p>
               <ul className="space-y-1 text-slate-600">
                 <li>Votre niveau de certification</li>
@@ -311,7 +308,7 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
                 <li>Vos liens avec ses autres clients</li>
               </ul>
             </div>
-            <div className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+            <div className="rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
               <p className="mb-2 flex items-center gap-1.5 font-semibold text-slate-800"><EyeOff className="h-4 w-4" /> Ce qu&apos;il ne verra jamais</p>
               <ul className="space-y-1 text-slate-600">
                 <li>Vos mails et leur contenu</li>
@@ -321,7 +318,7 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
             </div>
           </div>
           {row.attest_identity && (
-            <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+            <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
               <span className="font-semibold">Bonus :</span> {p?.name} atteste {K.attests}
               {row.attest_iban && ` (IBAN se terminant par ${row.attest_iban.slice(-4)})`}. En acceptant, ces preuves sont ajoutées à votre certification.
             </p>
@@ -331,12 +328,12 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
               <form action={respondToPartner}>
                 <input type="hidden" name="id" value={row.id} />
                 <input type="hidden" name="accept" value="true" />
-                <button className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">Accepter</button>
+                <button className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">Accepter</button>
               </form>
               <form action={respondToPartner}>
                 <input type="hidden" name="id" value={row.id} />
                 <input type="hidden" name="accept" value="false" />
-                <button className="rounded-full px-5 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">Refuser</button>
+                <button className="rounded-md px-5 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">Refuser</button>
               </form>
             </div>
           ) : (
@@ -362,12 +359,12 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
       </form>
     );
     return (
-      <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
+      <div className="rounded-xl border-2 border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
         <p className="flex items-center gap-2 text-lg font-semibold"><Landmark className="size-5" /> {org?.name} a changé de coordonnées bancaires</p>
         <p className="mt-1 text-sm">Changement <b>certifié</b> : le nouveau compte est prouvé par la banque de {org?.name} et publié depuis sa page certifiée. Il ne vient pas d&apos;un mail.</p>
         <dl className="mt-4 grid gap-3 rounded-xl bg-white p-4 text-sm text-foreground sm:grid-cols-2">
-          <div><dt className="text-xs text-muted-foreground">Ancien IBAN</dt><dd className="font-mono line-through opacity-60">{c.old_iban ? maskIban(c.old_iban) : "—"}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Nouvel IBAN certifié</dt><dd className="font-mono font-semibold">{maskIban(c.new_iban)}{c.new_bank ? ` · ${c.new_bank}` : ""}</dd></div>
+          <div><dt className="text-xs text-slate-500">Ancien IBAN</dt><dd className="font-mono line-through opacity-60">{c.old_iban ? maskIban(c.old_iban) : "—"}</dd></div>
+          <div><dt className="text-xs text-slate-500">Nouvel IBAN certifié</dt><dd className="font-mono font-semibold">{maskIban(c.new_iban)}{c.new_bank ? ` · ${c.new_bank}` : ""}</dd></div>
         </dl>
         <div className="mt-5 flex flex-wrap gap-2">
           {act("apply", "Mettre à jour ma fiche fournisseur", "rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700")}
@@ -382,12 +379,12 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
   const { data: org } = await supabase.from("organizations").select("certification_level").eq("id", session.organization.id).single();
   const level = org?.certification_level ?? 0;
   return (
-    <div className="rounded-2xl border border-brand-200 bg-brand-50/40 p-6">
+    <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-6">
       <p className="text-lg font-semibold text-slate-900">{item.title}</p>
       <p className="mt-1 text-sm text-slate-600">{item.subtitle}</p>
       <div className="mt-4 flex items-center gap-3"><LevelBadge level={level} /></div>
       <div className="mt-3 max-w-sm"><LevelProgress level={level} /></div>
-      <Link href="/reseau/certification" className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
+      <Link href="/reseau/certification" className="mt-5 inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
         Continuer la certification <ArrowRight className="h-4 w-4" />
       </Link>
     </div>
