@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
-import { MadeInFrance } from "@/components/made-in-france";
 import { cn } from "@/components/ui";
 
 const ICONS = { LayoutDashboard, Inbox, Users, ShieldCheck, Building2, Settings, Briefcase };
@@ -47,7 +46,6 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
           );
         })}
       </ul>
-      <MadeInFrance className="ml-3 mt-auto px-4" />
     </nav>
   );
 }

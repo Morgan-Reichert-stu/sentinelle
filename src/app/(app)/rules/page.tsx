@@ -12,6 +12,7 @@ import { Badge, PageHeader, cn } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
 import { setVigilance, toggleRule } from "./actions";
 import { RULE_EXAMPLES } from "./examples";
+import { getSimpleMode } from "@/core/simple-mode";
 
 export const metadata: Metadata = { title: "Règles de détection" };
 
@@ -28,6 +29,7 @@ const importance = (w: number) => (w >= 40 ? { label: "Signal fort", tone: "red"
 export default async function RulesPage() {
   const session = await getSession();
   const supabase = await createClient();
+  const { simple } = await getSimpleMode();
   const org = session.organization.id;
   const manage = can(session.member.role, "rules.manage");
   const since = daysAgoIso(30);
@@ -91,7 +93,8 @@ export default async function RulesPage() {
         </ActionForm>
       </section>
 
-      {/* Règles par famille */}
+      {/* Règles par famille : repliées pour une TPE (le niveau de vigilance suffit) */}
+      <RulesWrapper simple={simple}>
       <div className="grid gap-6 xl:grid-cols-2">
         {FAMILIES.map((f) => {
           const list = rules.filter((r) => r.dimension === f.id);
@@ -143,6 +146,8 @@ export default async function RulesPage() {
         })}
       </div>
 
+      </RulesWrapper>
+
       {/* Détails techniques */}
       <details className="group rounded-2xl border bg-card p-5">
         <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">
@@ -178,5 +183,22 @@ export default async function RulesPage() {
         </div>
       </details>
     </div>
+  );
+}
+
+/** En mode TPE, les règles détaillées sont dans un déroulant ; sinon affichées telles quelles. */
+function RulesWrapper({ simple, children }: { simple: boolean; children: React.ReactNode }) {
+  if (!simple) return <>{children}</>;
+  return (
+    <details className="group rounded-2xl border bg-card">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
+        <span className="flex-1">
+          Voir les règles en détail
+          <span className="block text-sm font-normal text-slate-500">Les signaux que Sentinelle observe, leur importance, et leur activation.</span>
+        </span>
+        <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-slate-100 p-5">{children}</div>
+    </details>
   );
 }

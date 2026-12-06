@@ -28,6 +28,7 @@ const PAGES = [
   { label: "Règles de détection", href: "/rules", icon: Settings },
   { label: "API et intégrations", href: "/settings/api", icon: Settings },
   { label: "Bureau simulé", href: "/demo", icon: MonitorPlay },
+  { label: "J'ai payé un fraudeur (procédure d'urgence)", href: "/urgence", icon: ShieldAlert },
 ];
 
 /** Recherche par texte (insensible aux accents et à la casse), plutôt que par lettres éparses. */

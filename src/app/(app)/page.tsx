@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Activity, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, Siren, Newspaper, Activity, MonitorPlay, ScanSearch, ShieldAlert, ShieldCheck, Users, Wallet } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
@@ -8,6 +8,7 @@ import { LEVEL_META, RiskChip, type Level } from "@/components/security/risk";
 import { ScoreRing } from "@/components/security/score-ring";
 import { resilience } from "@/core/resilience";
 import { protectionSummary } from "@/core/protection/savings";
+import { SubscribeForm } from "@/components/newsletter/subscribe-form";
 
 
 const ENTITY_LABEL: Record<string, string> = { email: "Mail", payment: "Virement", bank_account: "IBAN" };
@@ -97,6 +98,13 @@ export default async function HomePage() {
         <Tile icon={Users} label="Partenaires surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité à jour" href="/partenaires" tone="violet" />
       </section>
 
+      {/* Urgence : l'argent est déjà parti */}
+      <Link href="/urgence" className="lift flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50/60 px-4 py-3 text-sm text-red-900 hover:bg-red-50">
+        <Siren className="h-5 w-5 shrink-0 text-red-600" />
+        <span className="flex-1"><span className="font-semibold">Vous avez déjà payé un fraudeur ?</span> Chaque heure compte : suivez la procédure d&apos;urgence.</span>
+        <ArrowRight className="h-4 w-4 shrink-0" />
+      </Link>
+
       {/* Bilan de la semaine : le travail fait en silence */}
       <section className="enter rounded-2xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -173,6 +181,18 @@ export default async function HomePage() {
           </ul>
         </section>
       </div>
+
+      {/* Newsletter : le mois de la fraude */}
+      <section className="grid items-center gap-4 rounded-2xl border bg-card p-5 md:grid-cols-[1fr_minmax(0,22rem)]">
+        <div>
+          <h2 className="flex items-center gap-2 font-semibold"><Newspaper className="h-4 w-4 text-brand-600" /> Le mois de la fraude</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Chaque mois : les attaques les plus fréquentes sur le réseau, en chiffres, et 3 réflexes pour les éviter.{" "}
+            <Link href="/newsletter" className="font-medium text-brand-700 hover:underline">Lire le numéro du mois</Link>
+          </p>
+        </div>
+        <SubscribeForm defaultEmail={session.email} />
+      </section>
 
       {/* Démo */}
       <Link href="/demo" className="group flex items-center gap-5 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 p-6 transition hover:bg-brand-50">

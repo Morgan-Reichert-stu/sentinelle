@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/logo";
 import { Badge, cn, type Tone } from "@/components/ui";
 import { ConnectButton, type ConnectorKind } from "./connect-wizard";
 import { disconnectDemo } from "./actions";
+import { getSimpleMode } from "@/core/simple-mode";
 
 export const metadata: Metadata = { title: "Connecteurs" };
 
@@ -75,6 +76,14 @@ export default async function ConnectorsPage() {
   const session = await getSession();
   const supabase = await createClient();
   const org = session.organization.id;
+  const { simple } = await getSimpleMode();
+  // Mode TPE : messagerie, banque et compta d'abord ; CRM et logiciel RH repliés
+  const isAdvanced = (c: Connector) => c.kind === "crm" || c.kind === "hr";
+  const ORDER = ["Messagerie", "Banque & comptabilité", "Agenda & RH", "CRM & contacts"];
+  const categories = simple
+    ? [...CATEGORIES].sort((a, b) => ORDER.indexOf(a.title) - ORDER.indexOf(b.title)).map((c) => ({ ...c, items: c.items.filter((i) => !isAdvanced(i)) })).filter((c) => c.items.length)
+    : CATEGORIES;
+  const others = simple ? CATEGORIES.flatMap((c) => c.items.filter(isAdvanced)) : [];
   const { data: integrations } = await supabase.from("integrations").select("provider, last_sync_at, settings").eq("organization_id", org).like("provider", "demo-%");
   const connected = new Map((integrations ?? []).map((i) => [i.provider.replace(/^demo-/, ""), i]));
   const tables = ["emails", "calendar_events", "counterparties", "bank_transactions", "invoices"] as const;
@@ -92,6 +101,41 @@ export default async function ConnectorsPage() {
     counterparties: "tiers",
     bank_transactions: "opérations",
     invoices: "factures",
+  };
+
+  const renderCard = (c: Connector) => {
+              const slug = slugify(c.name);
+              const link = connected.get(slug);
+              const st = link ? { label: "Connecté · démo", tone: "green" as Tone } : STATUS[c.status];
+              return (
+                <div key={c.name} className={cn("flex flex-col rounded-2xl border p-4 transition", c.status === "demo" || link ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200")}>
+                  <Logo initials={c.initials} tone={c.tone} brands={c.brands} own={c.own} />
+                  <p className="mt-3 text-sm font-semibold text-slate-900">{c.name}</p>
+                  <p className="text-xs text-slate-500">{c.data}</p>
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <Badge tone={st.tone}>{st.label}</Badge>
+                    {c.status === "demo" && c.source ? (
+                      <span className="flex items-center gap-1 text-xs text-slate-500">
+                        <RefreshCw className="h-3 w-3" /> {counts[c.source]} {unit[c.source]} synchronisés
+                      </span>
+                    ) : c.kind ? (
+                      <ConnectButton provider={slug} name={c.name} kind={c.kind} connected={!!link} logos={c.brands?.map((b) => <BrandLogo key={b} name={b} className="h-5 w-5" />)} />
+                    ) : null}
+                  </div>
+                  {link && (
+                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-emerald-700">
+                      <span className="flex items-center gap-1"><Check className="h-3 w-3" /> Synchronisé {link.last_sync_at ? new Date(link.last_sync_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                      <form action={disconnectDemo}>
+                        <input type="hidden" name="provider" value={slug} />
+                        <button className="text-slate-500 underline-offset-2 hover:text-red-700 hover:underline">Déconnecter</button>
+                      </form>
+                    </div>
+                  )}
+                  {c.status === "demo" && (
+                    <p className="mt-2 flex items-center gap-1 text-xs text-emerald-700"><Check className="h-3 w-3" /> Analyse en temps réel active</p>
+                  )}
+                </div>
+              );
   };
 
   return (
@@ -130,48 +174,28 @@ export default async function ConnectorsPage() {
       </section>
 
       {/* Catégories */}
-      {CATEGORIES.map((cat) => (
+      {categories.map((cat) => (
         <section key={cat.title}>
           <h2 className="text-base font-semibold text-slate-800">{cat.title}</h2>
           <p className="mb-3 text-sm text-slate-500">{cat.description}</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {cat.items.map((c) => {
-              const slug = slugify(c.name);
-              const link = connected.get(slug);
-              const st = link ? { label: "Connecté · démo", tone: "green" as Tone } : STATUS[c.status];
-              return (
-                <div key={c.name} className={cn("flex flex-col rounded-2xl border p-4 transition", c.status === "demo" || link ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200")}>
-                  <Logo initials={c.initials} tone={c.tone} brands={c.brands} own={c.own} />
-                  <p className="mt-3 text-sm font-semibold text-slate-900">{c.name}</p>
-                  <p className="text-xs text-slate-500">{c.data}</p>
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <Badge tone={st.tone}>{st.label}</Badge>
-                    {c.status === "demo" && c.source ? (
-                      <span className="flex items-center gap-1 text-xs text-slate-500">
-                        <RefreshCw className="h-3 w-3" /> {counts[c.source]} {unit[c.source]} synchronisés
-                      </span>
-                    ) : c.kind ? (
-                      <ConnectButton provider={slug} name={c.name} kind={c.kind} connected={!!link} logos={c.brands?.map((b) => <BrandLogo key={b} name={b} className="h-5 w-5" />)} />
-                    ) : null}
-                  </div>
-                  {link && (
-                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-emerald-700">
-                      <span className="flex items-center gap-1"><Check className="h-3 w-3" /> Synchronisé {link.last_sync_at ? new Date(link.last_sync_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
-                      <form action={disconnectDemo}>
-                        <input type="hidden" name="provider" value={slug} />
-                        <button className="text-slate-500 underline-offset-2 hover:text-red-700 hover:underline">Déconnecter</button>
-                      </form>
-                    </div>
-                  )}
-                  {c.status === "demo" && (
-                    <p className="mt-2 flex items-center gap-1 text-xs text-emerald-700"><Check className="h-3 w-3" /> Analyse en temps réel active</p>
-                  )}
-                </div>
-              );
-            })}
+            {cat.items.map((c) => renderCard(c))}
           </div>
         </section>
       ))}
+
+      {others.length > 0 && (
+        <details className="group rounded-2xl border bg-card">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4">
+            <span className="flex-1">
+              <span className="font-semibold text-slate-800">Autres connecteurs</span>
+              <span className="block text-sm text-slate-500">CRM et logiciel RH : utiles aux structures plus grandes.</span>
+            </span>
+            <span className="text-sm text-slate-400 transition group-open:rotate-180">⌄</span>
+          </summary>
+          <div className="grid gap-3 border-t border-slate-100 p-5 sm:grid-cols-2 xl:grid-cols-4">{others.map((c) => renderCard(c))}</div>
+        </details>
+      )}
 
       {/* Où s'affichent les alertes */}
       <section>

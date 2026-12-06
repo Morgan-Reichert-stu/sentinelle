@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BellRing, CalendarOff, ChevronDown, Network, Pencil, Plane, RefreshCw, Trash2, UserPlus, Users } from "lucide-react";
+import { getSimpleMode } from "@/core/simple-mode";
 import { getSession } from "@/core/auth/session";
 import { can, ROLE_LABELS, ROLE_RANK, ROLES, type Role } from "@/core/auth/permissions";
 import { ALERT_CATEGORIES } from "@/core/team/alert-categories";
@@ -23,6 +24,7 @@ export default async function TeamPage() {
   const supabase = await createClient();
   const org = session.organization.id;
   const manage = can(session.member.role, "team.manage");
+  const { simple } = await getSimpleMode();
 
   const [{ data: members }, { data: absences }, { data: routes }, { data: sirh }] = await Promise.all([
     supabase.from("organization_members").select("id, full_name, email, job_title, role, manager_id, approval_limit, is_active, source, user_id").eq("organization_id", org).order("created_at"),
@@ -56,6 +58,8 @@ export default async function TeamPage() {
         description="Qui valide quoi, qui est absent, qui reçoit quelles alertes. Sentinelle s'en sert pour juger une situation : une demande urgente du dirigeant pendant ses congés n'a pas le même poids."
       />
 
+      {!simple && (
+      <>
       {/* Logiciel RH */}
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-5">
         <span className="rounded-2xl bg-teal-50 p-3 text-teal-700"><RefreshCw className="h-5 w-5" /></span>
@@ -72,6 +76,8 @@ export default async function TeamPage() {
         {manage && <ActionForm action={syncSirh} submit="Synchroniser maintenant" className="space-y-0" />}
       </section>
 
+      </>
+      )}
       {/* Membres */}
       <section className="rounded-2xl border bg-card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -155,7 +161,9 @@ export default async function TeamPage() {
         </ul>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className={cn("grid gap-6", !simple && "xl:grid-cols-2")}>
+        {!simple && (
+          <>
         {/* Organigramme */}
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-1 flex items-center gap-2 font-semibold"><Network className="h-4 w-4 text-slate-400" /> Organigramme</h2>
@@ -163,6 +171,8 @@ export default async function TeamPage() {
           <OrgTree members={active} parent={null} />
         </section>
 
+          </>
+        )}
         {/* Absences */}
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-1 flex items-center gap-2 font-semibold"><CalendarOff className="h-4 w-4 text-slate-400" /> Absences et déplacements</h2>
@@ -220,6 +230,23 @@ export default async function TeamPage() {
         </section>
       </div>
 
+      {simple ? (
+        <details className="group rounded-2xl border bg-card">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4">
+            <span className="flex-1">
+              <span className="font-semibold text-slate-800">Réglages avancés</span>
+              <span className="block text-sm text-slate-500">Organigramme, destinataires des alertes par catégorie, logiciel RH. Par défaut, les alertes vont à la personne concernée et au dirigeant.</span>
+            </span>
+            <ChevronDown className="h-4 w-4 text-slate-400 transition group-open:rotate-180" />
+          </summary>
+          <div className="space-y-6 border-t border-slate-100 p-5">
+            {/* Organigramme */}
+        <section className="rounded-2xl border bg-card p-5">
+          <h2 className="mb-1 flex items-center gap-2 font-semibold"><Network className="h-4 w-4 text-slate-400" /> Organigramme</h2>
+          <p className="mb-4 text-sm text-slate-500">Sert à savoir qui doit valider au-delà d&apos;un plafond, et qui est vraiment « le chef » quand un mail l&apos;invoque.</p>
+          <OrgTree members={active} parent={null} />
+        </section>
+
       {/* Destinataires des alertes */}
       <section className="rounded-2xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><BellRing className="h-4 w-4 text-slate-400" /> Qui reçoit quelles alertes</h2>
@@ -254,6 +281,62 @@ export default async function TeamPage() {
           })}
         </div>
       </section>
+      {/* Logiciel RH */}
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-5">
+        <span className="rounded-2xl bg-teal-50 p-3 text-teal-700"><RefreshCw className="h-5 w-5" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2 font-semibold">
+            Logiciel RH de démonstration
+            <Badge tone={sirh ? "green" : "slate"}>{sirh ? "Connecté" : "Non synchronisé"}</Badge>
+          </p>
+          <p className="text-sm text-slate-500">
+            Arrivées, départs et absences arrivent tout seuls : un départ coupe l&apos;accès, une absence renforce la vigilance.
+            {sirh?.last_sync_at && ` Dernière synchronisation ${smartTime(sirh.last_sync_at)} · ${fromSirh} membre${fromSirh > 1 ? "s" : ""} synchronisé${fromSirh > 1 ? "s" : ""}.`}
+          </p>
+        </div>
+        {manage && <ActionForm action={syncSirh} submit="Synchroniser maintenant" className="space-y-0" />}
+      </section>
+
+          </div>
+        </details>
+      ) : (
+      <>
+      {/* Destinataires des alertes */}
+      <section className="rounded-2xl border bg-card p-5">
+        <h2 className="mb-1 flex items-center gap-2 font-semibold"><BellRing className="h-4 w-4 text-slate-400" /> Qui reçoit quelles alertes</h2>
+        <p className="mb-4 text-sm text-slate-500">
+          La bonne alerte à la bonne personne, sans noyer les autres. Sans choix, l&apos;alerte va à toute l&apos;équipe concernée par le mail ou le paiement.
+        </p>
+        <div className="space-y-3">
+          {ALERT_CATEGORIES.map((c) => {
+            const chosen = new Set((routes ?? []).filter((r) => r.category === c.id && r.member_id).map((r) => r.member_id!));
+            return (
+              <div key={c.id} className="rounded-2xl bg-surface-2/60 p-4">
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-sm font-semibold">{c.label} <span className="font-normal text-slate-500">· {c.hint}</span></p>
+                  <span className="text-xs text-slate-500">{chosen.size ? `${chosen.size} destinataire${chosen.size > 1 ? "s" : ""}` : "Toute l'équipe concernée"}</span>
+                </div>
+                {manage ? (
+                  <ActionForm action={saveAlertRoute} submit="Enregistrer" hidden={{ category: c.id }} className="space-y-2" submitClassName="px-3 py-1.5 text-xs">
+                    <div className="flex flex-wrap gap-2">
+                      {active.map((m) => (
+                        <label key={m.id} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-800 has-[:checked]:ring-brand-300">
+                          <input type="checkbox" name="memberIds" value={m.id} defaultChecked={chosen.has(m.id)} className="accent-brand-600" />
+                          {m.full_name}
+                        </label>
+                      ))}
+                    </div>
+                  </ActionForm>
+                ) : (
+                  <p className="text-sm text-slate-600">{chosen.size ? [...chosen].map(nameOf).join(", ") : "Toute l'équipe concernée"}</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      </>
+      )}
     </div>
   );
 }

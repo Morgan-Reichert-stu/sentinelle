@@ -23,7 +23,7 @@ type IconifyIcon = { body: string; width?: number; height?: number };
 const ICONIFY = logos as { icons: Record<string, IconifyIcon>; width?: number; height?: number };
 
 export type BrandName =
-  | "microsoft-icon" | "microsoft-teams" | "google-gmail" | "google-calendar" | "hubspot"
+  | "microsoft-icon" | "microsoft-teams" | "google-icon" | "google-gmail" | "google-calendar" | "hubspot"
   | "salesforce" | "pipedrive" | "slack-icon" | "chrome" | "sage" | "odoo"
   | "sellsy" | "axonaut" | "lucca" | "payfit" | "factorial" | "pennylane" | "cegid" | "ebp";
 

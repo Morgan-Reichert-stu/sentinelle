@@ -2,7 +2,7 @@
 
 > Read this first. It tells you **where things are** so you don't have to scan the repo.
 > Product and decisions: `CLAUDE.md` (French). Database, security, GDPR: `docs/DATABASE.md`.
-> Up to date as of 2026-12-05 (migrations 0001–0018).
+> Up to date as of 2026-12-06 (migrations 0001–0019). Feature list: `docs/FEATURES.md`.
 
 ## 1. In one paragraph
 Next.js 16 (App Router, Server Actions) + Supabase (Postgres with RLS, Auth, Realtime) + Claude for plain-language explanations.
@@ -43,6 +43,9 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `(app)/rules` | Detection rules and vigilance level. |
 | `(app)/connectors` | Connector catalogue plus the **simulated** add-connector wizard (`connect-wizard.tsx`). |
 | `(app)/import` | Data import (FEC, still to be built). |
+| `(app)/urgence` | "I paid a fraudster" emergency flow (countdown, checklist, pre-filled dossier). |
+| `newsletter/` | Public monthly newsletter (network attack stats + tips), subscribe/unsubscribe. Logic in `src/core/newsletter/`. |
+| `auth/callback` | OAuth return (Google, Microsoft, later ProConnect): professional email only. |
 | `(app)/verifier` | Mobile "Verify" screen: paste an IBAN, email, phone or domain and get a verdict. |
 | `(app)/valider` | Phone screen to approve sensitive actions (2-digit number matching). |
 | `(auth)/login`, `(auth)/signup`, `(auth)/actions.ts` | Email OTP login (6 digits, professional email only), 3-step signup by SIREN, demo shortcuts. |
@@ -88,10 +91,12 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 - `lib/env.ts`: validated environment variables. `lib/iban.ts`: IBAN checksum and formatting.
 
 ### Other
-- `supabase/migrations/` (0001 → 0018; next file `20261205000019_*.sql`), `supabase/templates/magic_link.html`.
+- `supabase/migrations/` (0001 → 0019; next file `20261205000020_*.sql`), `supabase/templates/magic_link.html`.
 - `scripts/seed.ts` = demo data. **It resets everything and deletes API keys.**
 - `docs/DATABASE.md` (schema, RLS, GDPR, pre-production gaps) and `docs/sentinelle-point-etape.pdf` (status report).
 - `video/scripts/` = generator for the demo video (output not versioned).
+
+**TPE mode**: `src/core/simple-mode.ts` (`getSimpleMode()`): companies with fewer than 10 active members see essentials first; advanced settings are folded into "Réglages avancés" sections. Never remove a feature for TPE: fold it.
 
 ## 4. Recipes
 - **New page**: `src/app/(app)/<route>/page.tsx` (server component) and `actions.ts` (`"use server"`, Zod validation, `requirePermission`, `audit`, `revalidatePath`). Add it to the menu in `src/core/modules/registry.ts`.

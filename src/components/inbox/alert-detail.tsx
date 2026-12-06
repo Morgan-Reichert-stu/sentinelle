@@ -90,6 +90,9 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       <Link href={demoHref} className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
         <MonitorPlay className="h-4 w-4" /> Voir dans le bureau simulé
       </Link>
+      <Link href={`/urgence?alert=${alert.id}`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-red-700 hover:underline">
+        J&apos;ai déjà payé ? → Procédure d&apos;urgence
+      </Link>
     </div>
   );
 }

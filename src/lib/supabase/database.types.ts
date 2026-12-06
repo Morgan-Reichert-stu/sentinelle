@@ -711,6 +711,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"newsletter_subscribers": {
+                  Row: {
+                    "created_at": string,"email": string,"id": string,"organization_id": string | null,"source": string,"status": string,"unsubscribe_token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "newsletter_subscribers_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"org_channels": {
                   Row: {
                     "challenge": string | null,"contact_name": string | null,"created_at": string,"id": string,"kind": string,"label": string | null,"organization_id": string,"proof": string | null,"status": string,"value": string,"value_hash": string,"verified_at": string | null

@@ -4,16 +4,35 @@ import { DEMO_ACCOUNTS } from "@/core/demo/accounts";
 import { env } from "@/lib/env";
 import { switchDemoAccount } from "../actions";
 import { LoginForm } from "./login-form";
+import { SocialLogin } from "./social-login";
+import Link from "next/link";
+import { SubscribeForm } from "@/components/newsletter/subscribe-form";
+import { BrandLogo } from "@/components/brand-logo";
 
 export const metadata: Metadata = { title: "Connexion" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const { next, error } = await searchParams;
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Bon retour 👋</h1>
       <p className="mb-8 mt-1 text-sm text-slate-500">Connectez-vous à l&apos;espace de votre entreprise.</p>
+      {error && (
+        <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
+          {error === "personal" ? "Ce compte est une messagerie personnelle : connectez-vous avec le compte de votre entreprise." : "La connexion n'a pas abouti. Réessayez, ou recevez un code par mail."}
+        </p>
+      )}
+      <SocialLogin next={next} logos={{ google: <BrandLogo name="google-icon" className="h-4 w-4" />, microsoft: <BrandLogo name="microsoft-icon" className="h-4 w-4" /> }} />
       <LoginForm next={next} />
+
+      {/* Newsletter publique */}
+      <section className="mt-8 rounded-2xl border border-slate-200 p-4">
+        <p className="text-sm font-semibold text-slate-800">Le mois de la fraude</p>
+        <p className="mb-3 mt-0.5 text-xs text-slate-500">
+          Les attaques les plus fréquentes du mois et comment les éviter, une fois par mois. <Link href="/newsletter" className="font-medium text-brand-700 hover:underline">Voir un numéro</Link>
+        </p>
+        <SubscribeForm />
+      </section>
 
       {/* Démo uniquement : accès en un clic aux comptes fictifs */}
       {env.DEMO_MODE && (
