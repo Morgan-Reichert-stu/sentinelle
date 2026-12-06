@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Building2, Inbox, LayoutDashboard, Menu, MonitorPlay, ScanSearch, Search, Settings, ShieldCheck, Users } from "lucide-react";
+import { Briefcase, Building2, Inbox, LayoutDashboard, Menu, ScanSearch, Search, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MadeInFrance } from "@/components/made-in-france";
@@ -76,7 +76,6 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
                   );
                 })}
                 <li><Link href="/annuaire" className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base hover:bg-surface-2"><Search className="h-5 w-5" /> Annuaire des entreprises</Link></li>
-                <li><Link href="/demo" className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base text-brand-700 hover:bg-surface-2"><MonitorPlay className="h-5 w-5" /> Bureau simulé</Link></li>
               </ul>
               <MadeInFrance className="mt-2 flex justify-center" />
             </SheetContent>

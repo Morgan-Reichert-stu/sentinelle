@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Building2, Inbox, LayoutDashboard, MonitorPlay, Settings, ShieldCheck, Users } from "lucide-react";
+import { Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { MadeInFrance } from "@/components/made-in-france";
 import { cn } from "@/components/ui";
@@ -47,17 +47,7 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
           );
         })}
       </ul>
-      <Link
-        href="/demo"
-        className="ml-3 mt-auto flex items-center gap-3 rounded-2xl border border-dashed border-brand-300 px-4 py-3 text-sm font-medium text-brand-700 transition hover:bg-brand-50"
-      >
-        <MonitorPlay className="h-5 w-5" />
-        <span className="leading-tight">
-          Bureau simulé
-          <span className="block text-xs font-normal text-slate-500">Voir Sentinelle dans les outils du quotidien</span>
-        </span>
-      </Link>
-      <MadeInFrance className="ml-3 mt-3 px-4" />
+      <MadeInFrance className="ml-3 mt-auto px-4" />
     </nav>
   );
 }

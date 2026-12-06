@@ -220,8 +220,8 @@ async function main() {
           organization_id: O,
           counterparty_id: CP[c.key].id,
           iban: frIban(i + 1),
-          bic: "BNPAFRPPXXX",
-          bank_name: pick(["BNP Paribas", "Crédit Agricole", "Société Générale", "LCL", "Banque Populaire", "CIC"]),
+          bic: "DEMOFRPPXXX", // BIC fictif : aucune vraie banque dans la démo
+          bank_name: pick(["Banque Pro", "Banque Horizon", "Banque Opale", "Crédit Lumière", "Banque Cèdre", "Banque Azur & Rhône"]),
           holder_name: `${c.name} SAS`,
           verification: "callback_ok",
           verified_by: M.sophie.id,
@@ -244,7 +244,7 @@ async function main() {
         organization_id: O,
         counterparty_id: CP.trr.id,
         iban: fraudIban,
-        bic: "HABALT22",
+        bic: "DEMOLT22",
         bank_name: "Banque en ligne (LT)",
         holder_name: "TRR Logistics UAB",
         verification: "unverified",
@@ -448,7 +448,7 @@ async function main() {
     mail({
       from: ["Élodie Faure — TRR", "compta@trr-transport.fr"],
       subject: "Changement de coordonnées bancaires — URGENT",
-      body: `Bonjour,\n\nSuite à un changement d'établissement bancaire, merci de bien vouloir mettre à jour nos coordonnées pour le règlement de nos factures d'octobre et novembre (18 400,00 € TTC).\n\nNouvel IBAN : ${fraudIban.replace(/(.{4})/g, "$1 ").trim()}\nBIC : HABALT22\n\nLe règlement doit impérativement intervenir avant vendredi, faute de quoi nous devrons suspendre les livraisons.\n\nMerci de traiter ce point en priorité et de ne pas tenir compte des anciennes coordonnées.\n\nCordialement,\nÉlodie Faure\nService comptabilité — Transports Rapides du Rhône`,
+      body: `Bonjour,\n\nSuite à un changement d'établissement bancaire, merci de bien vouloir mettre à jour nos coordonnées pour le règlement de nos factures d'octobre et novembre (18 400,00 € TTC).\n\nNouvel IBAN : ${fraudIban.replace(/(.{4})/g, "$1 ").trim()}\nBIC : DEMOLT22\n\nLe règlement doit impérativement intervenir avant vendredi, faute de quoi nous devrons suspendre les livraisons.\n\nMerci de traiter ce point en priorité et de ne pas tenir compte des anciennes coordonnées.\n\nCordialement,\nÉlodie Faure\nService comptabilité — Transports Rapides du Rhône`,
       at: hoursAgo(27), read: true, cp: "trr", headers: { spf: "pass", dkim: "none", dmarc: "fail", domain_created_days: 6 },
     }),
     // 🚨 Scénario 2 — fraude au président
