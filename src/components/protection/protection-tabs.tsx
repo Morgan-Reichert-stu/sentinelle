@@ -13,11 +13,11 @@ const TABS = [
   { href: "/protection/indicateurs", label: "Indicateurs", icon: BarChart3 },
 ];
 
-export function ProtectionTabs({ badges }: { badges: Record<string, number> }) {
+export function ProtectionTabs({ badges, simple = false }: { badges: Record<string, number>; simple?: boolean }) {
   const pathname = usePathname();
   return (
     <nav className="mb-6 flex gap-1 overflow-x-auto border-b">
-      {TABS.map(({ href, label, icon: Icon, exact }) => {
+      {TABS.filter((t) => !(simple && t.href === "/protection/indicateurs")).map(({ href, label, icon: Icon, exact }) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
           <Link

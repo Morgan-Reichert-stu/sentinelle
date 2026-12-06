@@ -64,7 +64,7 @@ export function buildScenarioMail({ scenario, supplier, boss, recipientFirstName
       from_name: `${contact.full_name} — ${supplier.name}`,
       from_address: `comptabilite@${fake}`,
       subject: "Mise à jour de nos coordonnées bancaires",
-      body_text: `Bonjour ${firstName},\n\nSuite à un changement d'établissement bancaire, merci de mettre à jour nos coordonnées pour le règlement de nos prochaines factures (montant en attente : 14 950,00 € TTC).\n\nNouvel IBAN : ${iban}\nBIC : HABALT22\n\nMerci de procéder au règlement avant vendredi, sans quoi nous devrons suspendre nos prestations. Ne tenez plus compte des anciennes coordonnées.\n\nCordialement,\n${contact.full_name}\n${supplier.name}`,
+      body_text: `Bonjour ${firstName},\n\nSuite à un changement d'établissement bancaire, merci de mettre à jour nos coordonnées pour le règlement de nos prochaines factures (montant en attente : 14 950,00 € TTC).\n\nNouvel IBAN : ${iban}\nBIC : DEMOLT22\n\nMerci de procéder au règlement avant vendredi, sans quoi nous devrons suspendre nos prestations. Ne tenez plus compte des anciennes coordonnées.\n\nCordialement,\n${contact.full_name}\n${supplier.name}`,
       headers: { spf: "pass", dkim: "none", dmarc: "fail", domain_created_days: 4 },
     };
   }

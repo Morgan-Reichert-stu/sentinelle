@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, KeyRound, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { Building2, KeyRound, LogOut, MonitorPlay, Settings, ShieldCheck } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/ui";
 
@@ -31,6 +31,14 @@ export function UserMenu({ name, email, orgName, roleLabel, admin, logout }: { n
         <DropdownMenuItem onClick={() => router.push("/settings")}><Settings /> Réglages</DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/second-facteur?creer=1")}><KeyRound /> Clés d&apos;accès</DropdownMenuItem>
         {admin && <DropdownMenuItem onClick={() => router.push("/admin")}><ShieldCheck /> Administration</DropdownMenuItem>}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/demo")} className="items-start">
+          <MonitorPlay className="mt-0.5" />
+          <span className="leading-tight">
+            Bureau simulé
+            <span className="block text-xs text-muted-foreground">Sentinelle dans les outils du quotidien</span>
+          </span>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" disabled={pending} onClick={() => start(() => logout())}>
           <LogOut /> Se déconnecter

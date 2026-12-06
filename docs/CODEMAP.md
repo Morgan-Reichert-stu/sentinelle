@@ -2,7 +2,7 @@
 
 > Read this first. It tells you **where things are** so you don't have to scan the repo.
 > Product and decisions: `CLAUDE.md` (French). Database, security, GDPR: `docs/DATABASE.md`.
-> Up to date as of 2026-12-05 (migrations 0001–0017).
+> Up to date as of 2026-12-06 (migrations 0001–0033). Feature list: `docs/FEATURES.md`.
 
 ## 1. In one paragraph
 Next.js 16 (App Router, Server Actions) + Supabase (Postgres with RLS, Auth, Realtime) + Claude for plain-language explanations.
@@ -42,7 +42,11 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `(app)/settings/*` | Settings: API keys (`settings/api`), team and HR (`settings/equipe`). |
 | `(app)/rules` | Detection rules and vigilance level. |
 | `(app)/connectors` | Connector catalogue plus the **simulated** add-connector wizard (`connect-wizard.tsx`). |
-| `(app)/import` | Data import (FEC, still to be built). |
+| `(app)/import` | FEC import: parsed **in the browser** (`fec-import.tsx`, only 401 suppliers + payment dates/amounts are sent), `actions.ts` `importFec` (match by `external_refs` provider `fec` > normalized name, else create; payments into `bank_transactions` labelled `FEC · Règlement`, idempotent) and `inviteSuppliers` (bulk network invitations, links shown in demo). Demo file: `public/demo/FEC-nova-services.txt`. |
+| `(app)/alerts/[id]/preuves`, `api/evidence/[alertId]`, `api/evidence/journal` | Evidence pack (printable/PDF, CSV, JSON, SHA-256 fingerprint, audited) and CSV alert journal. Logic: `src/core/evidence/evidence.ts`. |
+| `(app)/urgence` | "I paid a fraudster" emergency flow (countdown, checklist, pre-filled dossier). |
+| `newsletter/` | Public monthly newsletter (network attack stats + tips), subscribe/unsubscribe. Logic in `src/core/newsletter/`. |
+| `auth/callback` | OAuth return (Google, Microsoft, later ProConnect): professional email only. |
 | `(app)/verifier` | Mobile "Verify" screen: paste an IBAN, email, phone or domain and get a verdict. |
 | `(app)/valider` | Phone screen to approve sensitive actions (2-digit number matching). |
 | `(auth)/login`, `(auth)/signup`, `(auth)/actions.ts` | Email OTP login (6 digits, professional email only), 3-step signup by SIREN, demo shortcuts. |
@@ -74,7 +78,7 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `network/` | Network: certification levels, channels (domain / IBAN / contact hashes), invitations, verification requests, outcomes. `registry-data.ts` = fictional demo companies. |
 | `partners/portfolio.ts` | Partner space (Ordre / ORIAS / ACPR approval simulated). Aggregates only. |
 | `protection/` | Threat base, look-alikes (`lookalike.ts`, simulated in demo), certified IBAN changes, KPIs, `savings.ts` (protected money, weekly summary). |
-| `lookups/` | Public APIs with a timeout and cache: company search, address (IGN), VAT/VIES, domain age (RDAP), BODACC. Fixed values for the fictional demo companies. |
+| `lookups/` | Public APIs with a timeout and cache: company search, address (IGN), VAT/VIES, domain age (RDAP), BODACC, **RNE directors** (`representatives.ts`), **SIM swap** (`sim-swap.ts`, simulated in demo). Fixed values for the fictional demo companies. |
 | `verify/quick-check.ts` | Engine behind the "Verify" screen. |
 | `team/` | Alert routing (categories, recipients, absent people replaced by their manager), demo HR sync. |
 | `badge/badge.ts`, `directory/`, `training/`, `inbox.ts`, `resilience.ts` | Badge, directory, trainings, unified inbox, resilience score. |
@@ -88,10 +92,12 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 - `lib/env.ts`: validated environment variables. `lib/iban.ts`: IBAN checksum and formatting.
 
 ### Other
-- `supabase/migrations/` (0001 → 0017; next file `20261205000018_*.sql`), `supabase/templates/magic_link.html`.
+- `supabase/migrations/` (0001 → 0033; next file `20261205000034_*.sql`. 0018–0029: agent layer; 0030–0033: identity checks, newsletter, guest verification, network broadcasts), `supabase/templates/magic_link.html`.
 - `scripts/seed.ts` = demo data. **It resets everything and deletes API keys.**
 - `docs/DATABASE.md` (schema, RLS, GDPR, pre-production gaps) and `docs/sentinelle-point-etape.pdf` (status report).
 - `video/scripts/` = generator for the demo video (output not versioned).
+
+**TPE mode**: `src/core/simple-mode.ts` (`getSimpleMode()`): companies with fewer than 10 active members see essentials first; advanced settings are folded into "Réglages avancés" sections. Never remove a feature for TPE: fold it.
 
 ## 4. Recipes
 - **New page**: `src/app/(app)/<route>/page.tsx` (server component) and `actions.ts` (`"use server"`, Zod validation, `requirePermission`, `audit`, `revalidatePath`). Add it to the menu in `src/core/modules/registry.ts`.
@@ -108,7 +114,8 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 4. Anything **simulated in demo** is labelled in the UI:
    - the registry for fictional companies, bank proof, SMS, partner approvals;
    - look-alike detection (no real DNS lookup);
-   - the connector wizard, which makes no real connection.
+   - the connector wizard, which makes no real connection;
+   - SIM swap, URSSAF certificate checks, digital-ID and ID-document flows.
 5. The simulated office never imitates a real brand (no Gmail, Outlook or real bank look-alike).
 6. Commit only your own files, then `git push origin sentinelle-mvp:main`. Several AI sessions work in the same folder.
 7. Before `pnpm build`, stop any `next start` running on the same folder.

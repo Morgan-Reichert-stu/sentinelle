@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Briefcase, Building2, Inbox, LayoutDashboard, MonitorPlay, Settings, ShieldCheck, Users } from "lucide-react";
+import { Bot, Siren, Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { cn } from "@/components/ui";
 
@@ -46,15 +46,16 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
           );
         })}
       </ul>
+      {/* Urgence : toujours à portée, quel que soit l'écran */}
       <Link
-        href="/demo"
-        className="ml-3 mt-auto flex items-center gap-3 rounded-2xl border border-dashed border-brand-300 px-4 py-3 text-sm font-medium text-brand-700 transition hover:bg-brand-50"
+        href="/urgence"
+        aria-current={pathname.startsWith("/urgence") ? "page" : undefined}
+        className={cn(
+          "mb-2 ml-3 mr-1 mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition",
+          pathname.startsWith("/urgence") ? "bg-red-600 text-white" : "text-red-700 ring-1 ring-red-200 hover:bg-red-50",
+        )}
       >
-        <MonitorPlay className="h-5 w-5" />
-        <span className="leading-tight">
-          Bureau simulé
-          <span className="block text-xs font-normal text-slate-500">Voir Sentinelle dans les outils du quotidien</span>
-        </span>
+        <Siren className="h-5 w-5" /> J&apos;ai payé un fraudeur
       </Link>
     </nav>
   );

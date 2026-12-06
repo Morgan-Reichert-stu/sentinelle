@@ -1,5 +1,6 @@
 import { AlertTriangle, BadgeCheck, Lock, Network, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { MadeInFrance } from "@/components/made-in-france";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Chiffres réels du réseau (agrégats uniquement, aucune donnée d'entreprise). */
@@ -25,15 +26,14 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="mx-auto w-full max-w-md">
           <Logo className="mb-10" />
           {children}
+          <MadeInFrance className="mt-8 flex justify-center lg:hidden" />
         </div>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-700 text-white lg:flex lg:flex-col lg:justify-center lg:gap-8 lg:px-14 lg:py-10 [@media(max-height:820px)]:lg:gap-5 [@media(max-height:820px)]:lg:py-6">
-        {/* Les deux cercles du logo, en grand : deux entreprises qui se confirment l'une l'autre */}
-        <div aria-hidden className="pointer-events-none absolute -right-40 top-1/2 h-[520px] w-[820px] -translate-y-1/2">
-          <span className="absolute left-0 top-0 h-[520px] w-[520px] rounded-full bg-white/[0.06]" />
-          <span className="absolute left-[300px] top-0 h-[520px] w-[520px] rounded-full bg-teal-300/[0.10]" />
-        </div>
+      <aside className="relative hidden overflow-hidden bg-brand-700 text-white lg:flex lg:flex-col lg:justify-center lg:gap-8 lg:px-14 lg:py-10 [@media(max-height:820px)]:lg:gap-5 [@media(max-height:820px)]:lg:py-6">
+        {/* L'Hexagone du logo, en filigrane */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- image décorative statique */}
+        <img src="/brand/sentinelle-mark-white.svg" alt="" aria-hidden className="pointer-events-none absolute -right-24 top-1/2 h-[560px] w-auto -translate-y-1/2 opacity-[0.07]" />
 
         <div className="relative max-w-lg">
           <h2 className="text-[30px] font-semibold leading-[1.15] tracking-tight [@media(max-height:820px)]:text-[26px]">
@@ -113,6 +113,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <p className="mt-4 flex items-center gap-2 text-xs text-brand-100">
             <Lock className="h-3.5 w-3.5" /> Données cloisonnées par entreprise · jamais de liste noire publique · conçu pour le RGPD
           </p>
+          <MadeInFrance inverted className="mt-3" />
         </div>
       </aside>
     </div>

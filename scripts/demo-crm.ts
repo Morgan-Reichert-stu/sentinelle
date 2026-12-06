@@ -18,7 +18,7 @@ const iban = `LT${String(98 - r).padStart(2, "0")}${bban}`;
 const payload = {
   event: "company.payment_details_updated",
   company: { id: "crm-4815", legal_name: "Transports Rapides du Rhône", siren: "812456788", email_domain: "trr-transports.fr", country_code: "FR" },
-  payment_details: { iban, bic: "HABALT22", bank: "Banque en ligne (LT)", account_holder: "TRR Logistics UAB" },
+  payment_details: { iban, bic: "DEMOLT22", bank: "Banque en ligne (LT)", account_holder: "TRR Logistics UAB" },
 };
 
 console.log(`📨 Le CRM envoie à Sentinelle : « nouvel IBAN pour Transports Rapides du Rhône » (${iban.slice(0, 4)}…)`);

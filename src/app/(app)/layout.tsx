@@ -46,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SidebarNav modules={modules} badges={{ inbox: inboxCount }} />
         </aside>
         <main className="min-w-0 flex-1 overflow-hidden px-2 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-3 lg:pl-0 lg:pr-3">
-          <div className="h-full overflow-y-auto overflow-x-hidden rounded-2xl border bg-card">{children}</div>
+          <div className="relative h-full overflow-y-auto overflow-x-hidden rounded-2xl border bg-card">{children}</div>
         </main>
       </div>
       <MobileTabBar modules={modules} badges={{ inbox: inboxCount }} />

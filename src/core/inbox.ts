@@ -9,11 +9,12 @@ import { createClient } from "@/lib/supabase/server";
  *  - alert         : situation à risque détectée par Sentinelle
  *  - request       : un client nous demande de confirmer une demande à notre nom
  *  - impersonation : quelqu'un s'est fait passer pour nous
+ *  - network_broadcast : alerte réseau (« alerte de quartier ») : une fraude circule au nom d'un de nos partenaires
  *  - task          : étape de mise en route (certification…)
  * Les éléments « en attente » (une confirmation demandée à un partenaire) sont
  * listés à part : ils ne demandent pas d'action de notre part.
  */
-export type InboxKind = "alert" | "request" | "impersonation" | "lookalike" | "certified_change" | "partner" | "task";
+export type InboxKind = "alert" | "request" | "impersonation" | "lookalike" | "certified_change" | "partner" | "network_broadcast" | "task";
 
 export type InboxItem = {
   key: string;
@@ -33,13 +34,15 @@ const LEVEL_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, l
 export const getInbox = cache(async (session: Session) => {
   const supabase = await createClient();
   const org = session.organization.id;
+  // Alertes réseau (lancée en parallèle des autres requêtes)
+  const broadcastsP = supabase.from("network_broadcasts").select("id, category, title, body, created_at, holds_fraud_iban").eq("organization_id", org).eq("status", "open");
 
   const [alerts, requests, notifs, me, waiting, lookalikes, receipts, recipients, routes, partnerAsks] = await Promise.all([
     supabase.from("alerts").select("id, level, title, created_at, investigations(summary)").eq("organization_id", org).eq("status", "open"),
     supabase.from("verification_requests").select("id, requester_org_id, question, created_at").eq("target_org_id", org).eq("status", "pending"),
     supabase.from("org_notifications").select("id, title, body, created_at").eq("organization_id", org).eq("kind", "impersonation").eq("is_read", false),
     supabase.from("organizations").select("certification_level").eq("id", org).single(),
-    supabase.from("verification_requests").select("id, target_org_id, alert_id, created_at").eq("requester_org_id", org).eq("status", "pending"),
+    supabase.from("verification_requests").select("id, target_org_id, alert_id, created_at, contacts(full_name)").eq("requester_org_id", org).eq("status", "pending"),
     supabase.from("domain_watch").select("id, lookalike_domain, watched_domain, technique, first_seen").eq("organization_id", org).eq("status", "open"),
     supabase.from("certified_change_receipts").select("id, created_at, certified_changes(organization_id, new_bank)").eq("customer_org_id", org).eq("status", "pending"),
     supabase.from("alert_recipients").select("alert_id, member_id").eq("organization_id", org),
@@ -60,7 +63,7 @@ export const getInbox = cache(async (session: Session) => {
   };
 
   const changeOrg = (r: { certified_changes: { organization_id: string } | null }) => r.certified_changes?.organization_id ?? "";
-  const orgIds = [...new Set([...(partnerAsks.data ?? []).map((r) => r.partner_org_id), ...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id), ...(receipts.data ?? []).map(changeOrg)].filter(Boolean))];
+  const orgIds = [...new Set([...(partnerAsks.data ?? []).map((r) => r.partner_org_id), ...(requests.data ?? []).map((r) => r.requester_org_id), ...(waiting.data ?? []).map((r) => r.target_org_id), ...(receipts.data ?? []).map(changeOrg)].filter((id): id is string => Boolean(id)))];
   const { data: orgs } = orgIds.length
     ? await createAdminClient().from("organizations").select("id, name").in("id", orgIds)
     : { data: [] as { id: string; name: string }[] };
@@ -119,6 +122,19 @@ export const getInbox = cache(async (session: Session) => {
       forMe: routedToMe("fake_rib", ["owner", "admin", "accountant"].includes(session.member.role)),
     })),
   ];
+  const { data: broadcasts } = await broadcastsP;
+  for (const b of broadcasts ?? []) {
+    items.push({
+      key: `network_broadcast:${b.id}`,
+      kind: "network_broadcast",
+      id: b.id,
+      title: b.title,
+      subtitle: b.body.split("\n").find((l) => /^(Attention|Vérifiez|Ne répondez)/.test(l)) ?? b.body,
+      createdAt: b.created_at,
+      urgent: true,
+      forMe: b.category === "fake_rib" ? routedToMe("fake_rib", ["owner", "admin", "accountant"].includes(session.member.role)) : routedToMe(b.category, isAdmin),
+    });
+  }
   for (const p of partnerAsks.data ?? []) {
     items.push({
       key: `partner:${p.id}`,
@@ -153,6 +169,6 @@ export const getInbox = cache(async (session: Session) => {
     return b.createdAt.localeCompare(a.createdAt);
   });
 
-  const pending = (waiting.data ?? []).map((w) => ({ id: w.id, alertId: w.alert_id, partner: nameOf(w.target_org_id), createdAt: w.created_at }));
+  const pending = (waiting.data ?? []).map((w) => ({ id: w.id, alertId: w.alert_id, partner: w.target_org_id ? nameOf(w.target_org_id) : (w.contacts?.full_name ?? "Votre contact de confiance"), createdAt: w.created_at }));
   return { items, pending, count: items.filter((i) => i.kind !== "task").length, mine: items.filter((i) => i.forMe && i.kind !== "task").length };
 });

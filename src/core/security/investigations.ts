@@ -1,4 +1,5 @@
 import "server-only";
+import { simSwapCheck } from "@/core/lookups/sim-swap";
 import { createClient } from "@/lib/supabase/server";
 import type { InvestigationView } from "@/components/security/investigation-panel";
 
@@ -29,7 +30,7 @@ export async function latestInvestigations(entityType: string, entityIds: string
       recommendation: row.recommendation,
       steps: [...(row.investigation_steps ?? [])].sort((a, b) => a.id - b.id),
       alert: alert ? { id: alert.id, status: alert.status } : null,
-      callback: alert?.contacts ? { full_name: alert.contacts.full_name, phone: alert.contacts.phone } : null,
+      callback: alert?.contacts ? { full_name: alert.contacts.full_name, phone: alert.contacts.phone, sim: await simSwapCheck(alert.contacts.phone) } : null,
     });
   }
   return map;

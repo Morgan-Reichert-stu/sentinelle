@@ -4,10 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import { eur } from "@/lib/format";
 import { ibanCountry, normalizeIban } from "@/lib/iban";
 import { partnerForCounterparty } from "./registry";
+import { guestContactForCounterparty, type GuestContact } from "./guest-verification";
 
 export type VerificationTarget =
   | { kind: "member"; orgId: string; orgName: string; level: number; counterpartyId: string; counterpartyName: string }
-  | { kind: "not_member"; counterpartyId: string; counterpartyName: string }
+  /** `guest` : contact de confiance joignable sans compte (lien à usage unique). */
+  | { kind: "not_member"; counterpartyId: string; counterpartyName: string; guest: GuestContact | null }
   | { kind: "unknown" };
 
 /** Pour une alerte : quel partenaire peut confirmer ou démentir ? */
@@ -35,7 +37,9 @@ export async function verificationTargetForAlert(alertId: string): Promise<Verif
 
   const { data: cp } = await supabase.from("counterparties").select("name").eq("id", counterpartyId).single();
   const partnerId = await partnerForCounterparty(alert.organization_id, counterpartyId);
-  if (!partnerId) return { kind: "not_member", counterpartyId, counterpartyName: cp?.name ?? "ce tiers" };
+  if (!partnerId) {
+    return { kind: "not_member", counterpartyId, counterpartyName: cp?.name ?? "ce tiers", guest: await guestContactForCounterparty(counterpartyId) };
+  }
   const { data: org } = await createAdminClient().from("organizations").select("name, certification_level").eq("id", partnerId).single();
   return { kind: "member", orgId: partnerId, orgName: org?.name ?? "", level: org?.certification_level ?? 0, counterpartyId, counterpartyName: cp?.name ?? "" };
 }

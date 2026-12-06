@@ -54,6 +54,20 @@ export async function resolveAlert(formData: FormData) {
     await supabase.rpc("report_identifier", { org: session.organization.id, kind: id.kind, raw: id.value, verdict });
   }
 
+  // Alerte de quartier : les autres entreprises qui ont ce partenaire sont prévenues (sans savoir qui a signalé)
+  if (verdict === "fraud" && ids.length) {
+    const { data: inv } = await supabase.from("investigations").select("counterparty_id").eq("id", alert.investigation_id).maybeSingle();
+    if (inv?.counterparty_id) {
+      const { broadcastFraudForCounterparty } = await import("@/core/network/collective-alert");
+      await broadcastFraudForCounterparty({
+        reporterOrgId: session.organization.id,
+        counterpartyId: inv.counterparty_id,
+        identifiers: ids,
+        category: alert.category ?? (ids.some((i) => i.kind === "iban") ? "fake_rib" : "phishing"),
+      });
+    }
+  }
+
   await audit({
     organizationId: session.organization.id,
     actorUserId: session.userId,
@@ -67,7 +81,12 @@ export async function resolveAlert(formData: FormData) {
   if (returnTo) redirect(returnTo);
 }
 
-const requestSchema = z.object({ alertId: z.uuid(), returnTo: z.string().startsWith("/").optional() });
+const requestSchema = z.object({
+  alertId: z.uuid(),
+  returnTo: z.string().startsWith("/").optional(),
+  /** Tiers hors réseau : canal du lien à usage unique envoyé au contact de confiance. */
+  channel: z.enum(["sms", "email"]).optional(),
+});
 
 /**
  * « Demander confirmation au partenaire » : double vérification entre entreprises.
@@ -75,17 +94,69 @@ const requestSchema = z.object({ alertId: z.uuid(), returnTo: z.string().startsW
  */
 export async function requestPartnerVerification(formData: FormData) {
   const session = await requirePermission("network.request");
-  const { alertId, returnTo } = requestSchema.parse(Object.fromEntries(formData));
+  const { alertId, returnTo, channel } = requestSchema.parse(Object.fromEntries(formData));
   const { verificationTargetForAlert, buildVerificationPayload } = await import("@/core/network/verification");
 
   const target = await verificationTargetForAlert(alertId);
-  if (target.kind !== "member") throw new Error("Ce tiers n'est pas membre du Réseau Sentinelle.");
+  if (target.kind === "unknown") throw new Error("Aucun tiers identifié pour cette alerte.");
+  if (target.kind === "not_member" && !target.guest) throw new Error("Ce tiers n'est pas membre du Réseau Sentinelle et n'a pas de contact de confiance.");
   const payload = await buildVerificationPayload(alertId, session.organization.name);
   if (!payload) throw new Error("Impossible de préparer la demande.");
 
   const supabase = await createClient();
   const { data: existing } = await supabase.from("verification_requests").select("id").eq("alert_id", alertId).eq("status", "pending").maybeSingle();
-  if (!existing) {
+
+  // ---- Tiers HORS RÉSEAU : lien à usage unique vers le contact de confiance (sans compte)
+  if (!existing && target.kind === "not_member" && target.guest) {
+    const guest = target.guest;
+    const chosen = guest.channels.find((c) => c.channel === channel) ?? guest.channels[0];
+    const { newGuestToken, GUEST_LINK_COOKIE } = await import("@/core/network/guest-verification");
+    const { token, hash, expiresAt } = newGuestToken();
+    const { data: req, error } = await supabase
+      .from("verification_requests")
+      .insert({
+        requester_org_id: session.organization.id,
+        target_org_id: null,
+        guest_contact_id: guest.contactId,
+        guest_token_hash: hash,
+        guest_channel: chosen.channel,
+        guest_expires_at: expiresAt,
+        expires_at: expiresAt,
+        counterparty_id: target.counterpartyId,
+        alert_id: alertId,
+        subject_type: payload.subjectType,
+        subject_id: payload.subjectId,
+        question: payload.question,
+        context: payload.context,
+        requested_by: session.member.id,
+      })
+      .select("id")
+      .single();
+    if (error || !req) throw new Error(`Demande impossible : ${error?.message}`);
+
+    // Envoi du SMS / mail : SIMULÉ EN DÉMO (aucun fournisseur SMS branché).
+    // On garde le lien dans un cookie de démo pour pouvoir l'ouvrir depuis l'interface.
+    const { env } = await import("@/lib/env");
+    if (env.DEMO_MODE) {
+      const { cookies } = await import("next/headers");
+      (await cookies()).set(GUEST_LINK_COOKIE, JSON.stringify({ id: req.id, token, to: chosen.masked, channel: chosen.channel }), {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 48 * 3600,
+      });
+    }
+    await audit({
+      organizationId: session.organization.id,
+      actorUserId: session.userId,
+      action: "network.guest_verification_requested",
+      entityType: "verification_request",
+      entityId: req.id,
+      metadata: { channel: chosen.channel, counterparty: target.counterpartyName },
+    });
+  }
+
+  if (!existing && target.kind === "member") {
     const { data: req, error } = await supabase
       .from("verification_requests")
       .insert({

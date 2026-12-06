@@ -12,6 +12,9 @@ import { InvestigationPanel, type InvestigationView } from "@/components/securit
 import { LiveInvestigation } from "@/components/security/live-investigation";
 import { PartnerVerification } from "@/components/network/partner-verification";
 import { SimulateMenu } from "./simulate-menu";
+import { ForwardToSentinelle } from "./forward-button";
+
+const VERIFY_ADDRESS = "verifier@sentinelle.test";
 
 export const metadata: Metadata = { title: "Messagerie" };
 
@@ -156,14 +159,20 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
               <span className="text-xs text-slate-500">{dateTime(selected.received_at)}</span>
             </div>
             <div className="mt-6 whitespace-pre-line pl-14 text-[15px] leading-relaxed text-slate-800">{selected.body_text}</div>
-            <div className="mt-8 flex gap-2 pl-14">
+            <div className="mt-8 flex flex-wrap gap-2 pl-14">
               <button className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-surface-2">
                 <Reply className="h-4 w-4" /> Répondre
               </button>
               <button className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-surface-2">
                 <Paperclip className="h-4 w-4" /> Transférer
               </button>
+              {selected.from_address !== VERIFY_ADDRESS && <ForwardToSentinelle emailId={selected.id} />}
             </div>
+            {selected.from_address !== VERIFY_ADDRESS && (
+              <p className="mt-2 pl-14 text-xs text-slate-500">
+                Un doute ? Transférez-le à <span className="font-medium text-slate-700">{VERIFY_ADDRESS}</span> : verdict en moins d&apos;une minute, sans rien installer.
+              </p>
+            )}
           </article>
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-center text-slate-400">
@@ -177,7 +186,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
       {on && selected && (
         <aside className="hidden w-[380px] shrink-0 flex-col border-l border-slate-200 bg-slate-50 lg:flex">
           <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500 text-white">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="leading-tight">
@@ -186,7 +195,9 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
             </div>
           </div>
           <div className="flex-1 overflow-y-auto p-3">
-            {inv ? (
+            {selected.from_address === VERIFY_ADDRESS ? (
+              <p className="rounded-xl bg-white p-4 text-sm text-slate-500">Réponse de vérification envoyée par Sentinelle : expéditeur certifié, rien à analyser.</p>
+            ) : inv ? (
               <InvestigationPanel inv={inv} returnTo={href({ id: selected.id })} compact>
                 {inv.alert && <PartnerVerification alertId={inv.alert.id} returnTo={href({ id: selected.id })} />}
               </InvestigationPanel>

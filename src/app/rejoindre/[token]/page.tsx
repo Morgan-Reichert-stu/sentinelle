@@ -23,7 +23,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   if (inv && !inv.expired && !inv.joined) await markInvitationOpened(inv.id);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-indigo-50 px-6 py-10">
+    <div className="min-h-screen bg-brand-50 px-6 py-10">
       <div className="mx-auto max-w-3xl">
         <Logo className="mb-10" />
         {!inv || inv.expired || inv.joined ? (
@@ -34,7 +34,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
           </div>
         ) : (
           <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
-            <div className="bg-gradient-to-br from-brand-600 to-indigo-700 p-8 text-white">
+            <div className="bg-brand-600 p-8 text-white">
               <p className="flex items-center gap-2 text-sm text-brand-100"><Network className="h-4 w-4" /> Réseau Sentinelle</p>
               <h1 className="mt-3 text-2xl font-semibold leading-snug">
                 {inv.inviter?.name} invite {inv.company_name} à certifier ses coordonnées

@@ -935,14 +935,14 @@ isOneToOne: false
                   ]
                 },"counterparties": {
                   Row: {
-                    "address": string | null,"country": string,"created_at": string,"email_domains": (string)[],"id": string,"kind": Database["public"]['Enums']["counterparty_kind"],"legal_name": string | null,"name": string,"notes": string | null,"organization_id": string,"siren": string | null,"trust_status": string,"updated_at": string,"vat_number": string | null,"website": string | null
+                    "address": string | null,"country": string,"created_at": string,"email_domains": (string)[],"id": string,"kind": Database["public"]['Enums']["counterparty_kind"],"legal_name": string | null,"name": string,"notes": string | null,"organization_id": string,"siren": string | null,"trust_status": string,"updated_at": string,"urssaf_checked_at": string | null,"urssaf_status": string | null,"urssaf_valid_until": string | null,"vat_number": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"country"?: string,"created_at"?: string,"email_domains"?: (string)[],"id"?: string,"kind"?: Database["public"]['Enums']["counterparty_kind"],"legal_name"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"siren"?: string | null,"trust_status"?: string,"updated_at"?: string,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"country"?: string,"created_at"?: string,"email_domains"?: (string)[],"id"?: string,"kind"?: Database["public"]['Enums']["counterparty_kind"],"legal_name"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"siren"?: string | null,"trust_status"?: string,"updated_at"?: string,"urssaf_checked_at"?: string | null,"urssaf_status"?: string | null,"urssaf_valid_until"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"country"?: string,"created_at"?: string,"email_domains"?: (string)[],"id"?: string,"kind"?: Database["public"]['Enums']["counterparty_kind"],"legal_name"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"siren"?: string | null,"trust_status"?: string,"updated_at"?: string,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"country"?: string,"created_at"?: string,"email_domains"?: (string)[],"id"?: string,"kind"?: Database["public"]['Enums']["counterparty_kind"],"legal_name"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"siren"?: string | null,"trust_status"?: string,"updated_at"?: string,"urssaf_checked_at"?: string | null,"urssaf_status"?: string | null,"urssaf_valid_until"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -1349,6 +1349,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"network_broadcasts": {
+                  Row: {
+                    "body": string,"category": string,"counterparty_id": string | null,"created_at": string,"dismissed_at": string | null,"dismissed_by": string | null,"holds_fraud_iban": boolean,"id": string,"identifier_hashes": (string)[],"identifiers_masked": NonNullable<Json>,"organization_id": string,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category": string,"counterparty_id"?: string | null,"created_at"?: string,"dismissed_at"?: string | null,"dismissed_by"?: string | null,"holds_fraud_iban"?: boolean,"id"?: string,"identifier_hashes"?: (string)[],"identifiers_masked"?: NonNullable<Json>,"organization_id": string,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"counterparty_id"?: string | null,"created_at"?: string,"dismissed_at"?: string | null,"dismissed_by"?: string | null,"holds_fraud_iban"?: boolean,"id"?: string,"identifier_hashes"?: (string)[],"identifiers_masked"?: NonNullable<Json>,"organization_id"?: string,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "network_broadcasts_counterparty_id_fkey"
+      columns: ["counterparty_id"]
+isOneToOne: false
+      referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "network_broadcasts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"network_invitations": {
                   Row: {
                     "company_name": string,"counterparty_id": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"inviter_org_id": string,"joined_org_id": string | null,"message": string | null,"siren": string | null,"status": string,"token_hash": string
@@ -1382,6 +1408,26 @@ isOneToOne: false
     },{
       foreignKeyName: "network_invitations_joined_org_id_fkey"
       columns: ["joined_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"newsletter_subscribers": {
+                  Row: {
+                    "created_at": string,"email": string,"id": string,"organization_id": string | null,"source": string,"status": string,"unsubscribe_token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "newsletter_subscribers_organization_id_fkey"
+      columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
@@ -1533,14 +1579,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "address": string | null,"alert_threshold": number,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"kind": string,"name": string,"partner_approved_at": string | null,"partner_registration": string | null,"partner_status": string,"payment_terms": string | null,"registry_verified": boolean,"representative_name": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
+                    "address": string | null,"alert_threshold": number,"certification_level": number,"country": string,"created_at": string,"description": string | null,"email_domains": (string)[],"id": string,"kind": string,"name": string,"partner_approved_at": string | null,"partner_registration": string | null,"partner_status": string,"payment_terms": string | null,"registry_verified": boolean,"representative_identity_at": string | null,"representative_identity_method": string | null,"representative_name": string | null,"representative_registry_match": boolean,"representative_role": string | null,"representative_verified": boolean,"security_policy": string | null,"siren": string | null,"slug": string | null,"vat_number": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"kind"?: string,"name": string,"partner_approved_at"?: string | null,"partner_registration"?: string | null,"partner_status"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"kind"?: string,"name": string,"partner_approved_at"?: string | null,"partner_registration"?: string | null,"partner_status"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_identity_at"?: string | null,"representative_identity_method"?: string | null,"representative_name"?: string | null,"representative_registry_match"?: boolean,"representative_role"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"kind"?: string,"name"?: string,"partner_approved_at"?: string | null,"partner_registration"?: string | null,"partner_status"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_name"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
+                    "address"?: string | null,"alert_threshold"?: number,"certification_level"?: number,"country"?: string,"created_at"?: string,"description"?: string | null,"email_domains"?: (string)[],"id"?: string,"kind"?: string,"name"?: string,"partner_approved_at"?: string | null,"partner_registration"?: string | null,"partner_status"?: string,"payment_terms"?: string | null,"registry_verified"?: boolean,"representative_identity_at"?: string | null,"representative_identity_method"?: string | null,"representative_name"?: string | null,"representative_registry_match"?: boolean,"representative_role"?: string | null,"representative_verified"?: boolean,"security_policy"?: string | null,"siren"?: string | null,"slug"?: string | null,"vat_number"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     
@@ -1827,14 +1873,14 @@ isOneToOne: false
                   ]
                 },"verification_requests": {
                   Row: {
-                    "alert_id": string | null,"context": NonNullable<Json>,"counterparty_id": string | null,"created_at": string,"expires_at": string,"id": string,"question": string,"requested_by": string | null,"requester_org_id": string,"responded_at": string | null,"responded_by": string | null,"response_note": string | null,"status": string,"subject_id": string | null,"subject_type": string,"target_org_id": string
+                    "alert_id": string | null,"context": NonNullable<Json>,"counterparty_id": string | null,"created_at": string,"expires_at": string,"guest_channel": string | null,"guest_contact_id": string | null,"guest_expires_at": string | null,"guest_token_hash": string | null,"id": string,"question": string,"requested_by": string | null,"requester_org_id": string,"responded_at": string | null,"responded_by": string | null,"response_note": string | null,"status": string,"subject_id": string | null,"subject_type": string,"target_org_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alert_id"?: string | null,"context"?: NonNullable<Json>,"counterparty_id"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"question": string,"requested_by"?: string | null,"requester_org_id": string,"responded_at"?: string | null,"responded_by"?: string | null,"response_note"?: string | null,"status"?: string,"subject_id"?: string | null,"subject_type": string,"target_org_id": string
+                    "alert_id"?: string | null,"context"?: NonNullable<Json>,"counterparty_id"?: string | null,"created_at"?: string,"expires_at"?: string,"guest_channel"?: string | null,"guest_contact_id"?: string | null,"guest_expires_at"?: string | null,"guest_token_hash"?: string | null,"id"?: string,"question": string,"requested_by"?: string | null,"requester_org_id": string,"responded_at"?: string | null,"responded_by"?: string | null,"response_note"?: string | null,"status"?: string,"subject_id"?: string | null,"subject_type": string,"target_org_id"?: string | null
                   }
                   Update: {
-                    "alert_id"?: string | null,"context"?: NonNullable<Json>,"counterparty_id"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"question"?: string,"requested_by"?: string | null,"requester_org_id"?: string,"responded_at"?: string | null,"responded_by"?: string | null,"response_note"?: string | null,"status"?: string,"subject_id"?: string | null,"subject_type"?: string,"target_org_id"?: string
+                    "alert_id"?: string | null,"context"?: NonNullable<Json>,"counterparty_id"?: string | null,"created_at"?: string,"expires_at"?: string,"guest_channel"?: string | null,"guest_contact_id"?: string | null,"guest_expires_at"?: string | null,"guest_token_hash"?: string | null,"id"?: string,"question"?: string,"requested_by"?: string | null,"requester_org_id"?: string,"responded_at"?: string | null,"responded_by"?: string | null,"response_note"?: string | null,"status"?: string,"subject_id"?: string | null,"subject_type"?: string,"target_org_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1848,6 +1894,12 @@ isOneToOne: false
       columns: ["counterparty_id"]
 isOneToOne: false
       referencedRelation: "counterparties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_requests_guest_contact_id_fkey"
+      columns: ["guest_contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "verification_requests_requested_by_fkey"

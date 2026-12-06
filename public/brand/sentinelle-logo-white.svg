@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 8 392 104" width="392" height="104">
+  <title>Sentinelle</title>
+  <polygon id="hexagone" points="60,14 100,37 100,83 60,106 20,83 20,37" fill="#ffffff" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <g id="serrure" fill="#0d2556">
+    <circle cx="60" cy="52.45" r="10.45"/>
+    <path d="M53.83 59.1 L66.17 59.1 L69.98 80 L50.02 80 Z"/>
+  </g>
+  <text id="nom" x="124" y="78" font-family="Figtree, 'Segoe UI', Arial, sans-serif" font-size="54" font-weight="600" letter-spacing="-0.8" fill="#ffffff">Sentinelle</text>
+</svg>

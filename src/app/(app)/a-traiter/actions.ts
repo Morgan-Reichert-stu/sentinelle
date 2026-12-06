@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/core/audit/log";
 import { consumeApproval } from "@/core/auth/approvals";
@@ -11,6 +12,7 @@ import { isValidIban, normalizeIban } from "@/lib/iban";
 import { requirePermission } from "@/core/auth/session";
 import { decideProposal, isHold, permissionFor } from "@/core/pool/proposals";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 type State = { error?: string; ok?: string } | undefined;
 const schema = z.object({ proposal_id: z.uuid() });
@@ -121,4 +123,20 @@ export async function approveTransfer(_: State, form: FormData): Promise<State> 
   const result = await approvePayment(session, id.data);
   revalidatePath("/", "layout");
   return result;
+}
+
+
+/** Alerte réseau (« alerte de quartier ») : marquer comme lue. RLS : membres de l'entreprise destinataire. */
+export async function dismissBroadcast(form: FormData) {
+  const session = await requirePermission("network.request");
+  const id = z.uuid().parse(form.get("id"));
+  const supabase = await createClient();
+  await supabase
+    .from("network_broadcasts")
+    .update({ status: "dismissed", dismissed_by: session.userId, dismissed_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("organization_id", session.organization.id);
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.collective_alert_read", entityType: "network_broadcast", entityId: id });
+  revalidatePath("/", "layout");
+  redirect("/a-traiter");
 }

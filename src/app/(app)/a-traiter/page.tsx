@@ -17,6 +17,7 @@ import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { markNotificationHandled } from "../reseau/actions";
 import { handleLookalike, handleRibChange } from "../protection/actions";
 import { respondToPartner } from "../portefeuille/actions";
+import { dismissBroadcast } from "./actions";
 import { PARTNER_KINDS, isPartnerKind } from "@/core/partners/portfolio";
 import { maskIban } from "@/lib/iban";
 
@@ -38,6 +39,7 @@ const KIND_META: Record<InboxKind, { label: string; icon: typeof Mail; chip: str
   certified_change: { label: "Changement certifié", icon: Landmark, chip: "bg-emerald-50 text-emerald-700" },
   task: { label: "Mise en route", icon: BadgeCheck, chip: "bg-brand-50 text-brand-700" },
   partner: { label: "Partenaire", icon: Briefcase, chip: "bg-violet-50 text-violet-700" },
+  network_broadcast: { label: "Alerte réseau", icon: Megaphone, chip: "bg-orange-50 text-orange-700" },
 };
 
 /**
@@ -50,7 +52,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const session = await getSession();
   const { items, pending } = await getInbox(session);
 
-  const matches = (i: InboxItem, id: string) => id === "all" || (id === "mine" && i.forMe) || i.kind === id || (id === "alert" && i.kind === "impersonation");
+  const matches = (i: InboxItem, id: string) => id === "all" || (id === "mine" && i.forMe) || i.kind === id || (id === "alert" && (i.kind === "impersonation" || i.kind === "network_broadcast"));
   const visible = items.filter((i) => matches(i, f));
   const selected = visible.find((i) => i.key === item) ?? (item ? items.find((i) => i.key === item) : visible[0]);
   const hrefFor = (i: InboxItem) => `/a-traiter?${new URLSearchParams({ f, item: i.key })}`;
@@ -62,7 +64,10 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <section className={cn("flex w-full flex-col border-slate-100 md:min-h-0 md:w-[360px] md:border-r md:shrink-0 xl:w-[400px]", item && selected && "hidden md:flex")}>
         <div className="px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">À traiter</h1>
-          <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
+          <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+            <span>{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</span>
+            <a download href="/api/evidence/journal?days=90" className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-900" title="Toutes les alertes des 90 derniers jours, pour l'assureur, l'expert-comptable ou une plainte">Exporter le journal (CSV)</a>
+          </p>
           <Link href="/a-traiter/rib-recu" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200">
             <Landmark className="size-3.5" /> RIB reçu par téléphone ou courrier
           </Link>
@@ -200,6 +205,60 @@ async function Detail({ item, session, returnTo }: { item: InboxItem; session: A
           <input type="hidden" name="id" value={item.id} />
           <button className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">C&apos;est noté</button>
         </form>
+      </div>
+    );
+  }
+
+  if (item.kind === "network_broadcast") {
+    const supabase = await createClient();
+    const { data: b } = await supabase.from("network_broadcasts").select("*").eq("id", item.id).single();
+    if (!b) return null;
+    const ids = (Array.isArray(b.identifiers_masked) ? b.identifiers_masked : []) as { kind: string; display: string; role: string }[];
+    const fraud = ids.filter((i) => i.role === "fraud");
+    const certified = ids.find((i) => i.role === "certified");
+    const KIND_TXT: Record<string, string> = { iban: "IBAN frauduleux", domain: "Domaine à éviter", email: "Adresse à éviter" };
+    return (
+      <div className="space-y-4">
+        <div className="rounded-3xl border-2 border-orange-200 bg-orange-50 p-6 text-orange-950">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-orange-700"><Megaphone className="size-4" /> Alerte réseau</p>
+          <h2 className="mt-1 text-xl font-semibold">{b.title}</h2>
+          <div className="mt-3 space-y-2 text-sm">
+            {b.body.split("\n").map((line, n) => (
+              <p key={n} className={line.startsWith("Attention") ? "font-semibold text-red-800" : undefined}>{line}</p>
+            ))}
+          </div>
+          {(fraud.length > 0 || certified) && (
+            <dl className="mt-4 grid gap-3 rounded-2xl bg-white p-4 text-sm text-foreground sm:grid-cols-2">
+              {fraud.map((i) => (
+                <div key={`${i.kind}:${i.display}`}>
+                  <dt className="text-xs text-muted-foreground">{KIND_TXT[i.kind] ?? "Identifiant"}</dt>
+                  <dd className="font-mono font-semibold text-red-700">{i.display}</dd>
+                </div>
+              ))}
+              {certified && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">Seul IBAN certifié</dt>
+                  <dd className="flex items-center gap-1.5 font-mono font-semibold text-emerald-700"><BadgeCheck className="size-4" /> {certified.display}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {b.counterparty_id && (
+              <Link href={`/partenaires?id=${b.counterparty_id}`} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
+                Voir la fiche du partenaire <ArrowRight className="size-4" />
+              </Link>
+            )}
+            <form action={dismissBroadcast}>
+              <input type="hidden" name="id" value={b.id} />
+              <button className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-orange-900 ring-1 ring-orange-200 hover:bg-orange-100">C&apos;est noté</button>
+            </form>
+          </div>
+        </div>
+        <p className="flex items-start gap-2 rounded-2xl bg-surface-2/70 p-4 text-sm text-slate-600">
+          <EyeOff className="mt-0.5 size-4 shrink-0" />
+          Une entreprise du réseau a vu passer cette fraude. Sentinelle ne révèle jamais qui l&apos;a signalée ni ses données : seuls les éléments utiles pour vous protéger sont partagés, masqués.
+        </p>
       </div>
     );
   }
