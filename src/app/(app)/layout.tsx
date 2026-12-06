@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <TooltipProvider>
     <ApprovalProvider userId={session.userId}>
-    <div className="console flex h-dvh flex-col overflow-hidden">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <TopBar
         name={session.member.fullName}
         email={session.email}

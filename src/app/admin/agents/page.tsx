@@ -11,7 +11,6 @@ const MISSIONS: Record<string, string> = {
   assistant: "Répond aux personnes : console, WhatsApp, téléphone",
   watcher: "Lit les flux publics et alimente la bibliothèque d'attaques",
 };
-const COLORS: Record<string, string> = { ...Object.fromEntries(Object.entries(AGENT_LABELS).map(([k, v]) => [k, v.color])), watcher: "#fbbf24" };
 const EVENTS: Record<string, string> = { "mail.received": "Mail reçu", "payment.created": "Virement créé", "invoice.received": "Facture reçue", "bank_account.added": "Nouvel IBAN" };
 const n = (v: number) => v.toLocaleString("fr-FR");
 
@@ -132,7 +131,7 @@ export default async function AdminAgents() {
               {nodes.map((a) => (
                 <tr key={a.code} className="border-b border-border align-top last:border-0">
                   <td className="px-4 py-3">
-                    <p className="flex items-center gap-2 font-medium"><span className="size-2.5 rounded-full" style={{ background: COLORS[a.code] ?? "#94a3b8" }} /> {a.name}</p>
+                    <p className="flex items-center gap-2 font-medium"><span className="size-2.5 rounded-full bg-brand-600" /> {a.name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{MISSIONS[a.code] ?? ""}</p>
                   </td>
                   <td className="px-4 py-3"><Toggle action={setAgentEnabled} code={a.code} on={a.enabled} label={a.name} locked={LOCKED_AGENTS.includes(a.code)} /></td>
@@ -168,7 +167,7 @@ export default async function AdminAgents() {
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
           {DATA.map((g) => (
             <div key={g.title} className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="font-heading text-lg">{g.title}</h3>
+              <h3 className="text-lg font-semibold">{g.title}</h3>
               <p className="mt-1 text-xs text-muted-foreground">{g.note}</p>
               <ul className="mt-4 space-y-3">
                 {g.tables.map((t) => (
@@ -224,7 +223,7 @@ function AgentCard({ a }: { a: AgentNode }) {
   return (
     <div data-agent={a.code} className={cn("rounded-xl border border-border bg-background p-3", !a.enabled && "opacity-55")}>
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <span className="size-2.5 shrink-0 rounded-full" style={{ background: COLORS[a.code] ?? "#94a3b8" }} />
+        <span className="size-2.5 shrink-0 rounded-full bg-brand-600" />
         <span className="min-w-0 truncate">{a.name}</span>
       </p>
       <p className="mt-1 text-xs leading-snug text-muted-foreground">{MISSIONS[a.code] ?? ""}</p>

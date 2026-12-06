@@ -123,7 +123,7 @@ function Stat({ icon, label, value, hint, tone }: { icon: React.ReactNode; label
   return (
     <div className="bg-card p-5">
       <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{icon} {label}</p>
-      <p className="mt-2 font-heading text-4xl tabular-nums">{value}</p>
+      <p className="mt-2 text-4xl font-semibold tabular-nums">{value}</p>
       <p className={cn("mt-1 text-xs", tone === "warn" ? "text-amber-700" : "text-muted-foreground")}>{hint}</p>
     </div>
   );
@@ -133,7 +133,7 @@ function Cell({ label, value, bad }: { label: string; value: number; bad?: boole
   return (
     <div className="rounded-xl bg-surface-2 px-3 py-2.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("font-heading text-2xl tabular-nums", bad && value > 0 && "text-amber-700")}>{value.toLocaleString("fr-FR")}</dd>
+      <dd className={cn("text-2xl font-semibold tabular-nums", bad && value > 0 && "text-amber-700")}>{value.toLocaleString("fr-FR")}</dd>
     </div>
   );
 }

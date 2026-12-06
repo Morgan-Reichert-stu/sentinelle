@@ -162,13 +162,13 @@ export function maskIbans(text: string): string {
 
 /** Présentation des agents (français, pour l'interface) : nom, mission en une ligne, couleur. */
 export const AGENT_LABELS: Record<AgentCode, { name: string; mission: string; color: string }> = {
-  leader: { name: "Chef d'orchestre", mission: "Prend en charge, distribue, clôture", color: "#4ade80" },
-  triage: { name: "Tri", mission: "Qualifie l'événement et choisit les spécialistes", color: "#a7f3d0" },
-  email_analyst: { name: "Analyste mail", mission: "Expéditeur et contenu, lus comme non fiables", color: "#2dd4bf" },
-  identity_verifier: { name: "Vérificateur d'identité", mission: "Domaine, registres, réseau, base de menaces", color: "#a3e635" },
-  payment_guard: { name: "Gardien des paiements", mission: "IBAN, habitudes, absences", color: "#34d399" },
-  reviewer: { name: "Relecteur", mission: "Score des règles, type d'attaque, propositions", color: "#d9f99d" },
-  assistant: { name: "Assistant", mission: "Explique et prépare le contre-appel", color: "#67e8f9" },
+  leader: { name: "Chef d'orchestre", mission: "Prend en charge, distribue, clôture", color: "#1a56cf" },
+  triage: { name: "Tri", mission: "Qualifie l'événement et choisit les spécialistes", color: "#133a88" },
+  email_analyst: { name: "Analyste mail", mission: "Expéditeur et contenu, lus comme non fiables", color: "#2f6ae0" },
+  identity_verifier: { name: "Vérificateur d'identité", mission: "Domaine, registres, réseau, base de menaces", color: "#1546ab" },
+  payment_guard: { name: "Gardien des paiements", mission: "IBAN, habitudes, absences", color: "#0d2556" },
+  reviewer: { name: "Relecteur", mission: "Score des règles, type d'attaque, propositions", color: "#5a8ae9" },
+  assistant: { name: "Assistant", mission: "Explique et prépare le contre-appel", color: "#475569" },
 };
 
 /**

@@ -55,7 +55,7 @@ export function AgentsWindowButton() {
       <TooltipTrigger onClick={open} data-agents-window aria-label={`Agents en direct${unseen ? `, ${unseen} nouveauté${unseen > 1 ? "s" : ""}` : ""}`} className="relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-surface-2">
         <span className="relative">
           <Bot className="size-4" />
-          {working && <span className="absolute -right-0.5 -top-0.5 size-2 animate-pulse rounded-full bg-emerald-500 ring-2 ring-background" />}
+          {working && <span className="absolute -right-0.5 -top-0.5 size-2 animate-pulse rounded-full bg-brand-600 ring-2 ring-background" />}
         </span>
         <span className="hidden md:inline">Agents</span>
         {unseen > 0 && <span className={cn("flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums")}>{unseen > 99 ? "99+" : unseen}</span>}

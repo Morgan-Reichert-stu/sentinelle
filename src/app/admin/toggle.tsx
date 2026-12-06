@@ -24,7 +24,7 @@ export function Toggle({ action, code, on, label, locked }: { action: (s: State,
         aria-label={`${label} : ${on ? "en service" : "à l'arrêt"}`}
         disabled={pending || locked}
         title={locked ? "Toujours en service" : on ? "Mettre à l'arrêt" : "Remettre en service"}
-        className={cn("relative h-5 w-9 shrink-0 rounded-full transition disabled:opacity-60", on ? "bg-emerald-500" : "bg-slate-300", locked && "cursor-not-allowed")}
+        className={cn("relative h-5 w-9 shrink-0 rounded-full transition disabled:opacity-60", on ? "bg-brand-600" : "bg-slate-300", locked && "cursor-not-allowed")}
       >
         <span className={cn("absolute top-0.5 size-4 rounded-full bg-white shadow transition-all", on ? "left-[18px]" : "left-0.5")} />
       </button>

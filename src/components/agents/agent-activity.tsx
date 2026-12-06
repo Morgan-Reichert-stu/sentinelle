@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui";
-import { AGENT_COLORS, AGENT_NAMES, type ActivityItem } from "@/core/pool/activity-model";
+import { AGENT_NAMES, type ActivityItem } from "@/core/pool/activity-model";
 import { AgentGraph } from "./agent-graph";
 
 type Feed = { items: ActivityItem[]; agents: { code: string; enabled: boolean; running: boolean; lastAt: string | null }[]; pending: number; now: string };
@@ -66,10 +66,10 @@ export function AgentActivity({ compact }: { compact?: boolean }) {
   const working = (feed?.agents ?? []).filter((a) => a.running).length;
 
   const status = (
-    <span className={cn("flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold", working > 0 ? "bg-emerald-50 text-emerald-800" : "bg-surface-2 text-muted-foreground")}>
+    <span className={cn("flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold", working > 0 ? "bg-brand-50 text-brand-800" : "bg-surface-2 text-muted-foreground")}>
       <span className="relative flex size-2">
-        {working > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />}
-        <span className={cn("relative inline-flex size-2 rounded-full", working > 0 ? "bg-emerald-500" : "bg-slate-400")} />
+        {working > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-400 opacity-75 motion-reduce:hidden" />}
+        <span className={cn("relative inline-flex size-2 rounded-full", working > 0 ? "bg-brand-600" : "bg-slate-400")} />
       </span>
       {working > 0 ? `${working} agent${working > 1 ? "s" : ""} au travail` : "En veille"}
     </span>
@@ -117,7 +117,7 @@ export function AgentActivity({ compact }: { compact?: boolean }) {
       {problem && <div className="mt-6">{problem}</div>}
       {feed && (
         <>
-          <section className="mt-5 shrink-0 rounded-2xl border border-border bg-background px-5 pb-3 pt-4">
+          <section className="mt-5 shrink-0 rounded-2xl border border-border bg-card px-5 pb-3 pt-4">
             <AgentGraph agents={feed.agents} items={feed.items} pending={feed.pending} now={now} large />
           </section>
           <div className="mt-4 grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
@@ -132,7 +132,7 @@ export function AgentActivity({ compact }: { compact?: boolean }) {
 
 function Panel({ title, hint, count, className, children }: { title: string; hint: string; count: number; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("flex min-h-0 flex-col rounded-2xl border border-border bg-background", className)}>
+    <section className={cn("flex min-h-0 flex-col rounded-2xl border border-border bg-card", className)}>
       <h2 className="flex shrink-0 items-baseline gap-2 border-b border-border px-4 py-3 !font-sans text-sm font-semibold">
         {title} <span className="text-xs font-normal text-muted-foreground">{hint}</span>
         <span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">{count}</span>
@@ -158,7 +158,7 @@ function Feed({ id, items, fresh, now, dense }: { id: string; items: ActivityIte
                 {i.title}
                 {i.detail && i.kind !== "finding" && <span className="font-sans text-muted-foreground"> · {i.detail}</span>}
               </span>
-              <span className="hidden shrink-0 text-xs font-medium sm:inline" style={{ color: i.agent ? AGENT_COLORS[i.agent] : undefined }}>{who}</span>
+              <span className="hidden shrink-0 text-xs font-medium text-slate-500 sm:inline">{who}</span>
               <span className="w-[4.5rem] shrink-0 text-right text-xs tabular-nums text-muted-foreground">{ago(i.at, now)}</span>
             </>
           ) : (
@@ -166,14 +166,14 @@ function Feed({ id, items, fresh, now, dense }: { id: string; items: ActivityIte
               <span className={cn("mt-[5px] size-2 shrink-0 rounded-full", DOT[i.tone])} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
-                  <span className="truncate font-semibold" style={{ color: i.agent ? AGENT_COLORS[i.agent] : undefined }}>{who}</span>
+                  <span className="truncate font-semibold text-slate-600">{who}</span>
                   <span className="ml-auto shrink-0 tabular-nums">{ago(i.at, now)}</span>
                 </span>
                 <span className="block truncate text-[13px] leading-snug" title={tip}>{i.title}</span>
               </span>
             </>
           );
-          const cls = cn("flex gap-2.5 transition-colors", dense ? "items-center px-2 py-2" : "rounded-lg bg-card px-2 py-1.5", fresh.has(i.id) && "bg-emerald-50", i.link && "hover:bg-surface-2");
+          const cls = cn("flex gap-2.5 transition-colors", dense ? "items-center px-2 py-2" : "rounded-lg bg-card px-2 py-1.5", fresh.has(i.id) && "bg-brand-50", i.link && "hover:bg-surface-2");
           return (
             <li key={i.id} data-kind={i.kind}>
               {i.link ? <Link href={i.link} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}
@@ -181,7 +181,6 @@ function Feed({ id, items, fresh, now, dense }: { id: string; items: ActivityIte
           );
         })}
       </ol>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background to-transparent" />
     </div>
   );
 }

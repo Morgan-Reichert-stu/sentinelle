@@ -10,9 +10,6 @@ export const AGENT_NAMES: Record<string, string> = {
   leader: "Chef d'orchestre", triage: "Tri", email_analyst: "Analyste mail", identity_verifier: "Vérificateur d'identité",
   payment_guard: "Gardien des paiements", reviewer: "Relecteur", assistant: "Assistant", watcher: "Veilleur", investigator: "Enquêteur",
 };
-export const AGENT_COLORS: Record<string, string> = {
-  leader: "#16a34a", triage: "#0d9488", email_analyst: "#0891b2", identity_verifier: "#65a30d", payment_guard: "#059669", reviewer: "#ca8a04", assistant: "#2563eb", watcher: "#d97706", investigator: "#64748b",
-};
 
 const IBAN = /\b([A-Z]{2}\d{2})(?:\s?[A-Z0-9]{4}){2,7}\s?([A-Z0-9]{1,4})\b/g;
 /** Fenêtre flottante, souvent partagée à l'écran : les IBAN y sont masqués. */

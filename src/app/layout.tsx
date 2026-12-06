@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
-// Titres de la console : une sérifée chaleureuse (« lettre », pas « tableau de bord »)
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
   title: { default: "Sentinelle", template: "%s · Sentinelle" },
@@ -30,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${figtree.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={figtree.variable} suppressHydrationWarning>
       <body className="min-h-screen font-sans" suppressHydrationWarning>
         {children}
         <ServiceWorker />

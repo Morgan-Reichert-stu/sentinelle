@@ -16,10 +16,10 @@ export default async function AgentsPage() {
   const org = ready ? await demoOrganization() : null;
   if (!ready || !org) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-[#060a14] p-6 text-center text-slate-200">
+      <main className="grid min-h-dvh place-items-center bg-[#f5f7fb] p-6 text-center text-slate-900">
         <div className="max-w-md space-y-2">
           <h1 className="text-xl font-semibold">Démonstration indisponible</h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-500">
             {ready ? "Données de démonstration absentes : lancez pnpm seed." : "Cette page n'est active qu'en démonstration (DEMO_MODE=true et AGENT_POOL=true)."}
           </p>
         </div>
