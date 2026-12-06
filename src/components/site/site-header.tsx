@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { HoverLink } from "@/components/site/hover-link";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -37,14 +38,14 @@ export function SiteHeader() {
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <Link href="/login" className="hidden h-10 items-center rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex">Se connecter</Link>
-            <Link href="/signup" className="hidden h-10 items-center rounded-md bg-brand-700 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-800 sm:inline-flex">Essayer gratuitement</Link>
+            <HoverLink href="/signup" size="sm" className="hidden sm:inline-flex">Essayer gratuitement</HoverLink>
             <Link href="/login" className="inline-flex h-10 items-center rounded-md px-3 text-sm font-medium text-slate-700 sm:hidden">Se connecter</Link>
           </div>
         </div>
       </header>
       {/* Mobile : l'action principale reste à portée de pouce */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
-        <Link href="/signup" className="flex h-11 items-center justify-center rounded-md bg-brand-700 text-[15px] font-medium text-white">Essayer gratuitement</Link>
+        <HoverLink href="/signup" className="w-full">Essayer gratuitement</HoverLink>
       </div>
     </>
   );

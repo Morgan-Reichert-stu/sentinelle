@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Calculator, Check, Landmark, Shield } from "lucide-react";
+import { Calculator, Check, Landmark, Shield } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { BrandLogo, type BrandName } from "@/components/brand-logo";
 import { MadeInFrance } from "@/components/made-in-france";
@@ -12,7 +12,8 @@ import { SiteHeader } from "@/components/site/site-header";
 import { HeroStamp } from "@/components/site/hero-stamp";
 import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { Marquee } from "@/components/ui/marquee";
-import { BackgroundBeams } from "@/components/ui/background-beams";
+import Aurora from "@/components/Aurora";
+import { HoverLink } from "@/components/site/hover-link";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
 import { IlluAction, IlluMail, IlluNetwork, IlluShop, IlluSimple } from "@/components/site/illustrations";
@@ -60,7 +61,7 @@ export default function SitePage() {
 
       {/* Héros : bleu nuit, hexagones du logo, le mail qui se fait tamponner */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
-        <BackgroundBeams />
+        <div className="absolute inset-0 opacity-70"><Aurora colorStops={["#1a56cf", "#5a8ae9", "#0d2556"]} amplitude={0.8} blend={0.5} /></div>
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
             <div>
@@ -73,10 +74,8 @@ export default function SitePage() {
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="inline-flex h-12 items-center gap-2 rounded-md bg-white px-6 text-[15px] font-semibold text-brand-900 transition-colors hover:bg-brand-50">
-                Essayer gratuitement <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/visite" className="inline-flex h-12 items-center rounded-md border border-white/30 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10">Voir la visite guidée</Link>
+              <HoverLink href="/signup" variant="light">Essayer gratuitement</HoverLink>
+              <Link href="/visite" className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10">Voir la visite guidée</Link>
             </div>
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-200">
               <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Inscription en 3 minutes</span>
@@ -210,9 +209,9 @@ export default function SitePage() {
                     <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                       {p.items.map((it) => <li key={it} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${p.featured ? "text-emerald-300" : "text-emerald-600"}`} /> {it}</li>)}
                     </ul>
-                    <Link href="/signup" className={`mt-7 inline-flex h-11 items-center justify-center rounded-md text-sm font-medium transition-colors ${p.featured ? "bg-white text-brand-900 hover:bg-brand-50" : "border border-slate-300 text-slate-900 hover:bg-slate-50"}`}>
+                    <HoverLink href="/signup" variant={p.featured ? "light" : "dark"} size="sm" className="mt-7 w-full">
                       {p.name === "Partenaires" ? "Nous contacter" : "Commencer"}
-                    </Link>
+                    </HoverLink>
                   </div>
                 </div>
               </Reveal>
@@ -231,9 +230,7 @@ export default function SitePage() {
             <p className="mt-1 text-2xl font-semibold">Porté par le groupe BRUTECH</p>
             <p className="mt-2 max-w-xl text-brand-100">Conçu et livré en 32 heures.</p>
           </div>
-          <Link href="/visite" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md bg-white px-5 text-[15px] font-medium text-brand-900 transition-colors hover:bg-brand-50 sm:ml-auto">
-            Voir la démo <ArrowRight className="h-4 w-4" />
-          </Link>
+          <HoverLink href="/visite" variant="light" className="shrink-0 sm:ml-auto">Voir la démo</HoverLink>
         </div>
       </section>
 
