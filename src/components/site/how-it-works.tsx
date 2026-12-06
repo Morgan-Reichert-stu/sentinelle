@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
  * Les traits relient chaque étape à la suivante (rien ne dépasse après la dernière).
  */
 const STEPS = [
-  { icon: Inbox, title: "Le mail arrive", text: "Lu dans votre messagerie, en lecture seule.", example: <span className="font-mono">compta@trr-transport.fr</span> },
+  { icon: Inbox, title: "Le mail arrive", text: "Lu dans votre messagerie, en lecture seule.", example: <>compta@trr-transport.fr</> },
   { icon: ListChecks, title: "Huit vérifications", text: "Domaine, âge du domaine, authentification, IBAN, habitudes, réseau.", example: <>Domaine sosie · IBAN lituanien</> },
   { icon: Scale, title: "Les règles jugent", text: "Un score fixe, au seuil que vous choisissez.", example: <><b className="font-semibold text-red-700">86</b> / 100 · seuil 40</> },
-  { icon: MessageSquareText, title: "L'agent explique", text: "En français, avec l'action à faire. Il ne décide jamais seul.", example: <>« N&apos;utilisez pas ces coordonnées »</> },
+  { icon: MessageSquareText, title: "L'agent explique", text: "En français, avec l'action à faire. Il ne décide jamais seul.", example: <>« Ne payez pas »</> },
   { icon: BellRing, title: "Les bonnes personnes", text: "Le gérant et la comptable ; un absent est remplacé.", example: <>Julien et Sophie prévenus</> },
 ];
 
@@ -37,7 +37,7 @@ export function HowItWorks() {
       {STEPS.map((s, i) => {
         const on = i < lit;
         return (
-          <li key={s.title} className="relative">
+          <li key={s.title} className="relative flex flex-col">
             {/* Trait vers l'étape suivante */}
             {i < STEPS.length - 1 && (
               <span aria-hidden className="absolute left-12 right-[-1.5rem] top-6 hidden h-0.5 bg-slate-200 md:block">
@@ -53,8 +53,8 @@ export function HowItWorks() {
             <p className="mt-4 flex items-baseline gap-2 font-semibold text-slate-900">
               <span className="hidden text-xs tabular-nums text-brand-700 md:inline">0{i + 1}</span> {s.title}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.text}</p>
-            <p className={cn("mt-3 inline-block max-w-full truncate rounded-md border bg-white px-2.5 py-1 text-xs text-slate-700 transition-all duration-300", on ? "translate-y-0 border-slate-200 opacity-100" : "translate-y-1 border-transparent opacity-0")}>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600 md:mb-4">{s.text}</p>
+            <p className={cn("mt-4 self-start rounded-md border bg-white px-2.5 py-1 text-xs text-slate-700 transition-all duration-300 md:mt-auto", on ? "translate-y-0 border-slate-200 opacity-100" : "translate-y-1 border-transparent opacity-0")}>
               {s.example}
             </p>
           </li>

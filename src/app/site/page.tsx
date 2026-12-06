@@ -9,7 +9,6 @@ import { Reveal } from "@/components/site/reveal";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
-import { HexPattern, BigHex } from "@/components/site/patterns";
 import { HeroStamp } from "@/components/site/hero-stamp";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
@@ -58,7 +57,6 @@ export default function SitePage() {
 
       {/* Héros : bleu nuit, hexagones du logo, le mail qui se fait tamponner */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
-        <HexPattern />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
             <div>
@@ -113,8 +111,7 @@ export default function SitePage() {
       </section>
 
       {/* Dans la boîte de réception */}
-      <section id="preuves" className="relative scroll-mt-20 overflow-hidden bg-[#f6f8fc]">
-        <BigHex className="-right-20 -top-10 hidden h-[500px] w-auto lg:block" />
+      <section id="preuves" className="relative scroll-mt-20 overflow-hidden bg-slate-50">
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_1.1fr]">
           <Reveal>
             <Kicker>Dans votre boîte de réception</Kicker>
@@ -167,28 +164,28 @@ export default function SitePage() {
 
       {/* Le réseau */}
       <section id="reseau" className="scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-2">
-          <Reveal>
-            <Kicker>Le réseau</Kicker>
-            <H2>« Ce n&apos;est pas nous. »</H2>
-            <p className="mt-5 text-lg leading-relaxed text-slate-600">
-              Un doute sur un nouvel IBAN ? Sentinelle pose la question au vrai fournisseur, sur sa page certifiée, jamais à l&apos;expéditeur du mail. S&apos;il dément, ses autres clients sont protégés avant même de recevoir le faux mail.
-            </p>
-            <div className="mt-8 border-t border-slate-200 pt-6">
-              <p className="text-sm text-slate-500">Diffusé par ceux qui connaissent déjà votre entreprise</p>
-              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium text-slate-900">
-                <li className="flex items-center gap-2"><Landmark className="h-4 w-4 text-brand-700" /> Banques</li>
-                <li className="flex items-center gap-2"><Calculator className="h-4 w-4 text-brand-700" /> Experts-comptables</li>
-                <li className="flex items-center gap-2"><Shield className="h-4 w-4 text-brand-700" /> Assureurs</li>
-              </ul>
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <Reveal className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-end">
+            <div>
+              <Kicker>Le réseau</Kicker>
+              <H2>« Ce n&apos;est pas nous. »</H2>
             </div>
+            <p className="text-lg leading-relaxed text-slate-600">
+              Un doute sur un nouvel IBAN ? Sentinelle pose la question au vrai fournisseur. S&apos;il dément, la fraude est confirmée et ses autres clients sont protégés avant même de recevoir le faux mail.
+            </p>
           </Reveal>
-          <Reveal delay={150}><NetworkAnimation /></Reveal>
+          <div className="mt-10"><NetworkAnimation /></div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-200 pt-6 text-[15px]">
+            <span className="text-sm text-slate-500">Diffusé par ceux qui connaissent déjà votre entreprise</span>
+            <span className="flex items-center gap-2 font-medium text-slate-900"><Landmark className="h-4 w-4 text-brand-700" /> Banques</span>
+            <span className="flex items-center gap-2 font-medium text-slate-900"><Calculator className="h-4 w-4 text-brand-700" /> Experts-comptables</span>
+            <span className="flex items-center gap-2 font-medium text-slate-900"><Shield className="h-4 w-4 text-brand-700" /> Assureurs</span>
+          </div>
         </div>
       </section>
 
       {/* Tarifs */}
-      <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-[#f6f8fc]">
+      <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50">
         <div className="relative mx-auto max-w-6xl px-6 py-16">
           <Reveal>
             <Kicker>Tarifs</Kicker>
@@ -198,7 +195,6 @@ export default function SitePage() {
             {PLANS.map((p, i) => (
               <Reveal key={p.name} delay={i * 100}>
                 <div className={`relative flex h-full flex-col overflow-hidden rounded-xl p-7 ${p.featured ? "bg-brand-900 text-white lg:-my-3 lg:py-10" : "border border-slate-200 bg-white"}`}>
-                  {p.featured && <HexPattern opacity={0.12} />}
                   <div className="relative flex h-full flex-col">
                     {p.featured && <span className="absolute right-0 top-0 rounded bg-white/15 px-2 py-0.5 text-xs font-medium text-white">Recommandé</span>}
                     <p className={`text-sm font-semibold ${p.featured ? "text-brand-200" : "text-brand-700"}`}>{p.name}</p>
@@ -220,7 +216,6 @@ export default function SitePage() {
 
       {/* Vibe Coding Arena II */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
-        <HexPattern />
         <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-14 sm:flex-row">
           <Image src="/site/vca-ii.webp" alt="Vibe Coding Arena II" width={1406} height={944} className="h-28 w-auto" />
           <div>

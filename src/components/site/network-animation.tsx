@@ -1,22 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Send, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Le réseau en boucle : Nova demande à TRR, TRR dément, la fraude est confirmée,
- * les autres clients de TRR sont protégés.
- * Une seule grille en % pour les boîtes ET les traits : les traits arrivent exactement sur les boîtes.
+ * Le réseau en trois écrans, joués une fois à l'apparition :
+ * 1. Nova demande à TRR (sur sa page certifiée) ; 2. Élodie, chez TRR, répond « Ce n'est pas nous » ;
+ * 3. la fraude est confirmée et les autres clients de TRR sont protégés.
  */
-type Box = { x: number; y: number; w: number; h: number };
-const NOVA: Box = { x: 4, y: 26, w: 30, h: 20 };
-const TRR: Box = { x: 66, y: 26, w: 30, h: 20 };
-const CLIENTS: (Box & { name: string })[] = [
-  { name: "Imprimerie", x: 4, y: 72, w: 26, h: 18 },
-  { name: "Clinique", x: 37, y: 72, w: 26, h: 18 },
-  { name: "Hôtel", x: 70, y: 72, w: 26, h: 18 },
-];
-const pos = (b: Box) => ({ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` });
+function Arrow({ visible }: { visible: boolean }) {
+  return <ArrowRight aria-hidden className={cn("hidden h-5 w-5 shrink-0 self-center text-brand-600 transition-opacity duration-300 lg:block", visible ? "opacity-100" : "opacity-0")} />;
+}
+
+const CLIENTS = ["Imprimerie Lumen", "Clinique des Lilas", "Hôtel Belle Rive"];
 
 export function NetworkAnimation() {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,48 +21,55 @@ export function NetworkAnimation() {
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
     const io = new IntersectionObserver(([e]) => {
-      clearInterval(timer);
-      if (e.isIntersecting) timer = setInterval(() => setStep((s) => (s + 1) % 5), 1100);
-    }, { threshold: 0.3 });
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      timer = setInterval(() => setStep((s) => { if (s >= 6) { clearInterval(timer); return s; } return s + 1; }), 450);
+    }, { threshold: 0.35 });
     if (ref.current) io.observe(ref.current);
     return () => { io.disconnect(); clearInterval(timer); };
   }, []);
-  const asked = step >= 1, denied = step >= 2, safe = step >= 3;
-  const node = "absolute flex flex-col items-center justify-center rounded-lg border bg-white text-center transition-colors duration-300";
+  const card = "flex-1 rounded-xl border bg-white p-5 transition-all duration-300";
+  const shown = (n: number) => (step >= n ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0");
   return (
-    <div ref={ref} className="relative h-80 w-full" aria-label="Animation : Nova demande à TRR, TRR dément, les autres clients sont protégés">
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <line x1={NOVA.x + NOVA.w} y1={NOVA.y + NOVA.h / 2} x2={TRR.x} y2={TRR.y + TRR.h / 2} vectorEffect="non-scaling-stroke" strokeWidth="2" strokeDasharray={asked ? "0" : "5 5"} className={cn("transition-colors duration-300", denied ? "stroke-red-500" : asked ? "stroke-brand-600" : "stroke-slate-300")} />
-        {CLIENTS.map((c) => (
-          <line key={c.name} x1={TRR.x + TRR.w / 2} y1={TRR.y + TRR.h} x2={c.x + c.w / 2} y2={c.y} vectorEffect="non-scaling-stroke" strokeWidth="2" className={cn("transition-colors duration-300", safe ? "stroke-emerald-500" : "stroke-slate-200")} />
-        ))}
-      </svg>
-
-      {/* La question, puis la réponse, au-dessus du trait */}
-      <p className={cn("absolute left-1/2 top-[8%] -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-3 py-1.5 text-xs text-white transition-opacity duration-300", asked && !denied ? "opacity-100" : "opacity-0")}>
-        « Avez-vous changé d&apos;IBAN ? »
-      </p>
-      <p className={cn("absolute left-1/2 top-[8%] -translate-x-1/2 whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-300", denied ? "scale-100 opacity-100" : "scale-90 opacity-0")}>
-        « Ce n&apos;est pas nous »
-      </p>
-
-      <div className={cn(node, denied ? "border-emerald-500" : "border-slate-200")} style={pos(NOVA)}>
-        <b className="text-sm font-semibold text-slate-900">Nova Services</b>
-        <span className="text-xs text-slate-500">a reçu le faux mail</span>
+    <div ref={ref} className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+      {/* 1. La question */}
+      <div className={cn(card, "border-slate-200", shown(1))}>
+        <p className="text-xs font-semibold text-brand-700">Chez Nova Services</p>
+        <p className="mt-1 font-semibold text-slate-900">Un doute sur le nouvel IBAN</p>
+        <p className="mt-2 text-sm text-slate-600">La question part vers la page certifiée de TRR, jamais vers l&apos;expéditeur du mail.</p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand-700 px-3 py-2 text-sm font-medium text-white">
+          <Send className="h-4 w-4" /> Vérifier auprès de TRR
+        </p>
       </div>
-      <div className={cn(node, denied ? "border-red-500" : "border-slate-200")} style={pos(TRR)}>
-        <b className="text-sm font-semibold text-slate-900">TRR</b>
-        <span className="text-xs text-slate-500">le vrai transporteur</span>
-      </div>
-      {CLIENTS.map((c) => (
-        <div key={c.name} className={cn(node, safe ? "border-emerald-500" : "border-slate-200")} style={pos(c)}>
-          <span className="text-sm text-slate-800">{c.name}</span>
-          <span className={cn("text-xs font-medium text-emerald-700 transition-opacity duration-300", safe ? "opacity-100" : "opacity-0")}>protégé</span>
+      <Arrow visible={step >= 2} />
+      {/* 2. La réponse */}
+      <div className={cn(card, step >= 4 ? "border-red-300" : "border-slate-200", shown(2))}>
+        <p className="text-xs font-semibold text-brand-700">Chez TRR · Élodie Faure</p>
+        <p className="mt-1 font-semibold text-slate-900">« Avez-vous changé d&apos;IBAN ? »</p>
+        <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-medium">
+          <span className="rounded-md border border-slate-200 px-3 py-2 text-center text-slate-500">C&apos;est bien nous</span>
+          <span className={cn("rounded-md border px-3 py-2 text-center transition-colors duration-300", step >= 3 ? "border-red-600 bg-red-600 text-white" : "border-red-200 text-red-700")}>
+            Ce n&apos;est pas nous
+          </span>
         </div>
-      ))}
-      <p className={cn("absolute bottom-0 left-0 right-0 text-center text-xs text-slate-500 transition-opacity duration-300", safe ? "opacity-100" : "opacity-0")}>
-        Les autres clients de TRR sont prévenus avant de recevoir le faux mail.
-      </p>
+        <p className={cn("mt-3 text-sm text-red-700 transition-opacity duration-300", step >= 4 ? "opacity-100" : "opacity-0")}>TRR est prévenue qu&apos;on se fait passer pour elle.</p>
+      </div>
+      <Arrow visible={step >= 5} />
+      {/* 3. La protection de tous */}
+      <div className={cn(card, step >= 6 ? "border-emerald-300" : "border-slate-200", shown(5))}>
+        <p className="text-xs font-semibold text-brand-700">Dans tout le réseau</p>
+        <p className="mt-1 font-semibold text-slate-900">Fraude confirmée</p>
+        <p className="mt-2 text-sm text-slate-600">L&apos;IBAN et le faux domaine entrent dans la base de menaces.</p>
+        <ul className="mt-3 space-y-1.5">
+          {CLIENTS.map((c, i) => (
+            <li key={c} className={cn("flex items-center gap-2 text-sm transition-all duration-300", step >= 6 ? "opacity-100" : "opacity-0")} style={{ transitionDelay: `${i * 120}ms` }}>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-3 w-3" /></span>
+              <span className="text-slate-800">{c}</span>
+              <span className="ml-auto flex items-center gap-1 text-xs text-emerald-700"><ShieldCheck className="h-3.5 w-3.5" /> protégé</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
