@@ -13,9 +13,15 @@
   let cur = -1, gen = 0, curImg = null, activeShot = 0, cam = { z: 1, tx: 0, ty: 0 }, bs = null, bsScene = -1;
 
   /* ---------- Mise à l'échelle de la scène ---------- */
+  // Pleine page : la scène prend les proportions de la fenêtre ; les écrans la couvrent entièrement
+  let SW = W, SH = H;
   const fit = () => {
-    const s = Math.min(innerWidth / W, innerHeight / H) * (document.fullscreenElement ? 1 : 0.97);
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    SW = innerWidth / s; SH = innerHeight / s;
+    Object.assign(stage.style, { width: SW + "px", height: SH + "px", transform: `translate(-50%, -50%) scale(${s})` });
+    stage.style.setProperty("--ox", (SW - W) / 2 + "px");
+    stage.style.setProperty("--oy", (SH - H) / 2 + "px");
+    if (frames[cur] && SCENES[frames[cur].si].type === "screen") setCamera(camFor(cam.box, cam.want), true);
   };
   addEventListener("resize", fit);
 
@@ -52,15 +58,17 @@
     activeShot = 1 - activeShot;
   }
 
-  function camFor(box, z) {
+  function camFor(box, want) {
+    const cover = Math.max(SW / W, SH / H);
+    let z = want ?? 1;
     // Le bloc montré doit tenir entièrement à l'écran (marge pour le bandeau et la légende)
-    if (box) z = Math.min(z, (W * 0.86) / box.w, (H * 0.78) / box.h);
-    if (!box || z <= 1.02) return { z: 1, tx: 0, ty: 0 };
-    const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
-    let tx = W / 2 - cx * z, ty = H / 2 + 26 - cy * z;
-    tx = Math.min(0, Math.max(W - W * z, tx));
-    ty = Math.min(0, Math.max(H - H * z, ty));
-    return { z, tx, ty };
+    if (box) z = Math.min(z * cover, (SW * 0.86) / box.w, (SH * 0.78) / box.h);
+    z = Math.max(cover, box ? z : cover);
+    const cx = box ? box.x + box.w / 2 : W / 2, cy = box ? box.y + box.h / 2 : H / 2;
+    let tx = SW / 2 - cx * z, ty = SH / 2 + 26 - cy * z;
+    tx = Math.min(0, Math.max(SW - W * z, tx));
+    ty = Math.min(0, Math.max(SH - H * z, ty));
+    return { z, tx, ty, box, want };
   }
   function setCamera(c, instant) {
     cam = c;
@@ -90,7 +98,7 @@
     caption.classList.remove("right", "top");
     if (!box) return;
     const s = onScreen(box);
-    if (s.x < W * 0.42) caption.classList.add("right");
+    if (s.x < SW * 0.42) caption.classList.add("right");
   }
 
   /* ---------- Cartons ---------- */
@@ -112,8 +120,8 @@
 
   /* ---------- Coulisses ---------- */
   function openBackstage(origin, instant) {
-    backstage.style.setProperty("--cx", (origin?.x ?? W / 2) + "px");
-    backstage.style.setProperty("--cy", (origin?.y ?? H / 2) + "px");
+    backstage.style.setProperty("--cx", (origin?.x ?? SW / 2) + "px");
+    backstage.style.setProperty("--cy", (origin?.y ?? SH / 2) + "px");
     if (instant) {
       backstage.style.transition = "none";
       backstage.classList.add("open");
@@ -292,7 +300,7 @@
   function buildBackstage(si) {
     backstage.innerHTML = "";
     const root = el("div");
-    root.style.cssText = "position:absolute;inset:0;padding:92px 56px 40px";
+    root.style.cssText = "position:absolute;left:var(--ox);top:max(0px,var(--oy));width:1600px;height:1000px;padding:92px 56px 40px";
     backstage.append(root);
     bs = BACKSTAGES[SCENES[si].id](root);
     bsScene = si;
@@ -352,7 +360,7 @@
       const pBox = pStep?.dive ? pStep.box ?? data.boxes[prevSc.img]?.[pStep.focus] : null;
       if (pBox && forwardOne) {
         const o = onScreen(pBox);
-        setCamera({ z: cam.z * 2.4, tx: o.x - (o.x - cam.tx) * 2.4, ty: o.y - (o.y - cam.ty) * 2.4 });
+        setCamera({ ...cam, z: cam.z * 2.4, tx: o.x - (o.x - cam.tx) * 2.4, ty: o.y - (o.y - cam.ty) * 2.4 });
         openBackstage(o, false);
         later(450, () => bs.slice(0, f.st + 1).forEach((fn, k) => fn(k < f.st)));
         return;
