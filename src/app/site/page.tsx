@@ -11,6 +11,7 @@ import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
 import { HeroStamp } from "@/components/site/hero-stamp";
 import { FlickeringGrid } from "@/components/ui/flickering-grid";
+import { Marquee } from "@/components/ui/marquee";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
 import { IlluAction, IlluMail, IlluNetwork, IlluShop, IlluSimple } from "@/components/site/illustrations";
@@ -101,13 +102,16 @@ export default function SitePage() {
               </span>
             </span>
           </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-500">
-            <span className="mr-2 font-semibold text-slate-900">Se branche sur vos outils</span>
-            {TOOLS.map((t) => (
-              <span key={t.name} title={t.label} className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 bg-white grayscale transition hover:grayscale-0">
-                <BrandLogo name={t.name} className="h-5 w-5" />
-              </span>
-            ))}
+          <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center">
+            <span className="shrink-0 font-semibold text-slate-900">Se branche sur vos outils</span>
+            <Marquee pauseOnHover className="min-w-0 flex-1 [--duration:28s] [--gap:0.75rem] p-0">
+              {TOOLS.map((t) => (
+                <span key={t.name} className="flex items-center gap-2 rounded-md border border-slate-200 bg-white py-1.5 pl-1.5 pr-3">
+                  <BrandLogo name={t.name} className="h-6 w-6" />
+                  <span className="whitespace-nowrap font-medium text-slate-700">{t.label}</span>
+                </span>
+              ))}
+            </Marquee>
           </div>
         </div>
       </section>
@@ -155,10 +159,10 @@ export default function SitePage() {
       {/* Comment ça marche */}
       <section id="fonctionnement" className="scroll-mt-20 border-y border-slate-200 bg-slate-50">
         <div className="mx-auto max-w-6xl px-6 py-16">
-          <Reveal>
+          <Reveal className="mx-auto max-w-3xl text-center">
             <Kicker>Comment ça marche</Kicker>
             <H2>Les outils observent, les règles jugent, l&apos;agent explique</H2>
-            <p className="mt-4 max-w-2xl text-lg text-slate-600">Le score est calculé par des règles fixes : identique d&apos;une fois sur l&apos;autre, et toujours explicable.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">Le score est calculé par des règles fixes : identique d&apos;une fois sur l&apos;autre, et toujours explicable.</p>
           </Reveal>
           <div className="mt-12"><HowItWorks /></div>
         </div>
