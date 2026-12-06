@@ -10,6 +10,7 @@ import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
 import { HeroStamp } from "@/components/site/hero-stamp";
+import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
 import { IlluAction, IlluMail, IlluNetwork, IlluShop, IlluSimple } from "@/components/site/illustrations";
@@ -57,6 +58,7 @@ export default function SitePage() {
 
       {/* Héros : bleu nuit, hexagones du logo, le mail qui se fait tamponner */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
+        <FlickeringGrid className="absolute inset-0" squareSize={4} gridGap={7} color="#5a8ae9" maxOpacity={0.28} flickerChance={0.08} />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
             <div>
@@ -216,6 +218,7 @@ export default function SitePage() {
 
       {/* Vibe Coding Arena II */}
       <section className="relative overflow-hidden bg-brand-900 text-white">
+        <FlickeringGrid className="absolute inset-0" squareSize={4} gridGap={7} color="#5a8ae9" maxOpacity={0.22} flickerChance={0.06} />
         <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-14 sm:flex-row">
           <Image src="/site/vca-ii.webp" alt="Vibe Coding Arena II" width={1406} height={944} className="h-28 w-auto" />
           <div>
