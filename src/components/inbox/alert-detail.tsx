@@ -97,6 +97,9 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       <Link href={`/urgence?alert=${alert.id}`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-red-700 hover:underline">
         J&apos;ai déjà payé ? → Procédure d&apos;urgence
       </Link>
+      <Link href={`/alerts/${alert.id}/preuves`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 hover:underline">
+        Dossier de preuves (PDF, CSV)
+      </Link>
     </div>
   );
 }

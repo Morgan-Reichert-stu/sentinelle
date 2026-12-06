@@ -63,7 +63,10 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <section className={cn("flex w-full flex-col border-slate-100 md:min-h-0 md:w-[360px] md:border-r md:shrink-0 xl:w-[400px]", item && selected && "hidden md:flex")}>
         <div className="px-5 pb-3 pt-5">
           <h1 className="text-2xl font-semibold">À traiter</h1>
-          <p className="text-sm text-slate-500">{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</p>
+          <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+            <span>{items.length ? "Le plus urgent en premier." : "Tout est à jour."}</span>
+            <a download href="/api/evidence/journal?days=90" className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-900" title="Toutes les alertes des 90 derniers jours, pour l'assureur, l'expert-comptable ou une plainte">Exporter le journal (CSV)</a>
+          </p>
         </div>
         <nav className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label="Filtrer">
           {FILTERS.map((x) => (

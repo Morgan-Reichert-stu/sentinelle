@@ -246,6 +246,14 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">3. Le dossier pré-rempli</h2>
+            {prefill?.alertId && (
+              <p className="no-print mt-1 text-sm text-slate-600">
+                Preuves complètes de l&apos;alerte (mail, en-têtes, analyse, horodatages) :{" "}
+                <a href={`/alerts/${prefill.alertId}/preuves`} className="font-medium text-brand-700 underline underline-offset-2">PDF</a>
+                {" · "}
+                <a href={`/api/evidence/${prefill.alertId}?format=csv`} className="font-medium text-brand-700 underline underline-offset-2">CSV</a>
+              </p>
+            )}
             <p className="no-print mt-0.5 text-sm text-muted-foreground">À envoyer à votre banque, à joindre à la plainte, à transmettre à l&apos;assureur.</p>
           </div>
           <div className="no-print flex gap-2">

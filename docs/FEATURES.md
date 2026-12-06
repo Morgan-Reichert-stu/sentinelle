@@ -43,6 +43,8 @@
 | Écran « Vérifier » (IBAN, mail, numéro, site) pensé pour le mobile | TPE | ✅ |
 | **Transférer pour vérifier** : transférer un mail à `verifier@…` et recevoir le verdict | TPE | 🧪 (dans la messagerie simulée) |
 | **« J'ai payé un fraudeur »** : procédure d'urgence avec minuteur et dossier pré-rempli | TPE | ✅ |
+| **Dossier de preuves** d'une alerte (PDF imprimable, CSV, JSON) avec empreinte SHA-256, pour la banque, la police ou l'assureur | TPE | ✅ |
+| **Journal des alertes** exportable en CSV (90 jours) | TPE | ✅ |
 | Surveillance des domaines sosies | TPE | 🧪 (aucune requête DNS réelle en démo) |
 | Âge des domaines (RDAP) | TPE | ✅ |
 | Annonces légales des fournisseurs (BODACC) | TPE | ✅ (démo : annonces simulées pour les entreprises fictives) |
