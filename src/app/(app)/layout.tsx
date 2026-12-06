@@ -8,6 +8,7 @@ import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { TopBar } from "@/components/layout/top-bar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApprovalProvider } from "@/components/approval/approval-provider";
+import { Assistant } from "@/components/assistant/assistant";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <TooltipProvider>
     <ApprovalProvider userId={session.userId}>
     <div className="flex h-dvh flex-col overflow-hidden">
+      <Assistant firstName={session.member.fullName.split(" ")[0]} />
       <TopBar
         name={session.member.fullName}
         email={session.email}

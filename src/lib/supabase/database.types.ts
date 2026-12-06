@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"agent_trainings": {
+                  Row: {
+                    "analysed": number,"created_at": string,"engine": string,"id": string,"metrics": NonNullable<Json>,"negatives": number,"organization_id": string,"positives": number,"started_by": string | null,"summary": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "analysed"?: number,"created_at"?: string,"engine"?: string,"id"?: string,"metrics"?: NonNullable<Json>,"negatives"?: number,"organization_id": string,"positives"?: number,"started_by"?: string | null,"summary"?: string
+                  }
+                  Update: {
+                    "analysed"?: number,"created_at"?: string,"engine"?: string,"id"?: string,"metrics"?: NonNullable<Json>,"negatives"?: number,"organization_id"?: string,"positives"?: number,"started_by"?: string | null,"summary"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_trainings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"alert_recipients": {
                   Row: {
                     "alert_id": string,"created_at": string,"id": string,"member_id": string,"organization_id": string,"read_at": string | null,"reason": string,"replaces_member_id": string | null
@@ -1028,6 +1048,32 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rule_suggestions": {
+                  Row: {
+                    "created_at": string,"current_value": number | null,"decided_at": string | null,"decided_by": string | null,"evidence": NonNullable<Json>,"id": string,"kind": string,"organization_id": string,"rationale": string,"rule_code": string | null,"status": string,"suggested_value": number | null,"title": string,"training_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"current_value"?: number | null,"decided_at"?: string | null,"decided_by"?: string | null,"evidence"?: NonNullable<Json>,"id"?: string,"kind": string,"organization_id": string,"rationale": string,"rule_code"?: string | null,"status"?: string,"suggested_value"?: number | null,"title": string,"training_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"current_value"?: number | null,"decided_at"?: string | null,"decided_by"?: string | null,"evidence"?: NonNullable<Json>,"id"?: string,"kind"?: string,"organization_id"?: string,"rationale"?: string,"rule_code"?: string | null,"status"?: string,"suggested_value"?: number | null,"title"?: string,"training_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rule_suggestions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rule_suggestions_training_id_fkey"
+      columns: ["training_id"]
+isOneToOne: false
+      referencedRelation: "agent_trainings"
       referencedColumns: ["id"]
     }
                   ]

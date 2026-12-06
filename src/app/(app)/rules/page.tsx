@@ -13,6 +13,7 @@ import { ActionForm } from "@/components/network/action-form";
 import { setVigilance, toggleRule } from "./actions";
 import { RULE_EXAMPLES } from "./examples";
 import { getSimpleMode } from "@/core/simple-mode";
+import { AgentTraining } from "./agent-training";
 
 export const metadata: Metadata = { title: "Règles de détection" };
 
@@ -94,6 +95,8 @@ export default async function RulesPage() {
       </section>
 
       {/* Règles par famille : repliées pour une TPE (le niveau de vigilance suffit) */}
+      <AgentTraining organizationId={session.organization.id} manage={manage} />
+
       <RulesWrapper simple={simple}>
       <div className="grid gap-6 xl:grid-cols-2">
         {FAMILIES.map((f) => {
