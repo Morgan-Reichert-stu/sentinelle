@@ -33,10 +33,10 @@ export function Devices() {
       <div className="absolute -bottom-6 right-0 w-[28%] min-w-[150px] max-w-[200px] sm:right-[3%]">
         <div className="relative aspect-[9/19.5] rounded-[2.2rem] bg-slate-900 p-[6px] shadow-2xl ring-1 ring-slate-700">
           <div className="relative flex h-full flex-col overflow-hidden rounded-[1.8rem] bg-white">
-            <div className="absolute left-1/2 top-2 h-[18px] w-[34%] -translate-x-1/2 rounded-full bg-slate-900" />
-            <div className="flex items-center justify-between px-5 pt-2 text-[9px] font-semibold text-slate-900">
+            <div className="absolute left-1/2 top-2 h-[16px] w-[26%] -translate-x-1/2 rounded-full bg-slate-900" />
+            <div className="flex items-center justify-between px-[11%] pt-[7px] text-[9px] font-semibold text-slate-900">
               <span>9:41</span>
-              <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-sm bg-slate-900" /><span className="h-2 w-4 rounded-[3px] border border-slate-900" /></span>
+              <span className="flex items-center gap-[3px]"><span className="h-[5px] w-2 rounded-[1px] bg-slate-900" /><span className="h-[7px] w-3 rounded-[2px] border border-slate-900" /></span>
             </div>
             <div className="mt-5 flex items-center gap-1.5 border-b border-slate-100 px-3.5 pb-2">
               <Image src="/brand/sentinelle-mark.svg" alt="" width={14} height={16} className="h-4 w-auto" />
@@ -44,11 +44,11 @@ export function Devices() {
             </div>
             <div className="flex flex-1 flex-col items-center px-3.5 pt-5 text-center">
               <ShieldCheck className="h-7 w-7 text-brand-700" />
-              <p className="mt-3 text-[12px] font-semibold leading-tight text-slate-900">Publier un nouveau RIB ?</p>
+              <p className="mt-3 text-[11px] font-semibold leading-tight text-slate-900">Publier un nouveau RIB ?</p>
               <p className="mt-1.5 text-[10px] leading-snug text-slate-500">Tapez le code affiché sur l&apos;ordinateur</p>
               <div className="mt-4 flex justify-center gap-2">
                 {digits.map((d, i) => (
-                  <span key={i} className={cn("flex h-10 w-8 items-center justify-center rounded-lg border text-lg font-semibold tabular-nums transition-colors", d ? "border-brand-600 text-slate-900" : "border-slate-300")}>{d}</span>
+                  <span key={i} className={cn("flex h-9 w-9 items-center justify-center rounded-lg border text-lg font-semibold tabular-nums transition-colors", d ? "border-brand-600 text-slate-900" : "border-slate-300")}>{d}</span>
                 ))}
               </div>
               <p className={cn("mt-4 w-full rounded-lg py-1.5 text-[11px] font-semibold transition-all duration-300", ok ? "bg-emerald-50 text-emerald-700 opacity-100" : "opacity-0")}>Validé</p>
