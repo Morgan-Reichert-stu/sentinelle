@@ -18,7 +18,8 @@ pnpm db:start && pnpm db:reset && pnpm seed && pnpm dev   # local stack (Docker)
 pnpm exec supabase migration up                          # apply new migrations locally
 pnpm db:types                                            # regenerate src/lib/supabase/database.types.ts
 pnpm exec tsc --noEmit -p . && pnpm exec eslint <paths>   # check before committing
-pnpm exec supabase db push --remote --yes                # online DB (ask the user first)
+pnpm exec supabase db push --remote --yes                # online DEMO DB (ask the user first)
+pnpm exec supabase db push --remote=fqnjlomktphrkcjacxue # shared DEV DB (sentinelle-dev)
 npx vercel@68.6.0 deploy --prod --yes                    # production: https://sentinelle-weld.vercel.app
 git push origin sentinelle-mvp:main                      # repo: Morgan-Reichert-stu/sentinelle (private)
 ```
