@@ -23,7 +23,7 @@ export function SubscribeForm({ className, defaultEmail }: { className?: string;
 
   return (
     <form action={action} className={cn("space-y-2", className)} noValidate>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="relative flex flex-col gap-2 sm:flex-row">
         <label htmlFor="newsletter-email" className="sr-only">Adresse e-mail</label>
         <div className="relative flex-1">
           <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
