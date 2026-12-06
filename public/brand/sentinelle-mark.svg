@@ -1,33 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 112 112" width="112" height="112">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 8 92 104" width="92" height="104">
   <title>Sentinelle</title>
-  <g id="communaute">
-    <g id="personne-1" fill="#1a56cf" transform="translate(60.0 22.0) rotate(0)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-2" fill="#e1000f" transform="translate(92.9 41.0) rotate(60)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-3" fill="#1a56cf" transform="translate(92.9 79.0) rotate(120)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-4" fill="#1a56cf" transform="translate(60.0 98.0) rotate(180)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-5" fill="#1a56cf" transform="translate(27.1 79.0) rotate(240)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-6" fill="#1a56cf" transform="translate(27.1 41.0) rotate(300)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-  </g>
-  <g id="serrure" fill="#0d2556" transform="translate(60 62) scale(0.95)">
-    <circle cx="0" cy="-8" r="10"/>
-    <path d="M-6 -2 L6 -2 L10 18 L-10 18 Z"/>
+  <polygon id="hexagone" points="60,14 100,37 100,83 60,106 20,83 20,37" fill="#0d2556" stroke="#0d2556" stroke-width="10" stroke-linejoin="round"/>
+  <g id="serrure" fill="#ffffff">
+    <circle cx="60" cy="52.45" r="10.45"/>
+    <path d="M53.83 59.1 L66.17 59.1 L69.98 80 L50.02 80 Z"/>
   </g>
 </svg>

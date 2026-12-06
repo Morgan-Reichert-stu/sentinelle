@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * LOGO SENTINELLE — « le cercle de famille » (fichiers SVG dans public/brand/) :
- * six personnes tournées vers le centre (la communauté des entreprises), une touche rouge
- * (la France), et la serrure au cœur (la sécurité). Couleur, noir, blanc pour les fonds sombres.
+ * LOGO SENTINELLE — « l'hexagone plein » (fichiers SVG dans public/brand/) :
+ * l'Hexagone (la France) en aplat bleu nuit, la serrure en réserve blanche (la sécurité).
+ * Sobre et institutionnel. Versions : couleur, noir, blanc (fonds sombres).
  * PNG, icônes et favicon régénérés par scripts/make-icons.ts.
  * Le nom, en minuscules rondes, à côté.
  */
@@ -14,7 +14,7 @@ export function LogoMark({ className, inverted = false }: { className?: string; 
       src={inverted ? "/brand/sentinelle-mark-white.svg" : "/brand/sentinelle-mark.svg"}
       alt=""
       aria-hidden
-      className={cn("h-14 w-auto shrink-0", className)}
+      className={cn("h-10 w-auto shrink-0", className)}
     />
   );
 }
@@ -23,7 +23,7 @@ export function Logo({ className = "", inverted = false }: { className?: string;
   return (
     <div className={cn("flex items-center gap-2.5", className)} aria-label="Sentinelle">
       <LogoMark inverted={inverted} />
-      <span className={cn("text-[22px] font-semibold leading-none tracking-[-0.03em]", inverted ? "text-white" : "text-slate-800")}>sentinelle</span>
+      <span className={cn("text-2xl font-semibold leading-none tracking-[-0.015em]", inverted ? "text-white" : "text-brand-900")}>Sentinelle</span>
     </div>
   );
 }

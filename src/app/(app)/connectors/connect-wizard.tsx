@@ -146,7 +146,7 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
         {/* En-tête : Sentinelle ↔ outil */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50"><LogoMark className="h-7" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50"><LogoMark className="h-5" /></span>
             <span className={cn("flex gap-1", step === "auth" || step === "sync" ? "text-brand-500" : "text-slate-300")}>
               {[0, 1, 2].map((i) => <span key={i} className={cn("h-1.5 w-1.5 rounded-full bg-current", (step === "auth" || step === "sync") && "animate-pulse")} style={{ animationDelay: `${i * 150}ms` }} />)}
             </span>

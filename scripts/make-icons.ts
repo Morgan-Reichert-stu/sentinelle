@@ -14,16 +14,16 @@ const svg = (name: string) => readFileSync(path(`public/brand/${name}.svg`), "ut
 
 type Job = { out: string; w: number; h: number; src: string; ratio: number; bg?: string; radius?: number };
 const JOBS: Job[] = [
-  { out: "public/icons/icon-192.png", w: 192, h: 192, src: svg("sentinelle-mark"), ratio: 0.62, bg: "#fff", radius: 0.22 },
-  { out: "public/icons/icon-512.png", w: 512, h: 512, src: svg("sentinelle-mark"), ratio: 0.62, bg: "#fff", radius: 0.22 },
+  { out: "public/icons/icon-192.png", w: 192, h: 192, src: svg("sentinelle-mark"), ratio: 0.6, bg: "#fff", radius: 0.22 },
+  { out: "public/icons/icon-512.png", w: 512, h: 512, src: svg("sentinelle-mark"), ratio: 0.6, bg: "#fff", radius: 0.22 },
   { out: "public/icons/icon-maskable-512.png", w: 512, h: 512, src: svg("sentinelle-mark"), ratio: 0.5, bg: "#fff" },
   { out: "public/icons/apple-touch-icon.png", w: 180, h: 180, src: svg("sentinelle-mark"), ratio: 0.62, bg: "#fff" },
   { out: "src/app/icon.png", w: 256, h: 256, src: svg("sentinelle-mark"), ratio: 0.92 },
-  { out: "public/brand/sentinelle-mark.png", w: 1000, h: 1000, src: svg("sentinelle-mark"), ratio: 1 },
-  { out: "public/brand/sentinelle-mark-black.png", w: 1000, h: 1000, src: svg("sentinelle-mark-black"), ratio: 1 },
-  { out: "public/brand/sentinelle-mark-white.png", w: 1000, h: 1000, src: svg("sentinelle-mark-white"), ratio: 1 },
-  { out: "public/brand/sentinelle-logo.png", w: 1516, h: 420, src: svg("sentinelle-logo"), ratio: 1 },
-  { out: "public/brand/sentinelle-logo-white.png", w: 1516, h: 420, src: svg("sentinelle-logo-white"), ratio: 1 },
+  { out: "public/brand/sentinelle-mark.png", w: 920, h: 1040, src: svg("sentinelle-mark"), ratio: 1 },
+  { out: "public/brand/sentinelle-mark-black.png", w: 920, h: 1040, src: svg("sentinelle-mark-black"), ratio: 1 },
+  { out: "public/brand/sentinelle-mark-white.png", w: 920, h: 1040, src: svg("sentinelle-mark-white"), ratio: 1 },
+  { out: "public/brand/sentinelle-logo.png", w: 1568, h: 416, src: svg("sentinelle-logo"), ratio: 1 },
+  { out: "public/brand/sentinelle-logo-white.png", w: 1568, h: 416, src: svg("sentinelle-logo-white"), ratio: 1 },
 ];
 
 const browser = await chromium.launch({ channel: "chrome" });

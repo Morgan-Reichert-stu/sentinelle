@@ -1,34 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 404 112" width="404" height="112">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 8 392 104" width="392" height="104">
   <title>Sentinelle</title>
-  <g id="communaute">
-    <g id="personne-1" fill="#ffffff" transform="translate(60.0 22.0) rotate(0)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-2" fill="#ffffff" transform="translate(92.9 41.0) rotate(60)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-3" fill="#ffffff" transform="translate(92.9 79.0) rotate(120)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-4" fill="#ffffff" transform="translate(60.0 98.0) rotate(180)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-5" fill="#ffffff" transform="translate(27.1 79.0) rotate(240)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
-    <g id="personne-6" fill="#ffffff" transform="translate(27.1 41.0) rotate(300)">
-      <circle cx="0" cy="-9" r="6.5"/>
-      <path d="M-10 9 Q-10 -1 0 -1 Q10 -1 10 9 Z"/>
-    </g>
+  <polygon id="hexagone" points="60,14 100,37 100,83 60,106 20,83 20,37" fill="#ffffff" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <g id="serrure" fill="#0d2556">
+    <circle cx="60" cy="52.45" r="10.45"/>
+    <path d="M53.83 59.1 L66.17 59.1 L69.98 80 L50.02 80 Z"/>
   </g>
-  <g id="serrure" fill="#ffffff" transform="translate(60 62) scale(0.95)">
-    <circle cx="0" cy="-8" r="10"/>
-    <path d="M-6 -2 L6 -2 L10 18 L-10 18 Z"/>
-  </g>
-  <text id="nom" x="128" y="80" font-family="Figtree, 'Segoe UI', Arial, sans-serif" font-size="58" font-weight="600" letter-spacing="-1.7" fill="#ffffff">sentinelle</text>
+  <text id="nom" x="124" y="78" font-family="Figtree, 'Segoe UI', Arial, sans-serif" font-size="54" font-weight="600" letter-spacing="-0.8" fill="#ffffff">Sentinelle</text>
 </svg>
