@@ -13,7 +13,7 @@
   <div id="viewport">
     <div id="stage">
       <!-- L'écran réel, filmé par une « caméra » qui zoome -->
-      <div id="camera">
+      <div id="camera"><div id="drift">
         <img id="shot-a" class="shot" alt="" />
         <img id="shot-b" class="shot" alt="" />
         <div id="focus"></div>
@@ -21,7 +21,9 @@
           <svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2l16 9.5-7 1.6-3.6 6.9z" fill="#0f172a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <span class="ripple"></span>
         </div>
-      </div>
+      </div></div>
+      <!-- Notification qui arrive (nouveau mail) -->
+      <div id="toast"><span class="app">Messagerie · maintenant</span><b class="from"></b><span class="subject"></span></div>
       <!-- Les coulisses : ce qui se passe derrière l'écran -->
       <div id="backstage" aria-live="polite"></div>
       <!-- Cartons titre (intro, actes, fin) -->

@@ -126,6 +126,24 @@ const { data: ceo } = await db.from("alerts").select("id").ilike("title", "Usurp
   await shot(p, "site-copie", "/demo/site/copie", { badge: "sel:[data-sentinelle-badge]" }, async (pg) => { await pg.waitForTimeout(1500); await pg.evaluate(() => document.querySelector("footer")?.scrollIntoView({ block: "end" })); await pg.waitForTimeout(800); });
   await shot(p, "mail-certifie", `/demo/mail?id=${mailId("nadia.benali")}`, { banner: "Vérifié par Sentinelle" }, async (pg) => { await pg.waitForTimeout(1500); });
   await shot(p, "mail-faux-rib", `/demo/mail?id=${mailId("compta@trr-transport")}`, { banner: "[Sentinelle] Attention", side: "Ne payez pas" }, async (pg) => { await pg.waitForTimeout(2000); });
+  // Le même mail, Sentinelle désactivé (avant / après)
+  await c.addCookies([{ name: "sentinelle_demo", value: "off", url: BASE }]);
+  await shot(p, "mail-sans", `/demo/mail?id=${mailId("compta@trr-transport")}`, { body: "Changement de coordonnées" }, async (pg) => { await pg.waitForTimeout(1500); });
+  await c.addCookies([{ name: "sentinelle_demo", value: "on", url: BASE }]);
+  // L'assistant
+  await shot(p, "assistant", "/a-traiter", { panel: "sel:[aria-label='Assistant Sentinelle']" }, async (pg) => {
+    await pg.evaluate(() => sessionStorage.removeItem("sentinelle_assistant"));
+    await pg.reload({ waitUntil: "networkidle" });
+    await pg.getByRole("button", { name: "Ouvrir l'assistant" }).click();
+    const ask = async (q: string) => { await pg.locator("#assistant-input").fill(q); await pg.keyboard.press("Enter"); await pg.waitForTimeout(2500); };
+    await ask("Qu'est-ce qui m'attend ?");
+    await ask("LT11 7300 0012 3456 7890");
+  });
+  // L'agent qui apprend (entraînement déjà lancé sur la base locale)
+  await shot(p, "entrainement", "/rules", { section: "L'agent apprend de vos décisions" }, async (pg) => {
+    await pg.evaluate(() => [...document.querySelectorAll("h2")].find((h) => h.textContent?.startsWith("L'agent apprend"))?.scrollIntoView({ block: "start" }));
+    await pg.waitForTimeout(600);
+  });
   await shot(p, "alerte", `/a-traiter?f=all&item=alert:${alert?.id}`, { verdict: "Ne payez pas", why: "Pourquoi", ask: "=Vérifier auprès de" });
   await shot(p, "banque-virement", "/demo/banque", { card: "Virements en attente" }, async (pg) => { await pg.waitForTimeout(1500); });
   await shot(p, "president", `/a-traiter?f=all&item=alert:${ceo?.id}`, { verdict: "Ne payez pas", why: "Pourquoi" });

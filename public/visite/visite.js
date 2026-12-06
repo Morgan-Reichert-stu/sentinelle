@@ -29,17 +29,26 @@
     caption.classList.remove("hide");
     caption.classList.toggle("dark", !!dark);
     caption.querySelector(".kicker").textContent = step.kicker ?? "";
-    caption.querySelector("h2").textContent = step.title ?? "";
+    caption.querySelector("h2").innerHTML = (step.title ?? "").split(" ").map((w, i) => `<span class="w" style="animation-delay:${0.12 + i * 0.05}s">${esc(w)}</span>`).join(" ");
     caption.querySelector(".text").innerHTML = step.text ?? "";
+    caption.classList.remove("swap");
+    void caption.offsetWidth;
+    caption.classList.add("swap");
   }
 
   function setImage(name) {
     if (curImg === name) return;
     curImg = name;
-    const next = shots[1 - activeShot];
+    const next = shots[1 - activeShot], prev = shots[activeShot];
     next.src = `/visite/captures/${name}.jpg`;
+    next.classList.remove("leaving");
+    next.classList.add("entering");
+    void next.offsetWidth;
     next.classList.add("on");
-    shots[activeShot].classList.remove("on");
+    next.classList.remove("entering");
+    prev.classList.add("leaving");
+    prev.classList.remove("on");
+    setTimeout(() => prev.classList.remove("leaving"), 900);
     activeShot = 1 - activeShot;
   }
 
@@ -302,6 +311,7 @@
     $("#hint").classList.toggle("dark", dark);
     if (i > 2) $("#hint").style.opacity = "0";
 
+    $("#toast").classList.remove("on");
     if (sc.type === "card") {
       closeBackstage();
       showCard(sc);
@@ -311,7 +321,7 @@
     card.classList.remove("on");
 
     if (sc.type === "screen") {
-      const step = sc.steps[f.st], box = data.boxes[sc.img]?.[step.focus] ?? null;
+      const step = sc.steps[f.st], box = step.box ?? data.boxes[sc.img]?.[step.focus] ?? null;
       const fromBackstage = prevSc?.type === "backstage";
       setImage(sc.img);
       if (fromBackstage) closeBackstage();
@@ -320,6 +330,13 @@
       moveCursor(step.click ? box : null, step.click && dir > 0);
       placeCaption(box);
       setCaption(step, false);
+      const toast = $("#toast");
+      toast.classList.remove("on");
+      if (step.toast) {
+        toast.querySelector(".from").textContent = step.toast.from;
+        toast.querySelector(".subject").textContent = step.toast.subject;
+        later(dir > 0 ? 700 : 0, () => toast.classList.add("on"));
+      }
       return;
     }
 
@@ -332,7 +349,7 @@
       buildBackstage(f.si);
       // Entrée « dans l'écran » : depuis l'élément montré à l'étape précédente
       const pStep = prevSc?.type === "screen" ? prevSc.steps[prev.st] : null;
-      const pBox = pStep?.dive ? data.boxes[prevSc.img]?.[pStep.focus] : null;
+      const pBox = pStep?.dive ? pStep.box ?? data.boxes[prevSc.img]?.[pStep.focus] : null;
       if (pBox && forwardOne) {
         const o = onScreen(pBox);
         setCamera({ z: cam.z * 2.4, tx: o.x - (o.x - cam.tx) * 2.4, ty: o.y - (o.y - cam.ty) * 2.4 });
