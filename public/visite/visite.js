@@ -37,7 +37,7 @@
     if (curImg === name) return;
     curImg = name;
     const next = shots[1 - activeShot];
-    next.src = `captures/${name}.jpg`;
+    next.src = `/visite/captures/${name}.jpg`;
     next.classList.add("on");
     shots[activeShot].classList.remove("on");
     activeShot = 1 - activeShot;
@@ -365,10 +365,10 @@
     $("#acts").append(b);
   });
 
-  fetch("data.json").then((r) => r.json()).then((d) => {
+  fetch("/visite/data.json").then((r) => r.json()).then((d) => {
     data = d;
     // Préchargement des captures
-    new Set(SCENES.filter((s) => s.img).map((s) => s.img)).forEach((n) => { const im = new Image(); im.src = `captures/${n}.jpg`; });
+    new Set(SCENES.filter((s) => s.img).map((s) => s.img)).forEach((n) => { const im = new Image(); im.src = `/visite/captures/${n}.jpg`; });
     fit();
     const start = Math.max(0, Math.min(frames.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
     render(start, start ? -1 : 1);
