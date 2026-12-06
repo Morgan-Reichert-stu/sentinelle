@@ -123,6 +123,7 @@ D'un mvp safe, documenté et fonctionel.
 ## Mise en ligne
 - Base en ligne : projet Supabase `sentinelle` (compte Epitech, réf. `mcycdvqigknsczacgvdl`), migrations poussées avec `pnpm exec supabase db push --remote`, données de démo avec `node --env-file=.env.production.local --experimental-strip-types scripts/seed.ts` (`.env.production.local` : non versionné).
 - **Code** : dépôt privé GitHub `Morgan-Reichert-stu/sentinelle`, branche `main` (la branche locale `sentinelle-mvp` suit `origin/main`). Après chaque commit : `git push origin sentinelle-mvp:main`. Chaque session ne committe que ses propres fichiers.
+- **Base de développement** : projet Supabase `sentinelle-dev` (réf. `fqnjlomktphrkcjacxue`, organisation « epitech »), copie de la démo (mêmes migrations et données) pour développer sans toucher la production. Clés dans `.env.dev.local` (non versionné) ; migrations : `pnpm exec supabase db push --remote=fqnjlomktphrkcjacxue`.
 - **Production** : https://sentinelle-weld.vercel.app (compte Vercel personnel, projet `sentinelle`), base Supabase en ligne. Redéployer : `npx vercel@68.6.0 deploy --prod --yes` (automatique à chaque push une fois Vercel relié à GitHub). Variables : URL et clé publique Supabase, `SUPABASE_SERVICE_ROLE_KEY`, `DEMO_MODE`, `ENABLE_RDAP` (pas de clé Anthropic en ligne : texte de secours pour les explications). `.vercelignore` exclut les secrets locaux.
 
 ## Facture électronique (réforme : réception obligatoire depuis le 1er sept. 2026, émission PME/TPE au 1er sept. 2027)

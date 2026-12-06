@@ -49,7 +49,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
     <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
       <ol className="space-y-4">
         {welcome && (
-          <li className="rounded-3xl bg-emerald-500 p-5 text-white">
+          <li className="rounded-xl bg-emerald-500 p-5 text-white">
             <p className="text-lg font-semibold">Votre espace est prêt</p>
             <p className="text-sm text-emerald-50">
               Dernière ligne droite : certifiez votre domaine, vos coordonnées bancaires et vos contacts (environ 10 minutes). Vos partenaires pourront alors vérifier vos mails et vos IBAN, et vous protéger des usurpations.
@@ -59,19 +59,19 @@ export default async function CertificationPage({ searchParams }: { searchParams
         {steps.map((s) => {
           const Icon = s.icon;
           return (
-            <li key={s.n} className={cn("rounded-2xl border p-5 transition", s.done ? "border-emerald-200 bg-emerald-50/30" : s.available ? "border-brand-200" : "border-slate-200 opacity-60")}>
+            <li key={s.n} className={cn("rounded-xl border p-5 transition", s.done ? "border-emerald-200 bg-emerald-50/30" : s.available ? "border-brand-200" : "border-slate-200 opacity-60")}>
               <div className="flex items-start gap-4">
-                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl", s.done ? "bg-emerald-500 text-white" : s.available ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400")}>
+                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", s.done ? "bg-emerald-500 text-white" : s.available ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400")}>
                   {s.done ? <Check className="h-5 w-5" /> : s.available ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Étape {s.n}</p>
+                  <p className="text-[13px] font-medium text-slate-400">Étape {s.n}</p>
                   <h2 className="font-semibold text-slate-900">{s.title}</h2>
                   <p className="text-sm text-slate-500">{s.why}</p>
 
                   {/* --- Étape 1 --- */}
                   {s.n === 1 && (s.done ? (
-                    <div className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200">
+                    <div className="mt-3 rounded-xl bg-white p-4 text-sm ring-1 ring-emerald-200">
                       <p className="font-semibold">{org.name}</p>
                       <p className="text-slate-500">SIREN {org.siren} · {org.address ?? "adresse non communiquée"}</p>
                       {registry && <p className="mt-1 text-xs text-slate-500">{registry.legalForm} · {registry.activity} · {registry.createdOn && <>créée le {new Date(registry.createdOn).toLocaleDateString("fr-FR")}</>}</p>}
@@ -86,7 +86,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                   {s.n === 2 && s.available && (
                     <div className="mt-3 space-y-3">
                       {of("domain").map((c) => (
-                        <div key={c.id} className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+                        <div key={c.id} className="rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
                           <div className="flex items-center gap-2">
                             <span className="flex-1 font-medium">{c.value}</span>
                             <Badge tone={c.status === "verified" ? "green" : "amber"}>{c.status === "verified" ? "Certifié" : "En attente"}</Badge>
@@ -115,7 +115,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                   {s.n === 3 && s.available && (
                     <div className="mt-3 space-y-3">
                       {of("iban").map((c) => (
-                        <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+                        <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
                           <span className="flex-1 font-mono">{maskIban(c.value)}</span>
                           {c.label && <span className="text-xs text-slate-500">{c.label}</span>}
                           {c.status === "verified" ? (
@@ -128,11 +128,11 @@ export default async function CertificationPage({ searchParams }: { searchParams
                         </div>
                       ))}
                       {manage && s.done ? (
-                        <details className="rounded-2xl border border-brand-200 bg-brand-50/50 p-4">
+                        <details className="rounded-xl border border-brand-200 bg-brand-50/50 p-4">
                           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-900">
                             <Landmark className="size-4" /> Vous changez de banque ? Publiez un changement de RIB certifié
                           </summary>
-                          <p className="mt-2 text-sm text-muted-foreground">
+                          <p className="mt-2 text-sm text-slate-500">
                             Déclarez votre nouvel IBAN une seule fois : après preuve par votre banque, <b>tous vos clients reliés sont prévenus</b> par un canal sûr et mettent à jour leur fiche en un clic. Tout « changement de RIB » reçu par mail à votre nom sera alors démasqué.
                           </p>
                           <ActionForm action={publishRibChange} approval="rib.publish" submit="Publier le changement certifié" className="mt-3">
@@ -140,7 +140,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                               <IbanInput name="iban" required placeholder="Nouvel IBAN" className={cn(input, "w-full")} />
                               <input name="bank" placeholder="Banque" className={input} />
                             </div>
-                            <label className="flex items-start gap-2 text-sm text-muted-foreground">
+                            <label className="flex items-start gap-2 text-sm text-slate-500">
                               <input type="checkbox" name="bankProof" className="mt-1" />
                               J&apos;ai connecté ma banque : le nouveau compte est bien au nom de l&apos;entreprise. (Connexion bancaire simulée en mode démo.)
                             </label>
@@ -161,7 +161,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                   {s.n === 4 && s.available && (
                     <div className="mt-3 space-y-3">
                       {of("contact").map((c) => (
-                        <div key={c.id} className="rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+                        <div key={c.id} className="rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
                           <div className="flex items-center gap-2">
                             <span className="flex-1"><b>{c.contact_name}</b> · {c.label ?? "Contact"} · {c.value}</span>
                             <Badge tone={c.status === "verified" ? "green" : "amber"}>{c.status === "verified" ? "Vérifié" : "Code envoyé"}</Badge>
@@ -188,7 +188,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
 
                   {/* --- Étape 5 --- */}
                   {s.n === 5 && s.available && (s.done ? (
-                    <div className="mt-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-emerald-200">
+                    <div className="mt-3 rounded-xl bg-white p-4 text-sm ring-1 ring-emerald-200">
                       <p><b>{org.representative_name}</b>{org.representative_role ? `, ${org.representative_role}` : ""}</p>
                       <p className="mt-1 text-xs text-slate-500">
                         {org.representative_registry_match ? "Inscrit au Registre national des entreprises" : "Déclaré (démo)"} · identité prouvée par {IDENTITY_LABEL[org.representative_identity_method ?? ""] ?? "vérification"}
@@ -196,7 +196,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                     </div>
                   ) : manage && (org.representative_name ? (
                     <>
-                      <p className="mt-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                      <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                         <b>{org.representative_name}</b>{org.representative_role ? ` · ${org.representative_role}` : ""} : {org.representative_registry_match ? "inscrit au Registre national des entreprises ✓" : "déclaré (démo : aucun dirigeant publié pour ce SIREN)"}
                       </p>
                       <IdentityMethods partnerName={attester?.name ?? null} />
@@ -216,7 +216,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
         })}
       </ol>
 
-      <aside className="h-fit space-y-4 rounded-2xl border bg-card p-5 xl:sticky xl:top-4">
+      <aside className="h-fit space-y-4 rounded-xl border bg-card p-5 xl:sticky xl:top-4">
         <p className="text-sm text-slate-500">Votre niveau</p>
         <LevelBadge level={level} size="md" />
         <LevelProgress level={level} />
@@ -227,7 +227,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
             </li>
           ))}
         </ul>
-        <p className="rounded-2xl bg-surface-2/70 p-3 text-xs text-slate-500">
+        <p className="rounded-xl bg-surface-2/70 p-3 text-xs text-slate-500">
           Plus votre niveau est élevé, plus vos clients peuvent vérifier automatiquement vos mails et vos coordonnées bancaires, sans vous déranger.
         </p>
       </aside>

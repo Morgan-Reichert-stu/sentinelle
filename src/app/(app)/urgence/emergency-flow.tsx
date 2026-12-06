@@ -138,7 +138,7 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
       </header>
 
       <aside className="no-print mt-6 border-l-4 border-red-600 bg-red-50/60 py-4 pl-5 pr-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-red-700">Temps écoulé</p>
+        <p className="text-[13px] font-semibold text-red-700">Temps écoulé</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900" aria-live="polite">
           {elapsedMin == null ? "Indiquez l'heure du paiement ci-dessous" : `Payé il y a ${formatElapsed(elapsedMin)}`}
         </p>
@@ -166,7 +166,7 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
           <Labeled label="IBAN du bénéficiaire (le fraudeur)" htmlFor="u-iban" className="sm:col-span-2">
             <input
               id="u-iban"
-              className={cn(field, "font-mono uppercase tracking-wide")}
+              className={cn(field, "font-mono")}
               placeholder="FR76 …"
               autoComplete="off"
               spellCheck={false}
@@ -175,7 +175,7 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
               onBlur={() => hint && setField("iban", hint.formatted)}
             />
             {hint && (
-              <p className={cn("mt-1.5 text-xs", hint.tone === "ok" ? "text-emerald-700" : hint.tone === "warn" ? "text-amber-700" : hint.tone === "bad" ? "text-red-700" : "text-muted-foreground")}>
+              <p className={cn("mt-1.5 text-xs", hint.tone === "ok" ? "text-emerald-700" : hint.tone === "warn" ? "text-amber-700" : hint.tone === "bad" ? "text-red-700" : "text-slate-500")}>
                 <span className="font-mono">{hint.formatted}</span> · {hint.message}
               </p>
             )}
@@ -211,7 +211,7 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
                     <p className={cn("text-base font-semibold", done ? "text-slate-400 line-through decoration-slate-300" : "text-slate-900")}>
                       <span className="mr-1.5 tabular-nums text-slate-400">{i + 1}.</span>
                       {s.title}
-                      {s.urgent && !done && <span className="ml-2 align-middle text-xs font-semibold uppercase tracking-wider text-red-700">Maintenant</span>}
+                      {s.urgent && !done && <span className="ml-2 align-middle text-[13px] font-semibold text-red-700">Maintenant</span>}
                     </p>
                     <div className={cn("mt-1.5 space-y-2 text-[15px] leading-relaxed", done ? "text-slate-400" : "text-slate-600")}>{s.body}</div>
                     {s.id === "report" && (
@@ -224,7 +224,7 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
                             </select>
                           </ActionForm>
                         ) : (
-                          <p className="text-xs text-muted-foreground">Saisissez un IBAN valide plus haut pour le signaler en un clic.</p>
+                          <p className="text-xs text-slate-500">Saisissez un IBAN valide plus haut pour le signaler.</p>
                         )}
                         {form.iban && (
                           <Link href={`/protection?q=${encodeURIComponent(form.iban.replace(/\s/g, ""))}`} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
@@ -254,7 +254,7 @@ export function EmergencyFlow({ companyName, prefill, storageKey }: { companyNam
                 <a href={`/api/evidence/${prefill.alertId}?format=csv`} className="font-medium text-brand-700 underline underline-offset-2">CSV</a>
               </p>
             )}
-            <p className="no-print mt-0.5 text-sm text-muted-foreground">À envoyer à votre banque, à joindre à la plainte, à transmettre à l&apos;assureur.</p>
+            <p className="no-print mt-0.5 text-sm text-slate-500">À envoyer à votre banque, à joindre à la plainte, à transmettre à l&apos;assureur.</p>
           </div>
           <div className="no-print flex gap-2">
             <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700">
@@ -292,7 +292,7 @@ const STEPS: Step[] = [
           Dites : « J&apos;ai été victime d&apos;une fraude, je demande le <strong>rappel des fonds</strong> (recall SEPA) du virement du [date] de [montant]. » Chaque heure compte :
           les fraudeurs vident vite le compte qui a reçu l&apos;argent.
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-slate-500">
           Le numéro d&apos;urgence est dans votre application bancaire ou au dos de votre carte. Demandez une confirmation écrite (mail) de la demande de rappel.
         </p>
       </>

@@ -31,16 +31,16 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
     <div className="mx-auto max-w-5xl space-y-6 px-6 py-6 xl:px-8">
       <PageHeader
         title="Annuaire des entreprises"
-        description="Retrouvez n'importe quelle entreprise par son nom, son SIREN ou son domaine. Celles qui sont certifiées sur Sentinelle apparaissent en premier."
+        description="Par nom, SIREN ou domaine. Les entreprises certifiées d'abord."
       />
 
       <form className="flex gap-2">
         <label className="relative flex-1">
           <span className="sr-only">Rechercher une entreprise</span>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input name="q" defaultValue={q} autoFocus placeholder="Nom, SIREN (9 chiffres) ou domaine (ex. trr-transports.fr)" className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus-visible:border-brand-400 focus-visible:ring-3 focus-visible:ring-brand-100" />
+          <input name="q" defaultValue={q} autoFocus placeholder="Nom, SIREN (9 chiffres) ou domaine (ex. trr-transports.fr)" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus-visible:border-brand-400 focus-visible:ring-3 focus-visible:ring-brand-100" />
         </label>
-        <button className="rounded-2xl bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700">Rechercher</button>
+        <button className="rounded-xl bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700">Rechercher</button>
       </form>
 
       <p className="text-xs text-slate-500">
@@ -51,12 +51,12 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
       {!q && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
           Essayez :
-          {SUGGESTIONS.map((s) => <Link key={s} href={`/annuaire?q=${encodeURIComponent(s)}`} className="rounded-full bg-surface-2 px-3 py-1 text-slate-700 hover:bg-brand-50">{s}</Link>)}
+          {SUGGESTIONS.map((s) => <Link key={s} href={`/annuaire?q=${encodeURIComponent(s)}`} className="rounded-md bg-surface-2 px-3 py-1 text-slate-700 hover:bg-brand-50">{s}</Link>)}
         </div>
       )}
 
       {q && (
-        <ul className="divide-y divide-slate-100 rounded-2xl border bg-card">
+        <ul className="divide-y divide-slate-100 rounded-xl border bg-card">
           {hits.map((h) => {
             const mineId = mineBySiren.get(h.siren);
             return (
@@ -86,7 +86,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
                       <option value="supplier">Fournisseur</option>
                       <option value="customer">Client</option>
                     </select>
-                    <button className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
+                    <button className="inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
                       <Plus className="h-3 w-3" /> Ajouter
                     </button>
                   </form>

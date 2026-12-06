@@ -36,7 +36,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ token:
         ) : req.expired ? (
           <Notice icon="clock" title="Ce lien a expiré" text={`Les liens de confirmation sont valables 48 h. En cas de doute, appelez ${req.requesterName} à un numéro que vous connaissez.`} />
         ) : (
-          <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+          <div className="overflow-hidden rounded-xl bg-white">
             <div className="bg-brand-600 p-5 text-white">
               <p className="text-sm text-brand-100">Demande de confirmation</p>
               <h1 className="mt-1 text-xl font-semibold leading-snug">{req.requesterName} vérifie une demande faite à votre nom</h1>
@@ -46,7 +46,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ token:
             <div className="space-y-5 p-5">
               <p className="text-lg font-semibold leading-snug text-slate-900">{req.question}</p>
 
-              <dl className="space-y-2 rounded-2xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
+              <dl className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
                 {req.ibanMasked && (
                   <Item icon={Landmark} label="Compte bancaire indiqué">
                     <span className="font-mono">{req.ibanMasked}</span>
@@ -89,7 +89,7 @@ function Item({ icon: Icon, label, children }: { icon: typeof Mail; label: strin
 function Notice({ title, text, icon }: { title: string; text: string; icon?: "clock" }) {
   const Icon = icon === "clock" ? Clock : XCircle;
   return (
-    <div className="rounded-3xl bg-white p-6 text-center shadow-soft">
+    <div className="rounded-xl bg-white p-6 text-center">
       <Icon className="mx-auto mb-3 h-10 w-10 text-slate-400" />
       <h1 className="text-lg font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-slate-500">{text}</p>

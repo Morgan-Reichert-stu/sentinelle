@@ -269,15 +269,15 @@ export function FecImport({ canInvite }: { canInvite: boolean }) {
             if (file) void handleFile(file);
           }}
           className={cn(
-            "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-card px-6 py-12 text-center transition",
+            "flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-card px-6 py-12 text-center transition",
             dragging ? "border-brand-500 bg-brand-50" : "border-border",
           )}
         >
-          <div className="mb-4 rounded-2xl bg-brand-50 p-3.5 text-brand-600">
+          <div className="mb-4 rounded-xl bg-brand-50 p-3.5 text-brand-600">
             <Upload className="h-6 w-6" />
           </div>
           <h2 className="text-base font-semibold">Déposez votre FEC ici</h2>
-          <p className="mt-1 max-w-md text-sm text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-slate-500">
             Le « fichier des écritures comptables » : votre expert-comptable l&apos;a toujours. Fichier texte, 20 Mo au maximum.
           </p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
@@ -317,7 +317,7 @@ export function FecImport({ canInvite }: { canInvite: boolean }) {
             <Stat label="Total payé" value={eurRound(phase.parsed.paid)} />
           </div>
           {phase.parsed.from && (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-sm text-slate-500">
               Période : de {monthYear(phase.parsed.from)} à {monthYear(phase.parsed.to)}.
             </p>
           )}
@@ -326,7 +326,7 @@ export function FecImport({ canInvite }: { canInvite: boolean }) {
               Fichier très volumineux : on garde les {MAX_SUPPLIERS.toLocaleString("fr-FR")} fournisseurs les plus actifs et leurs {MAX_PAYMENTS} derniers règlements.
             </p>
           )}
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-slate-500">
             Seuls le nom de chaque fournisseur, son numéro de compte auxiliaire et la date et le montant de vos règlements sont envoyés. Vos ventes, salaires et
             autres écritures restent sur votre ordinateur.
           </p>
@@ -354,7 +354,7 @@ export function FecImport({ canInvite }: { canInvite: boolean }) {
 
 function PrivacyNote() {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border bg-emerald-50/60 p-4 text-sm text-emerald-900">
+    <div className="flex items-start gap-3 rounded-xl border bg-emerald-50/60 p-4 text-sm text-emerald-900">
       <Lock className="mt-0.5 h-4 w-4 shrink-0" />
       <p>
         <strong>Votre fichier ne quitte pas votre ordinateur.</strong> Il est lu directement dans votre navigateur ; seuls vos fournisseurs et les montants de vos
@@ -372,7 +372,7 @@ function Progress({ title, label, value, bare }: { title?: string; label: string
         <span className="flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-brand-600" /> {label}
         </span>
-        <span className="tabular-nums text-muted-foreground">{pct} %</span>
+        <span className="tabular-nums text-slate-500">{pct} %</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
         <div className="h-full rounded-full bg-brand-600 transition-[width]" style={{ width: `${pct}%` }} />
@@ -386,7 +386,7 @@ function Progress({ title, label, value, bare }: { title?: string; label: string
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "green" | "amber" }) {
   return (
     <div className="rounded-xl border bg-background p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-xs text-slate-500">{label}</p>
       <p className={cn("mt-0.5 text-lg font-semibold tabular-nums", tone === "green" && "text-emerald-700", tone === "amber" && "text-amber-700")}>{value}</p>
     </div>
   );
@@ -453,7 +453,7 @@ function Results({ result, parsed, canInvite, onReset }: { result: Extract<Impor
           <Stat label="Règlements importés" value={result.payments.toLocaleString("fr-FR")} />
           <Stat label="Total payé sur la période" value={eurRound(result.paid)} />
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 text-sm text-slate-500">
           Sentinelle connaît maintenant vos habitudes de paiement : un montant ou un rythme inhabituel sera signalé. Réimporter le même fichier remplace l&apos;import
           précédent, sans doublon.
         </p>
@@ -462,16 +462,16 @@ function Results({ result, parsed, canInvite, onReset }: { result: Extract<Impor
       <Section title="Vos fournisseurs sur le Réseau Sentinelle" icon={<ShieldCheck />}>
         <p className="text-lg font-semibold">
           <span className="text-emerald-700">{plural(certified.length, "déjà certifié", "déjà certifiés")}</span>
-          <span className="mx-2 text-muted-foreground">·</span>
+          <span className="mx-2 text-slate-500">·</span>
           <span className="text-amber-700">{toInvite.length.toLocaleString("fr-FR")} à inviter</span>
           {invited.length > 0 && (
             <>
-              <span className="mx-2 text-muted-foreground">·</span>
-              <span className="text-muted-foreground">{plural(invited.length, "invitation en cours", "invitations en cours")}</span>
+              <span className="mx-2 text-slate-500">·</span>
+              <span className="text-slate-500">{plural(invited.length, "invitation en cours", "invitations en cours")}</span>
             </>
           )}
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-slate-500">
           Un fournisseur certifié ne peut plus être usurpé : son domaine et son IBAN sont vérifiés, et un faux changement de RIB est repéré tout de suite.
         </p>
 
@@ -483,7 +483,7 @@ function Results({ result, parsed, canInvite, onReset }: { result: Extract<Impor
                 <li key={s.counterpartyId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
                   <span className="min-w-0 truncate font-medium">{s.name}</span>
                   <span className="flex items-center gap-2">
-                    <span className="tabular-nums text-muted-foreground">{eurRound(s.paid)}</span>
+                    <span className="tabular-nums text-slate-500">{eurRound(s.paid)}</span>
                     {s.network.state === "member" && <LevelBadge level={s.network.level} />}
                   </span>
                 </li>
@@ -495,12 +495,12 @@ function Results({ result, parsed, canInvite, onReset }: { result: Extract<Impor
 
       {toInvite.length > 0 && (
         <Section
-          title={`${plural(toInvite.length, "fournisseur n'est pas certifié", "de vos fournisseurs ne sont pas certifiés")} : invitez-les en un clic`}
+          title={`${plural(toInvite.length, "fournisseur n'est pas certifié", "de vos fournisseurs ne sont pas certifiés")} : invitez-les`}
           description="Le FEC ne contient pas d'adresse email : on reprend celles de vos contacts quand on les connaît. Complétez les autres."
           icon={<UserPlus />}
         >
           {!canInvite ? (
-            <p className="text-sm text-muted-foreground">Seul un responsable ou un administrateur peut inviter vos fournisseurs.</p>
+            <p className="text-sm text-slate-500">Seul un responsable ou un administrateur peut inviter vos fournisseurs.</p>
           ) : (
             <>
               <label className="mb-2 flex items-center gap-2 text-sm font-medium">
@@ -541,7 +541,7 @@ function Results({ result, parsed, canInvite, onReset }: { result: Extract<Impor
 
       {sent && <SentLinks sent={sent} />}
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-slate-500">
         Retrouvez tous vos fournisseurs dans{" "}
         <Link href="/partenaires" className="font-medium text-brand-700 underline-offset-2 hover:underline">
           Partenaires
@@ -560,7 +560,7 @@ function SupplierRow({ s, checked, email, onToggle, onEmail }: { s: ImportedSupp
         <input type="checkbox" className="size-4 shrink-0 accent-brand-600" checked={checked} onChange={onToggle} aria-label={`Inviter ${s.name}`} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">{s.name}</span>
-          <span className="block text-xs text-muted-foreground">
+          <span className="block text-xs text-slate-500">
             {plural(s.payments, "règlement", "règlements")} · {eur(s.paid)}
             {s.matchedBy === "created" && (
               <span className="ml-2">
@@ -593,14 +593,14 @@ function SentLinks({ sent }: { sent: Extract<InviteResult, { ok: true }> }) {
     }
   };
   return (
-    <Section title="Invitations créées" description="Démo : les mails ne partent pas. Ouvrez un lien en navigation privée pour jouer le fournisseur." icon={<Send />}>
+    <Section title="Invitations créées" description="Les mails ne partent pas en démo : ouvrez un lien en navigation privée pour jouer le fournisseur." icon={<Send />}>
       {sent.sent.length > 0 && (
         <ul className="divide-y rounded-xl border">
           {sent.sent.map((s) => (
             <li key={s.counterpartyId} className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{s.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{s.email}</span>
+                <span className="block truncate text-xs text-slate-500">{s.email}</span>
               </span>
               <span className="flex items-center gap-2">
                 <a href={s.link} target="_blank" rel="noreferrer" className="max-w-[16rem] truncate font-mono text-xs text-brand-700 hover:underline">
@@ -615,7 +615,7 @@ function SentLinks({ sent }: { sent: Extract<InviteResult, { ok: true }> }) {
         </ul>
       )}
       {sent.skipped.length > 0 && (
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 text-sm text-slate-500">
           Non renvoyées (invitation déjà en cours) : {sent.skipped.map((s) => s.name).join(", ")}.
         </p>
       )}

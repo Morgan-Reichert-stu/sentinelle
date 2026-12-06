@@ -14,13 +14,13 @@ export function KeyForm() {
       <form ref={gateRef} action={action} onSubmit={gateSubmit} className="flex flex-wrap gap-2">
         {gateInput}
         <input name="name" required maxLength={80} placeholder="Nom de la clé (ex. CRM commercial)" className="min-w-60 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-        <button disabled={pending || asking} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+        <button disabled={pending || asking} className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
           <KeyRound className="h-4 w-4" /> {pending ? "Création…" : asking ? "Validation…" : "Créer une clé"}
         </button>
       </form>
       {state?.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
       {state?.key && (
-        <div className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+        <div className="rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
           <p className="text-sm font-medium text-amber-900">{state.ok}</p>
           <div className="mt-2 flex items-center gap-2">
             <code className="flex-1 truncate rounded-lg bg-white px-3 py-2 font-mono text-xs ring-1 ring-amber-200">{state.key}</code>

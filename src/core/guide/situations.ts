@@ -381,7 +381,7 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
       kind: "website",
       from: ["https://www.", { t: "nova-servises.fr", flag: 1 }],
       body: [
-        ["Nova Services — Espace client"],
+        ["Nova Services : espace client"],
         [{ t: "Site créé il y a 6 jours", flag: 2 }],
         ["Pour régler vos factures, ", { t: "utilisez notre nouveau compte", flag: 3 }, "."],
       ],
@@ -640,9 +640,9 @@ export const GUIDE_TONES: Record<GuideTone, { circle: string; soft: string; text
   red: { circle: "bg-red-600 text-white", soft: "bg-red-50", text: "text-red-700", ring: "ring-red-200" },
   amber: { circle: "bg-amber-500 text-white", soft: "bg-amber-50", text: "text-amber-800", ring: "ring-amber-200" },
   orange: { circle: "bg-orange-500 text-white", soft: "bg-orange-50", text: "text-orange-800", ring: "ring-orange-200" },
-  violet: { circle: "bg-violet-600 text-white", soft: "bg-violet-50", text: "text-violet-700", ring: "ring-violet-200" },
+  violet: { circle: "bg-brand-600 text-white", soft: "bg-brand-50", text: "text-brand-700", ring: "ring-brand-200" },
   blue: { circle: "bg-brand-600 text-white", soft: "bg-brand-50", text: "text-brand-700", ring: "ring-brand-200" },
-  teal: { circle: "bg-teal-600 text-white", soft: "bg-teal-50", text: "text-teal-800", ring: "ring-teal-200" },
+  teal: { circle: "bg-slate-600 text-white", soft: "bg-slate-50", text: "text-slate-800", ring: "ring-slate-200" },
   rose: { circle: "bg-rose-600 text-white", soft: "bg-rose-50", text: "text-rose-700", ring: "ring-rose-200" },
   slate: { circle: "bg-slate-700 text-white", soft: "bg-slate-100", text: "text-slate-800", ring: "ring-slate-200" },
 };

@@ -31,7 +31,7 @@ export default function GuidePage() {
 
         {/* Urgence */}
         <aside className="mt-8 border-l-4 border-red-600 bg-red-50/60 py-4 pl-5 pr-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-red-700">Urgence</p>
+          <p className="text-[13px] font-semibold text-red-700">Urgence</p>
           <Link href={`/guide/${paid.slug}`} className="group mt-1 flex items-center justify-between gap-4">
             <span>
               <span className="block text-base font-semibold text-slate-900 group-hover:underline">J&apos;ai déjà payé un fraudeur</span>

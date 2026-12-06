@@ -62,12 +62,12 @@ export default async function ApiSettingsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-6 py-6 xl:px-8">
-      <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
+      <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
         <ArrowLeft className="h-4 w-4" /> Réglages
       </Link>
-      <PageHeader title="API et intégrations" description="Branchez Sentinelle sur n'importe quel CRM, ERP ou logiciel : il vous envoie ses événements, Sentinelle les analyse." />
+      <PageHeader title="API et intégrations" description="Reliez votre CRM, ERP ou logiciel à Sentinelle." />
 
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><KeyRound className="h-4 w-4 text-slate-400" /> Clés d&apos;API</h2>
         <p className="mb-4 text-sm text-slate-500">Une clé par outil connecté. Seule son empreinte est conservée : en cas de perte, révoquez-la et créez-en une autre.</p>
         {manage ? <KeyForm /> : <p className="text-sm text-slate-500">Seuls les administrateurs peuvent gérer les clés.</p>}
@@ -84,7 +84,7 @@ export default async function ApiSettingsPage() {
               ) : manage ? (
                 <form action={revokeApiKey}>
                   <input type="hidden" name="id" value={k.id} />
-                  <button className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50"><Ban className="h-3 w-3" /> Révoquer</button>
+                  <button className="inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50"><Ban className="h-3 w-3" /> Révoquer</button>
                 </form>
               ) : (
                 <Badge tone="green">Active</Badge>
@@ -94,11 +94,11 @@ export default async function ApiSettingsPage() {
         </ul>
       </section>
 
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-3 flex items-center gap-2 font-semibold"><Cable className="h-4 w-4 text-slate-400" /> Outils connectés</h2>
         <ul className="space-y-2">
           {(integrations ?? []).map((i) => (
-            <li key={i.provider} className="flex items-center gap-3 rounded-2xl bg-surface-2/60 px-4 py-3 text-sm">
+            <li key={i.provider} className="flex items-center gap-3 rounded-xl bg-surface-2/60 px-4 py-3 text-sm">
               <span className="flex-1 font-medium">{CONNECTORS[i.provider]?.name ?? (i.provider === "api" ? "API Sentinelle" : i.provider)}</span>
               <span className="text-xs text-slate-500">{refCount(i.provider)} objet(s) relié(s) · dernière activité {i.last_sync_at ? smartTime(i.last_sync_at) : "—"}</span>
               <Badge tone={i.status === "active" ? "green" : "amber"}>{i.status === "active" ? "Actif" : i.status}</Badge>
@@ -109,14 +109,14 @@ export default async function ApiSettingsPage() {
         <p className="mt-3 text-xs text-slate-500">Connecteurs disponibles : {Object.values(CONNECTORS).map((c) => c.name).join(", ")}. Voir aussi <Link href="/connectors" className="text-brand-700 hover:underline">Connecteurs</Link>.</p>
       </section>
 
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><Braces className="h-4 w-4 text-slate-400" /> Documentation</h2>
         <p className="mb-4 text-sm text-slate-500">
           Authentification : en-tête <code className="rounded bg-slate-100 px-1.5 font-mono text-xs">Authorization: Bearer stl_live_…</code> · JSON · 60 requêtes par minute et par clé.
         </p>
         <div className="space-y-4">
           {EXAMPLES.map((e) => (
-            <div key={e.path} className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
+            <div key={e.path} className="overflow-hidden rounded-xl ring-1 ring-slate-200">
               <p className="flex items-center gap-2 bg-slate-50 px-4 py-2 text-sm font-medium">
                 <Webhook className="h-4 w-4 text-brand-600" /> {e.title}
               </p>

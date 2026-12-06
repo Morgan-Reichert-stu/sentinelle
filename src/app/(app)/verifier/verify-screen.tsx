@@ -45,7 +45,7 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
       <p className="mt-1 text-sm text-slate-500">Un IBAN, une adresse mail, un numéro ou un site : savoir avant de payer ou de répondre.</p>
 
       <form ref={formRef} action={action} className="mt-5">
-        <div className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
+        <div className="flex items-center gap-2 rounded-xl bg-white p-2 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
           <ScanSearch className="ml-2 h-5 w-5 shrink-0 text-slate-400" />
           <input
             name="q"
@@ -66,24 +66,24 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
           )}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={paste} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white text-sm font-medium text-slate-700 ring-1 ring-slate-200 active:scale-[0.98]">
+          <button type="button" onClick={paste} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-white text-sm font-medium text-slate-700 ring-1 ring-slate-200 active:scale-[0.98]">
             <ClipboardPaste className="h-4 w-4" /> Coller
           </button>
-          <button disabled={pending || !value.trim()} className={cn("flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-sm font-semibold text-white shadow-soft transition disabled:opacity-50 active:scale-[0.98]", pending && "shine")}>
+          <button disabled={pending || !value.trim()} className={cn("flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white transition disabled:opacity-50 active:scale-[0.98]", pending && "shine")}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Vérifier
           </button>
         </div>
       </form>
 
-      {state?.error && <p role="alert" className="enter mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
+      {state?.error && <p role="alert" className="enter mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
 
       {/* Verdict */}
       {r && T && (
-        <section key={`${r.display}-${r.verdict}`} aria-live="polite" className={cn("pop mt-6 overflow-hidden rounded-3xl bg-white shadow-sm ring-1", T.ring)}>
+        <section key={`${r.display}-${r.verdict}`} aria-live="polite" className={cn("pop mt-6 overflow-hidden rounded-xl bg-white ring-1", T.ring)}>
           <div className={cn("flex items-start gap-3 px-5 py-5", T.box)}>
-            <span className={cn("mt-0.5 shrink-0 rounded-full", r.verdict === "danger" && "halo")}><T.icon className="h-7 w-7" /></span>
+            <span className={cn("mt-0.5 shrink-0 rounded-full")}><T.icon className="h-7 w-7" /></span>
             <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-wide opacity-80">{KIND_LABEL[r.kind]}</p>
+              <p className="text-[13px] font-medium opacity-80">{KIND_LABEL[r.kind]}</p>
               <p className="break-all font-mono text-sm opacity-90">{r.display}</p>
               <p className="mt-1 text-xl font-semibold leading-snug">{r.title}</p>
             </div>
@@ -97,7 +97,7 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
             ))}
           </ul>
           {r.owner && (
-            <p className="mx-5 mb-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+            <p className="mx-5 mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
               <BadgeCheck className="h-4 w-4 shrink-0" /> {r.owner.name} · certifiée niveau {r.owner.level}
               {r.owner.slug && <Link href={`/v/${r.owner.slug}`} className="ml-auto text-xs font-medium underline">Fiche</Link>}
             </p>
@@ -105,13 +105,13 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
           {/* Actions : grandes, à portée de pouce */}
           <div className="grid gap-2 border-t border-slate-100 p-4">
             {r.callback && r.verdict !== "ok" && (
-              <a href={`tel:${r.callback.phone.replace(/\s/g, "")}`} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-600 text-sm font-semibold text-white active:scale-[0.98]">
+              <a href={`tel:${r.callback.phone.replace(/\s/g, "")}`} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white active:scale-[0.98]">
                 <Phone className="h-4 w-4" /> Appeler {r.callback.name} · {r.callback.phone}
               </a>
             )}
             {r.callback && r.verdict !== "ok" && <p className="-mt-1 text-center text-xs text-slate-500">Numéro de confiance enregistré, jamais celui du message.</p>}
             {r.verdict !== "ok" && (
-              <Link href={`/protection?q=${encodeURIComponent(r.display.replace(/\s/g, ""))}`} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white text-sm font-medium text-slate-700 ring-1 ring-slate-200 active:scale-[0.98]">
+              <Link href={`/protection?q=${encodeURIComponent(r.display.replace(/\s/g, ""))}`} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-white text-sm font-medium text-slate-700 ring-1 ring-slate-200 active:scale-[0.98]">
                 <Flag className="h-4 w-4" /> Signaler au réseau
               </Link>
             )}
@@ -127,10 +127,10 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
       {/* Exemples (démo) */}
       {!r && examples.length > 0 && (
         <div className="mt-8">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Essayer avec la démo</p>
+          <p className="mb-2 text-[13px] font-semibold text-slate-400">Essayer avec la démo</p>
           <div className="grid gap-2">
             {examples.map((e) => (
-              <button key={e.value} type="button" onClick={() => submitWith(e.value)} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-left ring-1 ring-slate-200 active:scale-[0.99]">
+              <button key={e.value} type="button" onClick={() => submitWith(e.value)} className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-left ring-1 ring-slate-200 active:scale-[0.99]">
                 <span className="text-sm font-medium text-slate-800">{e.label}</span>
                 <span className="truncate font-mono text-xs text-slate-500">{e.value}</span>
               </button>

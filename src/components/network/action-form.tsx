@@ -4,7 +4,7 @@ import { useActionState, useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { CheckCircle2, Copy, ExternalLink } from "lucide-react";
-import { cn } from "@/components/ui";
+import { cn, DemoTag } from "@/components/ui";
 import type { ApprovalAction } from "@/core/auth/approval-actions";
 import { useApprovalGate } from "@/components/approval/use-approval-gate";
 
@@ -70,7 +70,7 @@ function InviteLink({ path }: { path: string }) {
   const url = typeof window !== "undefined" ? `${window.location.origin}${path}` : path;
   return (
     <div className="mt-2 rounded-lg bg-white p-2 text-xs text-slate-600 ring-1 ring-emerald-200">
-      <p className="mb-1 font-medium">Mode démo : le mail n&apos;est pas envoyé. Lien d&apos;invitation :</p>
+      <p className="mb-1 flex items-center gap-1.5 font-medium"><DemoTag /> Mail non envoyé. Lien d&apos;invitation :</p>
       <div className="flex items-center gap-2">
         <code className="flex-1 truncate rounded bg-slate-50 px-2 py-1">{url}</code>
         <button type="button" onClick={() => navigator.clipboard?.writeText(url)} className="rounded p-1 hover:bg-slate-100" title="Copier">

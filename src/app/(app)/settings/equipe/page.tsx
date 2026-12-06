@@ -50,19 +50,19 @@ export default async function TeamPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-6 xl:px-8">
-      <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
+      <Link href="/settings" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
         <ArrowLeft className="h-4 w-4" /> Réglages
       </Link>
       <PageHeader
         title="Équipe et rôles"
-        description="Qui valide quoi, qui est absent, qui reçoit quelles alertes. Sentinelle s'en sert pour juger une situation : une demande urgente du dirigeant pendant ses congés n'a pas le même poids."
+        description="Qui valide quoi, qui est absent, qui reçoit quelles alertes."
       />
 
       {!simple && (
       <>
       {/* Logiciel RH */}
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-5">
-        <span className="rounded-2xl bg-teal-50 p-3 text-teal-700"><RefreshCw className="h-5 w-5" /></span>
+      <section className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-5">
+        <span className="rounded-xl bg-slate-50 p-3 text-slate-700"><RefreshCw className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
             Logiciel RH de démonstration
@@ -79,7 +79,7 @@ export default async function TeamPage() {
       </>
       )}
       {/* Membres */}
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-semibold"><Users className="h-4 w-4 text-slate-400" /> Membres <span className="text-sm font-normal text-slate-400">{active.length} actifs</span></h2>
@@ -88,7 +88,7 @@ export default async function TeamPage() {
         </div>
 
         {manage && (
-          <details className="group mb-4 rounded-2xl bg-surface-2/60 px-4 py-3">
+          <details className="group mb-4 rounded-xl bg-surface-2/60 px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-brand-700">
               <UserPlus className="h-4 w-4" /> Ajouter un membre <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
             </summary>
@@ -126,7 +126,7 @@ export default async function TeamPage() {
                   {editable(m) && <Pencil className="h-4 w-4 text-slate-300 group-open:text-brand-600" aria-label="Modifier" />}
                 </summary>
                 {editable(m) && (
-                  <div className="mt-3 rounded-2xl bg-surface-2/60 p-4">
+                  <div className="mt-3 rounded-xl bg-surface-2/60 p-4">
                     <ActionForm action={updateMember} submit="Enregistrer" hidden={{ id: m.id }} approval="member.update">
                       <div className="grid gap-3 md:grid-cols-4">
                         <Labeled label="Poste"><input name="jobTitle" defaultValue={m.job_title ?? ""} className={input} /></Labeled>
@@ -165,7 +165,7 @@ export default async function TeamPage() {
         {!simple && (
           <>
         {/* Organigramme */}
-        <section className="rounded-2xl border bg-card p-5">
+        <section className="rounded-xl border bg-card p-5">
           <h2 className="mb-1 flex items-center gap-2 font-semibold"><Network className="h-4 w-4 text-slate-400" /> Organigramme</h2>
           <p className="mb-4 text-sm text-slate-500">Sert à savoir qui doit valider au-delà d&apos;un plafond, et qui est vraiment « le chef » quand un mail l&apos;invoque.</p>
           <OrgTree members={active} parent={null} />
@@ -174,12 +174,12 @@ export default async function TeamPage() {
           </>
         )}
         {/* Absences */}
-        <section className="rounded-2xl border bg-card p-5">
+        <section className="rounded-xl border bg-card p-5">
           <h2 className="mb-1 flex items-center gap-2 font-semibold"><CalendarOff className="h-4 w-4 text-slate-400" /> Absences et déplacements</h2>
           <p className="mb-4 text-sm text-slate-500">Une demande urgente « du dirigeant » pendant son absence est un signal fort de fraude au président.</p>
           <ul className="space-y-2">
             {(absences ?? []).map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-2xl bg-surface-2/60 px-3 py-2.5 text-sm">
+              <li key={a.id} className="flex items-center gap-3 rounded-xl bg-surface-2/60 px-3 py-2.5 text-sm">
                 {a.kind === "travel" ? <Plane className="h-4 w-4 shrink-0 text-brand-600" /> : <CalendarOff className="h-4 w-4 shrink-0 text-amber-600" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{nameOf(a.member_id)} · {a.title}</p>
@@ -231,7 +231,7 @@ export default async function TeamPage() {
       </div>
 
       {simple ? (
-        <details className="group rounded-2xl border bg-card">
+        <details className="group rounded-xl border bg-card">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4">
             <span className="flex-1">
               <span className="font-semibold text-slate-800">Réglages avancés</span>
@@ -241,14 +241,14 @@ export default async function TeamPage() {
           </summary>
           <div className="space-y-6 border-t border-slate-100 p-5">
             {/* Organigramme */}
-        <section className="rounded-2xl border bg-card p-5">
+        <section className="rounded-xl border bg-card p-5">
           <h2 className="mb-1 flex items-center gap-2 font-semibold"><Network className="h-4 w-4 text-slate-400" /> Organigramme</h2>
           <p className="mb-4 text-sm text-slate-500">Sert à savoir qui doit valider au-delà d&apos;un plafond, et qui est vraiment « le chef » quand un mail l&apos;invoque.</p>
           <OrgTree members={active} parent={null} />
         </section>
 
       {/* Destinataires des alertes */}
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><BellRing className="h-4 w-4 text-slate-400" /> Qui reçoit quelles alertes</h2>
         <p className="mb-4 text-sm text-slate-500">
           La bonne alerte à la bonne personne, sans noyer les autres. Sans choix, l&apos;alerte va à toute l&apos;équipe concernée par le mail ou le paiement.
@@ -257,7 +257,7 @@ export default async function TeamPage() {
           {ALERT_CATEGORIES.map((c) => {
             const chosen = new Set((routes ?? []).filter((r) => r.category === c.id && r.member_id).map((r) => r.member_id!));
             return (
-              <div key={c.id} className="rounded-2xl bg-surface-2/60 p-4">
+              <div key={c.id} className="rounded-xl bg-surface-2/60 p-4">
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold">{c.label} <span className="font-normal text-slate-500">· {c.hint}</span></p>
                   <span className="text-xs text-slate-500">{chosen.size ? `${chosen.size} destinataire${chosen.size > 1 ? "s" : ""}` : "Toute l'équipe concernée"}</span>
@@ -282,8 +282,8 @@ export default async function TeamPage() {
         </div>
       </section>
       {/* Logiciel RH */}
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-5">
-        <span className="rounded-2xl bg-teal-50 p-3 text-teal-700"><RefreshCw className="h-5 w-5" /></span>
+      <section className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-5">
+        <span className="rounded-xl bg-slate-50 p-3 text-slate-700"><RefreshCw className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
             Logiciel RH de démonstration
@@ -302,7 +302,7 @@ export default async function TeamPage() {
       ) : (
       <>
       {/* Destinataires des alertes */}
-      <section className="rounded-2xl border bg-card p-5">
+      <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><BellRing className="h-4 w-4 text-slate-400" /> Qui reçoit quelles alertes</h2>
         <p className="mb-4 text-sm text-slate-500">
           La bonne alerte à la bonne personne, sans noyer les autres. Sans choix, l&apos;alerte va à toute l&apos;équipe concernée par le mail ou le paiement.
@@ -311,7 +311,7 @@ export default async function TeamPage() {
           {ALERT_CATEGORIES.map((c) => {
             const chosen = new Set((routes ?? []).filter((r) => r.category === c.id && r.member_id).map((r) => r.member_id!));
             return (
-              <div key={c.id} className="rounded-2xl bg-surface-2/60 p-4">
+              <div key={c.id} className="rounded-xl bg-surface-2/60 p-4">
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold">{c.label} <span className="font-normal text-slate-500">· {c.hint}</span></p>
                   <span className="text-xs text-slate-500">{chosen.size ? `${chosen.size} destinataire${chosen.size > 1 ? "s" : ""}` : "Toute l'équipe concernée"}</span>

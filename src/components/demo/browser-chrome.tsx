@@ -6,10 +6,10 @@ import { ArrowLeft, ArrowRight, CalendarDays, FileText, Globe, Landmark, Lock, M
 import { cn } from "@/components/ui";
 
 const TABS = [
-  { href: "/demo/mail", title: "Messagerie — Boîte de réception", icon: Mail, url: "mail.nova-services.fr/boite-de-reception" },
+  { href: "/demo/mail", title: "Messagerie : boîte de réception", icon: Mail, url: "mail.nova-services.fr/boite-de-reception" },
   { href: "/demo/agenda", title: "Agenda de l'équipe", icon: CalendarDays, url: "agenda.nova-services.fr/semaine" },
-  { href: "/demo/banque", title: "Banque Pro — Espace entreprise", icon: Landmark, url: "pro.banque-exemple.fr/entreprise/comptes" },
-  { href: "/demo/factures", title: "Factures reçues — Plateforme agréée", icon: FileText, url: "factures.plateforme-exemple.fr/recues" },
+  { href: "/demo/banque", title: "Banque Pro : espace entreprise", icon: Landmark, url: "pro.banque-exemple.fr/entreprise/comptes" },
+  { href: "/demo/factures", title: "Factures reçues : plateforme agréée", icon: FileText, url: "factures.plateforme-exemple.fr/recues" },
   { href: "/demo/site/officiel", title: "Transports Rapides du Rhône", icon: Globe, url: "www.trr-transports.fr/contact" },
   { href: "/demo/site/copie", title: "Transports Rapides du Rhône", icon: Globe, url: "www.trr-transport.fr/reglement" },
 ];

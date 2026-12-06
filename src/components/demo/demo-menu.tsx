@@ -41,7 +41,7 @@ export function DemoMenu({
       <DropdownMenuTrigger
         className={cn(
           "flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition",
-          variant === "dark" ? "bg-white/10 text-white hover:bg-white/20" : "bg-violet-50 text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100",
+          variant === "dark" ? "bg-white/10 text-white hover:bg-white/20" : "bg-brand-50 text-brand-700 ring-1 ring-brand-200 hover:bg-brand-100",
           pending && "opacity-60",
         )}
       >
@@ -55,14 +55,14 @@ export function DemoMenu({
               <ArrowLeftRight />
               <div className="leading-tight">
                 <p className="font-medium">{a.company}{a.current && " (actuel)"}</p>
-                <p className="text-xs text-muted-foreground">{a.name} · {a.role}</p>
+                <p className="text-xs text-slate-500">{a.name} · {a.role}</p>
               </div>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => start(() => toggleSentinelle())}>
-          <Power className={sentinelleOn ? "text-emerald-600" : ""} /> Sentinelle {sentinelleOn ? "activé — désactiver" : "désactivé — activer"}
+          <Power className={sentinelleOn ? "text-emerald-600" : ""} /> Sentinelle {sentinelleOn ? "activé (désactiver)" : "désactivé (activer)"}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/demo")}><MonitorPlay /> Ouvrir le bureau simulé</DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/")}><LayoutDashboard /> Revenir à la console</DropdownMenuItem>

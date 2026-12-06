@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AgentProposals } from "@/components/inbox/agent-proposals";
-import { BellRing, Landmark, Mail, MonitorPlay, FileText } from "lucide-react";
+import { FileText, Landmark, Mail, MonitorPlay } from "lucide-react";
 import { latestInvestigations } from "@/core/security/investigations";
 import { createClient } from "@/lib/supabase/server";
 import { dateTime, eur } from "@/lib/format";
@@ -113,7 +113,7 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
         <MonitorPlay className="h-4 w-4" /> Voir dans le bureau simulé
       </Link>
       <Link href={`/urgence?alert=${alert.id}`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-red-700 hover:underline">
-        J&apos;ai déjà payé ? → Procédure d&apos;urgence
+        Déjà payé ? Procédure d&apos;urgence
       </Link>
       <Link href={`/alerts/${alert.id}/preuves`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 hover:underline">
         Dossier de preuves (PDF, CSV)
@@ -122,10 +122,10 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
   );
 }
 
-function Context({ icon: Icon, title, children }: { icon: typeof Mail; title: string; children: React.ReactNode }) {
+function Context({ title, children }: { icon: typeof Mail; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-slate-200 p-5">
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon className="h-4 w-4 text-slate-400" />{title}</h3>
+    <section className="rounded-xl border border-slate-200 p-5">
+      <h3 className="mb-2 text-sm font-semibold text-slate-900">{title}</h3>
       {children}
     </section>
   );
@@ -153,22 +153,13 @@ async function Recipients({ alertId, category }: { alertId: string; category: st
   const supabase = await createClient();
   const { data } = await supabase.from("alert_recipients").select("reason, organization_members!alert_recipients_member_id_fkey(full_name, job_title)").eq("alert_id", alertId).order("created_at");
   if (!data?.length) return null;
+  const names = data.map((r) => r.organization_members?.full_name).filter(Boolean).join(", ");
   return (
-    <section className="rounded-2xl border border-slate-200 p-5">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold"><BellRing className="h-4 w-4 text-slate-400" /> Personnes prévenues</h3>
-        {category && <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-slate-600">Catégorie : {CATEGORY[category] ?? category}</span>}
-      </div>
-      <ul className="space-y-1.5">
-        {data.map((r, i) => (
-          <li key={i} className="flex flex-col text-sm sm:flex-row sm:items-baseline sm:gap-2">
-            <span className="font-medium text-slate-800">{r.organization_members?.full_name}</span>
-            <span className="text-xs text-slate-500">{r.reason}</span>
-          </li>
-        ))}
-      </ul>
-      <Link href="/settings/equipe" className="mt-2 inline-block text-xs font-medium text-brand-700 hover:underline">Changer les destinataires</Link>
-    </section>
+    <p className="text-sm text-slate-500">
+      Prévenus : <span className="text-slate-700">{names}</span>
+      {category && <> · {CATEGORY[category] ?? category}</>} ·{" "}
+      <Link href="/settings/equipe" className="font-medium text-brand-700 hover:underline">Changer</Link>
+    </p>
   );
 }
 
@@ -180,9 +171,8 @@ async function GuideLink({ alert }: { alert: { investigation_id: string; categor
   const slug = guideSlugForAlert({ category: alert.category, ruleCodes, title: alert.title });
   if (!slug) return null;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl bg-brand-50/60 px-4 py-3 text-sm text-brand-900">
-      <span>Comprendre cette arnaque et les bons réflexes, en 2 minutes.</span>
-      <LearnMoreLink slug={slug} />
-    </div>
+    <p className="flex items-center gap-2 text-sm text-slate-700">
+      Comprendre cette arnaque et les bons réflexes : <LearnMoreLink slug={slug} />
+    </p>
   );
 }

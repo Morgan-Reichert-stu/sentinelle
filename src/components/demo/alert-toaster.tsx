@@ -55,7 +55,7 @@ export function AlertToaster() {
   const href = alert.entity_type === "payment" ? `/demo/banque?tab=payments&id=${alert.entity_id}` : `/demo/mail?id=${alert.entity_id}`;
 
   return (
-    <div className="fixed bottom-6 left-6 z-50 w-96 animate-[fadein_.3s_ease-out] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+    <div className="fixed bottom-6 left-6 z-50 w-96 animate-[fadein_.3s_ease-out] overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-slate-200">
       <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs text-slate-500">
         <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-600 text-white"><ShieldAlert className="h-3 w-3" /></span>
         <span className="font-semibold text-slate-700">Sentinelle</span> · messagerie d&apos;équipe · maintenant
@@ -65,7 +65,7 @@ export function AlertToaster() {
         <p className="text-sm font-semibold text-red-700">🚨 {alert.title}</p>
         <p className="mt-1 line-clamp-3 text-[13px] text-slate-600">{alert.investigations?.summary}</p>
         <div className="mt-3 flex gap-2">
-          <Link href={href} onClick={() => setAlert(null)} className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
+          <Link href={href} onClick={() => setAlert(null)} className="rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
             Voir l&apos;analyse
           </Link>
           <button onClick={() => setAlert(null)} className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">

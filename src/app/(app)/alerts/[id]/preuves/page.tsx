@@ -46,7 +46,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
 
       <article id="dossier-preuves" className="text-slate-800">
         <header className="border-b-2 border-slate-900 pb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Dossier de preuves · Sentinelle</p>
+          <p className="text-[13px] font-semibold text-slate-500">Dossier de preuves · Sentinelle</p>
           <h1 className="mt-1 text-2xl font-semibold text-slate-900">{ev.meta.title}</h1>
           <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Entreprise</dt><dd>{ev.meta.company}{ev.meta.siren ? ` · SIREN ${ev.meta.siren}` : ""}</dd></div>

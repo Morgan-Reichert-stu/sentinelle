@@ -2,7 +2,7 @@
 
 import { useActionState, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, MailCheck } from "lucide-react";
+import { ArrowLeft, KeyRound, MailCheck, Check } from "lucide-react";
 import { login, requestLoginCode, verifyLoginCode } from "../actions";
 import { Button, FormError, Input, cn } from "@/components/ui";
 import { EmailTypoHint } from "@/components/forms/smart-inputs";
@@ -31,8 +31,8 @@ function Steps({ current }: { current: 1 | 2 }) {
         const active = n === current;
         return (
           <li key={label} className="flex flex-1 items-center gap-2">
-            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-500", done ? "bg-emerald-500 text-white" : active ? "bg-brand-600 text-white ring-4 ring-brand-100" : "bg-slate-100 text-slate-400")}>
-              {done ? "✓" : n}
+            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-500", done ? "bg-emerald-500 text-white" : active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400")}>
+              {done ? <Check className="size-3.5" /> : n}
             </span>
             <span className={cn("transition-colors duration-500", active ? "text-slate-900" : "text-slate-400")}>{label}</span>
             {n === 1 && (
@@ -63,7 +63,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
           <input type="hidden" name="email" value={email} />
           <input type="hidden" name="next" value={next ?? "/"} />
           <div className="flex items-start gap-3">
-            <span className="pop flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><MailCheck className="h-5 w-5" /></span>
+            <span className="pop flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><MailCheck className="h-5 w-5" /></span>
             <p className="text-sm text-slate-600">
               Code envoyé à <span className="font-semibold text-slate-900">{email}</span>.
               <span className="block text-xs text-slate-400">Valable 10 minutes. Pensez à regarder les indésirables.</span>

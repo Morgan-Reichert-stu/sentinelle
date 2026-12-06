@@ -116,7 +116,7 @@ export const getInbox = cache(async (session: Session) => {
       kind: "certified_change" as const,
       id: r.id,
       title: `${nameOf(changeOrg(r))} a changé de RIB (changement certifié)`,
-      subtitle: "Nouvel IBAN prouvé par la banque. Mettez à jour votre fiche fournisseur en un clic.",
+      subtitle: "Nouvel IBAN prouvé par la banque. Mettez à jour votre fiche fournisseur.",
       createdAt: r.created_at,
       urgent: false,
       forMe: routedToMe("fake_rib", ["owner", "admin", "accountant"].includes(session.member.role)),

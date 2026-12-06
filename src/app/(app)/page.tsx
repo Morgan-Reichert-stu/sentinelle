@@ -2,14 +2,13 @@ import Link from "next/link";
 import { ArrowRight, ScanSearch } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { daysAgoIso, eurRound, smartTime } from "@/lib/format";
+import { eurRound, smartTime } from "@/lib/format";
 import { cn } from "@/components/ui";
-import { resilience } from "@/core/resilience";
+import { resilience, resilienceLabel } from "@/core/resilience";
 import { protectionSummary } from "@/core/protection/savings";
-import { SubscribeForm } from "@/components/newsletter/subscribe-form";
 
 /**
- * ACCUEIL — style « service public » : lisible avant d'être joli.
+ * ACCUEIL : style « service public » : lisible avant d'être joli.
  * Un titre, une phrase d'état et une seule action principale ; « À faire » en liste numérotée ;
  * les alertes dans un vrai tableau ; les chiffres clés dans une colonne de résumé.
  * Couleurs réservées aux statuts, toujours accompagnées d'un texte.
@@ -32,9 +31,8 @@ export default async function HomePage() {
   const supabase = await createClient();
   const org = session.organization.id;
 
-  const [alerts, investigations, tiers, saved] = await Promise.all([
-    supabase.from("alerts").select("id, level, title, status, created_at, amount_at_stake").eq("organization_id", org).order("created_at", { ascending: false }).limit(8),
-    supabase.from("investigations").select("*", { count: "exact", head: true }).eq("organization_id", org).eq("status", "completed").gte("started_at", daysAgoIso(30)),
+  const [alerts, tiers, saved] = await Promise.all([
+    supabase.from("alerts").select("id, level, title, status, created_at, amount_at_stake").eq("organization_id", org).order("created_at", { ascending: false }).limit(5),
     supabase.from("counterparties").select("*", { count: "exact", head: true }).eq("organization_id", org),
     protectionSummary(org),
   ]);
@@ -88,14 +86,12 @@ export default async function HomePage() {
           {res.actions.length > 0 && (
             <section aria-labelledby="todo-title">
               <h2 id="todo-title" className="text-xl font-semibold text-slate-900">À faire</h2>
-              <p className="mt-1 text-sm text-slate-500">Dans cet ordre, pour renforcer votre protection.</p>
               <ol className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
                 {res.actions.map((a, i) => (
                   <li key={a.href + a.label}>
                     <Link href={a.href} className="group flex items-center gap-4 py-3.5">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-700">{i + 1}</span>
                       <span className="flex-1 text-[15px] font-medium text-slate-900 group-hover:text-brand-700 group-hover:underline">{a.label}</span>
-                      <span className="shrink-0 text-sm tabular-nums text-slate-500">{a.effort}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-brand-700" />
                     </Link>
                   </li>
@@ -117,7 +113,6 @@ export default async function HomePage() {
                     <tr className="border-b-2 border-slate-900 text-left text-sm text-slate-600">
                       <th scope="col" className="py-2 pr-4 font-semibold">Date</th>
                       <th scope="col" className="py-2 pr-4 font-semibold">Objet</th>
-                      <th scope="col" className="py-2 pr-4 font-semibold">Gravité</th>
                       <th scope="col" className="py-2 pr-4 text-right font-semibold">En jeu</th>
                       <th scope="col" className="py-2 font-semibold">Statut</th>
                     </tr>
@@ -129,7 +124,6 @@ export default async function HomePage() {
                         <td className="py-3 pr-4">
                           <Link href={`/a-traiter?item=alert:${a.id}`} className="font-medium text-slate-900 hover:text-brand-700 hover:underline">{a.title}</Link>
                         </td>
-                        <td className="py-3 pr-4"><LevelTag level={a.level} /></td>
                         <td className="whitespace-nowrap py-3 pr-4 text-right tabular-nums text-slate-700">{a.amount_at_stake ? eurRound(a.amount_at_stake) : "—"}</td>
                         <td className={cn("whitespace-nowrap py-3 text-sm font-medium", STATUS[a.status]?.cls)}>{STATUS[a.status]?.label ?? a.status}</td>
                       </tr>
@@ -162,10 +156,8 @@ export default async function HomePage() {
             <h2 id="kpi-title" className="text-xl font-semibold text-slate-900">En chiffres</h2>
             <dl className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
               <Kpi label="Argent protégé" value={eurRound(saved.protectedAmount)} hint={`${saved.fraudsStopped} fraude${saved.fraudsStopped > 1 ? "s" : ""} déjouée${saved.fraudsStopped > 1 ? "s" : ""}`} href="/a-traiter" />
-              <Kpi label="Situations en attente" value={String(saved.openCount)} hint={saved.atStake ? `${eurRound(saved.atStake)} en jeu` : "Rien en jeu"} href="/a-traiter" />
               <Kpi label="Partenaires surveillés" value={String(tiers.count ?? 0)} hint="Fiches d'identité" href="/partenaires" />
-              <Kpi label="Résilience" value={`${res.score} / 100`} hint="Voir le détail" href="/protection" />
-              <Kpi label="Analyses (30 jours)" value={String(investigations.count ?? 0)} hint="Mails, virements, IBAN" href="/a-traiter" />
+              <Kpi label="Protection" value={resilienceLabel(res.score).label} valueCls={resilienceLabel(res.score).cls} hint={res.actions[0]?.label ?? "Rien à améliorer"} href={res.actions[0]?.href ?? "/protection"} />
             </dl>
           </section>
 
@@ -179,14 +171,6 @@ export default async function HomePage() {
             </p>
           </section>
 
-          <section aria-labelledby="news-title" className="border-t border-slate-200 pt-6">
-            <h2 id="news-title" className="text-base font-semibold text-slate-900">Le mois de la fraude</h2>
-            <p className="mb-3 mt-1 text-sm text-slate-600">
-              Les attaques les plus fréquentes et les bons réflexes, une fois par mois.{" "}
-              <Link href="/newsletter" className="font-medium text-brand-700 underline underline-offset-2">Lire le numéro</Link>
-            </p>
-            <SubscribeForm defaultEmail={session.email} />
-          </section>
         </aside>
       </div>
     </div>
@@ -198,14 +182,14 @@ function LevelTag({ level }: { level: string }) {
   return <span className={cn("inline-block whitespace-nowrap border-l-[3px] px-1.5 py-0.5 text-xs font-semibold", m.cls)}>{m.label}</span>;
 }
 
-function Kpi({ label, value, hint, href }: { label: string; value: string; hint: string; href: string }) {
+function Kpi({ label, value, hint, href, valueCls }: { label: string; value: string; hint: string; href: string; valueCls?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-3">
       <dt>
         <Link href={href} className="text-[15px] text-slate-700 hover:text-brand-700 hover:underline">{label}</Link>
         <span className="block text-xs text-slate-500">{hint}</span>
       </dt>
-      <dd className="text-lg font-semibold tabular-nums text-slate-900">{value}</dd>
+      <dd className={cn("shrink-0 text-lg font-semibold tabular-nums text-slate-900", valueCls)}>{value}</dd>
     </div>
   );
 }

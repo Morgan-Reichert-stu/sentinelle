@@ -14,8 +14,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   return (
     <>
       {viaPartner && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl bg-violet-50 p-4 text-sm text-violet-900">
-          <Network className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+        <div className="mb-6 flex items-start gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900">
+          <Network className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
           <p>
             <span className="font-semibold">{viaPartner.partnerName}</span> ({PARTNER_KINDS[viaPartner.partnerKind].label.toLowerCase()}) vous équipe de Sentinelle.
             {viaPartner.attested ? " Ses vérifications sont reprises : votre certification démarre avancée." : ""}
@@ -23,7 +23,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         </div>
       )}
       {valid && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl bg-brand-50 p-4 text-sm text-brand-900">
+        <div className="mb-6 flex items-start gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900">
           <Network className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
           <p><span className="font-semibold">{inv.inviter?.name}</span> vous invite à rejoindre le Réseau Sentinelle. Créez la page de votre entreprise, puis certifiez vos coordonnées.</p>
         </div>

@@ -30,7 +30,7 @@ export default async function DomainsPage() {
         <Section
           title={`Domaines qui imitent le vôtre (${open.length})`}
           icon={<Radar />}
-          description="Les fraudeurs enregistrent des variantes de votre domaine pour se faire passer pour vous. Prévenez vos partenaires avant qu'ils ne s'en servent."
+          description="Les adresses qui imitent la vôtre, pour prévenir vos partenaires à temps."
         >
           <ul className="space-y-3">
             {open.map((h) => (
@@ -38,24 +38,24 @@ export default async function DomainsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[15px] font-semibold text-foreground">{h.lookalike_domain}</span>
                   <Badge tone="amber">{h.technique}</Badge>
-                  <span className="ml-auto text-xs text-muted-foreground">{SOURCE[h.source]} · {smartTime(h.first_seen)}</span>
+                  <span className="ml-auto text-xs text-slate-500">{SOURCE[h.source]} · {smartTime(h.first_seen)}</span>
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">Imite <span className="font-mono">{h.watched_domain}</span>{h.clients_warned && " · partenaires prévenus"}</p>
+                <p className="mt-1 text-sm text-slate-500">Imite <span className="font-mono">{h.watched_domain}</span>{h.clients_warned && " · partenaires prévenus"}</p>
                 {manage && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {!h.clients_warned && (
                       <form action={handleLookalike}>
                         <input type="hidden" name="id" value={h.id} /><input type="hidden" name="action" value="warn" /><input type="hidden" name="returnTo" value="/protection/domaines" />
-                        <button className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"><Megaphone className="size-4" /> Prévenir mes partenaires</button>
+                        <button className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"><Megaphone className="size-4" /> Prévenir mes partenaires</button>
                       </form>
                     )}
                     <form action={handleLookalike}>
                       <input type="hidden" name="id" value={h.id} /><input type="hidden" name="action" value="report" /><input type="hidden" name="returnTo" value="/protection/domaines" />
-                      <button className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50"><Ban className="size-4" /> Signaler à la base de menaces</button>
+                      <button className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50"><Ban className="size-4" /> Signaler à la base de menaces</button>
                     </form>
                     <form action={handleLookalike}>
                       <input type="hidden" name="id" value={h.id} /><input type="hidden" name="action" value="dismiss" /><input type="hidden" name="returnTo" value="/protection/domaines" />
-                      <button className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:bg-surface-2">C&apos;est à nous / ignorer</button>
+                      <button className="rounded-md px-4 py-2 text-sm text-slate-500 hover:bg-surface-2">C&apos;est à nous / ignorer</button>
                     </form>
                   </div>
                 )}
@@ -76,7 +76,7 @@ export default async function DomainsPage() {
                 <li key={h.id} className="flex items-center gap-3 py-2 text-sm">
                   <span className="flex-1 font-mono">{h.lookalike_domain}</span>
                   <Badge tone={h.status === "reported" ? "red" : "slate"}>{h.status === "reported" ? "Signalé" : "Ignoré"}</Badge>
-                  <span className="text-xs text-muted-foreground">{h.resolved_at ? smartTime(h.resolved_at) : ""}</span>
+                  <span className="text-xs text-slate-500">{h.resolved_at ? smartTime(h.resolved_at) : ""}</span>
                 </li>
               ))}
             </ul>
@@ -92,7 +92,7 @@ export default async function DomainsPage() {
             ))}
           </ul>
           {manage && <ActionForm action={scanDomains} submit="Lancer une analyse maintenant" className="space-y-2" />}
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="mt-3 text-xs text-slate-500">
             Sentinelle teste les variantes qu&apos;un fraudeur utiliserait : lettre oubliée, doublée ou inversée, caractère trompeur, autre extension, mot ajouté.
             En production : registres DNS et journaux de certificats, en continu. En démo, la détection est simulée.
           </p>

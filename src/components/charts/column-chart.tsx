@@ -69,7 +69,7 @@ export function ColumnChart({ data, label, color = "#1a56cf" }: { data: { date: 
           <span className="font-semibold">{data[hover].count}</span> <span className="opacity-75">· {fmt(data[hover].date)}</span>
         </div>
       )}
-      <details className="mt-2 text-xs text-muted-foreground">
+      <details className="mt-2 text-xs text-slate-500">
         <summary className="cursor-pointer">Voir les données</summary>
         <table className="mt-2 w-full max-w-xs">
           <tbody>

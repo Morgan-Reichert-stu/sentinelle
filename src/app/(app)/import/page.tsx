@@ -15,7 +15,7 @@ export default async function ImportPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 xl:px-8">
       <PageHeader
         title="Importer mes données"
-        description="Un seul fichier, le FEC de votre comptabilité, et Sentinelle connaît vos fournisseurs et vos habitudes de paiement dès aujourd'hui. Il propose ensuite d'inviter ceux qui ne sont pas encore certifiés."
+        description="Le FEC de votre comptabilité suffit pour retrouver vos fournisseurs et vos habitudes de paiement."
       />
       {allowed ? (
         <FecImport canInvite={can(session.member.role, "network.invite")} />

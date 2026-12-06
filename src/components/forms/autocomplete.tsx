@@ -102,7 +102,7 @@ export function Autocomplete<T>({
       />
       {loading && <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />}
       {show && (
-        <ul id={listId} role="listbox" className="pop absolute inset-x-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200">
+        <ul id={listId} role="listbox" className="pop absolute inset-x-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200">
           {items.map((item, i) => (
             <li
               key={itemKey(item)}

@@ -11,7 +11,7 @@ export function SubscribeForm({ className, defaultEmail }: { className?: string;
 
   if (state?.ok) {
     return (
-      <div role="status" className={cn("flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-green-900", className)}>
+      <div role="status" className={cn("flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-green-900", className)}>
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
         <div>
           <p className="font-semibold">Inscription confirmée : prochain numéro le 1er du mois</p>

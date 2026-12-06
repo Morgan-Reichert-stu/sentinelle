@@ -18,8 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const org = session.organization.id;
 
   const { mine: inboxCount } = await getInbox(session);
-  const [{ count: openAlerts }, { data: partners }, { data: alertList }] = await Promise.all([
-    supabase.from("alerts").select("*", { count: "exact", head: true }).eq("organization_id", org).eq("status", "open"),
+  const [{ data: partners }, { data: alertList }] = await Promise.all([
     supabase.from("counterparties").select("id, name, kind").eq("organization_id", org).order("name"),
     supabase.from("alerts").select("id, title").eq("organization_id", org).eq("status", "open").order("created_at", { ascending: false }).limit(8),
   ]);
@@ -33,7 +32,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         email={session.email}
         orgName={session.organization.name}
         roleLabel={ROLE_LABELS[session.member.role]}
-        openAlerts={openAlerts ?? 0}
         admin={isSuperAdmin(session.email)}
         presence={{ organizationId: session.organization.id, memberId: session.member.id }}
         palette={{
@@ -46,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SidebarNav modules={modules} badges={{ inbox: inboxCount }} />
         </aside>
         <main className="min-w-0 flex-1 overflow-hidden px-2 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-3 lg:pl-0 lg:pr-3">
-          <div className="relative h-full overflow-y-auto overflow-x-hidden rounded-2xl border bg-card">{children}</div>
+          <div className="relative h-full overflow-y-auto overflow-x-hidden rounded-xl border bg-card">{children}</div>
         </main>
       </div>
       <MobileTabBar modules={modules} badges={{ inbox: inboxCount }} />

@@ -24,7 +24,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div>
-      <Link href="/reseau" className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
+      <Link href="/reseau" className="mb-4 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2">
         <ArrowLeft className="h-4 w-4" /> Réseau
       </Link>
       <ProfileView p={profile} showContacts={related} />

@@ -30,7 +30,7 @@ const NETWORK_FILTERS = [
   { id: "all", label: "Tous" },
   { id: "member", label: "Certifiés" },
   { id: "invite", label: "À inviter" },
-  { id: "invited", label: "Invitations en cours" },
+  { id: "invited", label: "Invités" },
 ] as const;
 const matchesNetwork = (s: NetworkStatus | undefined, n: string) =>
   n === "all" || (n === "member" && s?.state === "member") || (n === "invited" && s?.state === "invited") || (n === "invite" && (!s || s.state === "none"));
@@ -98,8 +98,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     <div className="flex min-h-full md:h-full md:min-h-0">
       <section className={cn("flex w-full flex-col border-slate-100 md:min-h-0 md:w-[340px] md:shrink-0 md:border-r xl:w-[380px]", selected && "hidden md:flex")}>
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
-          <h1 className="text-2xl font-semibold">Partenaires</h1>
-          <Link href="/annuaire" className="inline-flex items-center gap-2 rounded-2xl bg-brand-100 px-4 py-2.5 text-sm font-semibold text-brand-900 hover:shadow-soft">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Partenaires</h1>
+          <Link href="/annuaire" className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50">
             <UserPlus className="h-4 w-4" /> Ajouter
           </Link>
         </div>
@@ -119,25 +119,23 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
         </nav>
         {/* Couverture : combien de fournisseurs sont certifiés */}
         {total > 0 && (
-          <Link href={qs({ n: certified < total ? "invite" : "member", k: "supplier" })} className="mx-3 mt-3 block rounded-2xl bg-brand-50/70 px-4 py-3 transition hover:bg-brand-50">
-            <p className="flex items-center gap-2 text-sm font-medium text-brand-900">
-              <Network className="h-4 w-4 text-brand-600" />
-              <span className="flex-1">{certified} fournisseur{certified > 1 ? "s" : ""} sur {total} certifié{certified > 1 ? "s" : ""}</span>
-              <span className="tabular-nums text-xs text-brand-700">{Math.round((certified / total) * 100)} %</span>
-            </p>
-            <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-white">
-              <span className="rounded-full bg-brand-600" style={{ width: `${(certified / total) * 100}%` }} />
-            </span>
-            {certified < total && <p className="mt-1.5 text-xs text-brand-800">Invitez les autres : leurs mails et IBAN seront vérifiés automatiquement →</p>}
-          </Link>
+          <p className="px-5 pt-3 text-sm text-slate-500">
+            {certified} fournisseur{certified > 1 ? "s" : ""} sur {total} certifié{certified > 1 ? "s" : ""}
+            {certified < total && (
+              <>
+                {" · "}
+                <Link href={qs({ n: "invite", k: "supplier" })} className="font-medium text-brand-700 hover:underline">Inviter les autres</Link>
+              </>
+            )}
+          </p>
         )}
-        <div className="flex flex-wrap gap-1.5 px-4 pb-1 pt-3">
-          {NETWORK_FILTERS.map((f) => (
+        <div className="flex gap-1 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none]">
+          {NETWORK_FILTERS.filter((f) => f.id === n || f.id === "all" || byKind.some((c) => matchesNetwork(network.status.get(c.id), f.id))).map((f) => (
             <Link
               key={f.id}
               href={qs({ n: f.id })}
               className={cn(
-                "rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition",
+                "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors",
                 n === f.id ? "bg-brand-600 text-white ring-brand-600" : "text-slate-600 ring-slate-200 hover:bg-surface-2",
               )}
             >
@@ -152,7 +150,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               <li key={c.id}>
                 <Link
                   href={qs({ id: c.id })}
-                  className={cn("mx-2 flex items-center gap-3 rounded-full px-3 py-2.5 transition", c.id === id ? "bg-select" : "hover:bg-surface-2")}
+                  className={cn("mx-2 flex items-center gap-3 rounded-md px-3 py-2.5 transition", c.id === id ? "bg-select" : "hover:bg-surface-2")}
                 >
                   <Avatar name={c.name} />
                   <div className="min-w-0 flex-1">
@@ -172,7 +170,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <section className={cn("min-w-0 flex-1 md:overflow-y-auto", !selected && "hidden md:block")}>
         {selected && detail ? (
           <div className="px-6 py-6 xl:px-10">
-            <Link href={qs({})} className="mb-4 inline-block rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
+            <Link href={qs({})} className="mb-4 inline-block rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-surface-2 md:hidden">← Retour</Link>
 
             <header className="flex flex-wrap items-center gap-5">
               <Avatar name={selected.name} size="lg" />
@@ -200,7 +198,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             />
 
             {detail.legal && (detail.legal.severity === "warning" || detail.legal.severity === "danger") && (
-              <div className={cn("mt-5 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm", detail.legal.severity === "danger" ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-900")}>
+              <div className={cn("mt-5 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm", detail.legal.severity === "danger" ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-900")}>
                 <Scale className="mt-0.5 h-5 w-5 shrink-0" />
                 <p>
                   <span className="font-semibold">Annonce légale : {detail.legal.summary}.</span> Une entreprise en difficulté change parfois de banque, et les fraudeurs s&apos;en servent comme prétexte : confirmez tout nouvel IBAN par téléphone.
@@ -209,10 +207,10 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             )}
 
             {detail.banks.some((b) => b.is_active && b.verification === "unverified") && (
-              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                 <p>
-                  <span className="font-semibold">Coordonnées bancaires modifiées récemment et non vérifiées.</span> Avant tout paiement, confirmez par téléphone au numéro de confiance ci-dessous — jamais celui indiqué dans un mail.
+                  <span className="font-semibold">Coordonnées bancaires modifiées récemment et non vérifiées.</span> Avant tout paiement, confirmez par téléphone au numéro de confiance ci-dessous, jamais celui indiqué dans un mail.
                 </p>
               </div>
             )}
@@ -303,7 +301,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                         {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="font-medium text-slate-800 hover:text-brand-700">{c.phone}</a>}
                         {(() => {
                           const sim = detail.sims.get(c.id);
-                          if (sim?.kind === "recent_swap") return <p className="font-medium text-red-700" title="Contrôle opérateur simulé en démo">⚠ SIM changée il y a {sim.days} j</p>;
+                          if (sim?.kind === "recent_swap") return <p className="font-medium text-red-700" title="Contrôle opérateur simulé en démo">SIM changée il y a {sim.days} j</p>;
                           if (sim?.kind === "no_recent_swap") return <p className="text-emerald-700">SIM inchangée récemment</p>;
                           return null;
                         })()}
@@ -391,7 +389,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
 
 function Panel({ title, icon: Icon, action, className, children }: { title: string; icon: typeof Building2; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-2xl border border-slate-200 p-5", className)}>
+    <div className={cn("rounded-xl border border-slate-200 p-5", className)}>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Icon className="h-4 w-4 text-slate-400" />{title}</h3>
         {action}
@@ -428,7 +426,7 @@ function NetworkPanel({ status, name, counterpartyId, email, orgName, canInvite,
 }) {
   if (status?.state === "member") {
     return (
-      <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+      <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <ShieldCheck className="h-5 w-5 text-emerald-600" />
           <p className="flex-1 text-sm font-semibold text-emerald-900">{status.orgName} est certifiée sur le Réseau Sentinelle</p>
@@ -455,7 +453,7 @@ function NetworkPanel({ status, name, counterpartyId, email, orgName, canInvite,
   }
   if (status?.state === "invited") {
     return (
-      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 p-4 text-sm">
+      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 p-4 text-sm">
         <Clock className="h-5 w-5 text-slate-400" />
         <p className="flex-1">
           <span className="font-semibold">Invitation {status.status === "opened" ? "ouverte" : "envoyée"}</span>
@@ -467,7 +465,7 @@ function NetworkPanel({ status, name, counterpartyId, email, orgName, canInvite,
   }
   if (!canInvite) return null;
   return (
-    <div className="mt-5 rounded-2xl border border-dashed border-brand-200 bg-brand-50/30 p-4">
+    <div className="mt-5 rounded-xl border border-dashed border-brand-200 bg-brand-50/30 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <Network className="h-5 w-5 text-brand-600" />
         <div className="flex-1 text-sm">
@@ -475,7 +473,7 @@ function NetworkPanel({ status, name, counterpartyId, email, orgName, canInvite,
           <p className="text-slate-500">Invitez-le : ses mails et IBAN seront vérifiés, et il pourra confirmer vos demandes sensibles.</p>
         </div>
         {!openInvite && (
-          <Link href={inviteHref} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+          <Link href={inviteHref} className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
             <UserPlus className="h-4 w-4" /> Inviter
           </Link>
         )}

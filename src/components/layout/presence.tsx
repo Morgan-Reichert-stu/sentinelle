@@ -14,7 +14,7 @@ const PAGE_LABELS: [string, string][] = [
 ];
 const pageLabel = (p: string) => PAGE_LABELS.find(([k]) => p.startsWith(k))?.[1] ?? "l'accueil";
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-const TONES = ["bg-violet-100 text-violet-800", "bg-teal-100 text-teal-800", "bg-orange-100 text-orange-800", "bg-pink-100 text-pink-800", "bg-sky-100 text-sky-800"];
+const TONES = ["bg-brand-100 text-brand-800", "bg-slate-100 text-slate-800", "bg-orange-100 text-orange-800", "bg-slate-100 text-slate-800", "bg-sky-100 text-sky-800"];
 const tone = (id: string) => TONES[[...id].reduce((s, c) => s + c.charCodeAt(0), 0) % TONES.length];
 
 /**

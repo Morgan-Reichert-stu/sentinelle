@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertTriangle, CheckCircle2, Database, Flag, HelpCircle, Scale, Search, ShieldX } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Flag, HelpCircle, Scale, Search, ShieldX } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { CATEGORY_LABEL, KIND_LABEL, detectKind } from "@/core/protection/threats";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -73,7 +73,7 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
       <div className="space-y-6">
         <form className="flex gap-2" role="search">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
             <input
               name="q"
               defaultValue={q ?? ""}
@@ -81,17 +81,17 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
               className="h-12 w-full rounded-full border border-input bg-white pl-12 pr-4 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
             />
           </div>
-          <button className="h-12 rounded-full bg-brand-600 px-6 text-sm font-medium text-white hover:bg-brand-700">Vérifier</button>
+          <button className="h-12 rounded-md bg-brand-600 px-6 text-sm font-medium text-white hover:bg-brand-700">Vérifier</button>
         </form>
 
         {q && !detected && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Format non reconnu. Essayez un domaine (exemple.fr), une adresse mail, un IBAN, un numéro ou un lien.</p>}
 
         {detected && (
-          <section className={cn("rounded-2xl border p-5", toneBox)}>
+          <section className={cn("rounded-xl border p-5", toneBox)}>
             <div className="flex flex-wrap items-start gap-3">
               <VIcon className="mt-0.5 size-6 shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium uppercase tracking-wide opacity-70">{KIND_LABEL[detected.kind]}</p>
+                <p className="text-[13px] font-medium opacity-70">{KIND_LABEL[detected.kind]}</p>
                 <p className="break-all font-mono text-sm">{detected.value}</p>
                 <p className="mt-2 text-lg font-semibold">{verdict.title}</p>
                 <p className="text-sm opacity-90">{verdict.text}</p>
@@ -103,11 +103,11 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
             </div>
             {result && (
               <dl className="mt-4 grid gap-3 rounded-xl bg-white/70 p-4 text-sm text-foreground sm:grid-cols-4">
-                <div><dt className="text-xs text-muted-foreground">Signalements</dt><dd className="font-semibold">{result.fraud_reports}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">Confirmé légitime</dt><dd className="font-semibold">{result.legit_reports}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">Vu pour la 1re fois</dt><dd className="font-semibold">{smartTime(result.first_seen)}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">Source</dt><dd className="font-semibold">{result.source === "threat_feed" ? "Source publique" : "Réseau Sentinelle"}</dd></div>
-                {result.label && <div className="sm:col-span-4"><dt className="text-xs text-muted-foreground">Contexte</dt><dd>{result.label}</dd></div>}
+                <div><dt className="text-xs text-slate-500">Signalements</dt><dd className="font-semibold">{result.fraud_reports}</dd></div>
+                <div><dt className="text-xs text-slate-500">Confirmé légitime</dt><dd className="font-semibold">{result.legit_reports}</dd></div>
+                <div><dt className="text-xs text-slate-500">Vu pour la 1re fois</dt><dd className="font-semibold">{smartTime(result.first_seen)}</dd></div>
+                <div><dt className="text-xs text-slate-500">Source</dt><dd className="font-semibold">{result.source === "threat_feed" ? "Source publique" : "Réseau Sentinelle"}</dd></div>
+                {result.label && <div className="sm:col-span-4"><dt className="text-xs text-slate-500">Contexte</dt><dd>{result.label}</dd></div>}
               </dl>
             )}
 
@@ -125,15 +125,15 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
                         <option value="">Aucun partenaire en particulier</option>
                         {(partners ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
-                      <p className="text-xs text-muted-foreground">Les autres entreprises du réseau qui travaillent avec ce partenaire seront prévenues tout de suite (alerte réseau).</p>
+                      <p className="text-xs text-slate-500">Les autres entreprises du réseau qui travaillent avec ce partenaire seront prévenues tout de suite (alerte réseau).</p>
                     </>
                   )}
-                  <p className="text-xs text-muted-foreground">Votre entreprise reste anonyme pour les autres membres. Une entreprise = une voix.</p>
+                  <p className="text-xs text-slate-500">Votre entreprise reste anonyme pour les autres membres. Une entreprise = une voix.</p>
                 </ActionForm>
               </details>
               {result && (
                 <details className="rounded-xl bg-white p-4 text-foreground">
-                  <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold"><Scale className="size-4 text-violet-600" /> Contester cette inscription</summary>
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold"><Scale className="size-4 text-brand-600" /> Contester cette inscription</summary>
                   <ActionForm action={disputeThreat} submit="Envoyer la contestation" hidden={{ entryId: result.entry_id }} className="mt-3">
                     <input name="name" required placeholder="Votre nom" defaultValue={session.member.fullName} className={field} />
                     <input name="email" type="email" required placeholder="Email de contact" defaultValue={session.email} className={field} />
@@ -145,38 +145,38 @@ export default async function ThreatsPage({ searchParams }: { searchParams: Prom
           </section>
         )}
 
-        <Section title="Vos derniers signalements" icon={<Flag />} description="Ce que votre entreprise a signalé au réseau (identifiants jamais affichés en clair).">
+        <Section title="Vos derniers signalements" description="Identifiants jamais affichés en clair.">
           <ul className="divide-y">
             {(mine ?? []).map((m) => {
               const e = (mineEntries ?? []).find((x) => x.id === m.entry_id);
               return (
                 <li key={m.entry_id} className="flex items-center gap-3 py-2.5 text-sm">
-                  <Badge tone={m.verdict === "fraud" ? "red" : "green"}>{m.verdict === "fraud" ? "Fraude" : "Légitime"}</Badge>
-                  <span className="flex-1">{e ? `${KIND_LABEL[e.kind as keyof typeof KIND_LABEL]}${e.category ? ` · ${CATEGORY_LABEL[e.category]}` : ""}` : "Identifiant"}</span>
+                  <span className="flex-1 text-slate-700">{m.verdict === "fraud" ? "" : "Légitime : "}{e ? `${KIND_LABEL[e.kind as keyof typeof KIND_LABEL]}${e.category ? ` · ${CATEGORY_LABEL[e.category]}` : ""}` : "Identifiant"}</span>
                   {e && <Badge tone={e.status === "blacklisted" ? "red" : "amber"}>{e.status === "blacklisted" ? "Confirmé" : "Signalé"}</Badge>}
-                  <span className="text-xs text-muted-foreground">{smartTime(m.created_at)}</span>
+                  <span className="text-xs text-slate-500">{smartTime(m.created_at)}</span>
                 </li>
               );
             })}
-            {!mine?.length && <li className="py-2 text-sm text-muted-foreground">Aucun signalement pour l&apos;instant.</li>}
+            {!mine?.length && <li className="py-2 text-sm text-slate-500">Aucun signalement pour l&apos;instant.</li>}
           </ul>
         </Section>
       </div>
 
       <aside className="space-y-4">
-        <Section title="La base en chiffres" icon={<Database />}>
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-red-50 p-3"><dt className="text-xs text-red-700">Fraudes confirmées</dt><dd className="text-2xl font-semibold text-red-700">{count("blacklisted")}</dd></div>
-            <div className="rounded-xl bg-amber-50 p-3"><dt className="text-xs text-amber-800">Signalés</dt><dd className="text-2xl font-semibold text-amber-800">{count("suspect")}</dd></div>
+        <Section title="La base en chiffres">
+          <dl className="divide-y divide-slate-200 text-sm">
+            <div className="flex items-baseline justify-between py-2"><dt className="text-slate-700">Fraudes confirmées</dt><dd className="text-lg font-semibold tabular-nums text-slate-900">{count("blacklisted")}</dd></div>
+            <div className="flex items-baseline justify-between py-2"><dt className="text-slate-700">Signalés, à confirmer</dt><dd className="text-lg font-semibold tabular-nums text-slate-900">{count("suspect")}</dd></div>
           </dl>
-        </Section>
-        <Section title="Comment lire un résultat" icon={<Scale />}>
-          <ul className="space-y-2 text-sm text-muted-foreground">
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer font-medium text-brand-700">Comment lire un résultat</summary>
+          <ul className="mt-2 space-y-2 text-slate-500">
             <li><b className="text-red-700">Fraude confirmée</b> : au moins 2 entreprises indépendantes, ou une source publique officielle.</li>
             <li><b className="text-amber-800">Signalé</b> : 1 signalement, en attente de confirmation.</li>
             <li><b className="text-foreground">Aucun signalement</b> : inconnu, ce qui ne veut pas dire sûr.</li>
-            <li>Toute inscription peut être <b className="text-violet-700">contestée</b> : examen sous 72 h, retrait si erreur.</li>
+            <li>Toute inscription peut être <b className="text-brand-700">contestée</b> : examen sous 72 h, retrait si erreur.</li>
           </ul>
+          </details>
         </Section>
       </aside>
     </div>

@@ -74,7 +74,7 @@ export default async function GuideSituationPage({ params }: { params: Promise<{
           {/* En bref : la première chose à faire */}
           {first && (
             <aside className="mt-8 border-l-4 border-red-600 bg-red-50/60 py-4 pl-5 pr-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-red-700">À faire tout de suite</p>
+              <p className="text-[13px] font-semibold text-red-700">À faire tout de suite</p>
               <p className="mt-1 text-base font-semibold text-slate-900">{first.text}</p>
               {first.detail && <p className="mt-1 text-sm leading-relaxed text-slate-700">{first.detail}</p>}
             </aside>
@@ -112,7 +112,7 @@ export default async function GuideSituationPage({ params }: { params: Promise<{
             <p className="mt-2 text-sm text-slate-500">Exemple inventé. Les passages suspects sont surlignés et numérotés.</p>
 
             <figure className="mt-4 overflow-hidden rounded-lg border border-slate-300">
-              <figcaption className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+              <figcaption className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-[13px] font-medium text-slate-500">
                 {EXAMPLE_LABEL[ex.kind]}
               </figcaption>
               <div className="space-y-3 px-4 py-4 text-[15px] leading-relaxed text-slate-800">

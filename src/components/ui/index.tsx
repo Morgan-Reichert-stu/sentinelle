@@ -21,8 +21,8 @@ export function Button({
     <UiButton
       variant={BUTTON_VARIANT[variant]}
       className={cn(
-        "h-10 rounded-full px-5 text-sm",
-        variant === "primary" && "shadow-soft hover:bg-brand-700",
+        "h-10 rounded-md px-4 text-sm transition-colors duration-150",
+        variant === "primary" && "hover:bg-brand-700",
         variant === "danger" && "bg-red-600 text-white hover:bg-red-700",
         className,
       )}
@@ -32,14 +32,14 @@ export function Button({
 }
 
 export function Input({ className, ...props }: ComponentProps<typeof UiInput>) {
-  return <UiInput className={cn("h-10 rounded-xl bg-white px-3.5 text-sm shadow-none", className)} {...props} />;
+  return <UiInput className={cn("h-10 rounded-md bg-white px-3 text-sm shadow-none", className)} {...props} />;
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
   return (
     <select
       className={cn(
-        "h-10 w-full rounded-xl border border-input bg-white px-3 text-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40",
+        "h-10 w-full rounded-md border border-input bg-white px-3 text-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40",
         className,
       )}
       {...props}
@@ -49,7 +49,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 
 export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-foreground">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-slate-900">
       {children}
     </label>
   );
@@ -60,20 +60,19 @@ export function Field({ label, name, children, hint }: { label: string; name: st
     <div>
       <Label htmlFor={name}>{label}</Label>
       {children}
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border bg-card text-card-foreground", className)} {...props} />;
+  return <div className={cn("rounded-xl border border-slate-200 bg-white text-slate-700", className)} {...props} />;
 }
 
 /** Section titrée : la brique de base des pages (remplace les « cartes dans des cartes »). */
 export function Section({
   title,
   description,
-  icon,
   action,
   className,
   children,
@@ -86,14 +85,11 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-5", className)}>
+    <section className={cn("rounded-xl border border-slate-200 bg-white p-5", className)}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-            {icon && <span className="text-muted-foreground [&_svg]:size-4">{icon}</span>}
-            {title}
-          </h2>
-          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
         </div>
         {action}
       </header>
@@ -102,13 +98,10 @@ export function Section({
   );
 }
 
-export function CardHeader({ icon, title, action }: { icon?: ReactNode; title: string; action?: ReactNode }) {
+export function CardHeader({ title, action }: { icon?: ReactNode; title: string; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between px-5 pb-2 pt-5">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        {icon && <span className="text-muted-foreground">{icon}</span>}
-        {title}
-      </div>
+      <div className="text-sm font-semibold text-slate-900">{title}</div>
       {action}
     </div>
   );
@@ -128,10 +121,10 @@ const TONES: Record<Tone, { badge: string; avatar: string }> = {
   orange: { badge: "text-orange-700 bg-orange-50 ring-orange-200", avatar: "bg-orange-100 text-orange-800" },
 };
 
-/** Badge en pilule : la couleur porte un SENS (voir le système de design). */
+/** Étiquette de STATUT (pas de décoration) : la couleur porte un sens, le texte aussi. */
 export function Badge({ tone = "slate", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset", TONES[tone].badge)}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset", TONES[tone].badge)}>
       {children}
     </span>
   );
@@ -163,7 +156,7 @@ export function Avatar({ name, size = "md", tone }: { name: string; size?: "sm" 
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+    <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
       {message}
     </p>
   );
@@ -172,10 +165,10 @@ export function FormError({ message }: { message?: string | null }) {
 /** En-tête de page unique : titre, description, action principale à droite. */
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-slate-900">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
     </div>
@@ -184,11 +177,20 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
-      {icon && <div className="mb-4 rounded-2xl bg-brand-50 p-3.5 text-brand-600">{icon}</div>}
-      <h3 className="text-base font-semibold">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+      {icon && <div className="mb-3 text-slate-400 [&_svg]:size-8">{icon}</div>}
+      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+      <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>
+  );
+}
+
+/** Étiquette unique pour ce qui est simulé en démonstration (discrète, toujours la même). */
+export function DemoTag({ title = "Simulé pour la démonstration" }: { title?: string }) {
+  return (
+    <span title={title} className="inline-flex items-center rounded border border-slate-300 px-1 text-[11px] font-medium leading-4 text-slate-500">
+      Démo
+    </span>
   );
 }

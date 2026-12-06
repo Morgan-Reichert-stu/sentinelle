@@ -35,7 +35,7 @@ export default async function SettingsPage() {
       </div>
 
       {simple && (
-        <details className="group rounded-2xl border bg-card">
+        <details className="group rounded-xl border bg-card">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4">
             <span className="flex-1">
               <span className="font-semibold text-slate-800">Réglages avancés</span>
@@ -56,8 +56,8 @@ export default async function SettingsPage() {
 
 function Card({ href, icon: Icon, title, text }: Section) {
   return (
-    <Link href={href} className="lift group flex items-center gap-4 rounded-2xl border bg-card p-5 hover:border-brand-200 hover:shadow-soft">
-      <span className="rounded-2xl bg-brand-50 p-3 text-brand-600"><Icon className="h-5 w-5" /></span>
+    <Link href={href} className="lift group flex items-center gap-4 rounded-xl border bg-card p-5 hover:border-brand-200">
+      <span className="rounded-xl bg-brand-50 p-3 text-brand-600"><Icon className="h-5 w-5" /></span>
       <div className="flex-1">
         <p className="font-semibold text-slate-900">{title}</p>
         <p className="text-sm text-slate-500">{text}</p>
