@@ -3,6 +3,7 @@ import { requestPartnerVerification } from "@/app/(app)/alerts/actions";
 import { verificationTargetForAlert } from "@/core/network/verification";
 import { createClient } from "@/lib/supabase/server";
 import { simSwapCheck } from "@/core/lookups/sim-swap";
+import { one } from "@/lib/supabase/query";
 
 /**
  * BARRE D'ACTION MOBILE d'une alerte : l'action principale collée en bas de l'écran,
@@ -13,7 +14,7 @@ export async function AlertActionBar({ alertId, returnTo }: { alertId: string; r
   const supabase = await createClient();
   const { data: alert } = await supabase.from("alerts").select("status, callback_contact_id, contacts(full_name, phone)").eq("id", alertId).maybeSingle();
   if (!alert || alert.status !== "open") return null;
-  const contact = alert.contacts as unknown as { full_name: string; phone: string | null } | null;
+  const contact = one(alert.contacts);
   const target = await verificationTargetForAlert(alertId);
   const { data: pending } = await supabase.from("verification_requests").select("id").eq("alert_id", alertId).eq("status", "pending").limit(1).maybeSingle();
   // Tiers hors réseau avec un contact de confiance : confirmation sans compte (lien à usage unique).

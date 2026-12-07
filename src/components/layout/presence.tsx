@@ -20,7 +20,8 @@ const tone = (id: string) => TONES[[...id].reduce((s, c) => s + c.charCodeAt(0),
 /**
  * PRÉSENCE EN TEMPS RÉEL — les collègues de la même entreprise connectés en ce moment
  * (canal Supabase Realtime propre à l'entreprise). Rien n'est stocké : la présence
- * disparaît quand l'onglet se ferme. Production : canal privé avec autorisation.
+ * disparaît quand l'onglet se ferme. Canal PRIVÉ : seuls les membres actifs de l'entreprise peuvent
+ * le rejoindre et y annoncer leur présence (politiques sur realtime.messages, migration 0027).
  */
 export function Presence({ organizationId, memberId, name, role }: { organizationId: string; memberId: string; name: string; role: string }) {
   const pathname = usePathname();
@@ -29,7 +30,7 @@ export function Presence({ organizationId, memberId, name, role }: { organizatio
 
   useEffect(() => {
     const supabase = createClient();
-    const ch = supabase.channel(`presence:org:${organizationId}`, { config: { presence: { key: memberId } } });
+    const ch = supabase.channel(`presence:org:${organizationId}`, { config: { private: true, presence: { key: memberId } } });
     ch.on("presence", { event: "sync" }, () => {
       const state = ch.presenceState<Peer>();
       const others = Object.entries(state)

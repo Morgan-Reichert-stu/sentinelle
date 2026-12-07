@@ -32,7 +32,7 @@ export default function GuidePage() {
     <SiteShell>
       <PageHero
         title="Que faire si… ?"
-        lead="Un RIB qui change, un « patron » pressé, un appel « de la banque » : pour chaque situation, comment la reconnaître et quoi faire, étape par étape."
+        lead="Un RIB qui change, un faux dirigeant pressé, un appel « de la banque » : pour chaque situation, comment la reconnaître et quoi faire, étape par étape."
         updated="7 décembre 2026"
         art={<SceneGuide className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
       >

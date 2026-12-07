@@ -15,7 +15,8 @@ export const metadata: Metadata = {
  * PAGE DE LA LETTRE MENSUELLE « LE MOIS DE LA FRAUDE » (publique, sans connexion).
  * RÈGLE : aucun chiffre du réseau Sentinelle tant que le réseau réel n'a pas assez de données
  * (l'instance de démonstration ne contient que des données fictives). On le dit honnêtement.
- * Inscription : src/components/newsletter/subscribe-form.tsx → ./actions.ts (inchangés).
+ * Inscription : src/components/newsletter/subscribe-form.tsx → ./actions.ts (double inscription : lien de
+ * confirmation par mail, page ./confirmer ; preuve en base, migration 0026).
  * L'envoi mensuel n'est pas encore en service (voir src/core/newsletter/newsletter.ts).
  */
 
@@ -39,7 +40,7 @@ export default function NewsletterPage() {
       >
         <div id="abonnement" className="mt-8 max-w-xl scroll-mt-24 rounded-2xl bg-white p-5 text-slate-700 sm:p-6">
           <h2 className="text-lg font-semibold text-slate-900">Recevoir la lettre</h2>
-          <p className="mb-4 mt-1 text-[15px] leading-relaxed text-slate-600">Votre adresse mail ne sert qu&apos;à cette lettre.</p>
+          <p className="mb-4 mt-1 text-[15px] leading-relaxed text-slate-600">Votre adresse mail ne sert qu&apos;à cette lettre. Vous confirmerez votre inscription par un lien reçu par mail.</p>
           <SubscribeForm />
         </div>
       </PageHero>
@@ -105,14 +106,15 @@ export default function NewsletterPage() {
           dark
           className="mt-8 max-w-2xl text-lg"
           items={[
-            "Nous enregistrons votre adresse mail et la date d'inscription. Si vous êtes connecté à Sentinelle, l'inscription est rattachée à votre entreprise.",
+            "Vous confirmez votre inscription par un lien reçu par mail. Sans ce clic, vous ne recevez rien : personne ne peut vous abonner à votre insu.",
+            "Nous gardons votre adresse, la date de la demande et celle de la confirmation : c'est la preuve de votre accord. Si vous êtes connecté à Sentinelle, l'inscription est rattachée à votre entreprise.",
             "Elle ne sert qu'à cette lettre. Elle n'est ni vendue ni prêtée.",
-            "Chaque numéro contiendra un lien de désinscription en un clic.",
+            "Chaque numéro contiendra un lien de désinscription. Vous pouvez aussi retirer votre accord à tout moment.",
           ]}
         />
         <p className="mt-6 text-[15px] text-brand-100">
           Le détail&nbsp;:{" "}
-          <Link href="/confidentialite" className="font-medium text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <Link href="/confidentialite#lettre" className="font-medium text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             politique de confidentialité
           </Link>
         </p>

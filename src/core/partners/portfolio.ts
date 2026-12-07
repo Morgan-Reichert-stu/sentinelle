@@ -63,7 +63,7 @@ export async function portfolio(partnerOrgId: string) {
     activeIds.length ? db.from("org_relationships").select("customer_org_id, supplier_org_id").eq("status", "active").in("customer_org_id", activeIds) : Promise.resolve({ data: [] }),
   ]);
   const scores = new Map<string, Awaited<ReturnType<typeof resilienceParts>>>();
-  await Promise.all(activeIds.map(async (id) => scores.set(id, await resilienceParts(db as never, id))));
+  await Promise.all(activeIds.map(async (id) => scores.set(id, await resilienceParts(db, id))));
 
   const clients: PortfolioClient[] = R.map((r) => {
     const o = (orgs ?? []).find((x) => x.id === r.client_org_id);

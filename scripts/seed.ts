@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD as SHARED_PASSWORD } from "../src/core/demo/accounts.ts";
 import { routeOpenAlerts } from "./route-alerts.ts";
+import { ibanWithKey, normalizeIban } from "../src/lib/iban.ts";
 
 const DEMO_EMAIL = DEMO_ACCOUNTS.find((a) => a.key === "nova")!.email;
 const DEMO_PASSWORD = SHARED_PASSWORD;
@@ -44,20 +45,7 @@ const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000);
 const iso = (d: Date) => d.toISOString();
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-function mod97(s: string) {
-  let r = 0;
-  for (const ch of s) {
-    const v = /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch;
-    for (const d of v) r = (r * 10 + Number(d)) % 97;
-  }
-  return r;
-}
-/** Construit un IBAN valide (clé de contrôle correcte) à partir d'un BBAN. */
-function iban(country: string, bban: string) {
-  const check = 98 - mod97(bban + country + "00");
-  return `${country}${String(check).padStart(2, "0")}${bban}`;
-}
-const frIban = (n: number) => iban("FR", `30004${String(10000 + n).slice(-5)}${String(1e10 + n * 7919).slice(-11)}${String(n % 97).padStart(2, "0")}`);
+const frIban = (n: number) => ibanWithKey("FR", `30004${String(10000 + n).slice(-5)}${String(1e10 + n * 7919).slice(-11)}${String(n % 97).padStart(2, "0")}`);
 
 async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>, what: string): Promise<NonNullable<T>> {
   const { data, error } = await p;
@@ -242,7 +230,7 @@ async function main() {
   const BANK = Object.fromEntries(cps.map((c, i) => [c.key, bankRows[i]]));
 
   // 🚨 Scénario 1 : nouvel IBAN lituanien ajouté pour TRR suite à un faux mail
-  const fraudIban = iban("LT", "7330000" + "10012345678".slice(0, 9));
+  const fraudIban = ibanWithKey("LT", "7330000" + "10012345678".slice(0, 9));
   const fraudBank = await must(
     db
       .from("bank_accounts")
@@ -651,11 +639,11 @@ async function main() {
   // ------------------------------------------------------------ réseau Sentinelle
   console.log("🌐 Réseau Sentinelle…");
   const hash = (kind: string, v: string) => {
-    const n = kind === "domain" ? v.toLowerCase() : kind === "iban" ? v.replace(/\s/g, "").toUpperCase() : v.replace(/[^\d+]/g, "").replace(/^0/, "+33");
+    const n = kind === "domain" ? v.toLowerCase() : kind === "iban" ? normalizeIban(v) : v.replace(/[^\d+]/g, "").replace(/^0/, "+33");
     return createHash("sha256").update(`${kind}:${n}`).digest("hex");
   };
   const channel = (organization_id: string, kind: "domain" | "iban" | "contact", value: string, extra: Record<string, unknown> = {}) => ({
-    organization_id, kind, value: kind === "iban" ? value.replace(/\s/g, "") : value, value_hash: hash(kind, value),
+    organization_id, kind, value: kind === "iban" ? normalizeIban(value) : value, value_hash: hash(kind, value),
     status: "verified", verified_at: iso(daysAgo(200)), ...extra,
   });
 
@@ -755,7 +743,7 @@ async function main() {
     const [category, kind, label] = cats[i % cats.length];
     const n = 1000 + i;
     const raw =
-      kind === "domain" ? `demo-menace-${n}.com` : kind === "url" ? `https://demo-menace-${n}.com/connexion` : kind === "email" ? `direction@demo-menace-${n}.com` : kind === "phone" ? `01 99 00 9${String(n).slice(-3)}` : iban("LT", "73300" + String(n).padStart(11, "0"));
+      kind === "domain" ? `demo-menace-${n}.com` : kind === "url" ? `https://demo-menace-${n}.com/connexion` : kind === "email" ? `direction@demo-menace-${n}.com` : kind === "phone" ? `01 99 00 9${String(n).slice(-3)}` : ibanWithKey("LT", "73300" + String(n).padStart(11, "0"));
     const ago = Math.floor(Math.pow(rand(), 1.6) * 90); // plus récent = plus fréquent
     await must(db.rpc("seed_threat_at", { kind, raw, status: rand() < 0.7 ? "blacklisted" : "suspect", category, label, seen: iso(daysAgo(ago, 8 + Math.floor(rand() * 10))) }), "historique");
   }

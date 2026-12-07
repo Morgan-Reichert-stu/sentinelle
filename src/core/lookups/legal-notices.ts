@@ -2,6 +2,8 @@ import "server-only";
 import { env } from "@/lib/env";
 import { lookupRegistry } from "@/core/network/registry-data";
 import { cached, getJson } from "./cache";
+import { looksLikeSiren } from "@/lib/siren";
+import { fullDate } from "@/lib/format";
 
 /**
  * ANNONCES LÉGALES — BODACC (Bulletin officiel des annonces civiles et commerciales),
@@ -49,10 +51,10 @@ function assess(notices: LegalNotice[], simulated: boolean): LegalStatus {
   if (change) return { notices, severity: "info", summary: `${change.detail ?? "Modification"} il y a ${Math.round((Date.now() - new Date(change.date).getTime()) / 86_400_000)} jours`, simulated };
   return { notices, severity: "none", summary: null, simulated };
 }
-const fr = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const fr = fullDate;
 
 export async function legalStatus(siren: string | null | undefined): Promise<LegalStatus | null> {
-  if (!siren || !/^\d{9}$/.test(siren)) return null;
+  if (!looksLikeSiren(siren)) return null;
   if (env.DEMO_MODE && DEMO[siren]) return assess(DEMO[siren](), true);
   // Toute autre entreprise fictive du registre de démo : jamais de requête (son SIREN peut appartenir à une vraie entreprise)
   if (env.DEMO_MODE && lookupRegistry(siren)) return assess([], true);

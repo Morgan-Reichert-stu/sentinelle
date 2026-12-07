@@ -7,6 +7,7 @@ import { getSession } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { alertEvidence } from "@/core/evidence/evidence";
 import { PrintButton } from "./print-button";
+import { num, shortDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Dossier de preuves" };
 
@@ -18,7 +19,7 @@ const PRINT_CSS = `@media print {
   .no-print { display: none !important; }
 }`;
 
-const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—");
+const fmt = (iso: string | null) => (iso ? shortDateTime(iso) : "—");
 
 /** Dossier de preuves imprimable (PDF) : à remettre à la banque, à la police ou à l'assureur. */
 export default async function EvidencePage({ params }: { params: Promise<{ id: string }> }) {
@@ -51,7 +52,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
           <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Entreprise</dt><dd>{ev.meta.company}{ev.meta.siren ? ` · SIREN ${ev.meta.siren}` : ""}</dd></div>
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Gravité / statut</dt><dd>{ev.meta.level} · {ev.meta.status}</dd></div>
-            <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Montant en jeu</dt><dd>{ev.meta.amountAtStake != null ? `${ev.meta.amountAtStake.toLocaleString("fr-FR")} €` : "—"}</dd></div>
+            <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Montant en jeu</dt><dd>{ev.meta.amountAtStake != null ? `${num(ev.meta.amountAtStake)} €` : "—"}</dd></div>
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Référence</dt><dd className="font-mono text-xs">{ev.meta.alertId}</dd></div>
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-slate-500">Établi le</dt><dd>{fmt(ev.meta.generatedAt)} par {ev.meta.generatedBy}</dd></div>
           </dl>

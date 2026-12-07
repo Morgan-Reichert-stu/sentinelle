@@ -1,24 +1,9 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { normalizeIban } from "@/lib/iban";
 
-/** SIREN : 9 chiffres, clé de Luhn (comme les numéros de carte). */
-export function isValidSiren(raw: string): boolean {
-  const s = raw.replace(/\s/g, "");
-  if (!/^\d{9}$/.test(s)) return false;
-  let sum = 0;
-  for (let i = 0; i < 9; i++) {
-    let d = Number(s[8 - i]);
-    if (i % 2 === 1) {
-      d *= 2;
-      if (d > 9) d -= 9;
-    }
-    sum += d;
-  }
-  return sum % 10 === 0;
-}
-
-export const normalizeSiren = (raw: string) => raw.replace(/\s/g, "");
+// Règle du SIREN partagée avec le client (inscription) : voir @/lib/siren.
+export { isValidSiren, normalizeSiren } from "@/lib/siren";
 
 export function normalizeChannel(kind: "domain" | "iban" | "contact", raw: string) {
   if (kind === "domain") return raw.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
@@ -39,7 +24,7 @@ export function newToken() {
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** Code à 6 chiffres (preuve DNS / SMS). */
-export const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+export const newCode = () => String(randomInt(100000, 1000000));
 
 export function slugify(name: string) {
   return name

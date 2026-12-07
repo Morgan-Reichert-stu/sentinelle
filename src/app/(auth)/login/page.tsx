@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="enter text-2xl font-semibold tracking-tight">Bon retour</h1>
-      <p className="enter mb-6 mt-1 text-sm text-slate-500">Connectez-vous à l&apos;espace de votre entreprise.</p>
+      <p className="enter mb-6 mt-1 text-sm text-slate-600">Connectez-vous à l&apos;espace de votre entreprise.</p>
       {error && (
         <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {error === "personal" ? "Ce compte est une messagerie personnelle : connectez-vous avec le compte de votre entreprise." : "La connexion n'a pas abouti. Réessayez, ou recevez un code par mail."}

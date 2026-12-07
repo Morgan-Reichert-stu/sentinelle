@@ -110,16 +110,18 @@ export async function guestRequestByToken(token: string) {
     .maybeSingle();
   if (!req) return null;
   const { data: requester } = await db.from("organizations").select("name, certification_level").eq("id", req.requester_org_id).single();
-  const ctx = (req.context ?? {}) as Record<string, string | null>;
-  const iban = ctx.iban ?? null;
-  const from = ctx.from ?? null;
+  const ctx = (req.context ?? {}) as Record<string, string | boolean | null>;
+  const { verificationSecret } = await import("./verification");
+  const secret = await verificationSecret(req.id);
+  const iban = secret?.iban ?? null;
+  const from = typeof ctx.from === "string" ? ctx.from : null;
   return {
     id: req.id,
     requesterName: requester?.name ?? "Une entreprise",
     requesterLevel: requester?.certification_level ?? 0,
     question: req.question,
     ibanMasked: iban ? maskForGuest(iban) : ctx.iban_country ? `${ctx.iban_country}•• •••• •••• •••• ••••` : null,
-    needsIbanProof: Boolean(ctx.iban_last4),
+    needsIbanProof: Boolean(secret?.iban_last4),
     senderDomain: from?.includes("@") ? from.split("@")[1] : null,
     createdAt: req.created_at,
     status: req.status as "pending" | "confirmed" | "denied" | "expired",
@@ -145,10 +147,10 @@ export async function answerGuestRequest(token: string, verdict: "confirmed" | "
     await db.from("verification_requests").update({ status: "expired" }).eq("id", req.id).eq("status", "pending");
     return { ok: false, error: "Ce lien a expiré." };
   }
-  const ctx = (req.context ?? {}) as Record<string, string | null>;
-  // Comme pour un membre : confirmer un IBAN exige d'en connaître les 4 derniers caractères.
+  // Comme pour un membre : confirmer un IBAN exige d'en connaître les 4 derniers caractères (rangés hors de `context`).
   // Au plus 5 essais par demande (compteur partagé en base, table rate_limits) : au 5e échec, la demande expire.
-  if (verdict === "confirmed" && ctx.iban_last4 && (ibanLast4 ?? "").trim().toUpperCase() !== String(ctx.iban_last4).toUpperCase()) {
+  const { ibanProofMatches } = await import("./verification");
+  if (verdict === "confirmed" && !(await ibanProofMatches(req.id, ibanLast4))) {
     const { isLimited } = await import("@/core/security/rate-limit");
     if (await isLimited("guestConfirmRequest", req.id)) {
       await db.from("verification_requests").update({ status: "expired" }).eq("id", req.id).eq("status", "pending");

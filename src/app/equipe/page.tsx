@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BellRing, ListChecks, FolderMinus, HandCoins } from "lucide-react";
 import { SiteShell, PageHero } from "@/components/site/site-shell";
 import { HoverLink } from "@/components/site/hover-link";
-import { Alveole, Section, SectionTitle, InShort, NextSteps } from "@/components/site/kit";
+import { Alveole, Section, SectionTitle, NextSteps } from "@/components/site/kit";
 import { PrinciplesArt } from "./art";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const PRINCIPLES = [
   { icon: BellRing, t: "On alerte, on ne bloque pas", d: "Une alerte claire, avec l'action à faire. Le paiement reste votre décision." },
   { icon: ListChecks, t: "Les règles jugent, l'assistant explique", d: "Le verdict vient de règles fixes et vérifiables. L'assistant le reformule en français ; il ne décide jamais seul." },
-  { icon: FolderMinus, t: "Le moins de données possible", d: "Aucun dirigeant stocké dans l'annuaire, des empreintes plutôt que des listes, des partenaires qui ne voient que des indicateurs." },
+  { icon: FolderMinus, t: "Le moins de données possible", d: "Aucun dirigeant stocké dans l'annuaire, aucune liste de fraudeurs consultable, des partenaires qui ne voient que des indicateurs." },
   { icon: HandCoins, t: "Gratuit pour les entreprises", d: "Ce sont la banque, l'expert-comptable ou l'assureur qui équipent leurs clients." },
 ];
 
@@ -36,14 +36,7 @@ export default function TeamPage() {
       />
 
       <Section narrow>
-        <InShort
-          items={[
-            "Un veilleur pour les petites entreprises : il regarde avant vous, vous dit quoi faire et prévient les voisins.",
-            "Première version livrée en 32 heures à la Vibe Coding Arena II. Le travail continue.",
-            "Quatre principes guident chaque choix, du premier écran à la base de données.",
-          ]}
-        />
-        <PrinciplesArt className="mx-auto mt-10 h-auto w-full max-w-md" />
+        <PrinciplesArt className="mx-auto h-auto w-full max-w-md" />
       </Section>
 
       <Section id="projet" tone="sky" labelledBy="projet-titre">
@@ -105,11 +98,11 @@ export default function TeamPage() {
           <li className="flex flex-col rounded-2xl border border-white/20 bg-white/5 p-6">
             <h3 className="text-xl font-semibold text-white">Vous dirigez une TPE ou une PME</h3>
             <p className="mt-2 flex-1 leading-relaxed text-brand-100">
-              Créez l&apos;espace de votre entreprise. C&apos;est gratuit : votre banque, votre expert-comptable ou votre
-              assureur vous équipe.
+              Créez la page de votre entreprise. C&apos;est gratuit, même si votre banque, votre expert-comptable ou votre
+              assureur n&apos;est pas encore partenaire.
             </p>
             <div className="mt-6">
-              <HoverLink href="/signup" variant="light">Créer l&apos;espace de mon entreprise</HoverLink>
+              <HoverLink href="/signup" variant="light">Créer ma page gratuite</HoverLink>
             </div>
           </li>
         </ul>

@@ -10,6 +10,9 @@
  *
  * Aucune dépendance au framework : utilisé par l'analyse (serveur) et par le seed.
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+
 export type AlertCategory = "fake_rib" | "ceo_fraud" | "phishing" | "lookalike" | "partner_request";
 
 const CATEGORY_LABEL: Record<AlertCategory, string> = {
@@ -33,9 +36,8 @@ export function categoryFromRules(codes: string[]): AlertCategory | null {
 type Member = { id: string; full_name: string; role: string; manager_id: string | null; is_active: boolean };
 export type Recipient = { memberId: string; reason: string; replacesMemberId: string | null };
 
-// Client Supabase (admin) passé en paramètre : typage minimal volontaire.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Db = any;
+// Client Supabase (admin) passé en paramètre (serveur ou script de seed).
+type Db = SupabaseClient<Database>;
 
 export async function resolveRecipients(
   db: Db,

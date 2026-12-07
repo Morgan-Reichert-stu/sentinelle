@@ -3,14 +3,11 @@
  * `field` : le champ du formulaire auquel la validation est liée (on ne peut pas
  * valider un IBAN puis en envoyer un autre).
  */
-const maskIban = (v: string) => {
-  const s = v.replace(/\s/g, "").toUpperCase();
-  return s.length > 8 ? `${s.slice(0, 4)} •••• •••• ${s.slice(-4)}` : s;
-};
+import { maskIban, normalizeIban } from "@/lib/iban";
 
 export const APPROVAL_ACTIONS = {
-  "rib.publish": { title: "Publier un nouveau RIB certifié", hint: "Tous vos clients reliés recevront ce nouvel IBAN.", field: "iban", show: maskIban, normalize: (v: string) => v.replace(/\s/g, "").toUpperCase() },
-  "iban.add": { title: "Déclarer un IBAN de l'entreprise", hint: "Il deviendra l'IBAN officiel de votre fiche.", field: "iban", show: maskIban, normalize: (v: string) => v.replace(/\s/g, "").toUpperCase() },
+  "rib.publish": { title: "Publier un nouveau RIB certifié", hint: "Tous vos clients reliés recevront ce nouvel IBAN.", field: "iban", show: maskIban, normalize: normalizeIban },
+  "iban.add": { title: "Déclarer un IBAN de l'entreprise", hint: "Il deviendra l'IBAN officiel de votre fiche.", field: "iban", show: maskIban, normalize: normalizeIban },
   "api_key.create": { title: "Créer une clé d'API", hint: "Elle donne accès aux données de l'entreprise.", field: "name", show: (v: string) => `« ${v.trim()} »`, normalize: (v: string) => v.trim() },
 } as const;
 

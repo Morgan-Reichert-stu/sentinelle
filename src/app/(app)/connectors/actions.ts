@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
 
 /**
  * Connecteurs « démo » : le parcours d'ajout est simulé (aucune connexion réelle à l'outil),
@@ -14,6 +15,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const schema = z.object({ provider: z.string().regex(/^[a-z0-9-]{2,60}$/), label: z.string().min(1).max(120), stats: z.record(z.string(), z.number().int().min(0)).optional() });
 
 export async function connectDemo(input: { provider: string; label: string; stats?: Record<string, number> }) {
+  // Instance réelle : aucun connecteur simulé ne doit pouvoir passer pour une vraie connexion
+  if (!env.DEMO_MODE) return { error: "Ce connecteur n'est pas encore disponible." };
   const session = await requirePermission("settings.manage");
   const { provider, label, stats } = schema.parse(input);
   const db = createAdminClient();

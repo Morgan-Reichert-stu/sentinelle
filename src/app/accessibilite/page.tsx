@@ -32,23 +32,37 @@ function External({ href, children }: { href: string; children: ReactNode }) {
 }
 
 
+// Chaque phrase correspond à une mesure faite (script Playwright, Chrome) : ne rien ajouter qui n'ait été vérifié.
 const DONE = [
-  <>Un lien « Aller au contenu », premier élément de chaque page du site, pour passer directement au texte.</>,
-  <>Toutes les actions se font au clavier, avec un contour de focus visible sur chaque lien, bouton et champ.</>,
+  <>Un lien « Aller au contenu » au début de chaque page du site, de l&apos;inscription et de la connexion, pour passer directement au texte.</>,
+  <>Les actions se font au clavier, avec un contour de focus visible sur les liens, boutons et champs, y compris sur les bandeaux bleu nuit.</>,
   <>Les animations s&apos;arrêtent si votre appareil demande de réduire les animations.</>,
-  <>Des couleurs de texte choisies pour un contraste d&apos;au moins 4,5:1. L&apos;orange de la marque ne sert jamais pour du texte sur fond blanc.</>,
-  <>Des titres qui s&apos;emboîtent dans l&apos;ordre (titre 1, puis 2, puis 3) et des zones de page repérables (navigation, contenu principal, pied de page).</>,
-  <>Des champs de formulaire étiquetés, avec l&apos;erreur affichée sous le champ concerné et pas seulement en couleur.</>,
-  <>Des schémas accompagnés d&apos;un texte qui dit la même chose ; les illustrations décoratives sont ignorées par les lecteurs d&apos;écran.</>,
+  <>Des couleurs de texte mesurées à un contraste d&apos;au moins 4,5:1. L&apos;orange de la marque ne sert jamais pour du texte sur fond blanc.</>,
+  <>Des titres qui s&apos;emboîtent dans l&apos;ordre (titre 1, puis 2, puis 3) et des zones de page repérables (en-tête, contenu principal, pied de page).</>,
+  <>Des champs de formulaire étiquetés. À l&apos;inscription, à la connexion et pour la lettre d&apos;information, l&apos;erreur est écrite sous le champ concerné, reliée à lui, et le curseur y revient.</>,
+  <>Des schémas accompagnés d&apos;un texte qui dit la même chose ; les illustrations décoratives sont masquées aux lecteurs d&apos;écran.</>,
   <>Des statuts toujours écrits en toutes lettres (« Disponible », « En construction »), jamais portés par la couleur seule.</>,
-  <>Des liens externes qui annoncent qu&apos;ils s&apos;ouvrent dans un nouvel onglet, et des zones cliquables d&apos;au moins 44 pixels.</>,
+  <>Des liens externes qui annoncent qu&apos;ils s&apos;ouvrent dans un nouvel onglet.</>,
+  <>Des zones cliquables d&apos;au moins 24 pixels de côté, ou assez espacées (WCAG 2.2, critère 2.5.8).</>,
+  <>Une page lisible sans défilement horizontal sur un écran de 320 pixels et avec un zoom à 400 %, bandeau d&apos;information sur les cookies compris.</>,
 ];
 
 const LIMITS = [
   <>
-    <strong className="font-semibold text-slate-900">Aucun audit externe.</strong> Nos contrôles sont internes : navigation au clavier,
-    structure des titres, contrastes, affichage sur ordinateur et sur téléphone, avec un navigateur Chrome. Ils ne remplacent pas un audit
-    complet des 106 critères du RGAA.
+    <strong className="font-semibold text-slate-900">Aucun audit externe.</strong> Nos contrôles sont internes et automatisés : navigation
+    au clavier, structure des titres, contrastes calculés, zoom à 200 et 400 %, affichage sur ordinateur et sur téléphone, avec le navigateur
+    Chrome. Ils ne remplacent pas un audit complet des 106 critères du RGAA.
+  </>,
+  <>
+    <strong className="font-semibold text-slate-900">Pas encore testé avec un lecteur d&apos;écran.</strong> La restitution vocale (NVDA,
+    VoiceOver, TalkBack) n&apos;a pas encore été vérifiée : schémas décrits, listes de suggestions, messages d&apos;erreur.
+  </>,
+  <>
+    <strong className="font-semibold text-slate-900">Ce qui reste à corriger sur le site public.</strong> Sur l&apos;accueil, le contour de
+    focus du champ « Vérifier » est trop pâle et le texte d&apos;introduction passe sur une photo dont le contraste reste à confirmer. Les champs
+    de recherche du guide et des questions ont une bordure trop pâle. À l&apos;inscription, le curseur se place d&apos;emblée dans le premier champ (le lien « Aller au contenu » est alors
+    sauté). Lors d&apos;une première visite, une fenêtre d&apos;accueil peut s&apos;ouvrir seule et prendre le focus : la touche Échap la
+    ferme. Certaines zones cliquables font moins de 44 pixels sur téléphone.
   </>,
   <>
     <strong className="font-semibold text-slate-900">L&apos;espace connecté.</strong> La console (alertes, partenaires, réglages) suit les mêmes
@@ -125,7 +139,7 @@ export default function AccessibilitePage() {
             </section>
 
             <section aria-labelledby="fait" className="scroll-mt-28">
-              <SectionTitle id="fait" title="Ce qui est fait" lead="Les règles appliquées sur chaque page du site." />
+              <SectionTitle id="fait" title="Ce qui est fait" lead="Ce que nous avons mesuré sur les pages du site public." />
               <HexList className="mt-6" items={DONE} />
             </section>
 

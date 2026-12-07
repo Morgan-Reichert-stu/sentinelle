@@ -10,7 +10,7 @@ import { NetworkArt } from "./art";
 export const metadata: Metadata = {
   title: "Banques, cabinets et assureurs",
   description:
-    "Équipez vos clients professionnels de Sentinelle : ils ne paient rien, vous certifiez leur identité, et vous ne voyez que des indicateurs agrégés.",
+    "Équipez vos clients professionnels de Sentinelle : ils ne paient rien, vous certifiez leur identité, et vous ne voyez que des indicateurs.",
 };
 
 /**
@@ -27,7 +27,7 @@ const ghostOnNight =
 
 const LEVELS: { n: number; t: string; bank: boolean; by: string }[] = [
   { n: 1, t: "L'entreprise existe au registre", bank: true, by: "Registre public" },
-  { n: 2, t: "Son domaine est prouvé par DNS", bank: false, by: "À faire par le client" },
+  { n: 2, t: "L'adresse de son site et de ses mails est prouvée", bank: false, by: "À faire par le client" },
   { n: 3, t: "Son IBAN est vérifié", bank: true, by: "Attesté par la banque" },
   { n: 4, t: "Son dirigeant est vérifié", bank: true, by: "Attesté par la banque" },
 ];
@@ -35,7 +35,7 @@ const LEVELS: { n: number; t: string; bank: boolean; by: string }[] = [
 const STEPS: { t: string; d: string }[] = [
   {
     t: "Nous vérifions votre habilitation",
-    d: "Avant d'équiper un client, votre structure prouve son statut : inscription à l'Ordre des experts-comptables, immatriculation ORIAS, ou agrément ACPR.",
+    d: "Avant d'équiper un client, votre structure prouve son statut : inscription à l'Ordre des experts-comptables, immatriculation à l'ORIAS (registre des intermédiaires en assurance), ou agrément de l'ACPR (autorité de contrôle des banques et assureurs).",
   },
   {
     t: "Vous ajoutez vos clients par leur SIREN",
@@ -47,13 +47,13 @@ const STEPS: { t: string; d: string }[] = [
   },
   {
     t: "Vous suivez votre portefeuille",
-    d: "Niveau de certification, score de résilience, alertes ouvertes : vous repérez les clients exposés et les liens entre eux.",
+    d: "Niveau de certification, score de résilience sur 100, alertes ouvertes : vous repérez les clients exposés et les liens entre eux.",
   },
 ];
 
 const SEES = [
   "Le niveau de certification de chaque client",
-  "Son score de résilience",
+  "Son score de résilience : sa note de protection, sur 100",
   "Le nombre d'alertes ouvertes, par gravité, et la date de la dernière",
   "Les liens entre vos clients (qui est fournisseur de qui)",
 ];
@@ -84,12 +84,12 @@ const FAQ = [
   },
   {
     q: "Quelles données de mes clients vais-je voir ?",
-    text: "Des indicateurs seulement : niveau de certification, score de résilience, nombre d'alertes ouvertes par gravité et liens entre vos clients. Jamais le contenu des mails, les IBAN, les montants détaillés ni les noms des salariés. Le serveur ne vous transmet que ces indicateurs agrégés.",
+    text: "Des indicateurs seulement : niveau de certification, score de résilience sur 100, nombre d'alertes ouvertes par gravité et liens entre vos clients. Jamais le contenu des mails, les IBAN, les montants détaillés ni les noms des salariés. Le serveur ne vous transmet que ces indicateurs.",
     a: (
       <p>
-        Des indicateurs seulement : niveau de certification, score de résilience, nombre d&apos;alertes ouvertes par
+        Des indicateurs seulement : niveau de certification, score de résilience sur 100, nombre d&apos;alertes ouvertes par
         gravité et liens entre vos clients. Jamais le contenu des mails, les IBAN, les montants détaillés ni les noms des
-        salariés. Le serveur ne vous transmet que ces indicateurs agrégés (voir{" "}
+        salariés. Le serveur ne vous transmet que ces indicateurs (voir{" "}
         <Link href="/securite#cloisonnement" className={linkClass}>Sécurité et données</Link>).
       </p>
     ),
@@ -260,7 +260,7 @@ export default function PartenairesReseauPage() {
           </div>
         </div>
         <p className="mt-8 max-w-[65ch] text-sm leading-relaxed text-slate-700">
-          Le serveur ne vous transmet que des indicateurs agrégés, jamais les données elles-mêmes. Détails sur la page{" "}
+          Le serveur ne vous transmet que des indicateurs, jamais les données elles-mêmes. Détails sur la page{" "}
           <Link href="/securite#cloisonnement" className={linkClass}>Sécurité et données</Link>.
         </p>
       </Section>
@@ -294,7 +294,7 @@ export default function PartenairesReseauPage() {
           id="integration-titre"
           dark
           title="Dans vos outils, à vos conditions"
-          lead="Une API publique vérifie un IBAN ou une adresse mail et reçoit les événements de vos outils. Une intégration en marque blanche se discute avec chaque partenaire. Les tarifs sont sur devis."
+          lead="Une API publique vérifie un IBAN ou une adresse mail et reçoit les nouveaux IBAN et factures de vos outils. Une intégration en marque blanche se discute avec chaque partenaire. Les tarifs sont sur devis."
         />
         <div className="mt-8 flex flex-wrap gap-3">
           <HoverLink href="/signup?partenaire=1" variant="light">Équiper mes clients</HoverLink>

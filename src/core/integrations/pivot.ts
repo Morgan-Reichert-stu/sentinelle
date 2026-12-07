@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SIREN_PATTERN } from "@/lib/siren";
 
 /**
  * MODÈLE PIVOT des intégrations : tout ce qui arrive d'un outil tiers (CRM,
@@ -8,7 +9,7 @@ import { z } from "zod";
 export const counterpartyRef = z.object({
   externalId: z.string().min(1).max(200).optional(),
   name: z.string().trim().min(1).max(200),
-  siren: z.string().regex(/^\d{9}$/).optional(),
+  siren: z.string().regex(SIREN_PATTERN).optional(),
   vat: z.string().max(20).optional(),
   domain: z.string().max(120).optional(),
   country: z.string().regex(/^[A-Z]{2}$/).optional(),

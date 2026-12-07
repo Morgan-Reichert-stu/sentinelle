@@ -219,14 +219,34 @@
   }
   html {
     @apply font-sans;
+    /* Le focus ne passe jamais sous un élément fixé en bas d'écran (WCAG 2.4.11) : barre d'action mobile
+       (73 px) ou bandeau cookies, dont la hauteur est publiée dans --cookie-h par le composant. */
+    scroll-padding-bottom: max(6rem, var(--cookie-h, 0px));
   }
-  /* Focus visible partout au clavier (WCAG 2.4.7), même là où un composant l'oublierait */
+  /* Focus visible partout au clavier (WCAG 2.4.7, 1.4.11), même là où un composant l'oublierait.
+     Double anneau : contour bleu (8,4:1 sur blanc) + liseré blanc collé à l'élément (14,8:1 sur le bleu nuit),
+     lisible sur fond clair comme sur les bandeaux sombres. */
   a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     outline: 2px solid var(--color-brand-700);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  /* Cartes à choix (radio ou case masquée dans une étiquette) : contour net quand l'option a le focus clavier. */
+  label:has(> input.sr-only:focus-visible) {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
+  /* Champs de saisie : bordure à 3:1 au moins contre le blanc et le fond de page (WCAG 1.4.11).
+     Limité aux champs eux-mêmes pour ne pas assombrir les décors qui réutilisent le jeton --input. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]), textarea, select {
+    --input: #7c8799; /* 3,63:1 sur blanc, 3,39:1 sur #f5f7fb */
+    --color-input: #7c8799;
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* Bandeau cookies fixé en bas : la page s'allonge de sa hauteur, sinon les derniers liens (pied de page)
+       resteraient dessous, la marge de défilement ne pouvant pas dépasser la fin du document (WCAG 2.4.11). */
+    padding-bottom: var(--cookie-h, 0px);
   }
   /* Pas de couleur forcée : les titres héritent (blanc sur les bandeaux bleus). */
   h1,
@@ -349,4 +369,11 @@
   --color-3: oklch(69.6% 0.165 251);
   --color-4: oklch(80.2% 0.134 225);
   --color-5: oklch(90.7% 0.231 133);
+}
+
+/* Boutons shadcn (data-slot="button") : leur anneau de focus semi-transparent descend sous 3:1.
+   Hors couche (@layer) pour passer devant « outline-none » des utilitaires. */
+[data-slot="button"]:focus-visible {
+  outline: 2px solid var(--color-brand-700);
+  outline-offset: 2px;
 }

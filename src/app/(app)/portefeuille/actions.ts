@@ -7,7 +7,7 @@ import { audit } from "@/core/audit/log";
 import { lookupCompanyRecord } from "@/core/directory/directory";
 import { isValidSiren, newToken, normalizeSiren } from "@/core/network/identity";
 import { activatePortfolio, isPartnerKind } from "@/core/partners/portfolio";
-import { isValidIban } from "@/lib/iban";
+import { isValidIban, normalizeIban } from "@/lib/iban";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type PortfolioState = { error?: string; ok?: string; link?: string } | undefined;
@@ -62,7 +62,7 @@ export async function equipClient(_: PortfolioState, form: FormData): Promise<Po
   const attest = d.attest === "on";
   let iban: string | null = null;
   if (isBank && attest) {
-    iban = (d.iban ?? "").replace(/\s/g, "").toUpperCase();
+    iban = normalizeIban(d.iban ?? "");
     if (!isValidIban(iban)) return { error: "IBAN du compte ouvert invalide." };
   }
 

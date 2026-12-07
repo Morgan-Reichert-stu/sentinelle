@@ -16,14 +16,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * PAGE PUBLIQUE « Comment ça marche ». Parcours réel, en six étapes (vraie séquence : numérotation légitime).
+ * PAGE PUBLIQUE « Comment ça marche ». Parcours réel en cinq étapes, alignées sur le schéma du haut (ParcoursList) :
+ * inscription, certification, analyse, alerte, confirmation. Deux compléments non numérotés : téléphone, argent parti.
  * Aucune donnée de démonstration : uniquement le fonctionnement générique du produit.
  * Barème des signaux (étape 2, bloc « Détails techniques ») tiré des règles par défaut (src/ai/rules/defaults.ts).
  */
 
 const LEVELS = [
   { n: 1, name: "Entreprise identifiée", text: "Le SIREN est vérifié au registre des entreprises." },
-  { n: 2, name: "Domaine certifié", text: "L'entreprise prouve qu'elle contrôle son domaine de messagerie, par un enregistrement DNS." },
+  { n: 2, name: "Domaine certifié", text: "L'entreprise prouve qu'elle contrôle l'adresse de son site et de ses mails, en ajoutant une ligne de vérification chez son hébergeur." },
   { n: 3, name: "Coordonnées bancaires certifiées", text: "L'IBAN est prouvé par la banque." },
   { n: 4, name: "Dirigeant vérifié", text: "Le déclarant est le représentant légal inscrit au registre, ou agit avec son accord." },
 ];
@@ -60,22 +61,28 @@ const THRESHOLDS = [
   { name: "Strict", value: 25 },
 ];
 
-function Step({ n, id, title, tone, children }: { n: number; id: string; title: string; tone: "white" | "sky"; children: ReactNode }) {
+/** Une étape numérotée (dans la liste ordonnée) ou, sans `n`, un complément (section à part, alvéole vide). */
+function Step({ n, id, title, tone, children }: { n?: number; id: string; title: string; tone: "white" | "sky"; children: ReactNode }) {
+  const Tag = n ? "li" : "section";
   return (
-    <li id={id} className={cn("scroll-mt-20", tone === "sky" ? "bg-brand-50" : "bg-white")}>
+    <Tag id={id} aria-labelledby={n ? undefined : `${id}-titre`} className={cn("scroll-mt-20", tone === "sky" ? "bg-brand-50" : "bg-white")}>
       <div className="mx-auto grid max-w-6xl gap-6 px-6 py-14 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <Alveole tone="brand" className="h-14 w-12 text-xl font-semibold tabular-nums">
-            <span className="text-white">{n}</span>
-          </Alveole>
-          <h2 className="mt-4 text-balance text-2xl font-semibold tracking-tight text-slate-900">
-            <span className="sr-only">Étape {n}&nbsp;: </span>
+          {n ? (
+            <Alveole tone="brand" className="h-14 w-12 text-xl font-semibold tabular-nums">
+              <span className="text-white">{n}</span>
+            </Alveole>
+          ) : (
+            <Alveole tone="brand" outline className="h-14 w-12" />
+          )}
+          <h2 id={n ? undefined : `${id}-titre`} className="mt-4 text-balance text-2xl font-semibold tracking-tight text-slate-900">
+            {n && <span className="sr-only">Étape {n}&nbsp;: </span>}
             {title}
           </h2>
         </div>
         <div className="max-w-2xl space-y-5 text-[17px] leading-relaxed text-slate-700">{children}</div>
       </div>
-    </li>
+    </Tag>
   );
 }
 
@@ -84,12 +91,13 @@ function H3({ children }: { children: ReactNode }) {
 }
 
 const TOC = [
-  { href: "#inscription", label: "1. S'inscrire et se certifier" },
-  { href: "#analyse", label: "2. L'analyse" },
-  { href: "#alerte", label: "3. L'alerte" },
-  { href: "#double-verification", label: "4. La double vérification" },
-  { href: "#telephone", label: "5. La validation sur téléphone" },
-  { href: "#deja-paye", label: "6. Si l'argent est parti" },
+  { href: "#inscription", label: "1. L'inscription" },
+  { href: "#certification", label: "2. La certification" },
+  { href: "#analyse", label: "3. L'analyse" },
+  { href: "#alerte", label: "4. L'alerte" },
+  { href: "#double-verification", label: "5. La confirmation" },
+  { href: "#telephone", label: "À savoir : le téléphone" },
+  { href: "#deja-paye", label: "Si l'argent est parti" },
 ];
 
 /** Bloc repliable : le barème exact, pour qui veut vérifier. <details> natif : clavier et lecteurs d'écran sans script. */
@@ -165,17 +173,17 @@ export default function HowItWorksPage() {
               <ParcoursList />
             </div>
           </div>
-          <InPageToc items={TOC} label="Les six étapes" />
+          <InPageToc items={TOC} label="Les cinq étapes" />
         </div>
       </Section>
 
       <ol className="list-none">
-          <Step n={1} id="inscription" tone="sky" title="Créer la page de son entreprise, puis la certifier">
+          <Step n={1} id="inscription" tone="sky" title="Créer la page de son entreprise">
             <p>
               Tout commence par une identité fiable. Chaque entreprise crée sa page, puis prouve ce qu&apos;elle déclare. Ce sont
               ces preuves qui permettent ensuite de reconnaître un faux.
             </p>
-            <H3>L&apos;inscription, en trois preuves</H3>
+            <H3>Trois preuves dès l&apos;inscription</H3>
             <ul className="space-y-3">
               <li>
                 <strong className="font-semibold text-slate-900">L&apos;entreprise existe.</strong> Le SIREN est vérifié au registre.
@@ -190,7 +198,14 @@ export default function HowItWorksPage() {
                 arrive sur votre adresse. Les messageries grand public sont refusées.
               </li>
             </ul>
-            <H3>La certification, en quatre niveaux</H3>
+            <p>
+              Ces trois preuves suffisent pour créer votre espace. La vérification de votre identité, de votre lien avec l&apos;entreprise
+              et de votre téléphone vient ensuite&nbsp;: tout de suite, ou plus tard.
+            </p>
+          </Step>
+
+          <Step n={2} id="certification" tone="white" title="Certifier son entreprise, en quatre niveaux">
+            <p>Chaque niveau ajoute une preuve. Plus le niveau est haut, plus un faux est facile à repérer.</p>
             <ol className="divide-y divide-slate-200 border-y border-slate-200">
               {LEVELS.map((l) => (
                 <li key={l.n} className="grid grid-cols-[5.5rem_1fr] gap-4 py-3">
@@ -210,10 +225,15 @@ export default function HowItWorksPage() {
             </p>
           </Step>
 
-          <Step n={2} id="analyse" tone="white" title="Un mail arrive : les outils observent, les règles jugent">
+          <Step n={3} id="analyse" tone="sky" title="Un mail arrive : les outils observent, les règles jugent">
             <p>
               Un mail annonce un changement de RIB d&apos;un de vos fournisseurs, avec une facture à régler vite. Sentinelle
-              l&apos;analyse dès son arrivée, en trois temps qui ne se mélangent jamais.
+              l&apos;analyse dès qu&apos;il le reçoit, en trois temps qui ne se mélangent jamais.
+            </p>
+            <p className="rounded-xl border border-slate-200 bg-white p-4 text-[15px]">
+              <span className="font-semibold text-slate-900">Comment il le reçoit aujourd&apos;hui&nbsp;:</span> vous collez
+              l&apos;adresse ou l&apos;IBAN à vérifier, ou votre logiciel de comptabilité ou de factures les transmet. Le
+              branchement direct sur votre messagerie est en construction.
             </p>
             <ObserveJudgeExplain />
             <p>
@@ -223,7 +243,7 @@ export default function HowItWorksPage() {
             <TechDetails />
           </Step>
 
-          <Step n={3} id="alerte" tone="sky" title="L'alerte : la bonne personne, une seule action">
+          <Step n={4} id="alerte" tone="white" title="L'alerte : la bonne personne, une seule action">
             <H3>Qui est prévenu</H3>
             <p>
               Sentinelle déduit le type de fraude, puis prévient les personnes choisies pour ce type dans Réglages, Équipe. À
@@ -249,7 +269,7 @@ export default function HowItWorksPage() {
             </p>
           </Step>
 
-          <Step n={4} id="double-verification" tone="white" title="La double vérification : demander au vrai partenaire">
+          <Step n={5} id="double-verification" tone="sky" title="La confirmation : demander au vrai fournisseur">
             <p>
               Un clic envoie la question au fournisseur, par son espace Sentinelle et jamais par l&apos;adresse du mail suspect.
               S&apos;il n&apos;a pas encore d&apos;espace, son contact connu peut répondre par un lien. La réponse tient en deux boutons.
@@ -279,7 +299,9 @@ export default function HowItWorksPage() {
             </p>
           </Step>
 
-          <Step n={5} id="telephone" tone="sky" title="Valider une action sensible sur son téléphone">
+      </ol>
+
+          <Step id="telephone" tone="white" title="À savoir : valider une action sensible sur son téléphone">
             <p>
               Publier un RIB certifié, déclarer un IBAN ou créer une clé d&apos;accès&nbsp;: ces actions se confirment sur un
               téléphone déjà connecté à votre compte. Un pirate qui a volé votre mot de passe reste bloqué.
@@ -304,7 +326,7 @@ export default function HowItWorksPage() {
             </p>
           </Step>
 
-          <Step n={6} id="deja-paye" tone="white" title="Si l'argent est déjà parti">
+          <Step id="deja-paye" tone="sky" title="Si l'argent est déjà parti">
             <p>
               Chaque heure compte. Appelez votre banque tout de suite et demandez le «&nbsp;rappel des fonds&nbsp;». Portez
               plainte, puis prévenez votre assureur et votre expert-comptable.
@@ -316,7 +338,6 @@ export default function HowItWorksPage() {
               </Link>
             </p>
           </Step>
-      </ol>
 
       <section aria-labelledby="commencer" className="bg-brand-900 text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
@@ -325,8 +346,9 @@ export default function HowItWorksPage() {
               Votre entreprise ne paie rien
             </h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-100">
-              Ceux qui vous connaissent déjà vous équipent&nbsp;: votre banque dès l&apos;ouverture du compte pro, votre
-              expert-comptable pour ses clients, votre assureur pour éviter les sinistres.
+              Ceux qui vous connaissent déjà financent la protection&nbsp;: votre banque dès l&apos;ouverture du compte pro,
+              votre expert-comptable pour ses clients, votre assureur pour éviter les sinistres. Et si aucun n&apos;est encore
+              partenaire, c&apos;est gratuit quand même.
             </p>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
               <li className="flex items-center gap-2"><Landmark aria-hidden className="h-4 w-4 text-brand-200" /> votre banque</li>
@@ -337,7 +359,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-col items-start gap-4">
             <HoverLink href="/signup" variant="light">
               <Building2 aria-hidden className="mr-2 h-4 w-4" />
-              Créer la page de mon entreprise
+              Créer ma page gratuite
             </HoverLink>
             <Link
               href="/site#essai"

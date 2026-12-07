@@ -1,15 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
+import { env } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
 
 /**
- * Rafraîchit la session Supabase à chaque requête et redirige les visiteurs
- * non connectés vers /login. (Vérification "optimiste" : l'autorisation réelle
- * est faite côté serveur par getSession() + la RLS.)
+ * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth
+ * (un aller-retour réseau de moins par requête). Le badge, collé sur les sites des membres,
+ * est appelé à chaque visite de chacun de ces sites : c'est le chemin le plus chaud.
+ * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /delegation, /newsletter (session utile).
+ */
+const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
+
+const matches = (pathname: string, list: string[]) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+/**
+ * Rafraîchit la session Supabase et redirige les visiteurs non connectés vers /login.
+ * (Vérification "optimiste" : l'autorisation réelle est faite côté serveur par getSession() + la RLS.)
  */
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  // Instance réelle : le bureau simulé et la visite guidée n'existent pas (ils vivent sur l'instance de démo).
+  // La réécriture vers une adresse sans page affiche la page « introuvable » (src/app/not-found.tsx).
+  if (!env.DEMO_MODE && /^\/(demo|visite)(\/|$)/.test(pathname)) {
+    return NextResponse.rewrite(new URL("/introuvable", request.url), { status: 404 });
+  }
+  if (matches(pathname, SESSIONLESS_PATHS)) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -27,16 +45,13 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() : vérifie le jeton localement (clés de signature asymétriques, sans appel réseau) et
+  // rafraîchit la session si besoin ; avec une clé symétrique, il retombe sur getUser(). Le proxy ne fait
+  // qu'une vérification optimiste : l'autorisation réelle reste getSession() + la RLS côté serveur.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
 
-  const { pathname } = request.nextUrl;
-  // Instance réelle : le bureau simulé et la visite guidée n'existent pas (ils vivent sur l'instance de démo)
-  if (process.env.DEMO_MODE !== "true" && /^\/(demo|visite)(\/|$)/.test(pathname)) {
-    return NextResponse.rewrite(new URL("/introuvable", request.url), { status: 404 });
-  }
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isPublic = matches(pathname, PUBLIC_PATHS);
 
   // Visiteur non connecté sur l'adresse principale : le site vitrine
   if (!user && pathname === "/") {
@@ -72,5 +87,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|sw.js|offline.html|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // Fichiers statiques et badge exclus : le proxy ne tourne même pas pour eux
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|sw.js|offline.html|manifest.webmanifest|badge.js|api/badge/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|mp4|woff2?)$).*)"],
 };

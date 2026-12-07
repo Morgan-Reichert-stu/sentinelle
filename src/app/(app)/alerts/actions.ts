@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
+import { saveVerificationSecret } from "@/core/network/verification";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-next";
 
 const schema = z.object({
   alertId: z.uuid(),
@@ -44,8 +47,13 @@ export async function resolveAlert(formData: FormData) {
     const { data: p } = await supabase.from("payments").select("iban").eq("id", alert.entity_id).single();
     if (p) ids.push({ kind: "iban", value: p.iban });
   }
-  for (const id of ids) {
-    await supabase.rpc("report_identifier", { org: session.organization.id, kind: id.kind, raw: id.value, verdict });
+  // Écrit par le serveur (fonction système) : les clients n'appellent plus report_identifier directement
+  // (sinon la limite de signalements se contournait par l'API). Le rôle est vérifié par requirePermission.
+  if (verdict === "fraud" || verdict === "legit") {
+    const admin = createAdminClient();
+    for (const id of ids) {
+      await admin.rpc("report_identifier_system", { org: session.organization.id, kind: id.kind, raw: id.value, verdict });
+    }
   }
 
   // Alerte de quartier : les autres entreprises qui ont ce partenaire sont prévenues (sans savoir qui a signalé)
@@ -72,7 +80,7 @@ export async function resolveAlert(formData: FormData) {
   });
 
   revalidatePath("/", "layout");
-  if (returnTo) redirect(returnTo);
+  if (returnTo) redirect(safeNext(returnTo));
 }
 
 const requestSchema = z.object({
@@ -97,8 +105,13 @@ export async function requestPartnerVerification(formData: FormData) {
   const payload = await buildVerificationPayload(alertId, session.organization.name);
   if (!payload) throw new Error("Impossible de préparer la demande.");
 
+  // L'alerte doit appartenir à l'entreprise de la session (lecture sous RLS) ; la demande est ensuite
+  // écrite par le serveur seulement (migration 0027) : cible, question et contexte calculés ici.
   const supabase = await createClient();
-  const { data: existing } = await supabase.from("verification_requests").select("id").eq("alert_id", alertId).eq("status", "pending").maybeSingle();
+  const { data: own } = await supabase.from("alerts").select("id").eq("id", alertId).eq("organization_id", session.organization.id).maybeSingle();
+  if (!own) throw new Error("Alerte introuvable.");
+  const db = createAdminClient();
+  const { data: existing } = await db.from("verification_requests").select("id").eq("alert_id", alertId).eq("requester_org_id", session.organization.id).eq("status", "pending").maybeSingle();
 
   // ---- Tiers HORS RÉSEAU : lien à usage unique vers le contact de confiance (sans compte)
   if (!existing && target.kind === "not_member" && target.guest) {
@@ -106,7 +119,7 @@ export async function requestPartnerVerification(formData: FormData) {
     const chosen = guest.channels.find((c) => c.channel === channel) ?? guest.channels[0];
     const { newGuestToken, GUEST_LINK_COOKIE } = await import("@/core/network/guest-verification");
     const { token, hash, expiresAt } = newGuestToken();
-    const { data: req, error } = await supabase
+    const { data: req, error } = await db
       .from("verification_requests")
       .insert({
         requester_org_id: session.organization.id,
@@ -126,7 +139,8 @@ export async function requestPartnerVerification(formData: FormData) {
       })
       .select("id")
       .single();
-    if (error || !req) throw new Error(`Demande impossible : ${error?.message}`);
+    if (error || !req) throw new Error("Demande impossible pour le moment. Réessayez.");
+    await saveVerificationSecret(req.id, payload.secret);
 
     // Envoi du SMS / mail : SIMULÉ EN DÉMO (aucun fournisseur SMS branché).
     // On garde le lien dans un cookie de démo pour pouvoir l'ouvrir depuis l'interface.
@@ -151,7 +165,7 @@ export async function requestPartnerVerification(formData: FormData) {
   }
 
   if (!existing && target.kind === "member") {
-    const { data: req, error } = await supabase
+    const { data: req, error } = await db
       .from("verification_requests")
       .insert({
         requester_org_id: session.organization.id,
@@ -166,10 +180,10 @@ export async function requestPartnerVerification(formData: FormData) {
       })
       .select("id")
       .single();
-    if (error || !req) throw new Error(`Demande impossible : ${error?.message}`);
+    if (error || !req) throw new Error("Demande impossible pour le moment. Réessayez.");
+    await saveVerificationSecret(req.id, payload.secret);
 
-    const { createAdminClient } = await import("@/lib/supabase/admin");
-    await createAdminClient().from("org_notifications").insert({
+    await db.from("org_notifications").insert({
       organization_id: target.orgId,
       kind: "verification",
       title: `${session.organization.name} vous demande une confirmation`,
@@ -186,5 +200,5 @@ export async function requestPartnerVerification(formData: FormData) {
     });
   }
   revalidatePath("/", "layout");
-  if (returnTo) redirect(returnTo);
+  if (returnTo) redirect(safeNext(returnTo));
 }

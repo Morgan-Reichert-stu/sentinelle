@@ -124,6 +124,8 @@ export async function answerDelegation(token: string, answer: "accept" | "refuse
 
   if (answer === "accept") {
     await db.from("organization_members").update({ org_link_method: "delegation", org_link_verified_at: new Date().toISOString() }).eq("id", d.memberId);
+    const { recomputeLevel } = await import("@/core/network/registry");
+    await recomputeLevel(d.organizationId);
     await audit({ organizationId: d.organizationId, actorUserId: null, actorKind: "system", action: "account.org_link_verified", metadata: { method: "delegation", leader_email: d.leaderEmail } });
     await sendMail({
       to: d.requester.email,

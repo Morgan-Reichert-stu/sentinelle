@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { isLimited } from "@/core/security/rate-limit";
+import { ipFromHeaders } from "@/lib/client-ip";
 import { quickCheck } from "@/core/verify/quick-check";
 
 /**
@@ -15,7 +16,7 @@ import { quickCheck } from "@/core/verify/quick-check";
 const NO_ORG = "00000000-0000-0000-0000-000000000000";
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFromHeaders(req.headers);
   if (await isLimited("tryIp", ip)) return NextResponse.json({ error: "Beaucoup d'essais d'un coup : patientez une minute." }, { status: 429 });
   const parsed = z.object({ q: z.string().trim().min(3).max(120) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Collez un IBAN, une adresse mail, un numéro ou un site." }, { status: 400 });

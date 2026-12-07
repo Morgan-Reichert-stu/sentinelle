@@ -2,6 +2,8 @@ import "server-only";
 import { createHash, randomInt } from "node:crypto";
 import { audit } from "@/core/audit/log";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { currentDeviceHash } from "@/core/security/devices";
+import { env } from "@/lib/env";
 import type { Session } from "./session";
 import { APPROVAL_ACTIONS, type ApprovalAction } from "./approval-actions";
 
@@ -16,6 +18,24 @@ import { APPROVAL_ACTIONS, type ApprovalAction } from "./approval-actions";
 const bind = (action: ApprovalAction, value: string) =>
   createHash("sha256").update(`${action}\u0000${APPROVAL_ACTIONS[action].normalize(value)}`).digest("hex");
 
+/** Colonne `requester_device_hash` ajoutée par la migration 0027 (types générés à rafraîchir avec `pnpm db:types`). */
+type DeviceBound = { requester_device_hash?: string | null };
+
+/**
+ * Hors démo, la réponse doit venir d'un AUTRE appareil que celui qui a demandé, et cet appareil doit être
+ * le téléphone de confiance de la personne. Sinon, une session volée validerait seule ses propres demandes.
+ * En démo (un seul écran), la validation depuis le même navigateur reste possible.
+ */
+async function phoneCheck(userId: string, requesterHash: string | null | undefined): Promise<string | null> {
+  if (env.DEMO_MODE) return null;
+  const here = await currentDeviceHash();
+  if (!here) return "Appareil non reconnu : ouvrez cette page sur votre téléphone de confiance.";
+  if (requesterHash && here === requesterHash) return "Validez depuis votre téléphone, pas depuis l'appareil qui a fait la demande.";
+  const { data } = await createAdminClient().from("user_devices").select("id").eq("user_id", userId).eq("device_hash", here).eq("trusted_phone", true).is("revoked_at", null).maybeSingle();
+  if (!data) return "Cet appareil n'est pas votre téléphone de confiance. Associez votre téléphone dans Réglages > Sécurité, puis validez depuis celui-ci.";
+  return null;
+}
+
 const expireOld = (db: ReturnType<typeof createAdminClient>, userId: string) =>
   db.from("action_approvals").update({ status: "expired" }).eq("user_id", userId).eq("status", "pending").lt("expires_at", new Date().toISOString());
 
@@ -27,6 +47,8 @@ export async function startApproval(session: Session, action: ApprovalAction, va
   // Une seule demande en cours par personne : la nouvelle remplace l'ancienne
   await db.from("action_approvals").update({ status: "expired" }).eq("user_id", session.userId).eq("status", "pending");
   const code = String(randomInt(10, 100));
+  // Empreinte de l'appareil qui DEMANDE : le téléphone qui valide devra être un autre appareil (hors démo)
+  const requesterHash = await currentDeviceHash();
   const { data, error } = await db
     .from("action_approvals")
     .insert({
@@ -39,7 +61,8 @@ export async function startApproval(session: Session, action: ApprovalAction, va
       code,
       requester_device: device.slice(0, 64),
       requester_agent: agent.slice(0, 60),
-    })
+      requester_device_hash: requesterHash,
+    } as never)
     .select("id, expires_at")
     .single();
   if (error || !data) return { error: "Impossible de lancer la validation." } as const;
@@ -82,6 +105,8 @@ export async function answerApproval(session: Session, id: string, answer: { cod
     await audit({ organizationId: a.organization_id, actorUserId: session.userId, action: "approval.denied_by_user", entityType: "action_approval", entityId: a.id, metadata: meta });
     return { status: "denied" } as const;
   }
+  const wrongDevice = await phoneCheck(session.userId, (a as typeof a & DeviceBound).requester_device_hash);
+  if (wrongDevice) return { status: "pending", error: wrongDevice } as const;
   if (answer.code.trim() === a.code) {
     await db.from("action_approvals").update({ status: "approved", decided_at: now }).eq("id", id);
     await audit({ organizationId: a.organization_id, actorUserId: session.userId, action: "approval.approved", entityType: "action_approval", entityId: a.id, metadata: meta });

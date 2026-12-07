@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { cached, getJson } from "@/core/lookups/cache";
 import { legalFormLabel, sectionLabel } from "./labels";
+import { looksLikeSiren } from "@/lib/siren";
 
 /**
  * ANNUAIRE DES ENTREPRISES
@@ -97,7 +98,7 @@ export async function searchDirectory(raw: string, limit = 30): Promise<Director
   }
 
   const query = db.from("directory_companies").select("siren, name, legal_form_code, city, postal_code, naf_section, naf_code, size_category").limit(limit);
-  const { data: rows } = /^\d{9}$/.test(digits)
+  const { data: rows } = looksLikeSiren(digits)
     ? await query.eq("siren", digits)
     : sirens.length
       ? await query.in("siren", sirens)
@@ -105,7 +106,7 @@ export async function searchDirectory(raw: string, limit = 30): Promise<Director
 
   // Organisations du réseau (y compris les entreprises fictives de la démo)
   const orgQuery = db.from("organizations").select("name, siren, slug, certification_level, address").not("siren", "is", null);
-  const { data: orgs } = /^\d{9}$/.test(digits)
+  const { data: orgs } = looksLikeSiren(digits)
     ? await orgQuery.eq("siren", digits)
     : sirens.length
       ? await orgQuery.in("siren", sirens)

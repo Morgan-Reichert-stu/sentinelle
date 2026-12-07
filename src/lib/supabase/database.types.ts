@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "action_approvals": {
                   Row: {
-                    "action": string,"attempts": number,"binding_hash": string,"code": string,"consumed_at": string | null,"created_at": string,"decided_at": string | null,"detail": string | null,"expires_at": string,"id": string,"organization_id": string,"requester_agent": string | null,"requester_device": string | null,"status": string,"title": string,"user_id": string
+                    "action": string,"attempts": number,"binding_hash": string,"code": string,"consumed_at": string | null,"created_at": string,"decided_at": string | null,"detail": string | null,"expires_at": string,"id": string,"organization_id": string,"requester_agent": string | null,"requester_device": string | null,"requester_device_hash": string | null,"status": string,"title": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"attempts"?: number,"binding_hash": string,"code": string,"consumed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"detail"?: string | null,"expires_at"?: string,"id"?: string,"organization_id": string,"requester_agent"?: string | null,"requester_device"?: string | null,"status"?: string,"title": string,"user_id": string
+                    "action": string,"attempts"?: number,"binding_hash": string,"code": string,"consumed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"detail"?: string | null,"expires_at"?: string,"id"?: string,"organization_id": string,"requester_agent"?: string | null,"requester_device"?: string | null,"requester_device_hash"?: string | null,"status"?: string,"title": string,"user_id": string
                   }
                   Update: {
-                    "action"?: string,"attempts"?: number,"binding_hash"?: string,"code"?: string,"consumed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"detail"?: string | null,"expires_at"?: string,"id"?: string,"organization_id"?: string,"requester_agent"?: string | null,"requester_device"?: string | null,"status"?: string,"title"?: string,"user_id"?: string
+                    "action"?: string,"attempts"?: number,"binding_hash"?: string,"code"?: string,"consumed_at"?: string | null,"created_at"?: string,"decided_at"?: string | null,"detail"?: string | null,"expires_at"?: string,"id"?: string,"organization_id"?: string,"requester_agent"?: string | null,"requester_device"?: string | null,"requester_device_hash"?: string | null,"status"?: string,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -364,6 +364,32 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"consent_records": {
+                  Row: {
+                    "account_closed_at": string | null,"created_at": string,"document_version": string,"granted": boolean,"id": string,"organization_id": string | null,"partner_portfolio_id": string | null,"subject": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_closed_at"?: string | null,"created_at"?: string,"document_version": string,"granted"?: boolean,"id"?: string,"organization_id"?: string | null,"partner_portfolio_id"?: string | null,"subject": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "account_closed_at"?: string | null,"created_at"?: string,"document_version"?: string,"granted"?: boolean,"id"?: string,"organization_id"?: string | null,"partner_portfolio_id"?: string | null,"subject"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consent_records_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consent_records_partner_portfolio_id_fkey"
+      columns: ["partner_portfolio_id"]
+isOneToOne: false
+      referencedRelation: "partner_portfolios"
       referencedColumns: ["id"]
     }
                   ]
@@ -785,14 +811,14 @@ isOneToOne: false
                   ]
                 },"newsletter_subscribers": {
                   Row: {
-                    "created_at": string,"email": string,"id": string,"organization_id": string | null,"source": string,"status": string,"unsubscribe_token": string
+                    "confirm_expires_at": string | null,"confirm_sent_at": string | null,"confirm_token_hash": string | null,"confirmed_at": string | null,"consent_requested_at": string | null,"consent_text_version": string | null,"created_at": string,"email": string,"id": string,"organization_id": string | null,"source": string,"status": string,"unsubscribe_token": string,"unsubscribed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email": string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token": string
+                    "confirm_expires_at"?: string | null,"confirm_sent_at"?: string | null,"confirm_token_hash"?: string | null,"confirmed_at"?: string | null,"consent_requested_at"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"email": string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token": string,"unsubscribed_at"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token"?: string
+                    "confirm_expires_at"?: string | null,"confirm_sent_at"?: string | null,"confirm_token_hash"?: string | null,"confirmed_at"?: string | null,"consent_requested_at"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"organization_id"?: string | null,"source"?: string,"status"?: string,"unsubscribe_token"?: string,"unsubscribed_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1027,14 +1053,14 @@ isOneToOne: false
                   ]
                 },"reputation_disputes": {
                   Row: {
-                    "created_at": string,"entry_id": string,"id": string,"organization_id": string | null,"reason": string,"requester_email": string,"requester_name": string,"status": string
+                    "channel": string,"created_at": string,"decided_at": string | null,"decision_note": string | null,"email_expires_at": string | null,"email_token_hash": string | null,"email_verified_at": string | null,"entry_id": string | null,"id": string,"identifier_kind": string | null,"organization_id": string | null,"reason": string,"requester_email": string,"requester_name": string,"requester_notified_at": string | null,"review_started_at": string | null,"review_token_hash": string | null,"status": string,"team_notified_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"entry_id": string,"id"?: string,"organization_id"?: string | null,"reason": string,"requester_email": string,"requester_name": string,"status"?: string
+                    "channel"?: string,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"email_expires_at"?: string | null,"email_token_hash"?: string | null,"email_verified_at"?: string | null,"entry_id"?: string | null,"id"?: string,"identifier_kind"?: string | null,"organization_id"?: string | null,"reason": string,"requester_email": string,"requester_name": string,"requester_notified_at"?: string | null,"review_started_at"?: string | null,"review_token_hash"?: string | null,"status"?: string,"team_notified_at"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"entry_id"?: string,"id"?: string,"organization_id"?: string | null,"reason"?: string,"requester_email"?: string,"requester_name"?: string,"status"?: string
+                    "channel"?: string,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"email_expires_at"?: string | null,"email_token_hash"?: string | null,"email_verified_at"?: string | null,"entry_id"?: string | null,"id"?: string,"identifier_kind"?: string | null,"organization_id"?: string | null,"reason"?: string,"requester_email"?: string,"requester_name"?: string,"requester_notified_at"?: string | null,"review_started_at"?: string | null,"review_token_hash"?: string | null,"status"?: string,"team_notified_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1253,14 +1279,51 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"verification_secrets": {
+                  Row: {
+                    "created_at": string,"iban": string | null,"iban_last4": string | null,"request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"iban"?: string | null,"iban_last4"?: string | null,"request_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"iban"?: string | null,"iban_last4"?: string | null,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "verification_secrets_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: true
+      referencedRelation: "verification_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "disputes_overdue": {
+                  Row: {
+                    "channel": string,"created_at": string,"email_verified_at": string | null,"id": string,"identifier_kind": string | null,"review_started_at": string | null,"status": string,"waiting_for": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "channel"?: string | null,"created_at"?: string | null,"email_verified_at"?: string | null,"id"?: string | null,"identifier_kind"?: string | null,"review_started_at"?: string | null,"status"?: string | null,"waiting_for"?: never
+                         }
+                        Update: {
+                           "channel"?: string | null,"created_at"?: string | null,"email_verified_at"?: string | null,"id"?: string | null,"identifier_kind"?: string | null,"review_started_at"?: string | null,"status"?: string | null,"waiting_for"?: never
+                         }
+                        Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "create_organization":
 { Args: { "org_name": string,"owner_name": string }; Returns: string
+                           },
+"export_personal_data":
+{ Args: { "p_email": string,"p_user": string }; Returns: Json
                            },
 "has_org_role":
 { Args: { "org": string,"roles": (Database["public"]['Enums']["member_role"])[] }; Returns: boolean
@@ -1276,7 +1339,7 @@ isOneToOne: false
                            },
 "lookup_identifier":
 { Args: { "kind": string,"raw": string }; Returns: {
-              "category": string,"entry_id": string,"first_seen": string,"fraud_reports": number,"label": string,"last_seen": string,"legit_reports": number,"source": string,"status": string
+              "category": string,"entry_id": string,"first_seen": string,"fraud_reports": number,"label": string,"last_seen": string,"legit_reports": number,"source": string,"status": string,"under_review": boolean
             }[]
                            },
 "next_invoice_number":
@@ -1285,11 +1348,17 @@ isOneToOne: false
 "normalize_identifier":
 { Args: { "kind": string,"raw": string }; Returns: string
                            },
+"purge_expired_personal_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "report_identifier":
 { Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
                            },
 "report_identifier_system":
 { Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
+                           },
+"review_dispute":
+{ Args: { "dispute": string,"new_status": string,"note": string }; Returns: undefined
                            },
 "revoke_auth_session":
 { Args: { "p_session": string,"p_user": string }; Returns: undefined

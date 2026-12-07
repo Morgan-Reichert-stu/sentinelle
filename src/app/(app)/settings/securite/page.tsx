@@ -10,12 +10,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { removeTotp, revokeDeviceAction, signOutEverywhere } from "./actions";
 import { TotpSetup } from "./totp-setup";
+import { numericDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Sécurité du compte" };
 
 const ago = (d: string) => {
   const m = Math.round((Date.now() - new Date(d).getTime()) / 60_000);
-  return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `le ${new Date(d).toLocaleDateString("fr-FR")}`;
+  return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `le ${numericDate(d)}`;
 };
 
 /** Sécurité du compte : double authentification, téléphone de confiance, appareils connectés. */
@@ -45,7 +46,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
             <h2 className="font-semibold text-slate-900">Double authentification</h2>
             <p className="mt-0.5 text-sm text-slate-600">
               {totp
-                ? `Activée le ${new Date(totp.created_at).toLocaleDateString("fr-FR")}. Chaque connexion demande le code de votre application.`
+                ? `Activée le ${numericDate(totp.created_at)}. Chaque connexion demande le code de votre application.`
                 : "Un code de votre téléphone en plus du mail : même si quelqu'un vole votre code de connexion, il ne peut pas entrer."}
             </p>
             {!totp && required && <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Obligatoire pour votre rôle : sans elle, publier un RIB, déclarer un IBAN ou créer une clé d&apos;API est bloqué.</p>}

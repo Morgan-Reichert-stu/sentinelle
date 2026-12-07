@@ -1,4 +1,6 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
 import type { Session } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { MODULES } from "@/core/training/modules";
@@ -15,28 +17,41 @@ import { MODULES } from "@/core/training/modules";
 export type NextAction = { label: string; href: string; effort: string; gain: number };
 
 // Client Supabase (utilisateur ou système) : la même formule sert à l'entreprise et à ses partenaires.
-type Db = Awaited<ReturnType<typeof createClient>>;
+type Db = SupabaseClient<Database>;
 
-/** Calcul du score pour une entreprise donnée (utilisé aussi par l'espace partenaire, en lecture système). */
+/**
+ * Calcul du score pour une entreprise donnée (utilisé aussi par l'espace partenaire, en lecture système).
+ * Requêtes bornées : des comptages (`head: true`) plutôt que le chargement de toutes les lignes,
+ * pour rester rapide avec des milliers de tiers ou d'alertes.
+ */
 export async function resilienceParts(supabase: Db, org: string) {
-  const [{ data: me }, { data: suppliers }, { data: rels }, { data: alerts }, { data: members }, { data: trainings }, { count: lookalikes }] = await Promise.all([
+  const count = { count: "exact" as const, head: true };
+  const [{ data: me }, { count: supplierCount }, { count: linkedCount }, { count: totalAlerts }, { count: openCount }, { data: members }, { data: trainings }, { count: lookalikes }] = await Promise.all([
     supabase.from("organizations").select("certification_level").eq("id", org).single(),
-    supabase.from("counterparties").select("id").eq("organization_id", org).eq("kind", "supplier"),
-    supabase.from("org_relationships").select("customer_counterparty_id").eq("customer_org_id", org).eq("status", "active"),
-    supabase.from("alerts").select("status").eq("organization_id", org),
-    supabase.from("organization_members").select("id").eq("organization_id", org).eq("is_active", true).neq("role", "viewer"),
-    supabase.from("training_completions").select("member_id, module_id").eq("organization_id", org),
-    supabase.from("domain_watch").select("*", { count: "exact", head: true }).eq("organization_id", org).eq("status", "open"),
+    supabase.from("counterparties").select("id", count).eq("organization_id", org).eq("kind", "supplier"),
+    // Fournisseurs reliés à une entreprise certifiée du réseau : un seul comptage (jointure), sans liste d'identifiants
+    supabase
+      .from("counterparties")
+      .select("id, org_relationships!org_relationships_customer_counterparty_id_fkey!inner(id)", count)
+      .eq("organization_id", org)
+      .eq("kind", "supplier")
+      .eq("org_relationships.customer_org_id", org)
+      .eq("org_relationships.status", "active"),
+    supabase.from("alerts").select("id", count).eq("organization_id", org),
+    supabase.from("alerts").select("id", count).eq("organization_id", org).eq("status", "open"),
+    supabase.from("organization_members").select("id").eq("organization_id", org).eq("is_active", true).neq("role", "viewer").limit(2000),
+    supabase.from("training_completions").select("member_id, module_id").eq("organization_id", org).limit(20000),
+    supabase.from("domain_watch").select("*", count).eq("organization_id", org).eq("status", "open"),
   ]);
 
   const level = me?.certification_level ?? 0;
-  const linked = new Set((rels ?? []).map((r) => r.customer_counterparty_id));
-  const sup = suppliers ?? [];
-  const coverage = sup.length ? sup.filter((s) => linked.has(s.id)).length / sup.length : 0;
-  const openAlerts = (alerts ?? []).filter((a) => a.status === "open").length;
-  const alertScore = alerts?.length ? 1 - openAlerts / alerts.length : 1;
+  const suppliers = supplierCount ?? 0;
+  const linkedSuppliers = Math.min(linkedCount ?? 0, suppliers);
+  const coverage = suppliers ? linkedSuppliers / suppliers : 0;
+  const openAlerts = openCount ?? 0;
+  const alertScore = totalAlerts ? 1 - openAlerts / totalAlerts : 1;
   const trained = new Set((trainings ?? []).map((t) => t.member_id));
-  const participation = members?.length ? (members ?? []).filter((m) => trained.has(m.id)).length / members.length : 0;
+  const participation = members?.length ? members.filter((m) => trained.has(m.id)).length / members.length : 0;
 
   const parts = {
     certification: Math.round((25 * level) / 4),
@@ -46,17 +61,17 @@ export async function resilienceParts(supabase: Db, org: string) {
     domains: lookalikes ? 5 : 15,
   };
   const score = Object.values(parts).reduce((a, b) => a + b, 0);
-  return { score, parts, level, openAlerts, lookalikes: lookalikes ?? 0, sup, linked, trainings: trainings ?? [] };
+  return { score, parts, level, openAlerts, lookalikes: lookalikes ?? 0, suppliers, linkedSuppliers, trainings: trainings ?? [] };
 }
 
 export async function resilience(session: Session) {
   const supabase = await createClient();
-  const { score, parts, level, openAlerts, lookalikes, sup, linked, trainings } = await resilienceParts(supabase, session.organization.id);
+  const { score, parts, level, openAlerts, lookalikes, suppliers, linkedSuppliers, trainings } = await resilienceParts(supabase, session.organization.id);
   const actions: NextAction[] = [];
   if (openAlerts) actions.push({ label: `Vérifier ${openAlerts} situation${openAlerts > 1 ? "s" : ""} à risque`, href: "/a-traiter", effort: "2 min", gain: 20 - parts.alerts });
   if (lookalikes) actions.push({ label: `Traiter ${lookalikes} domaine${lookalikes > 1 ? "s" : ""} qui imite${lookalikes > 1 ? "nt" : ""} le vôtre`, href: "/protection/domaines", effort: "1 clic", gain: 10 });
   if (level < 4) actions.push({ label: `Terminer la certification (${level}/4)`, href: "/reseau/certification", effort: "5 min", gain: 25 - parts.certification });
-  const missing = sup.length - sup.filter((s) => linked.has(s.id)).length;
+  const missing = suppliers - linkedSuppliers;
   if (missing) actions.push({ label: `Inviter ${missing} fournisseur${missing > 1 ? "s" : ""} non certifié${missing > 1 ? "s" : ""}`, href: "/partenaires?n=invite", effort: "1 clic", gain: 25 - parts.network });
   const myModules = new Set(trainings.filter((t) => t.member_id === session.member.id).map((t) => t.module_id));
   const nextModule = MODULES.find((m) => !myModules.has(m.id));

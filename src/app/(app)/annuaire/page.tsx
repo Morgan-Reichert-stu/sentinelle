@@ -5,7 +5,7 @@ import { getSession } from "@/core/auth/session";
 import { can } from "@/core/auth/permissions";
 import { directoryStats, searchDirectory } from "@/core/directory/directory";
 import { createClient } from "@/lib/supabase/server";
-import { longDate } from "@/lib/format";
+import { longDate, num } from "@/lib/format";
 import { Avatar, Badge, PageHeader } from "@/components/ui";
 import { LevelBadge } from "@/components/network/level-badge";
 import { addFromDirectory } from "./actions";
@@ -44,7 +44,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
       </form>
 
       <p className="text-xs text-slate-500">
-        {stats.companies.toLocaleString("fr-FR")} entreprises importées de la base Sirene · {stats.certified} certifiées sur Sentinelle
+        {num(stats.companies)} entreprises importées de la base Sirene · {stats.certified} certifiées sur Sentinelle
         {stats.importedAt && ` · mis à jour le ${longDate(stats.importedAt)}`}. Source : INSEE, base Sirene (Licence Ouverte). Entrepreneurs individuels et unités non diffusibles exclus.
       </p>
 

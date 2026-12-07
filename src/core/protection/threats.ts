@@ -8,7 +8,7 @@ export function detectKind(raw: string): { kind: ThreatKind; value: string } | n
   if (!v || v.length > 300) return null;
   if (/^https?:\/\//i.test(v)) return { kind: "url", value: v };
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { kind: "email", value: v.toLowerCase() };
-  const compact = v.replace(/\s/g, "").toUpperCase();
+  const compact = normalizeIban(v);
   if (/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(compact) && isValidIban(compact)) return { kind: "iban", value: normalizeIban(compact) };
   if (/^\+?[\d\s.()-]{9,}$/.test(v)) return { kind: "phone", value: v };
   if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v)) return { kind: "domain", value: v.toLowerCase().replace(/^www\./, "") };

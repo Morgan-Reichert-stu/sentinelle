@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { eur } from "@/lib/format";
@@ -51,6 +52,40 @@ const IBAN_RE = /\b([A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?)\b/;
  * jamais le contenu complet du mail, IBAN réduit au pays (les 4 derniers
  * caractères servent de preuve et ne sont pas affichés au partenaire).
  */
+/**
+ * L'IBAN et ses 4 derniers caractères ne vont JAMAIS dans `context` (lisible par l'entreprise interrogée via l'API) :
+ * ils sont rangés dans verification_secrets (serveur seulement). Sinon, le contrôle des « 4 derniers caractères »
+ * se contournerait en lisant la demande. `iban_last4` garde une valeur masquée pour l'affichage du champ de saisie.
+ */
+const IBAN_CHECK = { iban_check: true, iban_last4: "••••" } as const;
+export type VerificationSecret = { iban: string; iban_last4: string };
+
+// Table ajoutée par la migration 0028 (types générés à régénérer : `supabase gen types`)
+const secrets = () => (createAdminClient() as unknown as SupabaseClient).from("verification_secrets");
+
+export async function saveVerificationSecret(requestId: string, secret: VerificationSecret | null | undefined) {
+  if (!secret) return;
+  const { error } = await secrets().upsert({ request_id: requestId, iban: secret.iban, iban_last4: secret.iban_last4 });
+  if (error) throw new Error("Demande impossible pour le moment. Réessayez.");
+}
+
+export async function verificationSecret(requestId: string): Promise<VerificationSecret | null> {
+  const { data } = await secrets().select("iban, iban_last4").eq("request_id", requestId).maybeSingle();
+  return (data as VerificationSecret | null) ?? null;
+}
+
+/** Les 4 derniers caractères saisis correspondent-ils ? (vrai si la demande ne porte pas sur un IBAN) */
+export async function ibanProofMatches(requestId: string, typed: string | null | undefined): Promise<boolean> {
+  const [secret, { data: req }] = await Promise.all([
+    verificationSecret(requestId),
+    createAdminClient().from("verification_requests").select("context").eq("id", requestId).maybeSingle(),
+  ]);
+  const ctx = (req?.context ?? {}) as Record<string, unknown>;
+  // Demande sur un IBAN dont le secret manque : on refuse (fail closed)
+  if (!secret?.iban_last4) return !ctx.iban_check;
+  return (typed ?? "").replace(/\s/g, "").toUpperCase() === secret.iban_last4.toUpperCase();
+}
+
 export async function buildVerificationPayload(alertId: string, requesterName: string) {
   const supabase = await createClient();
   const { data: alert } = await supabase.from("alerts").select("entity_type, entity_id").eq("id", alertId).single();
@@ -72,8 +107,9 @@ export async function buildVerificationPayload(alertId: string, requesterName: s
         subject: e.subject,
         received_at: e.received_at,
         ...(amount ? { amount: `${amount} €` } : {}),
-        ...(iban ? { iban_country: ibanCountry(iban), iban_last4: normalizeIban(iban).slice(-4), iban } : {}),
+        ...(iban ? { iban_country: ibanCountry(iban), ...IBAN_CHECK } : {}),
       },
+      secret: iban ? { iban: normalizeIban(iban), iban_last4: normalizeIban(iban).slice(-4) } : null,
     };
   }
   if (alert.entity_type === "payment") {
@@ -88,8 +124,9 @@ export async function buildVerificationPayload(alertId: string, requesterName: s
         label: p.label,
         bank: p.bank_accounts?.bank_name ?? null,
         iban_country: ibanCountry(p.iban),
-        iban_last4: normalizeIban(p.iban).slice(-4),
+        ...IBAN_CHECK,
       },
+      secret: { iban: normalizeIban(p.iban), iban_last4: normalizeIban(p.iban).slice(-4) },
     };
   }
   if (alert.entity_type === "bank_account") {
@@ -99,7 +136,8 @@ export async function buildVerificationPayload(alertId: string, requesterName: s
       subjectType: "bank_account" as const,
       subjectId: alert.entity_id,
       question: `Avez-vous changé les coordonnées bancaires que ${requesterName} doit utiliser pour vous payer ?`,
-      context: { bank: b.bank_name, iban_country: ibanCountry(b.iban), iban_last4: normalizeIban(b.iban).slice(-4), iban: b.iban },
+      context: { bank: b.bank_name, iban_country: ibanCountry(b.iban), ...IBAN_CHECK },
+      secret: { iban: normalizeIban(b.iban), iban_last4: normalizeIban(b.iban).slice(-4) },
     };
   }
   return null;

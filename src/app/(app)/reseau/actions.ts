@@ -7,7 +7,8 @@ import { z } from "zod";
 import { consumeApproval } from "@/core/auth/approvals";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
-import { channelHash, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
+import { channelHash, hashToken, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
+import { isLimited } from "@/core/security/rate-limit";
 import { lookupCompanyRecord } from "@/core/directory/directory";
 import { recomputeLevel } from "@/core/network/registry";
 import { env } from "@/lib/env";
@@ -31,11 +32,26 @@ export async function verifyIdentity(_: StepState, form: FormData): Promise<Step
   if (!isValidSiren(siren)) return { error: "SIREN invalide : 9 chiffres avec une clé de contrôle correcte." };
 
   const db = createAdminClient();
-  const { data: taken } = await db.from("organizations").select("id").eq("siren", siren).neq("id", session.organization.id).maybeSingle();
+  const org = session.organization;
+  const { data: current } = await db.from("organizations").select("siren").eq("id", org.id).single();
+  // Une page certifiée ne change jamais d'entreprise : ses preuves (dirigeant, IBAN, contacts) ne valent que pour ce SIREN.
+  if (current?.siren && current.siren !== siren) {
+    await audit({ organizationId: org.id, actorUserId: session.userId, action: "network.siren_change_refused", metadata: { siren } });
+    return { error: "Votre espace est déjà rattaché à un autre SIREN. Pour en changer, contactez le support : vos preuves devront être refaites." };
+  }
+  const { data: taken } = await db.from("organizations").select("id").eq("siren", siren).neq("id", org.id).maybeSingle();
   if (taken) return { error: "Ce SIREN est déjà revendiqué par une autre page. Contactez-nous pour une contestation." };
 
+  // Démo publique : seules les entreprises fictives peuvent être revendiquées (les preuves y sont simulées ;
+  // une vraie entreprise ne doit jamais y apparaître « vérifiée »).
+  const { isDemoSiren } = await import("@/core/network/trust-rules");
+  if (env.DEMO_MODE && !isDemoSiren(siren)) {
+    return { error: "Version de démonstration : utilisez une des entreprises fictives proposées (ex. 904123577, 881234561 ou 793456120)." };
+  }
   const entry = await lookupCompanyRecord(siren);
-  const org = session.organization;
+  // Hors démo, un SIREN absent du registre n'est jamais « vérifié »
+  if (!entry && !env.DEMO_MODE) return { error: "SIREN introuvable au registre des entreprises. Vérifiez le numéro." };
+  const first = !current?.siren;
   await db
     .from("organizations")
     .update({
@@ -44,10 +60,14 @@ export async function verifyIdentity(_: StepState, form: FormData): Promise<Step
       name: entry?.name ?? org.name,
       address: entry?.address ?? null,
       slug: slugify(entry?.name ?? org.name) || null,
+      // Première revendication : aucune preuve antérieure ne peut être reprise pour cette entreprise
+      ...(first ? { representative_verified: false, representative_registry_match: false, representative_name: null, representative_role: null, representative_identity_method: null, representative_identity_at: null } : {}),
     })
     .eq("id", org.id);
-  await recomputeLevel(org.id);
+  if (first) await db.from("org_channels").update({ status: "pending", verified_at: null }).eq("organization_id", org.id).in("kind", ["iban", "contact"]);
+  const level = await recomputeLevel(org.id);
   await audit({ organizationId: org.id, actorUserId: session.userId, action: "network.identity_verified", metadata: { siren, found: !!entry } });
+  if (level === 0) return done("SIREN enregistré. Pour atteindre le niveau 1, prouvez votre lien avec l'entreprise (vérification du compte, étape 5).");
   return done(entry ? `Entreprise trouvée au registre : ${entry.name} (${entry.legalForm}).` : "SIREN valide. (Mode démo : registre non consulté pour ce numéro.)");
 }
 
@@ -84,13 +104,28 @@ export async function verifyDomain(_: StepState, form: FormData): Promise<StepSt
   } catch {
     found = false;
   }
-  if (!found && !env.DEMO_MODE) return { error: "Enregistrement TXT introuvable. La propagation DNS peut prendre quelques minutes." };
+  // Démo : preuve simulée seulement pour les entreprises fictives du registre de démo (jamais pour un vrai SIREN)
+  const simulable = env.DEMO_MODE && (await isDemoCompany(session.organization.id));
+  if (!found && !simulable) return { error: "Enregistrement TXT introuvable. La propagation DNS peut prendre quelques minutes." };
+  // Même avec un enregistrement DNS valide : jamais de domaine sosie ni de domaine tout juste créé (niveau 2)
+  const { domainCertificationRefusal } = await import("@/core/network/trust-rules");
+  const refusal = await domainCertificationRefusal(session.organization.id, ch.value);
+  if (refusal) {
+    await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.domain_refused", metadata: { domain: ch.value, reason: refusal.code } });
+    return { error: refusal.error };
+  }
 
   await db.from("org_channels").update({ status: "verified", proof: "dns_txt", verified_at: new Date().toISOString() }).eq("id", id);
   await db.from("organizations").update({ email_domains: [...new Set([...(await currentDomains(session.organization.id)), ch.value])] }).eq("id", session.organization.id);
   await recomputeLevel(session.organization.id);
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.domain_verified", metadata: { domain: ch.value, simulated: !found } });
   return done(found ? `Domaine ${ch.value} certifié.` : `Domaine ${ch.value} certifié (vérification DNS simulée en mode démo).`);
+}
+
+async function isDemoCompany(orgId: string) {
+  const { data } = await createAdminClient().from("organizations").select("siren").eq("id", orgId).single();
+  const { isDemoSiren } = await import("@/core/network/trust-rules");
+  return isDemoSiren(data?.siren);
 }
 
 async function currentDomains(orgId: string) {
@@ -152,6 +187,7 @@ export async function addContact(_: StepState, form: FormData): Promise<StepStat
   const role = String(form.get("role") ?? "").trim().slice(0, 60);
   const phone = String(form.get("phone") ?? "").trim();
   if (name.length < 2 || !/^[+\d][\d\s.]{8,}$/.test(phone)) return { error: "Indiquez un nom et un numéro de téléphone valide." };
+  const code = newCode();
   const { error } = await createAdminClient().from("org_channels").insert({
     organization_id: session.organization.id,
     kind: "contact",
@@ -159,7 +195,8 @@ export async function addContact(_: StepState, form: FormData): Promise<StepStat
     value_hash: channelHash("contact", phone),
     contact_name: name,
     label: role || null,
-    challenge: newCode(),
+    // Démo : le code est affiché à l'écran (SMS simulé). Hors démo, seule son empreinte est gardée.
+    challenge: env.DEMO_MODE ? code : `sha256:${hashToken(code)}`,
   });
   if (error) return { error: "Ce numéro est déjà déclaré." };
   return done(`Un code a été envoyé par SMS au ${phone}.`);
@@ -172,7 +209,17 @@ export async function verifyContact(_: StepState, form: FormData): Promise<StepS
   const db = createAdminClient();
   const { data: ch } = await db.from("org_channels").select("*").eq("id", id).eq("organization_id", session.organization.id).single();
   if (!ch || ch.kind !== "contact") return { error: "Contact introuvable." };
-  if (code !== ch.challenge) return { error: "Code incorrect." };
+  if (ch.status === "verified") return done(`Numéro de ${ch.contact_name} déjà vérifié.`);
+  const expected = ch.challenge ?? "";
+  const ok = /^\d{6}$/.test(code) && (expected.startsWith("sha256:") ? expected === `sha256:${hashToken(code)}` : expected === code);
+  if (!ok) {
+    // 5 essais au plus par contact : ensuite le code est annulé, il faut supprimer et redéclarer le numéro
+    if (await isLimited("contactCodeChannel", ch.id)) {
+      await db.from("org_channels").update({ challenge: null }).eq("id", id);
+      return { error: "Trop d'essais : ce code est annulé. Redéclarez le numéro pour recevoir un nouveau code." };
+    }
+    return { error: "Code incorrect." };
+  }
   await db.from("org_channels").update({ status: "verified", proof: "sms_code", verified_at: new Date().toISOString(), challenge: null }).eq("id", id);
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.contact_verified" });
   return done(`Numéro de ${ch.contact_name} vérifié.`);
@@ -219,6 +266,9 @@ export async function proveIdentity(method: keyof typeof METHOD_LABEL): Promise<
     if (!att) return { error: "Aucun cabinet ni aucune banque n'a encore attesté votre identité." };
   } else if (!env.DEMO_MODE) {
     return { error: "Vérification d'identité non configurée." };
+  } else if (!(await isDemoCompany(session.organization.id))) {
+    // Démo : parcours simulé réservé aux entreprises fictives
+    return { error: "Version de démonstration : la vérification simulée n'est possible que pour les entreprises fictives." };
   }
   await db.from("organizations").update({ representative_identity_method: method, representative_identity_at: new Date().toISOString(), representative_verified: true }).eq("id", session.organization.id);
   await recomputeLevel(session.organization.id);
@@ -309,9 +359,14 @@ export async function respondToVerification(_: StepState, form: FormData): Promi
     await db.from("verification_requests").update({ status: "expired" }).eq("id", requestId);
     return { error: "Cette demande a expiré." };
   }
-  const ctx = (req.context ?? {}) as Record<string, string | number | null>;
-  // Confirmation renforcée : pour un IBAN, il faut connaître les 4 derniers chiffres du VRAI compte.
-  if (verdict === "confirmed" && ctx.iban_last4 && (ibanLast4 ?? "").toUpperCase() !== String(ctx.iban_last4).toUpperCase()) {
+  // Confirmation renforcée : pour un IBAN, il faut connaître les 4 derniers chiffres du VRAI compte
+  // (rangés dans verification_secrets, illisible par l'entreprise interrogée).
+  const { ibanProofMatches } = await import("@/core/network/verification");
+  if (verdict === "confirmed" && !(await ibanProofMatches(requestId, ibanLast4))) {
+    if (await isLimited("memberConfirmRequest", requestId)) {
+      await db.from("verification_requests").update({ status: "expired" }).eq("id", requestId).eq("status", "pending");
+      return { error: "Trop d'essais : cette demande est close. Votre client devra en envoyer une nouvelle." };
+    }
     return { error: "Les 4 derniers caractères ne correspondent pas à l'IBAN de la demande. En cas de doute, répondez « Ce n'est pas nous »." };
   }
 
@@ -341,7 +396,16 @@ export async function acceptInvitationAsCurrentOrg(form: FormData) {
   const session = await requirePermission("network.manage");
   const token = String(form.get("token") ?? "");
   const { acceptInvitation } = await import("@/core/network/invitations");
-  await acceptInvitation(token, session.organization.id, session.userId);
+  let refused: string | null = null;
+  try {
+    await acceptInvitation(token, session.organization.id, session.userId);
+  } catch (e) {
+    refused = (e as Error).message;
+  }
+  if (refused !== null) {
+    const safeToken = /^[A-Za-z0-9_-]{20,64}$/.test(token) ? token : "";
+    redirect(`/rejoindre/${safeToken}?refus=${/SIREN/.test(refused) ? "siren" : /registre/.test(refused) ? "registre" : "invalide"}`);
+  }
   redirect("/reseau?joined=1");
 }
 

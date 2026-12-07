@@ -155,7 +155,7 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "fraude-au-president",
-    title: "« Le patron » me demande un virement urgent et secret",
+    title: "« Mon dirigeant » me demande un virement urgent et secret",
     shortTitle: "Fraude au président",
     emoji: "👔",
     icon: "Crown",
@@ -165,7 +165,7 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     signs: [
       { emoji: "🤫", text: "« N'en parlez à personne »" },
       { emoji: "⏰", text: "Il faut payer dans l'heure" },
-      { emoji: "✈️", text: "Le patron est en voyage ou injoignable" },
+      { emoji: "✈️", text: "Le dirigeant est en voyage ou injoignable" },
       { emoji: "💶", text: "Un montant inhabituel, un bénéficiaire inconnu" },
     ],
     example: {
@@ -187,7 +187,7 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
       ],
     },
     compare: {
-      label: "L'adresse du « patron »",
+      label: "L'adresse du « dirigeant »",
       real: ["direction@", { t: "votre-entreprise.example", flag: 1 }],
       fake: ["direction.confidentiel@", { t: "messagerie-perso.example", flag: 1 }],
       explain: "Le nom affiché est le bon. L'adresse, non.",
@@ -201,7 +201,7 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     tips: [
       { emoji: "🔐", title: "Une règle écrite", text: "Aucun virement exceptionnel sans deux validations." },
       { emoji: "🗣️", title: "Le droit de vérifier", text: "Dites à l'équipe : vérifier n'est jamais une faute." },
-      { emoji: "🗓️", title: "Absences connues", text: "Quand le patron voyage, l'équipe redouble d'attention." },
+      { emoji: "🗓️", title: "Absences connues", text: "Quand le dirigeant voyage, l'équipe redouble d'attention." },
     ],
     officialLinks: [CYBER, SERVICE_PUBLIC],
     alertCategories: ["ceo_fraud"],

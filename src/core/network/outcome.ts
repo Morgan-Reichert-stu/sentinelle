@@ -64,7 +64,10 @@ export async function applyVerificationOutcome(requestId: string) {
       await db.from("bank_accounts").update({ verification: isGuest ? "callback_ok" : "partner_confirmed", verified_at: now }).eq("id", req.subject_id).eq("organization_id", req.requester_org_id);
     }
   }
-  iban ??= ctx.iban ?? null;
+  if (!iban) {
+    const { verificationSecret } = await import("./verification");
+    iban = (await verificationSecret(req.id))?.iban ?? ctx.iban ?? null;
+  }
 
   if (req.status === "denied") {
     const ids: [string, string][] = [];

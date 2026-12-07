@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { SceneQuestions } from "@/components/illustrations/scenes";
 import Link from "next/link";
-import { SiteShell, PageHero } from "@/components/site/site-shell";
-import { Faq, InPageToc, InShort, NextSteps, Section, SectionTitle, FaqStructuredData } from "@/components/site/kit";
+import { SiteShell } from "@/components/site/site-shell";
+import { Faq, InPageToc, NextSteps, Section, SectionTitle, FaqStructuredData } from "@/components/site/kit";
 import { FaqSearch } from "./faq-search";
 
 export const metadata: Metadata = {
@@ -35,8 +35,13 @@ const THEMES: Theme[] = [
     items: [
       {
         q: "Combien coûte Sentinelle pour mon entreprise ?",
-        text: "Rien. La page de votre entreprise, sa vérification et la protection sont gratuites pour les TPE et PME. Ce sont les banques, les experts-comptables et les assureurs qui équipent leurs clients : une fraude évitée chez vous leur évite aussi un sinistre ou un litige.",
+        text: "Rien. La page de votre entreprise, sa vérification et la protection sont gratuites pour les TPE et PME. Ce sont les banques, les experts-comptables et les assureurs qui financent : une fraude évitée chez leurs clients leur évite aussi un sinistre ou un litige.",
         links: [{ href: "/site#tarifs", label: "Voir les tarifs" }],
+      },
+      {
+        q: "Et si ma banque n'est pas partenaire ?",
+        text: "C'est gratuit quand même. Vous créez la page de votre entreprise vous-même et prouvez chaque élément : SIREN, adresse pro, domaine, IBAN, dirigeant. Une banque, un cabinet ou un assureur partenaire peut seulement attester certains éléments pour aller plus vite. Votre entreprise ne paie jamais, dans les deux cas.",
+        links: [{ href: "/signup", label: "Créer ma page gratuite" }],
       },
       {
         q: "Faut-il installer un logiciel ?",
@@ -80,7 +85,7 @@ const THEMES: Theme[] = [
     items: [
       {
         q: "Lisez-vous mes mails ?",
-        text: "Sentinelle ne lit que les mails qu'on lui transmet pour analyse : expéditeur, objet, texte et en-têtes d'authentification. Il ne peut ni envoyer, ni supprimer, ni déplacer un mail. Il n'existe pas encore de connecteur direct avec une messagerie : les mails arrivent par l'API.",
+        text: "Sentinelle ne lit que ce qu'on lui transmet pour analyse : l'expéditeur, l'objet et le texte d'un mail. Il ne peut ni envoyer, ni supprimer, ni déplacer un mail. Il ne se branche pas encore directement sur votre messagerie : aujourd'hui, vous collez une adresse ou un IBAN à vérifier, ou votre logiciel connecté les transmet.",
         links: [{ href: "/connecteurs", label: "Connecteurs et API" }],
       },
       {
@@ -90,7 +95,7 @@ const THEMES: Theme[] = [
       },
       {
         q: "Mon expert-comptable ou ma banque voit-il mes mails ?",
-        text: "Non. Un partenaire que vous avez accepté ne voit que des indicateurs : votre niveau de vérification, votre score de résilience, le nombre d'alertes et leur gravité. Jamais vos mails, vos IBAN ni vos montants. Vous pouvez lui retirer l'accès à tout moment.",
+        text: "Non. Un partenaire que vous avez accepté ne voit que des indicateurs : votre niveau de vérification, votre score de résilience (une note de protection sur 100), le nombre d'alertes et leur gravité. Jamais vos mails, vos IBAN ni vos montants. Vous pouvez lui retirer l'accès à tout moment.",
       },
       {
         q: "Qui voit les signalements de fraude ?",
@@ -145,7 +150,7 @@ const THEMES: Theme[] = [
       },
       {
         q: "Peut-on brancher Sentinelle sur nos outils ?",
-        text: "Oui, par l'API publique : vérifier un IBAN ou un mail avant de l'enregistrer, ou envoyer des événements à analyser. Chaque clé a ses droits et sa limite de requêtes, et sa création se confirme sur le téléphone.",
+        text: "Oui, par l'API publique : vérifier un IBAN ou un mail avant de l'enregistrer, ou transmettre les nouveaux IBAN et factures à analyser. Chaque clé a ses droits et sa limite de requêtes, et sa création se confirme sur le téléphone.",
         links: [{ href: "/connecteurs", label: "Connecteurs et API" }],
       },
     ],
@@ -154,30 +159,29 @@ const THEMES: Theme[] = [
 
 const linkClass = "font-medium text-brand-800 underline underline-offset-4 hover:text-brand-900";
 
-const hex = (cx: number, cy: number, r: number) =>
-  [[0, -r], [0.866 * r, -r / 2], [0.866 * r, r / 2], [0, r], [-0.866 * r, r / 2], [-0.866 * r, -r / 2]].map(([x, y]) => `${cx + x},${cy + y}`).join(" ");
-
 
 export default function QuestionsPage() {
   const total = THEMES.reduce((n, t) => n + t.items.length, 0);
   return (
     <SiteShell>
-      <PageHero
-        title="Questions fréquentes"
-        lead="Les questions que posent les dirigeants, les comptables et nos partenaires. Des réponses courtes, et seulement ce que Sentinelle fait vraiment."
-        updated={UPDATED}
-        art={<SceneQuestions className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
-      />
-
-      <Section tone="white" className="[&>div]:pb-0">
-        <InShort
-          items={[
-            <>Votre entreprise ne paie rien : sa banque, son expert-comptable ou son assureur l&apos;équipe.</>,
-            <>Sentinelle alerte, il ne bloque jamais un paiement. Vous décidez.</>,
-            <>Déjà payé un escroc ? <Link href="/guide/deja-paye" className={linkClass}>Appelez votre banque maintenant</Link> et demandez le rappel des fonds.</>,
-          ]}
-        />
-      </Section>
+      {/* En-tête clair, recherche en premier : cette page sert à trouver une réponse vite (et varie le modèle des autres pages) */}
+      <section aria-labelledby="questions-titre" className="border-b border-brand-100 bg-brand-50">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 sm:py-14 lg:grid-cols-[1.25fr_1fr]">
+          <div>
+            <h1 id="questions-titre" className="text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-brand-900 sm:text-5xl">Questions fréquentes</h1>
+            <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-slate-700">
+              Les questions des dirigeants, des comptables et de nos partenaires. Des réponses courtes, sur ce que Sentinelle fait vraiment.
+            </p>
+            <p className="mt-4 text-sm text-slate-600">Mis à jour le {UPDATED}</p>
+            <div className="mt-8 max-w-xl">
+              <FaqSearch targetId="liste-questions" />
+            </div>
+          </div>
+          <div className="hidden w-full max-w-sm justify-self-center sm:block lg:justify-self-end">
+            <SceneQuestions className="h-auto w-full" />
+          </div>
+        </div>
+      </section>
 
       <Section tone="white">
         <div className="grid gap-10 lg:grid-cols-[14rem_1fr] lg:gap-14">
@@ -186,11 +190,10 @@ export default function QuestionsPage() {
           </div>
 
           <div className="min-w-0">
-            <FaqSearch targetId="liste-questions" />
             <p className="sr-only">{total} questions, réparties en {THEMES.length} thèmes.</p>
             {/* Une seule déclaration FAQPage pour toute la page (et non une par thème) */}
             <FaqStructuredData items={THEMES.flatMap((t) => t.items.map((it) => ({ q: it.q, text: it.text })))} />
-            <div id="liste-questions" className="mt-10 space-y-14">
+            <div id="liste-questions" className="space-y-14">
               {THEMES.map((t) => (
                 <div key={t.id} data-faq-theme>
                   <SectionTitle id={t.id} title={t.title} lead={t.lead} />

@@ -15,6 +15,8 @@ export const LIMITS = {
   loginCodeIp: { max: 10, windowSec: 600 },
   loginCodeEmail: { max: 5, windowSec: 3600 },
   loginVerifyIp: { max: 20, windowSec: 600 },
+  // Par adresse visée (essais répartis sur beaucoup d'IP) : compté à chaque ÉCHEC du code mail
+  loginVerifyEmail: { max: 10, windowSec: 3600 },
   passwordIp: { max: 10, windowSec: 600 },
   passwordEmail: { max: 5, windowSec: 900 },
   signupCodeIp: { max: 5, windowSec: 3600 },
@@ -34,6 +36,12 @@ export const LIMITS = {
   // Par demande de confirmation, compté à chaque ÉCHEC sur les 4 derniers caractères de l'IBAN :
   // « limité » au 5e échec (hits > 4) → la demande expire. Donc au plus 5 essais.
   guestConfirmRequest: { max: 4, windowSec: 7 * 86_400 },
+  // Code SMS d'un contact de confiance (certification, étape 4) : compté à chaque échec, par contact
+  contactCodeChannel: { max: 4, windowSec: 86_400 },
+  // Réponse d'un membre à une demande de confirmation (4 derniers caractères de l'IBAN) : par demande
+  memberConfirmRequest: { max: 4, windowSec: 7 * 86_400 },
+  // Signalements à la base de menaces, par entreprise
+  threatReportOrg: { max: 20, windowSec: 86_400 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 
@@ -42,6 +50,7 @@ const FAIL_CLOSED: ReadonlySet<LimitName> = new Set<LimitName>([
   "loginCodeIp",
   "loginCodeEmail",
   "loginVerifyIp",
+  "loginVerifyEmail",
   "passwordIp",
   "passwordEmail",
   "signupCodeIp",
@@ -53,6 +62,9 @@ const FAIL_CLOSED: ReadonlySet<LimitName> = new Set<LimitName>([
   "apiKey",
   "guestConfirmIp",
   "guestConfirmRequest",
+  "contactCodeChannel",
+  "memberConfirmRequest",
+  "threatReportOrg",
 ]);
 
 export async function isLimited(name: LimitName, id: string): Promise<boolean> {
@@ -63,6 +75,32 @@ export async function isLimited(name: LimitName, id: string): Promise<boolean> {
     return FAIL_CLOSED.has(name);
   }
   return data === true;
+}
+
+/**
+ * Lecture SANS compter : la limite est-elle déjà atteinte ? (pour les limites comptées seulement à l'échec,
+ * ex. loginVerifyEmail : on vérifie au début, on compte après un code faux).
+ */
+export async function isAlreadyLimited(name: LimitName, id: string): Promise<boolean> {
+  const { max, windowSec } = LIMITS[name];
+  const { data, error } = await createAdminClient().from("rate_limits").select("hits, window_start").eq("key", `${name}:${id.toLowerCase()}`).maybeSingle();
+  if (error) {
+    console.error("[rate-limit] indisponible", name, error.message);
+    return FAIL_CLOSED.has(name);
+  }
+  if (!data) return false;
+  if (new Date(data.window_start).getTime() < Date.now() - windowSec * 1000) return false;
+  return data.hits >= max;
+}
+
+/** Compte un échec et renvoie le nombre d'échecs dans la fenêtre (null si la base ne répond pas). */
+export async function countFailure(name: LimitName, id: string): Promise<number | null> {
+  const key = `${name}:${id.toLowerCase()}`;
+  const db = createAdminClient();
+  const { error } = await db.rpc("hit_rate_limit", { p_key: key, p_window_seconds: LIMITS[name].windowSec, p_max: LIMITS[name].max });
+  if (error) return null;
+  const { data } = await db.from("rate_limits").select("hits").eq("key", key).maybeSingle();
+  return data?.hits ?? null;
 }
 
 /** Raccourci : limite par adresse IP du visiteur. */

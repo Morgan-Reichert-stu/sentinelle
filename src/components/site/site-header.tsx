@@ -101,11 +101,17 @@ export function SiteHeader() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); document.querySelector<HTMLButtonElement>('[aria-controls="menu-mobile"]')?.focus(); } };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    // Menu ouvert : le contenu derrière le voile n'est plus atteignable au clavier ni par les lecteurs d'écran
+    const behind = [document.getElementById("contenu"), ...document.querySelectorAll("body footer")].filter((el): el is HTMLElement => !!el);
+    behind.forEach((el) => { el.inert = true; });
+    return () => {
+      removeEventListener("keydown", onKey);
+      behind.forEach((el) => { el.inert = false; });
+    };
   }, [open]);
 
   const logo = (
-    <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="relative z-20 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+    <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="relative z-20 inline-flex min-h-11 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
       <Logo className="[&_img]:h-8 [&_span]:text-xl" />
     </Link>
   );
@@ -125,25 +131,25 @@ export function SiteHeader() {
           </nav>
           <div className="relative z-20 flex items-center gap-2 justify-self-end">
             <Link href="/login" className="hidden whitespace-nowrap xl:inline-flex group-data-[scrolled=true]/nav:hidden h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
-            <HoverLink href="/signup" size="sm" className="whitespace-nowrap">Essayer gratuitement</HoverLink>
+            <HoverLink href="/signup" size="sm" className="whitespace-nowrap">Créer ma page gratuite</HoverLink>
           </div>
         </NavBody>
 
         <MobileNav className="px-4">
           <MobileNavHeader className="h-14">
-            <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+            <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
               <span className="flex items-center gap-2"><LogoMark className="h-7" /><span className="text-lg font-semibold text-brand-900">Sentinelle</span></span>
             </Link>
             <div className="flex items-center gap-1">
               <Link href="/login" className="inline-flex h-11 items-center rounded-full px-3 text-sm font-medium text-slate-700">Se connecter</Link>
-              <MobileNavToggle isOpen={open} onClick={() => setOpen(!open)} controls="menu-mobile" />
+              <MobileNavToggle isOpen={open} onClick={() => setOpen(!open)} controls={open ? "menu-mobile" : undefined} />
             </div>
           </MobileNavHeader>
           <MobileNavMenu id="menu-mobile" isOpen={open} onClose={() => setOpen(false)}>
             <nav aria-label="Menu" className="flex max-h-[70vh] w-full flex-col gap-4 overflow-y-auto overscroll-contain">
               {MENUS.map((m) => (
                 <div key={m.label}>
-                  <p className="px-2 text-sm font-semibold text-slate-500">{m.label}</p>
+                  <p className="px-2 text-sm font-semibold text-slate-600">{m.label}</p>
                   {m.items.map((it) => (
                     <Link key={it.href} href={it.href} onClick={() => setOpen(false)} aria-current={pathname === it.href ? "page" : undefined} className={cn("flex min-h-11 items-center rounded-md px-2 text-base", pathname === it.href ? "font-semibold text-brand-800" : "text-slate-800")}>
                       {it.label}
@@ -153,7 +159,7 @@ export function SiteHeader() {
               ))}
               <Link href="/site#tarifs" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md px-2 text-base text-slate-800">Tarifs</Link>
             </nav>
-            <HoverLink href="/signup" className="w-full">Essayer gratuitement</HoverLink>
+            <HoverLink href="/signup" className="w-full">Créer ma page gratuite</HoverLink>
           </MobileNavMenu>
         </MobileNav>
       </Navbar>
@@ -168,7 +174,7 @@ export function SiteHeader() {
           pastHero ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
         )}
       >
-        <HoverLink href="/signup" className="w-full">Essayer gratuitement</HoverLink>
+        <HoverLink href="/signup" className="w-full">Créer ma page gratuite</HoverLink>
       </div>
     </MotionConfig>
   );

@@ -11,7 +11,8 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   ANTHROPIC_API_KEY: z.string().optional().default(""),
   AI_MODEL: z.string().default("claude-opus-5-5"),
-  INVESTIGATION_STEP_DELAY_MS: z.coerce.number().int().min(0).max(5000).default(600),
+  // Pause entre deux étapes d'analyse (effet « enquête en direct »). Vide = 600 ms en démo, 0 sinon.
+  INVESTIGATION_STEP_DELAY_MS: z.coerce.number().int().min(0).max(5000).optional(),
   DEMO_MODE: z
     .string()
     .default("false")
@@ -29,10 +30,31 @@ const schema = z.object({
   APP_URL: z.string().optional().default("http://localhost:3000"),
   // API Sirene de l'INSEE (portail-api.insee.fr) : secours de l'API Recherche d'entreprises
   INSEE_API_KEY: z.string().optional().default(""),
+  // Adresse de l'instance de démo (lien « Voir la démo » du site public)
+  DEMO_URL: z.string().optional().default(""),
+  // Secret des tâches planifiées (Vercel Cron : en-tête « Authorization: Bearer <secret> »). Vide = routes /api/cron/* en 404.
+  CRON_SECRET: z.string().optional().default(""),
   ENABLE_RDAP: z
     .string()
     .default("true")
     .transform((v) => v === "true"),
 });
 
-export const env = schema.parse(process.env);
+const parsed = schema.parse(process.env);
+
+export const env = {
+  ...parsed,
+  // Jamais de délai artificiel hors démo : chaque analyse serait plus lente et facturée plus cher
+  INVESTIGATION_STEP_DELAY_MS: parsed.INVESTIGATION_STEP_DELAY_MS ?? (parsed.DEMO_MODE ? 600 : 0),
+};
+
+// Instance réelle en production : signaler tout de suite ce qui manque (sans bloquer le démarrage)
+if (!env.DEMO_MODE && process.env.VERCEL_ENV === "production") {
+  const missing = [
+    !env.TURNSTILE_SECRET_KEY || !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? "CAPTCHA (TURNSTILE_*)" : null,
+    !env.BREVO_API_KEY && !env.SMTP_HOST ? "envoi de mails (BREVO_API_KEY ou SMTP_*)" : null,
+    env.APP_URL.includes("localhost") ? "APP_URL" : null,
+    !env.CRON_SECRET ? "CRON_SECRET (reprise des analyses bloquées)" : null,
+  ].filter(Boolean);
+  if (missing.length) console.warn(`[env] instance réelle : configuration incomplète : ${missing.join(", ")}`);
+}

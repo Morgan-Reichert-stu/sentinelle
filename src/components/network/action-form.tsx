@@ -7,8 +7,9 @@ import { CheckCircle2, Copy, ExternalLink } from "lucide-react";
 import { cn, DemoTag } from "@/components/ui";
 import type { ApprovalAction } from "@/core/auth/approval-actions";
 import { useApprovalGate } from "@/components/approval/use-approval-gate";
+import type { ActionResult } from "@/lib/action-state";
 
-type State = { error?: string; ok?: string; link?: string } | undefined;
+type State = ActionResult<{ link?: string }>;
 
 /**
  * Formulaire branché sur une Server Action qui renvoie { ok | error | link }.

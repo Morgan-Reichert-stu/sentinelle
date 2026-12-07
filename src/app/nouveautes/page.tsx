@@ -3,7 +3,7 @@ import { SceneNouveautes } from "@/components/illustrations/scenes";
 import Link from "next/link";
 import { BadgeCheck, Globe, Handshake, KeyRound, ShieldCheck, type LucideIcon } from "lucide-react";
 import { SiteShell, PageHero } from "@/components/site/site-shell";
-import { Alveole, InPageToc, InShort, NextSteps, Section, SectionTitle, StatusBadge } from "@/components/site/kit";
+import { Alveole, InPageToc, NextSteps, Section, SectionTitle, StatusBadge } from "@/components/site/kit";
 import { EN_CONSTRUCTION, NOUVEAUTES, type Nouveaute, type NouveauteCategory } from "@/content/nouveautes";
 
 export const metadata: Metadata = {
@@ -38,9 +38,6 @@ function byDay(items: Nouveaute[]) {
   return days;
 }
 
-const hex = (cx: number, cy: number, r: number) =>
-  [[0, -r], [0.866 * r, -r / 2], [0.866 * r, r / 2], [0, r], [-0.866 * r, r / 2], [-0.866 * r, -r / 2]].map(([x, y]) => `${cx + x},${cy + y}`).join(" ");
-
 
 function CategoryLabel({ category }: { category: NouveauteCategory }) {
   const Icon = CATEGORY_ICON[category];
@@ -54,26 +51,15 @@ function CategoryLabel({ category }: { category: NouveauteCategory }) {
 
 export default function NouveautesPage() {
   const days = byDay(NOUVEAUTES);
-  const total = NOUVEAUTES.length;
 
   return (
     <SiteShell>
       <PageHero
         title="Nouveautés"
-        lead="Sentinelle avance chaque jour. Voici ce qui a changé pour vous, jour après jour, et ce qui est en construction."
+        lead="Ce qui a changé pour vous, daté, du plus récent au plus ancien. Ce qui n'est pas encore branché est marqué « En construction », en bas de page."
         updated={UPDATED}
         art={<SceneNouveautes className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
       />
-
-      <Section tone="white" className="[&>div]:pb-0">
-        <InShort
-          items={[
-            <>{total} nouveautés en {days.length} jours, toutes tirées de notre historique de travail réel.</>,
-            <>Chaque entrée dit ce que ça change pour vous, et dans quel domaine.</>,
-            <>Ce qui n&apos;est pas encore branché est marqué « En construction », en bas de page.</>,
-          ]}
-        />
-      </Section>
 
       <Section tone="white" labelledBy="journal">
         <div className="grid gap-10 lg:grid-cols-[13rem_1fr] lg:gap-14">
@@ -88,24 +74,22 @@ export default function NouveautesPage() {
 
           <div className="min-w-0">
             <h2 id="journal" className="sr-only">Journal des nouveautés, le plus récent en premier</h2>
-            <ol className="relative">
+            {/* Liste compacte et datée : une ligne de titre par nouveauté, sans compteur */}
+            <ol className="space-y-10">
               {days.map((d, di) => (
-                <li key={d.date} className="relative pb-12 pl-12 last:pb-0 sm:pl-14">
-                  {/* Le fil de la frise */}
-                  <span aria-hidden className="absolute bottom-0 left-[13px] top-8 w-px bg-brand-200 sm:left-[15px]" />
-                  <Alveole tone={di === 0 ? "beacon" : "night"} outline={di !== 0} className="absolute left-0 top-0.5 h-8 w-7 sm:h-9 sm:w-8" />
-                  <h3 id={`jour-${d.date}`} className="scroll-mt-28 text-2xl font-semibold tracking-tight text-slate-900">
+                <li key={d.date}>
+                  <h3 id={`jour-${d.date}`} className="flex scroll-mt-28 items-center gap-3 border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900">
+                    <Alveole tone={di === 0 ? "beacon" : "night"} outline={di !== 0} className="h-5 w-4" />
                     <time dateTime={d.date}>{longDate(d.date)}</time>
-                    <span className="ml-3 align-middle text-base font-normal text-slate-600">
-                      {d.items.length} nouveauté{d.items.length > 1 ? "s" : ""}
-                    </span>
                   </h3>
-                  <ul className="mt-5 grid gap-3 md:grid-cols-2">
+                  <ul className="divide-y divide-slate-100">
                     {d.items.map((it) => (
-                      <li key={it.title} className="rounded-xl border border-slate-200 bg-white p-5">
+                      <li key={it.title} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[11rem_1fr]">
                         <CategoryLabel category={it.category} />
-                        <h4 className="mt-2 text-balance text-lg font-semibold leading-snug text-slate-900">{it.title}</h4>
-                        <p className="mt-1.5 text-pretty leading-relaxed text-slate-700">{it.text}</p>
+                        <div className="min-w-0">
+                          <h4 className="font-semibold leading-snug text-slate-900">{it.title}</h4>
+                          <p className="mt-0.5 text-pretty text-[15px] leading-relaxed text-slate-600">{it.text}</p>
+                        </div>
                       </li>
                     ))}
                   </ul>

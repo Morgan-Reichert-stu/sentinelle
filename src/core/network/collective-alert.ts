@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audit } from "@/core/audit/log";
 import { maskIban, normalizeIban } from "@/lib/iban";
+import { looksLikeSiren } from "@/lib/siren";
 
 /**
  * ALERTE DE QUARTIER — quand une entreprise confirme une fraude au nom d'un
@@ -80,10 +81,21 @@ export async function broadcastFraud(input: BroadcastInput): Promise<{ recipient
   }
 }
 
+/**
+ * Un seul signalement ne doit pas pouvoir faire peur à tout un réseau (dénigrement d'un vrai fournisseur,
+ * puis envoi du « nouveau RIB ») : on diffuse seulement si le partenaire lui-même a démenti, ou si le
+ * déclarant est une entreprise dont le domaine est certifié (niveau 2 et plus).
+ */
+export const MIN_REPORTER_LEVEL = 2;
+
 async function run(input: BroadcastInput) {
   const db = createAdminClient();
+  if (!input.confirmedByPartner) {
+    const { data: reporter } = await db.from("organizations").select("certification_level").eq("id", input.reporterOrgId).maybeSingle();
+    if ((reporter?.certification_level ?? 0) < MIN_REPORTER_LEVEL) return { recipients: 0, created: 0 };
+  }
   const category: BroadcastCategory = (CATEGORIES as string[]).includes(input.category) ? (input.category as BroadcastCategory) : "other";
-  const siren = input.counterpartySiren && /^\d{9}$/.test(input.counterpartySiren) ? input.counterpartySiren : null;
+  const siren = looksLikeSiren(input.counterpartySiren) ? input.counterpartySiren : null;
 
   // Espace Sentinelle du partenaire usurpé : par identifiant, sinon par SIREN
   let partnerOrgId = input.partnerOrgId ?? null;

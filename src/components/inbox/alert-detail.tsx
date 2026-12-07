@@ -2,17 +2,19 @@ import Link from "next/link";
 import { Landmark, Mail, MonitorPlay } from "lucide-react";
 import { latestInvestigations } from "@/core/security/investigations";
 import { createClient } from "@/lib/supabase/server";
-import { dateTime, eur } from "@/lib/format";
+import { dateTime, eur, numericDate } from "@/lib/format";
 import { maskIban } from "@/lib/iban";
 import { InvestigationPanel } from "@/components/security/investigation-panel";
 import { PartnerVerification } from "@/components/network/partner-verification";
 import { LearnMoreLink } from "@/components/guide/learn-more-link";
 import { guideSlugForAlert } from "@/core/guide/situations";
+import { must } from "@/lib/supabase/query";
 
 /** Détail d'une alerte : l'analyse (avec l'action « Vérifier ») puis le contexte. */
 export async function AlertDetail({ alertId, returnTo }: { alertId: string; returnTo: string }) {
   const supabase = await createClient();
-  const { data: alert } = await supabase.from("alerts").select("*").eq("id", alertId).maybeSingle();
+  // Panne de base : page d'erreur (avec « Réessayer »), jamais « Alerte introuvable ».
+  const alert = must(await supabase.from("alerts").select("*").eq("id", alertId).maybeSingle(), "alerte");
   if (!alert?.entity_id) return <p className="text-sm text-slate-500">Alerte introuvable.</p>;
 
   const inv = (await latestInvestigations(alert.entity_type, [alert.entity_id])).get(alert.entity_id);
@@ -59,7 +61,7 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
           <Row k="Montant">{eur(f.total_ttc)}</Row>
           <Row k="IBAN demandé">{f.payment_iban ? maskIban(f.payment_iban) : "—"}</Row>
           <Row k="Reçue via">{f.platform ?? "—"}</Row>
-          {f.due_date && <Row k="Échéance">{new Date(f.due_date).toLocaleDateString("fr-FR")}</Row>}
+          {f.due_date && <Row k="Échéance">{numericDate(f.due_date)}</Row>}
         </Context>
       );
   } else if (alert.entity_type === "bank_account") {

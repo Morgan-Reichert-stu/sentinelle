@@ -1,0 +1,8 @@
+# Fichiers générés ou non versionnés
+.next/
+node_modules/
+pnpm-lock.yaml
+src/lib/supabase/database.types.ts
+supabase/.temp/
+video/out/
+public/

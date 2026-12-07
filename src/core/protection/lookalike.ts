@@ -51,51 +51,80 @@ async function exists(domain: string): Promise<boolean> {
   }
 }
 
-/** Lance une analyse ; renvoie le nombre de nouveaux domaines détectés. */
+/** Exécute `fn` sur chaque élément avec au plus `limit` appels simultanés. */
+async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+const MAIL_WINDOW_DAYS = 90;
+const MAIL_SAMPLE = 2000;
+const DNS_CANDIDATES = 60;
+const DNS_CONCURRENCY = 10;
+
+/**
+ * Lance une analyse ; renvoie le nombre de nouveaux domaines détectés.
+ * Bornée : mails des 90 derniers jours (2 000 au plus, lus une seule fois), 60 variantes par domaine
+ * résolues 10 par 10, insertion groupée (les domaines déjà connus sont ignorés).
+ * Production à l'échelle : à déplacer dans une tâche planifiée (voir docs/CODEMAP.md §6).
+ */
 export async function scanLookalikes(organizationId: string): Promise<{ checked: number; found: number; simulated: boolean }> {
   const db = createAdminClient();
-  const { data: org } = await db.from("organizations").select("email_domains").eq("id", organizationId).single();
+  const since = new Date(Date.now() - MAIL_WINDOW_DAYS * 86_400_000).toISOString();
+  const [{ data: org }, { data: mails }, { data: known }] = await Promise.all([
+    db.from("organizations").select("email_domains").eq("id", organizationId).single(),
+    db.from("emails").select("from_address").eq("organization_id", organizationId).gte("received_at", since).order("received_at", { ascending: false }).limit(MAIL_SAMPLE),
+    db.from("domain_watch").select("lookalike_domain").eq("organization_id", organizationId).limit(5000),
+  ]);
   const domains = org?.email_domains ?? [];
+  // Domaines expéditeurs vus récemment (aucune requête externe)
+  const seen = new Set((mails ?? []).map((m) => m.from_address.split("@")[1]?.toLowerCase()).filter((d): d is string => !!d));
+  const already = new Set((known ?? []).map((k) => k.lookalike_domain));
   let checked = 0;
   const hits: { watched: string; lookalike: string; technique: string; source: "dns" | "email" | "demo" }[] = [];
+  const isHit = (d: string) => hits.some((h) => h.lookalike === d);
 
   for (const watched of domains) {
     const candidates = generateCandidates(watched);
     checked += candidates.length;
 
-    // 1. Mails reçus depuis une variante de notre domaine (aucune requête externe)
-    const { data: mails } = await db.from("emails").select("from_address").eq("organization_id", organizationId);
-    const seen = new Set((mails ?? []).map((m) => m.from_address.split("@")[1]));
-    for (const c of candidates) if (seen.has(c.domain)) hits.push({ watched, lookalike: c.domain, technique: c.technique, source: "email" });
+    // 1. Mails reçus depuis une variante de notre domaine
+    for (const c of candidates) if (seen.has(c.domain) && !isHit(c.domain)) hits.push({ watched, lookalike: c.domain, technique: c.technique, source: "email" });
     for (const d of seen) {
-      if (d && d !== watched && d.includes(watched.split(".")[0]) && !hits.some((h) => h.lookalike === d)) {
+      if (d !== watched && d.includes(watched.split(".")[0]) && !isHit(d)) {
         hits.push({ watched, lookalike: d, technique: "Mot ajouté", source: "email" });
       }
     }
 
     // 2. Domaines enregistrés
     if (!env.DEMO_MODE) {
-      const results = await Promise.all(candidates.slice(0, 60).map(async (c) => ((await exists(c.domain)) ? c : null)));
+      const toCheck = candidates.filter((c) => !already.has(c.domain) && !isHit(c.domain)).slice(0, DNS_CANDIDATES);
+      const results = await mapLimit(toCheck, DNS_CONCURRENCY, async (c) => ((await exists(c.domain)) ? c : null));
       for (const c of results) if (c) hits.push({ watched, lookalike: c.domain, technique: c.technique, source: "dns" });
     } else {
-      const { data: known } = await db.from("domain_watch").select("lookalike_domain").eq("organization_id", organizationId);
-      const already = new Set((known ?? []).map((k) => k.lookalike_domain));
-      const fresh = candidates.filter((c) => !already.has(c.domain) && !hits.some((h) => h.lookalike === c.domain));
+      const fresh = candidates.filter((c) => !already.has(c.domain) && !isHit(c.domain));
       const pick = fresh[Math.floor(Math.random() * fresh.length)];
       if (pick) hits.push({ watched, lookalike: pick.domain, technique: pick.technique, source: "demo" });
     }
   }
 
-  let found = 0;
-  for (const h of hits) {
-    const { error } = await db.from("domain_watch").insert({
-      organization_id: organizationId,
-      watched_domain: h.watched,
-      lookalike_domain: h.lookalike,
-      technique: h.technique,
-      source: h.source,
-    });
-    if (!error) found += 1; // doublon = déjà connu
-  }
-  return { checked, found, simulated: env.DEMO_MODE };
+  // Insertion groupée ; un domaine déjà connu est ignoré (contrainte unique entreprise + domaine)
+  const rows = hits
+    .filter((h) => !already.has(h.lookalike))
+    .map((h) => ({ organization_id: organizationId, watched_domain: h.watched, lookalike_domain: h.lookalike, technique: h.technique, source: h.source }));
+  if (!rows.length) return { checked, found: 0, simulated: env.DEMO_MODE };
+  const { data: inserted, error } = await db
+    .from("domain_watch")
+    .upsert(rows, { onConflict: "organization_id,lookalike_domain", ignoreDuplicates: true })
+    .select("id");
+  if (error) console.error("[domaines] enregistrement impossible", error.message);
+  return { checked, found: inserted?.length ?? 0, simulated: env.DEMO_MODE };
 }

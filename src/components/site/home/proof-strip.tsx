@@ -13,7 +13,7 @@ import { MoreLink } from "@/components/site/home/more-link";
 const PROOFS: { icon: ComponentType<SVGProps<SVGSVGElement>>; title: string; text: string }[] = [
   { icon: Landmark, title: "Registres officiels", text: "Sirene (INSEE), RNE, BODACC, VIES et Base Adresse Nationale, consultés à chaque vérification." },
   { icon: BellRing, title: "On alerte, on ne bloque pas", text: "Aucun paiement n'est arrêté. Vous gardez la décision." },
-  { icon: Euro, title: "Gratuit pour l'entreprise", text: "Votre banque, votre expert-comptable ou votre assureur vous équipe." },
+  { icon: Euro, title: "Gratuit pour l'entreprise", text: "Protection comprise, même sans banque ou cabinet partenaire." },
   { icon: Server, title: "Comptes dans l'Union européenne", text: "La base de données des comptes est à Francfort." },
   { icon: MapPin, title: "Conçu en France", text: "Pour les TPE et PME, en français clair." },
 ];

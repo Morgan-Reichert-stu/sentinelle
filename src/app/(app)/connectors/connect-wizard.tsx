@@ -166,7 +166,7 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
             <div className="enter space-y-4">
               <div>
                 <p className="text-lg font-semibold tracking-tight">Connecter {name}</p>
-                <p className="mt-1 text-sm text-slate-500">Deux minutes, sans rien changer pour votre équipe.</p>
+                <p className="mt-1 text-sm text-slate-500">Démonstration du parcours : aucune connexion réelle à {name}.</p>
               </div>
               {tools.length > 1 && (
                 <div>
@@ -210,8 +210,8 @@ function Wizard({ provider, name: group, kind, logos = [], onClose }: { provider
           {(step === "sync" || step === "done") && (
             <div className="enter space-y-4">
               <div>
-                <p className="text-lg font-semibold tracking-tight">{step === "done" ? `${name} est connecté` : "Première synchronisation…"}</p>
-                <p className="mt-1 text-sm text-slate-500">{step === "done" ? "Synchronisation toutes les 15 minutes." : "Lecture de vos données et rapprochement avec le réseau Sentinelle."}</p>
+                <p className="text-lg font-semibold tracking-tight">{step === "done" ? `${name} : connexion simulée` : "Première synchronisation (simulée)…"}</p>
+                <p className="mt-1 text-sm text-slate-500">{step === "done" ? "Démonstration : aucune donnée n'a été lue, les chiffres ci-dessous sont fictifs." : "Démonstration : lecture et rapprochement simulés, chiffres fictifs."}</p>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div className={cn("h-full rounded-full transition-[width] duration-100", step === "done" ? "bg-emerald-500" : "bg-brand-600")} style={{ width: `${Math.round(progress * 100)}%` }} />

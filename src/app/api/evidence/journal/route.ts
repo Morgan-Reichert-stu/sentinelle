@@ -3,6 +3,7 @@ import { getSession } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
 import { CATEGORY, toCsv } from "@/core/evidence/evidence";
 import { createClient } from "@/lib/supabase/server";
+import { one } from "@/lib/supabase/query";
 
 /**
  * JOURNAL DES ALERTES (CSV) : tout ce que Sentinelle a relevé sur une période, une ligne par alerte,
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
       a.created_at,
       a.title,
       LEVEL[a.level] ?? a.level,
-      (a.investigations as unknown as { risk_score: number | null } | null)?.risk_score ?? "",
+      one(a.investigations)?.risk_score ?? "",
       a.category ? CATEGORY[a.category] ?? a.category : "",
       ident(a),
       a.amount_at_stake ?? "",

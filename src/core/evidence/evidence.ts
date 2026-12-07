@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { one } from "@/lib/supabase/query";
 
 /**
  * DOSSIER DE PREUVES d'une alerte, à remettre à la banque, à la police (plainte) ou à l'assureur.
@@ -68,7 +69,7 @@ export async function alertEvidence(alertId: string, generatedBy: string): Promi
   if (a.entity_type === "payment" && a.entity_id) {
     const { data: p } = await db.from("payments").select("amount, iban, label, status, created_at, sent_at, counterparties(name)").eq("id", a.entity_id).maybeSingle();
     if (p) {
-      const cp = p.counterparties as unknown as { name: string } | null;
+      const cp = one(p.counterparties);
       add(p.created_at, "Virement", "Bénéficiaire déclaré", cp?.name);
       add(p.created_at, "Virement", "IBAN du bénéficiaire", p.iban);
       add(p.created_at, "Virement", "Montant (€)", String(p.amount));
@@ -80,7 +81,7 @@ export async function alertEvidence(alertId: string, generatedBy: string): Promi
   if (a.entity_type === "invoice" && a.entity_id) {
     const { data: f } = await db.from("invoices").select("external_number, issue_date, due_date, total_ttc, payment_iban, platform, counterparties(name)").eq("id", a.entity_id).maybeSingle();
     if (f) {
-      const cp = f.counterparties as unknown as { name: string } | null;
+      const cp = one(f.counterparties);
       add(f.issue_date, "Facture reçue", "Fournisseur déclaré", cp?.name);
       add(f.issue_date, "Facture reçue", "Numéro", f.external_number);
       add(f.issue_date, "Facture reçue", "Montant TTC (€)", String(f.total_ttc));
@@ -91,7 +92,7 @@ export async function alertEvidence(alertId: string, generatedBy: string): Promi
   if (a.entity_type === "bank_account" && a.entity_id) {
     const { data: b } = await db.from("bank_accounts").select("iban, bank_name, holder_name, source, created_at, counterparties(name)").eq("id", a.entity_id).maybeSingle();
     if (b) {
-      const cp = b.counterparties as unknown as { name: string } | null;
+      const cp = one(b.counterparties);
       add(b.created_at, "Coordonnées bancaires", "Tiers", cp?.name);
       add(b.created_at, "Coordonnées bancaires", "IBAN", b.iban);
       add(b.created_at, "Coordonnées bancaires", "Titulaire indiqué", b.holder_name);

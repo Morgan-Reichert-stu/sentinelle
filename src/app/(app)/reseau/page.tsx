@@ -12,6 +12,7 @@ import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { markNotificationsRead } from "./actions";
 import { revokePartner } from "../portefeuille/actions";
 import { PARTNER_KINDS, partnersOf } from "@/core/partners/portfolio";
+import { must } from "@/lib/supabase/query";
 
 export const metadata: Metadata = { title: "Mon entreprise" };
 
@@ -23,13 +24,16 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const org = session.organization.id;
 
-  const [{ data: me }, { data: relations }, { data: notifications }, { count: pending }, { data: changes }] = await Promise.all([
-    supabase.from("organizations").select("name, certification_level, slug").eq("id", org).single(),
+  const [meRes, { data: relations }, { data: notifications }, { count: pending }, { data: changes }] = await Promise.all([
+    supabase.from("organizations").select("name, certification_level, slug").eq("id", org).maybeSingle(),
     supabase.from("org_relationships").select("customer_org_id, created_at").eq("supplier_org_id", org).eq("status", "active").order("created_at", { ascending: false }),
     supabase.from("org_notifications").select("*").eq("organization_id", org).order("created_at", { ascending: false }).limit(8),
     supabase.from("verification_requests").select("*", { count: "exact", head: true }).eq("target_org_id", org).eq("status", "pending"),
     supabase.from("certified_changes").select("id, created_at").eq("organization_id", org).eq("status", "published").order("created_at", { ascending: false }),
   ]);
+
+  // Le niveau de certification ne doit jamais retomber à 0 à cause d'une panne de base.
+  const me = must(meRes, "mon entreprise");
 
   // Clients qui s'appuient sur notre page (lecture système : nom et niveau seulement)
   const clients = relations ?? [];

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { AI_MODEL, getClaude, LLM_DEFAULTS } from "@/ai/core/llm";
 import type { MessageAnalysis, Signal } from "@/ai/types";
+import { normalizeIban } from "@/lib/iban";
 import type { Tool } from "./types";
 
 /**
@@ -79,7 +80,7 @@ async function llmAnalysis(subject: string, body: string): Promise<Omit<MessageA
       authorityClaim: o.authority_claim,
       credentialRequest: o.credential_request,
       requestedAmount: o.requested_amount_eur,
-      mentionedIbans: o.mentioned_ibans.map((i) => i.replace(/\s/g, "").toUpperCase()),
+      mentionedIbans: o.mentioned_ibans.map((i) => normalizeIban(i)),
     };
   } catch (e) {
     console.error("[analyze_message] Claude indisponible, repli heuristique :", (e as Error).message);

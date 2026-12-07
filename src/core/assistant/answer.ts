@@ -9,6 +9,7 @@ import { quickCheck } from "@/core/verify/quick-check";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { detectIntent, type Intent } from "./intents";
 import { APP_PAGES, isAppHref } from "./pages";
+import { numericDate } from "@/lib/format";
 
 /**
  * ASSISTANT SENTINELLE dans la console (repris de la branche « agents », sans WhatsApp ni téléphone).
@@ -115,7 +116,7 @@ export async function answer(asker: Asker, history: Turn[], pathname: string): P
   const page = pageFor(pathname);
   const res = await runAgentLoop({
     system: agentPrompt("assistant"),
-    extraSystem: `La personne s'appelle ${firstName(asker.fullName)}. Elle est sur la page « ${page?.label ?? pathname} ». Date : ${new Date().toLocaleDateString("fr-FR")}.`,
+    extraSystem: `La personne s'appelle ${firstName(asker.fullName)}. Elle est sur la page « ${page?.label ?? pathname} ». Date : ${numericDate(new Date())}.`,
     messages: history.slice(-8).map((t) => ({ role: t.role, content: t.text.slice(0, 800) })),
     skills: SKILLS,
     ctx: { organizationId: asker.organizationId, agent: "assistant", actor: { memberId: asker.memberId, fullName: asker.fullName } },

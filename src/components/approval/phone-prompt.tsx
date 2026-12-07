@@ -5,6 +5,7 @@ import { CheckCircle2, Laptop, ShieldAlert, ShieldCheck, ShieldX } from "lucide-
 import { listPendingApprovals, respondToApproval } from "@/app/(app)/valider/actions";
 import { cn } from "@/components/ui";
 import { deviceId } from "./device";
+import { timeOfDay } from "@/lib/format";
 
 type Pending = Awaited<ReturnType<typeof listPendingApprovals>>[number];
 
@@ -105,7 +106,7 @@ export function PhonePrompt({ signal, onAnswered, mode = "overlay" }: { signal: 
             {item.detail && <p className="mt-1 break-all font-mono text-sm text-brand-50">{item.detail}</p>}
             {item.hint && <p className="mt-2 text-sm text-brand-100">{item.hint}</p>}
             <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-100">
-              <Laptop className="h-3.5 w-3.5" /> Depuis {item.requester_agent ?? "un ordinateur"} · {new Date(item.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+              <Laptop className="h-3.5 w-3.5" /> Depuis {item.requester_agent ?? "un ordinateur"} · {timeOfDay(item.created_at)}
             </p>
           </div>
           <form

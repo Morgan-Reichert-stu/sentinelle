@@ -11,8 +11,16 @@ import { maskSensitive } from "@/lib/mask-message";
 export const metadata: Metadata = { title: "Invitation au Réseau Sentinelle", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** Page publique d'invitation (accessible sans compte). */
-export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+const REFUSALS: Record<string, string> = {
+  siren: "Cette invitation est destinée à une autre entreprise : le SIREN de votre espace ne correspond pas. Demandez à votre partenaire de vérifier la fiche qu'il a créée.",
+  registre: "Vérifiez d'abord votre entreprise au registre (Mon entreprise > Certification), puis rouvrez cette invitation.",
+  invalide: "Cette invitation n'a pas pu être acceptée. Demandez à votre partenaire de vous en renvoyer une.",
+};
+
+export default async function JoinPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ refus?: string }> }) {
   const { token } = await params;
+  const { refus } = await searchParams;
+  const refusal = refus ? REFUSALS[refus] ?? null : null;
   const inv = await invitationByToken(token);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -76,6 +84,9 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
                   ))}
                 </ol>
                 <div className="mt-6 space-y-2">
+                  {refusal && (
+                    <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">{refusal}</p>
+                  )}
                   {user && currentOrg ? (
                     <form action={acceptInvitationAsCurrentOrg}>
                       <input type="hidden" name="token" value={token} />

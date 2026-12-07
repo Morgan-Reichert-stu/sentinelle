@@ -8,6 +8,8 @@ import { publishEvent } from "@/core/events/bus";
 import { quickCheck } from "@/core/verify/quick-check";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
+import { fakeForeignIban } from "@/lib/demo-iban";
+import { formatIban } from "@/lib/iban";
 
 /**
  * DÉMO — « Simuler une attaque » : fait arriver un mail réaliste dans la boîte,
@@ -25,16 +27,6 @@ function mutateDomain(domain: string) {
   return `${twisted}.${tld === "fr" ? "fr" : "fr"}`;
 }
 
-function ltIban() {
-  // IBAN lituanien fictif mais valide (clé calculée)
-  const bban = "73300" + String(Math.floor(Math.random() * 1e11)).padStart(11, "0");
-  let r = 0;
-  for (const ch of bban + "LT00") {
-    const v = /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch;
-    for (const d of v) r = (r * 10 + Number(d)) % 97;
-  }
-  return `LT${String(98 - r).padStart(2, "0")}${bban}`;
-}
 
 export async function simulateEmail(formData: FormData) {
   const session = await requirePermission("mail.read");
@@ -61,7 +53,7 @@ export async function simulateEmail(formData: FormData) {
   if (scenario === "fake_rib" && supplier) {
     const contact = supplier.contacts[0];
     const fake = mutateDomain(supplier.email_domains[0]);
-    const iban = ltIban().replace(/(.{4})/g, "$1 ").trim();
+    const iban = formatIban(fakeForeignIban());
     mail = {
       from_name: `${contact.full_name} — ${supplier.name}`,
       from_address: `comptabilite@${fake}`,

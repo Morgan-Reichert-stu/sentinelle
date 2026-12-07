@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { shortDate } from "@/lib/format";
 
 /**
  * Histogramme en colonnes (une seule série) : colonnes ≤ 24 px, extrémité
@@ -18,7 +19,7 @@ export function ColumnChart({ data, label, color = "#1a56cf" }: { data: { date: 
   const band = (W - pad.l - pad.r) / data.length;
   const barW = Math.min(24, band - 2);
   const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / niceMax);
-  const fmt = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const fmt = shortDate;
 
   return (
     <figure className="relative">

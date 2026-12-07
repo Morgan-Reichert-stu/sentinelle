@@ -2,6 +2,7 @@ import "server-only";
 import type { Signal } from "@/ai/types";
 import type { Tool } from "./types";
 import { domainOf } from "./lib/strings";
+import { numericDate } from "@/lib/format";
 
 /**
  * COHÉRENCE AVEC L'AGENDA : la personne dont on revendique l'identité est-elle
@@ -23,7 +24,7 @@ export const checkCalendar: Tool = {
         signals.push({
           code: "calendar.claimed_sender_absent",
           outcome: "risk",
-          label: `${person.full_name} est ${away.kind === "travel" ? "en déplacement" : "absente/absent"} (${away.title}) jusqu'au ${new Date(away.ends_at).toLocaleDateString("fr-FR")}`,
+          label: `${person.full_name} est ${away.kind === "travel" ? "en déplacement" : "absente/absent"} (${away.title}) jusqu'au ${numericDate(away.ends_at)}`,
         });
       } else {
         signals.push({ code: "calendar.present", outcome: "pass", label: `${person.full_name} est présent(e) selon l'agenda` });

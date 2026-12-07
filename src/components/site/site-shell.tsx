@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Honeycomb, Updated } from "@/components/site/kit";
 import { CookieNotice } from "@/components/cookie-notice";
+import { QuizInvite } from "@/components/site/quiz-invite";
 
 /**
  * Coquille commune des pages du site public : lien d'évitement, en-tête, contenu principal, pied de page.
@@ -18,6 +19,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main id="contenu" tabIndex={-1} className="outline-none">{children}</main>
       <SiteFooter />
       <CookieNotice />
+      <QuizInvite />
     </div>
   );
 }

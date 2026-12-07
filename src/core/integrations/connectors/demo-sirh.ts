@@ -7,7 +7,7 @@ import type { Connector } from "../connector";
  * s'appuie sur les absences, les plafonds sur la hiérarchie.
  */
 type Employee = { id: string; first_name: string; last_name: string; work_email: string; job_title?: string; manager_email?: string; mobile?: string };
-type DemoSirhEvent =
+export type DemoSirhEvent =
   | { event: "employee.hired" | "employee.updated"; employee: Employee }
   | { event: "employee.left"; employee: Employee }
   | { event: "leave.approved"; leave: { id: string; employee_email: string; kind: "conges" | "deplacement"; label: string; from: string; to: string; place?: string; country_code?: string } };

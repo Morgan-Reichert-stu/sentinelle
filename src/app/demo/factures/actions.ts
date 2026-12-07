@@ -3,11 +3,12 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
-import { CONNECTORS } from "@/core/integrations/registry";
+import { demoPa } from "@/core/integrations/connectors/demo-pa";
 import { ingest } from "@/core/integrations/ingest";
 import { pivotRecord } from "@/core/integrations/pivot";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fakeForeignIban } from "@/lib/demo-iban";
 
 /**
  * DÉMO — une facture électronique arrive de la plateforme agréée.
@@ -17,15 +18,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 const SCENARIOS = ["legit", "fraud"] as const;
 
-function ltIban() {
-  const bban = "73300" + String(Math.floor(Math.random() * 1e11)).padStart(11, "0");
-  let r = 0;
-  for (const ch of bban + "LT00") {
-    const v = /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch;
-    for (const d of v) r = (r * 10 + Number(d)) % 97;
-  }
-  return `LT${String(98 - r).padStart(2, "0")}${bban}`;
-}
 
 export async function simulateInvoice(formData: FormData) {
   const session = await requirePermission("finance.read");
@@ -65,11 +57,11 @@ export async function simulateInvoice(formData: FormData) {
       totals: { net, vat: Math.round(net * 0.2 * 100) / 100, gross: Math.round(net * 1.2 * 100) / 100 },
     },
     seller: { name: supplier.name, siren: supplier.siren ?? undefined, vat_id: supplier.vat_number ?? undefined, country: supplier.country },
-    payment: { iban: legit && account ? account.iban : ltIban() },
+    payment: { iban: legit && account ? account.iban : fakeForeignIban() },
   };
 
-  const connector = CONNECTORS["demo-pa"];
-  const pivot = pivotRecord.parse(connector.toPivot(raw as never));
+  const connector = demoPa;
+  const pivot = pivotRecord.parse(connector.toPivot(raw));
   const result = await ingest(org, connector.id, pivot);
   redirect(`/demo/factures?id=${result.entity?.id ?? ""}`);
 }

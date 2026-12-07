@@ -5,14 +5,14 @@ import { getSession } from "@/core/auth/session";
 import { isSentinelleOn } from "@/core/demo/mode";
 import { latestInvestigations } from "@/core/security/investigations";
 import { createClient } from "@/lib/supabase/server";
-import { eur, shortDate } from "@/lib/format";
+import { eur, isRecent, monthYear, shortDate } from "@/lib/format";
 import { maskIban } from "@/lib/iban";
 import { Avatar, Badge, cn, type Tone } from "@/components/ui";
 import { RiskChip, type Level } from "@/components/security/risk";
 import { InvestigationPanel, type InvestigationView } from "@/components/security/investigation-panel";
 import { LiveInvestigation } from "@/components/security/live-investigation";
-import { isRecent } from "@/lib/format";
 import { createTransfer } from "./actions";
+import { TransferForm } from "./transfer-form";
 import { PartnerVerification } from "@/components/network/partner-verification";
 
 export const metadata: Metadata = { title: "Banque Pro" };
@@ -81,30 +81,13 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </div>
 
       {showNew && (
-        <form action={createTransfer} className="mb-6 grid gap-4 rounded-2xl border border-brand-200 bg-brand-50/40 p-5 md:grid-cols-[2fr_1fr_1.5fr_auto] md:items-end">
-          <label className="text-sm">
-            <span className="mb-1.5 block font-medium text-slate-700">Bénéficiaire et IBAN</span>
-            <select name="bankAccountId" required className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
-              {beneficiaries.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.counterparties?.name} — {maskIban(a.iban)}{a.verification === "unverified" ? " (nouvel IBAN)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm">
-            <span className="mb-1.5 block font-medium text-slate-700">Montant (€)</span>
-            <input name="amount" type="number" min="1" step="0.01" required defaultValue="14950" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" />
-          </label>
-          <label className="text-sm">
-            <span className="mb-1.5 block font-medium text-slate-700">Libellé</span>
-            <input name="label" maxLength={140} defaultValue="Règlement factures en attente" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" />
-          </label>
-          <div className="flex gap-2">
-            <Link href="/demo/banque?tab=payments" className="rounded-full px-4 py-2.5 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-white">Annuler</Link>
-            <button className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">Préparer le virement</button>
-          </div>
-        </form>
+        <TransferForm
+          action={createTransfer}
+          beneficiaries={beneficiaries.map((a) => ({
+            id: a.id,
+            label: `${a.counterparties?.name ?? ""} — ${maskIban(a.iban)}${a.verification === "unverified" ? " (nouvel IBAN)" : ""}`,
+          }))}
+        />
       )}
 
       <nav className="mb-6 flex gap-1 border-b border-slate-100">
@@ -294,7 +277,7 @@ function Stat({ icon: Icon, label, value, tone, href }: { icon: typeof Clock; la
 type TxRow = { id: string; booking_date: string; amount: number; label: string; counterparties: { name: string } | null };
 
 function TxList({ txs, grouped = false }: { txs: TxRow[]; grouped?: boolean }) {
-  const monthOf = (d: string) => new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const monthOf = monthYear;
   return (
     <ul>
       {txs.map((t, idx) => {

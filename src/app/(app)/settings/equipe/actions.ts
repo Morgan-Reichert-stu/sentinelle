@@ -7,6 +7,7 @@ import { ROLE_RANK, ROLES, type Role } from "@/core/auth/permissions";
 import { audit } from "@/core/audit/log";
 import { runDemoSirhSync } from "@/core/team/sirh-demo";
 import { ALERT_CATEGORIES, type AlertCategory } from "@/core/team/alert-categories";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type TeamState = { error?: string; ok?: string } | undefined;
@@ -18,6 +19,18 @@ const money = z.coerce.number().min(0, "Le plafond ne peut pas être négatif.")
 /** On ne peut attribuer qu'un rôle de rang égal ou inférieur au sien (un admin ne crée pas de dirigeant). */
 function canAssign(actor: Role, role: Role) {
   return actor === "owner" || ROLE_RANK[role] > ROLE_RANK[actor];
+}
+
+/**
+ * Les membres ne sont plus modifiables directement par le navigateur (RLS, migration 0027) :
+ * les écritures passent par le client système, APRÈS les contrôles ci-dessous, toujours
+ * filtrées par l'entreprise de la session.
+ */
+async function membersOfOrg(orgId: string, ids: (string | null | undefined)[]) {
+  const wanted = [...new Set(ids.filter((v): v is string => !!v))];
+  if (!wanted.length) return true;
+  const { count } = await createAdminClient().from("organization_members").select("id", { count: "exact", head: true }).eq("organization_id", orgId).in("id", wanted);
+  return count === wanted.length;
 }
 
 /** Le responsable choisi ne doit pas créer de boucle (A -> B -> A). */
@@ -53,8 +66,8 @@ export async function addMember(_: TeamState, form: FormData): Promise<TeamState
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
   if (!canAssign(session.member.role, d.role)) return { error: "Vous ne pouvez pas attribuer un rôle supérieur ou égal au vôtre." };
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  if (!(await membersOfOrg(session.organization.id, [d.managerId]))) return { error: "Responsable introuvable dans l'équipe." };
+  const { data, error } = await createAdminClient()
     .from("organization_members")
     .insert({
       organization_id: session.organization.id,
@@ -95,8 +108,9 @@ export async function updateMember(_: TeamState, form: FormData): Promise<TeamSt
   if (self && d.role !== target.role) return { error: "Vous ne pouvez pas modifier votre propre rôle." };
   if (!self && !canAssign(session.member.role, target.role as Role)) return { error: "Vous ne pouvez modifier que les membres placés sous vous dans la hiérarchie." };
   if (d.role !== target.role && !canAssign(session.member.role, d.role)) return { error: "Vous ne pouvez pas attribuer un rôle supérieur ou égal au vôtre." };
+  if (!(await membersOfOrg(session.organization.id, [d.managerId]))) return { error: "Responsable introuvable dans l'équipe." };
   if (await createsCycle(session.organization.id, d.id, d.managerId)) return { error: "Ce responsable créerait une boucle dans la hiérarchie." };
-  const { error } = await supabase
+  const { error } = await createAdminClient()
     .from("organization_members")
     .update({ job_title: d.jobTitle || null, role: d.role, manager_id: d.managerId, approval_limit: d.approvalLimit })
     .eq("id", d.id)
@@ -123,10 +137,10 @@ export async function setMemberActive(form: FormData) {
   if (!target || target.id === session.member.id) return;
   if (!canAssign(session.member.role, target.role as Role)) return;
   if (!active && target.role === "owner") {
-    const { count } = await supabase.from("organization_members").select("*", { count: "exact", head: true }).eq("organization_id", session.organization.id).eq("role", "owner").eq("is_active", true);
+    const { count } = await supabase.from("organization_members").select("id", { count: "exact", head: true }).eq("organization_id", session.organization.id).eq("role", "owner").eq("is_active", true);
     if ((count ?? 0) <= 1) return; // jamais sans dirigeant
   }
-  await supabase.from("organization_members").update({ is_active: active }).eq("id", id).eq("organization_id", session.organization.id);
+  await createAdminClient().from("organization_members").update({ is_active: active }).eq("id", id).eq("organization_id", session.organization.id);
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: active ? "team.member_reactivated" : "team.member_deactivated", entityType: "member", entityId: id });
   revalidatePath(PATH);
 }
@@ -141,7 +155,6 @@ export async function resetMemberMfa(form: FormData) {
   const supabase = await createClient();
   const { data: target } = await supabase.from("organization_members").select("id, role, user_id").eq("id", id).eq("organization_id", session.organization.id).single();
   if (!target?.user_id || target.id === session.member.id || !canAssign(session.member.role, target.role as Role)) return;
-  const { createAdminClient } = await import("@/lib/supabase/admin");
   const admin = createAdminClient();
   const { data } = await admin.auth.admin.mfa.listFactors({ userId: target.user_id });
   for (const f of data?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: target.user_id, id: f.id });
@@ -172,6 +185,7 @@ export async function addAbsence(_: TeamState, form: FormData): Promise<TeamStat
   const parsed = absenceSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  if (!(await membersOfOrg(session.organization.id, [d.memberId]))) return { error: "Membre introuvable." };
   const supabase = await createClient();
   const { error } = await supabase.from("calendar_events").insert({
     organization_id: session.organization.id,
@@ -203,6 +217,7 @@ export async function saveAlertRoute(_: TeamState, form: FormData): Promise<Team
   const session = await requirePermission("team.manage");
   const category = z.enum(ALERT_CATEGORIES.map((c) => c.id) as [AlertCategory, ...AlertCategory[]]).parse(form.get("category"));
   const memberIds = z.array(z.uuid()).parse(form.getAll("memberIds"));
+  if (!(await membersOfOrg(session.organization.id, memberIds))) return { error: "Un des membres choisis n'appartient pas à l'équipe." };
   const supabase = await createClient();
   const org = session.organization.id;
   await supabase.from("alert_routes").delete().eq("organization_id", org).eq("category", category);

@@ -101,8 +101,13 @@ export function Autocomplete<T>({
         className={cn("w-full", inputProps?.className)}
       />
       {loading && <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />}
+      {/* Nombre de suggestions annoncé par les lecteurs d'écran (WCAG 4.1.3, RGAA 7.5) : région toujours présente, texte changeant. */}
+      <p role="status" className="sr-only">
+        {show ? `${items.length} suggestion${items.length > 1 ? "s" : ""} disponible${items.length > 1 ? "s" : ""}, flèches haut et bas pour choisir.` : ""}
+      </p>
       {show && (
-        <ul id={listId} role="listbox" className="pop absolute inset-x-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200">
+        <div className="pop absolute inset-x-0 top-full z-30 mt-1.5 rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200">
+        <ul id={listId} role="listbox" aria-label="Suggestions" className="max-h-80 overflow-y-auto">
           {items.map((item, i) => (
             <li
               key={itemKey(item)}
@@ -116,8 +121,9 @@ export function Autocomplete<T>({
               {render(item)}
             </li>
           ))}
-          {footer && <li className="px-3 pb-1 pt-2 text-[11px] text-slate-400">{footer}</li>}
         </ul>
+          {footer && <p className="px-3 pb-1 pt-2 text-xs text-slate-600">{footer}</p>}
+        </div>
       )}
     </div>
   );

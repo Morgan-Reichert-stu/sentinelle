@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { cn } from "@/components/ui";
 import { emailSuggestion, ibanHint, phoneHint } from "@/lib/smart-fields";
-import { Autocomplete } from "./autocomplete";
 import { FieldHint } from "./hint";
 
 type Base = { name: string; className?: string; placeholder?: string; required?: boolean; defaultValue?: string; id?: string };
@@ -76,29 +75,5 @@ export function EmailTypoHint({ value, onFix }: { value: string; onFix: (v: stri
       Vouliez-vous dire{" "}
       <button type="button" onClick={() => onFix(s)} className="font-semibold underline">{s}</button> ?
     </FieldHint>
-  );
-}
-
-type Addr = { label: string; postcode: string; city: string };
-
-/** Adresse : suggestions de la Base Adresse Nationale (IGN). */
-export function AddressInput({ name, className, placeholder = "18 rue de la République, Lyon", required, defaultValue = "", id }: Base) {
-  const [v, setV] = useState(defaultValue);
-  const [checked, setChecked] = useState(false);
-  return (
-    <div className="min-w-0">
-      <Autocomplete<Addr>
-        source="address"
-        value={v}
-        onChange={(x) => { setV(x); setChecked(false); }}
-        onPick={(a) => { setV(a.label); setChecked(true); }}
-        itemKey={(a) => a.label}
-        minLength={4}
-        render={(a) => <span className="text-slate-800">{a.label}</span>}
-        footer="Base Adresse Nationale · IGN"
-        inputProps={{ id, name, required, placeholder, className }}
-      />
-      {checked && <FieldHint tone="ok">Adresse reconnue par la Base Adresse Nationale.</FieldHint>}
-    </div>
   );
 }

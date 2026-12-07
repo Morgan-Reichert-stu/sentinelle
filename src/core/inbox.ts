@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Session } from "@/core/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { must } from "@/lib/supabase/query";
 
 /**
  * BOÎTE « À TRAITER » — une seule liste pour tout ce qui demande une action :
@@ -49,6 +50,11 @@ export const getInbox = cache(async (session: Session) => {
     supabase.from("alert_routes").select("category, member_id").eq("organization_id", org),
     supabase.from("partner_portfolios").select("id, partner_org_id, created_at, attest_identity").eq("client_org_id", org).eq("status", "pending"),
   ]);
+  // Une panne de base ne doit jamais ressembler à une boîte vide (« rien à traiter ») :
+  // on lève une erreur, affichée par la page d'erreur de la console.
+  must(alerts, "À traiter : alertes");
+  must(requests, "À traiter : demandes");
+  must(me, "À traiter : entreprise");
 
   // À qui s'adresse chaque élément ?
   const myId = session.member.id;

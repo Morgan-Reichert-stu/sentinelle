@@ -1,0 +1,47 @@
+# Contrôle automatique à chaque push et pull request : types TypeScript, ESLint, tests unitaires.
+# Aucun secret nécessaire (pas de build, pas de base de données, pas de déploiement).
+name: CI
+
+on:
+  push:
+    branches: [main, sentinelle-mvp]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types et lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version de pnpm lue dans package.json (champ packageManager)
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Vérifier les types
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Mise en forme (Prettier, dossiers déjà formatés)
+        run: pnpm format:check
+
+      - name: Tests unitaires
+        if: hashFiles('vitest.config.ts') != ''
+        run: pnpm test

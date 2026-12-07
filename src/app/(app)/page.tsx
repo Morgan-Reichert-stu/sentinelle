@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ScanSearch } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { eurRound, smartTime } from "@/lib/format";
+import { eurRound, longDate, smartTime } from "@/lib/format";
 import { cn } from "@/components/ui";
 import { resilience, resilienceLabel } from "@/core/resilience";
 import { protectionSummary } from "@/core/protection/savings";
@@ -39,7 +39,7 @@ export default async function HomePage() {
   const list = alerts.data ?? [];
   const res = await resilience(session);
   const firstName = session.member.fullName.split(" ")[0];
-  const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const today = longDate(new Date());
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">

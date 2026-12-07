@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { categoryFromRules } from "@/core/team/alert-routing";
+import { monthYear } from "@/lib/format";
 
 /**
  * LETTRE MENSUELLE « Le mois de la fraude ».
@@ -245,7 +246,7 @@ export async function monthlyEdition(monthOffset = 0): Promise<MonthlyEdition> {
   const tips = [...base, ...GENERAL_TIPS].slice(0, Math.max(3, Math.min(5, base.length + 1)));
 
   return {
-    monthLabel: start.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
+    monthLabel: monthYear(start),
     periodStart: start.toISOString(),
     periodEnd: end.toISOString(),
     totalAlerts: current.total,

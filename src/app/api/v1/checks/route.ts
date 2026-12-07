@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runCheck } from "@/core/integrations/checks";
+import { SIREN_PATTERN } from "@/lib/siren";
 import { apiError, guard, readJson } from "../_lib";
 
 const body = z
   .object({
     iban: z.string().min(15).max(40).optional(),
     email: z.email().optional(),
-    counterparty: z.object({ siren: z.string().regex(/^\d{9}$/).optional(), name: z.string().max(200).optional() }).optional(),
+    counterparty: z.object({ siren: z.string().regex(SIREN_PATTERN).optional(), name: z.string().max(200).optional() }).optional(),
   })
   .refine((b) => b.iban || b.email, "Indiquez au moins un IBAN ou un email.");
 

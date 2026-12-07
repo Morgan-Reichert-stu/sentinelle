@@ -2,6 +2,7 @@ import "server-only";
 import { env } from "@/lib/env";
 import { legalFormLabel } from "@/core/directory/labels";
 import { cached, getJson } from "./cache";
+import { looksLikeSiren } from "@/lib/siren";
 
 /**
  * API SIRENE DE L'INSEE (source d'origine des SIREN), en SECOURS de l'API « Recherche d'entreprises »
@@ -20,7 +21,7 @@ export type SireneCompany = { siren: string; name: string; legalForm: string; ad
 const get = <T>(path: string) => getJson<T>(`${BASE}${path}`, 4000, { "X-INSEE-Api-Key-Integration": env.INSEE_API_KEY });
 
 export async function sireneCompany(siren: string): Promise<SireneCompany | null> {
-  if (!env.INSEE_API_KEY || !/^\d{9}$/.test(siren)) return null;
+  if (!env.INSEE_API_KEY || !looksLikeSiren(siren)) return null;
   return cached(`insee:${siren}`, 6 * 3600_000, async () => {
     const r = await get<UniteLegale>(`/siren/${siren}`);
     const u = r?.uniteLegale;

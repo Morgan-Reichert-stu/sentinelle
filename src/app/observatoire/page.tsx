@@ -7,6 +7,7 @@ import { HoverLink } from "@/components/site/hover-link";
 import { Alveole, HexList, InPageToc, InShort, NextSteps, Section, SectionTitle, StatusBadge } from "@/components/site/kit";
 import { PageHero, SiteShell } from "@/components/site/site-shell";
 import { ScamFlowArt } from "./scam-flow";
+import { num } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Observatoire de la fraude aux entreprises",
@@ -122,7 +123,7 @@ function SourceLink({ href, children, className = "" }: { href: string; children
   );
 }
 
-const fmt = (n: number) => n.toLocaleString("fr-FR");
+const fmt = num;
 const TOC = [
   { href: "#deroule", label: "Le déroulé type d'une arnaque" },
   { href: "#chiffres", label: "Les chiffres officiels" },

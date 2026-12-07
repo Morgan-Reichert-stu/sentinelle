@@ -187,7 +187,7 @@ pnpm seed                          # load demo data (resets it)
 Honest list of what the MVP does **not** yet do:
 
 1. **Keyed hashing for the threat base.** Plain SHA-256 is fine for IBANs, but phone numbers and short domains could be guessed by brute force. Switch to **HMAC-SHA-256 with a server-side secret** (pepper).
-2. **Rate limiting** is held in memory, per instance. Move it to Redis or a database-backed limiter.
+2. **Rate limiting** for login, signup, codes and public lookups is **database-backed** (table `rate_limits`, atomic function `hit_rate_limit`, migration 0024), fail-closed for sensitive limits. Still in memory, per instance: the badge endpoint limit (the badge response is never cached by a CDN: `Cache-Control: private, max-age=60`, since it depends on the calling site) and the public-API response cache (`src/core/lookups/cache.ts`). Move those to a shared store before large scale.
 3. **Hosting**: use a Supabase project in an **EU region**, with point-in-time recovery backups. Encryption at rest is provided by the platform.
 4. **Retention policy**: automatic purge of old emails, investigations and audit logs (e.g. 13 months for mail metadata, 10 years for invoices).
 5. **Data export** for the right of access and portability (per organization and per person).
@@ -195,3 +195,5 @@ Honest list of what the MVP does **not** yet do:
 7. **Transactional email**: a real SMTP provider for login codes and invitations, with SPF / DKIM / DMARC on our own domain.
 8. **Alert delivery channels**: alerts are routed to the right people (`alert_recipients`) and shown in their inbox; email / chat push to those people is not wired yet.
 9. **Security review**: a penetration test and an RLS policy review before opening to real customers.
+10. **Event processing**: events are analysed in `after()`. Stuck events (`pending` > 2 min, `processing` > 10 min) and events the orchestrator marked `failed` after an exception (less than 24 h old) are re-run at most twice by `src/core/events/recovery.ts` (counter in `payload._recovery`), then marked `failed`. Recovery runs once after each new event of the same company and from the scheduled route `GET /api/cron/recover-events` (secret `CRON_SECRET`, schedule in `vercel.json`). Before a re-run, the event's investigations left `running` are marked `failed`, and the event is closed without re-run if one of its investigations already produced an alert. `failed` events, and events stuck for more than 15 min, are listed for À traiter by `src/core/events/unfinished.ts` (« Analyse non aboutie »). The cron runs once a day on Vercel Hobby. At scale, use a real queue (pgmq / Supabase Queues).
+11. **Backups and ownership**: move the projects to a company-owned Supabase organization with PITR and a scheduled logical export.

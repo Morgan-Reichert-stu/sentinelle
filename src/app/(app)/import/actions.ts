@@ -132,7 +132,7 @@ export async function importFec(input: { suppliers: FecSupplierInput[] }): Promi
   for (const part of chunks([...toCreate.entries()], 500)) {
     const { data, error } = await db
       .from("counterparties")
-      .insert(part.map(([, name]) => ({ organization_id: orgId, name, kind: "supplier" as const, trust_status: "unknown", country: "FR" })))
+      .insert(part.map(([, name]) => ({ organization_id: orgId, name, kind: "supplier" as const, country: "FR" })))
       .select("id, name");
     if (error) return { ok: false, error: "Création des fournisseurs impossible. Réessayez dans un instant." };
     for (const c of data ?? []) {

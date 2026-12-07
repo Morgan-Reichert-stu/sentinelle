@@ -12,6 +12,8 @@ import { detectKind } from "@/core/protection/threats";
 import { broadcastFraudForCounterparty } from "@/core/network/collective-alert";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { isLimited } from "@/core/security/rate-limit";
+import { safeNext } from "@/lib/safe-next";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -56,7 +58,7 @@ export async function handleLookalike(form: FormData) {
     await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: `protection.lookalike_${action}`, metadata: { domain: hit.lookalike_domain } });
   }
   revalidatePath("/", "layout");
-  if (returnTo) redirect(returnTo);
+  if (returnTo) redirect(safeNext(returnTo));
 }
 
 // =============================================================================
@@ -111,9 +113,12 @@ export async function reportThreat(_: ActionState, form: FormData): Promise<Acti
   if (!parsed.success) return { error: "Signalement invalide." };
   const d = detectKind(parsed.data.value);
   if (!d) return { error: "Format non reconnu (domaine, mail, IBAN, téléphone ou lien)." };
+  // Pas de signalements en masse : 20 par jour et par entreprise
+  if (await isLimited("threatReportOrg", session.organization.id)) return { error: "Vous avez déjà fait beaucoup de signalements aujourd'hui. Réessayez demain, ou écrivez-nous si c'est urgent." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("report_identifier", { org: session.organization.id, kind: d.kind, raw: d.value, verdict: "fraud" });
-  if (error) return { error: error.message };
+  // Fonction système (serveur seulement) : rôle vérifié ci-dessus, limite de 20 par jour appliquée juste avant
+  const { error } = await createAdminClient().rpc("report_identifier_system", { org: session.organization.id, kind: d.kind, raw: d.value, verdict: "fraud" });
+  if (error) return { error: "Signalement impossible pour le moment. Réessayez." };
   // Catégorie : renseignée si l'entrée n'en a pas encore (jamais d'écrasement d'une source officielle)
   const { data: entry } = await supabase.rpc("lookup_identifier", { kind: d.kind, raw: d.value });
   if (entry?.[0] && !entry[0].category) {

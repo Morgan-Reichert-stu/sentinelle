@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MapPin, Plane, Plus, Umbrella } from "lucide
 import { getSession } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/components/ui";
+import { monthYear, timeOfDay } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -64,7 +65,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const timed = evs.filter((e) => !isLong(e));
   const absentToday = evs.filter((e) => (e.kind === "absence" || e.kind === "travel") && new Date(e.starts_at) <= now && new Date(e.ends_at) >= now);
 
-  const monthLabel = monday.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const monthLabel = monthYear(monday);
   const nowTop = ((now.getHours() + now.getMinutes() / 60 - START_HOUR) * HOUR_PX);
 
   return (
@@ -178,7 +179,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                         >
                           <p className="truncate font-semibold">{e.title}</p>
                           <p className="truncate opacity-80">
-                            {s.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · {nameOf(e.member_id).split(" ")[0]}
+                            {timeOfDay(s)} · {nameOf(e.member_id).split(" ")[0]}
                           </p>
                           {e.location && height > 50 && (
                             <p className="mt-0.5 flex items-center gap-1 truncate opacity-70"><MapPin className="h-3 w-3" />{e.location}</p>

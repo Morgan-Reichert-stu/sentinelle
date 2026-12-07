@@ -3,9 +3,10 @@ import { deconfuse, FREE_EMAIL_PROVIDERS, levenshtein } from "@/ai/tools/lib/str
 import { runCheck } from "@/core/integrations/checks";
 import { channelHash, normalizeChannel } from "@/core/network/identity";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ibanCountry, isValidIban, normalizeIban } from "@/lib/iban";
+import { formatIban, ibanCountry, isValidIban, normalizeIban } from "@/lib/iban";
 import { ageLabel, domainAge } from "@/core/lookups/domain-age";
 import { legalStatus } from "@/core/lookups/legal-notices";
+import { one } from "@/lib/supabase/query";
 
 /**
  * VÉRIFICATION ÉCLAIR (écran « Vérifier », pensé pour le téléphone) :
@@ -31,7 +32,7 @@ export type QuickResult = {
 
 export function detectKind(raw: string): QuickKind | null {
   const s = raw.trim();
-  const compact = s.replace(/\s/g, "").toUpperCase();
+  const compact = normalizeIban(s);
   if (/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(compact)) return "iban";
   if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s)) return "email";
   if (/^(\+|00)?[\d\s.()-]{9,18}$/.test(s) && s.replace(/\D/g, "").length >= 9) return "phone";
@@ -79,14 +80,14 @@ export async function quickCheck(organizationId: string, raw: string, opts: { pu
 
   if (kind === "iban") {
     const iban = normalizeIban(raw);
-    display = iban.replace(/(.{4})/g, "$1 ").trim();
+    display = formatIban(iban);
     if (!isValidIban(iban)) bad("IBAN invalide : la clé de contrôle est fausse (faute de frappe ou faux document).");
     else {
       owner = await certifiedBy("iban", iban);
       if (owner) ok(opts.publicView ? `IBAN déclaré par ${PUBLIC_OWNER} (niveau ${owner.level}).` : `IBAN certifié par la banque de ${owner.name} (niveau ${owner.level}).`);
       const { data: acc } = await db.from("bank_accounts").select("counterparty_id, verification, counterparties!inner(id, name, organization_id, country)").eq("iban", iban).eq("counterparties.organization_id", organizationId).limit(1).maybeSingle();
       if (acc) {
-        const cp = acc.counterparties as unknown as { id: string; name: string; country: string };
+        const cp = one(acc.counterparties)!;
         counterparty = { id: cp.id, name: cp.name };
         if (ibanCountry(iban) !== cp.country) warn(`IBAN ${ibanCountry(iban)} alors que ${cp.name} est basé en ${cp.country}.`);
       } else if (!owner) warn("Cet IBAN n'appartient à aucun de vos partenaires ni à une entreprise certifiée.");

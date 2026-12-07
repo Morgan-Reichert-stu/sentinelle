@@ -8,7 +8,7 @@ import { GuideIcon } from "@/components/guide/learn-more-link";
 import { GUIDE_SITUATIONS, normalizeForSearch, searchText } from "@/core/guide/situations";
 
 const INDEX = GUIDE_SITUATIONS.map((s) => ({ s, text: searchText(s) }));
-const SUGGESTIONS = ["RIB", "patron", "lien", "facture", "SMS", "mot de passe"];
+const SUGGESTIONS = ["RIB", "président", "lien", "facture", "SMS", "mot de passe"];
 
 /**
  * Recherche par mots-clés + liste des fiches.

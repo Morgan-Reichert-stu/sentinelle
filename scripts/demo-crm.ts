@@ -1,3 +1,5 @@
+import { fakeForeignIban } from "../src/lib/demo-iban.ts";
+
 /**
  * DÉMO — joue « un CRM qui signale un changement d'IBAN » via l'API publique.
  * Usage : pnpm demo:crm <clé d'API>   (ou SENTINELLE_API_KEY=… pnpm demo:crm)
@@ -10,10 +12,7 @@ if (!key) {
 }
 
 // IBAN lituanien fictif mais valide (clé de contrôle calculée)
-const bban = "73300" + String(Math.floor(Math.random() * 1e11)).padStart(11, "0");
-let r = 0;
-for (const ch of bban + "LT00") for (const d of /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch) r = (r * 10 + Number(d)) % 97;
-const iban = `LT${String(98 - r).padStart(2, "0")}${bban}`;
+const iban = fakeForeignIban();
 
 const payload = {
   event: "company.payment_details_updated",

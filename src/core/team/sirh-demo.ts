@@ -1,5 +1,5 @@
 import "server-only";
-import { CONNECTORS } from "@/core/integrations/registry";
+import { demoSirh, type DemoSirhEvent } from "@/core/integrations/connectors/demo-sirh";
 import { ingest, type IngestResult } from "@/core/integrations/ingest";
 import { pivotRecord } from "@/core/integrations/pivot";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -38,7 +38,7 @@ export async function runDemoSirhSync(organizationId: string, emailDomain: strin
   };
   const nextMonday = ((8 - new Date().getDay()) % 7) || 7;
 
-  const events: unknown[] = [
+  const events: DemoSirhEvent[] = [
     {
       event: "employee.hired",
       employee: { id: "rh-1042", first_name: "Nora", last_name: "Benoit", work_email: `nora.benoit@${emailDomain}`, job_title: "Assistante comptable", manager_email: manager?.email },
@@ -60,10 +60,10 @@ export async function runDemoSirhSync(organizationId: string, emailDomain: strin
       leave: { id: "rh-depl-3310", employee_email: traveler.email, kind: "deplacement", label: "Déplacement : salon professionnel", from: day(2, 7), to: day(3, 21), place: "Milan", country_code: "IT" },
     });
 
-  const connector = CONNECTORS["demo-sirh"];
+  const connector = demoSirh;
   const results: IngestResult[] = [];
   for (const raw of events) {
-    const parsed = pivotRecord.safeParse(connector.toPivot(raw as never));
+    const parsed = pivotRecord.safeParse(connector.toPivot(raw));
     if (parsed.success) results.push(await ingest(organizationId, connector.id, parsed.data));
   }
   return {

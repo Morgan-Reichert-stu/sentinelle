@@ -143,6 +143,8 @@ const signupSchema = z.object({
   consent: z.literal("on", { error: "Acceptez les conditions d'utilisation pour continuer." }),
   invite: z.string().trim().optional(),
   partner: z.string().trim().optional(),
+  // Accord donné au partenaire (cabinet, assureur, banque) : distinct des conditions, facultatif
+  partnerConsent: z.literal("on").optional(),
   kind: z.enum(["company", "accountant", "insurer", "bank"]).default("company"),
 });
 
@@ -282,7 +284,7 @@ export async function signup(_: SignupState, formData: FormData): Promise<Signup
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldError(parsed.error.issues[0]);
   if (await limitByIp("signupIp")) return { error: TOO_MANY };
-  const { firstName, lastName, companyName, jobTitle, email, code, siren, invite, partner, kind, address, claim, mandateName, mandateEmail } = parsed.data;
+  const { firstName, lastName, companyName, jobTitle, email, code, siren, invite, partner, partnerConsent, kind, address, claim, mandateName, mandateEmail } = parsed.data;
   const fullName = `${firstName} ${lastName}`;
   if (claim === "mandated" && (!mandateName || !mandateEmail)) return { error: "Indiquez le nom et l'adresse du dirigeant qui vous confie l'inscription.", field: "mandateName", step: 1 };
 
@@ -344,7 +346,13 @@ export async function signup(_: SignupState, formData: FormData): Promise<Signup
     })
     .eq("organization_id", orgId)
     .eq("user_id", user.id);
-  await audit({ organizationId: orgId, actorUserId: user.id, action: "account.signup", metadata: { claim, registry: check.registry.status, signals: check.signals.map((x) => x.kind) } });
+  // Preuve de l'acceptation des conditions : qui, quelle version, quand (table consent_records, migration 0026)
+  const { TERMS_VERSION } = await import("@/app/conditions/version");
+  const { recordConsent } = await import("@/app/conditions/acceptance");
+  // Deux essais. Si la preuve manque encore, le compte reste « à régulariser » :
+  // needsTermsAcceptance() le renverra vers /conditions/accepter (aucune acceptation supposée).
+  const termsRecorded = await recordConsent({ userId: user.id, organizationId: orgId, subject: "terms", version: TERMS_VERSION });
+  await audit({ organizationId: orgId, actorUserId: user.id, action: "account.signup", metadata: { claim, registry: check.registry.status, signals: check.signals.map((x) => x.kind), terms_version: TERMS_VERSION, terms_recorded: termsRecorded } });
   // Partenaire (cabinet, assureur, banque) : habilitation à faire vérifier avant d'équiper des clients
   const isPartnerOrg = kind !== "company" && !invite && !partner;
   if (isPartnerOrg) await admin.from("organizations").update({ kind, partner_status: "none" }).eq("id", orgId);
@@ -380,7 +388,17 @@ export async function signup(_: SignupState, formData: FormData): Promise<Signup
     if (row?.status === "invited") {
       // L'attestation ne vaut que pour l'entreprise attestée : SIREN différent → lien sans attestation
       if (row.siren && company?.siren !== row.siren) await admin.from("partner_portfolios").update({ attest_identity: false, attest_iban: null }).eq("id", row.id);
-      await activatePortfolio(row.id, orgId, user.id);
+      if (partnerConsent) {
+        // Accord explicite, distinct des conditions : enregistré avec sa version, puis lien actif
+        // Sans preuve écrite de l'accord, le lien n'est PAS activé : la demande attend dans « À traiter ».
+        const { PARTNER_CONSENT_VERSION } = await import("@/app/conditions/version");
+        const recorded = await recordConsent({ userId: user.id, organizationId: orgId, subject: "partner_access", version: PARTNER_CONSENT_VERSION, partnerPortfolioId: row.id });
+        if (recorded) await activatePortfolio(row.id, orgId, user.id);
+        else await admin.from("partner_portfolios").update({ status: "pending", client_org_id: orgId, token_hash: null }).eq("id", row.id);
+      } else {
+        // Pas d'accord à l'inscription : la demande attend une décision dans « À traiter »
+        await admin.from("partner_portfolios").update({ status: "pending", client_org_id: orgId, token_hash: null }).eq("id", row.id);
+      }
     }
   }
   redirect(isPartnerOrg ? "/portefeuille" : "/inscription/verification");

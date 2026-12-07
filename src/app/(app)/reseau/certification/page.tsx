@@ -13,6 +13,8 @@ import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
 import { addContact, addDomain, addIban, verifyContact, verifyDomain, verifyIbanWithBank, verifyIdentity, verifyRepresentative } from "../actions";
 import { publishRibChange } from "../../protection/actions";
 import { IbanInput, PhoneInput } from "@/components/forms/smart-inputs";
+import { must } from "@/lib/supabase/query";
+import { numericDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Certification" };
 
@@ -23,10 +25,13 @@ export default async function CertificationPage({ searchParams }: { searchParams
   const { welcome } = await searchParams;
   const session = await getSession();
   const supabase = await createClient();
-  const [{ data: org }, { data: channels }] = await Promise.all([
-    supabase.from("organizations").select("name, siren, address, certification_level, registry_verified, representative_name, representative_verified, representative_registry_match, representative_role, representative_identity_method").eq("id", session.organization.id).single(),
+  const [orgRes, channelsRes] = await Promise.all([
+    supabase.from("organizations").select("name, siren, address, certification_level, registry_verified, representative_name, representative_verified, representative_registry_match, representative_role, representative_identity_method").eq("id", session.organization.id).maybeSingle(),
     supabase.from("org_channels").select("*").eq("organization_id", session.organization.id).order("created_at"),
   ]);
+  // Une panne de base doit afficher la page d'erreur, jamais une certification vide.
+  const org = must(orgRes, "certification");
+  const channels = must(channelsRes, "certification : canaux");
   if (!org) return null;
   // Partenaire agréé (cabinet, banque) qui a déjà attesté l'identité du dirigeant
   const { data: attest } = await createAdminClient().from("partner_portfolios").select("partner_org_id").eq("client_org_id", session.organization.id).eq("status", "active").eq("attest_identity", true).limit(1).maybeSingle();
@@ -74,7 +79,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                     <div className="mt-3 rounded-xl bg-white p-4 text-sm ring-1 ring-emerald-200">
                       <p className="font-semibold">{org.name}</p>
                       <p className="text-slate-500">SIREN {org.siren} · {org.address ?? "adresse non communiquée"}</p>
-                      {registry && <p className="mt-1 text-xs text-slate-500">{registry.legalForm} · {registry.activity} · {registry.createdOn && <>créée le {new Date(registry.createdOn).toLocaleDateString("fr-FR")}</>}</p>}
+                      {registry && <p className="mt-1 text-xs text-slate-500">{registry.legalForm} · {registry.activity} · {registry.createdOn && <>créée le {numericDate(registry.createdOn)}</>}</p>}
                     </div>
                   ) : manage && (
                     <ActionForm action={verifyIdentity} submit="Vérifier au registre" className="mt-3">

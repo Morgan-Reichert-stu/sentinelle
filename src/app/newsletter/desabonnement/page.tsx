@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Info } from "lucide-react";
-import { unsubscribe } from "@/core/newsletter/newsletter";
 import { Logo } from "@/components/logo";
+import { UnsubscribeForm } from "../token-forms";
 
 export const metadata: Metadata = { title: "Désinscription", robots: { index: false } };
 
 /**
- * DÉSINSCRIPTION EN UN CLIC (publique) : `/newsletter/desabonnement?t=<jeton>`.
- * Le jeton figure dans chaque mail ; la page ne révèle jamais l'adresse concernée.
+ * DÉSINSCRIPTION : `/newsletter/desabonnement?t=<jeton>` (lien présent dans chaque mail).
+ * Un clic sur « Me désinscrire » (POST) : ouvrir le lien seul ne désinscrit pas (antivirus, aperçus).
+ * Pour l'en-tête List-Unsubscribe-Post (RFC 8058), prévoir une route POST dédiée au moment de l'envoi.
+ * La page ne révèle jamais l'adresse concernée.
  */
 export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams;
-  const done = typeof t === "string" && (await unsubscribe(t));
+  const token = typeof t === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(t) ? t : null;
 
   return (
     <div className="min-h-screen bg-surface-2/60">
@@ -21,21 +22,14 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
       </header>
       <main className="mx-auto max-w-xl px-4 py-10 sm:px-6">
         <section className="rounded-xl border bg-white p-6 text-center">
-          {done ? (
-            <>
-              <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" />
-              <h1 className="mt-3 text-xl font-semibold text-slate-900">Vous êtes désinscrit(e)</h1>
-              <p className="mt-2 text-sm text-slate-600">Vous ne recevrez plus « Le mois de la fraude ». Vous pouvez vous réabonner à tout moment.</p>
-            </>
+          <h1 className="text-xl font-semibold text-slate-900">Désinscription</h1>
+          {token ? (
+            <UnsubscribeForm token={token} />
           ) : (
-            <>
-              <Info className="mx-auto h-10 w-10 text-slate-400" />
-              <h1 className="mt-3 text-xl font-semibold text-slate-900">Lien invalide ou expiré</h1>
-              <p className="mt-2 text-sm text-slate-600">Utilisez le lien de désinscription présent en bas du dernier mail reçu.</p>
-            </>
+            <p className="mt-2 text-slate-700">Lien invalide. Utilisez le lien de désinscription présent en bas du dernier mail reçu.</p>
           )}
-          <Link href="/newsletter" className="mt-6 inline-flex h-10 items-center rounded-md bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700">
-            Voir le numéro du mois
+          <Link href="/newsletter" className="mt-6 inline-flex h-10 items-center text-sm font-medium text-brand-800 underline underline-offset-2">
+            Retour à la page de la lettre
           </Link>
         </section>
       </main>

@@ -133,6 +133,8 @@ export function SignupForm({ invite, defaults, partner, startAsPartner = false }
   const [cooldown, setCooldown] = useState(0);
   const [honor, setHonor] = useState(false);
   const [consent, setConsent] = useState(false);
+  // Accès d'un partenaire : accord DISTINCT des conditions, facultatif, jamais coché d'avance
+  const [partnerConsent, setPartnerConsent] = useState(false);
   const [tries, setTries] = useState(0);
   const [, startSubmit] = useTransition();
   const [sends, setSends] = useState(0);
@@ -600,12 +602,28 @@ export function SignupForm({ invite, defaults, partner, startAsPartner = false }
             </span>
           </label>
           <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm text-slate-700", fieldErr("consent") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
-            <input id="consent" type="checkbox" name="consent" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear("consent"); }} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" aria-invalid={!!fieldErr("consent") || undefined} />
+            <input id="consent" type="checkbox" name="consent" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear("consent"); }} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" aria-invalid={!!fieldErr("consent") || undefined} aria-describedby="consent-info" />
             <span>
-              J&apos;accepte les conditions d&apos;utilisation. Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
-              {partner && <> J&apos;accepte que <span className="font-medium text-slate-800">{partner.name}</span> suive notre niveau de protection (jamais nos mails ni nos coordonnées bancaires).</>}
+              J&apos;ai lu et j&apos;accepte les{" "}
+              <a href="/conditions" target="_blank" rel="noopener" className="font-medium text-brand-700 underline underline-offset-2">conditions d&apos;utilisation<span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span></a>.
+              <span id="consent-info" className="mt-1 block text-xs text-slate-500">
+                Vos données servent à protéger l&apos;entreprise contre la fraude. Détails dans la{" "}
+                <a href="/confidentialite" target="_blank" rel="noopener" className="underline underline-offset-2">politique de confidentialité<span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span></a>.
+              </span>
             </span>
           </label>
+          {partner && (
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm text-slate-700">
+              <input id="partnerConsent" type="checkbox" name="partnerConsent" checked={partnerConsent} onChange={(e) => setPartnerConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" aria-describedby="partner-consent-info" />
+              <span>
+                J&apos;accepte que <span className="font-medium text-slate-800">{partner.name}</span> suive notre niveau de protection.
+                <span id="partner-consent-info" className="mt-1 block text-xs text-slate-500">
+                  Facultatif. Il verra des indicateurs (niveau, alertes et leur gravité), jamais vos mails, IBAN ni montants.
+                  Sans cette case, la demande vous attendra dans « À traiter ». Retrait possible à tout moment dans Mon entreprise.
+                </span>
+              </span>
+            </label>
+          )}
           {(err?.field === "honor" || err?.field === "consent") && <FormError message={err.error} />}
 
           <div className="flex gap-2">
