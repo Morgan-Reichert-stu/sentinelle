@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Scale } from "lucide-react";
+import { SceneMentionsLegales } from "@/components/illustrations/scenes";
 import { SiteShell, PageHero } from "@/components/site/site-shell";
 import { InPageToc, NextSteps } from "@/components/site/kit";
 
@@ -41,19 +41,6 @@ const TOC = [
   { href: "#accessibilite", label: "Accessibilité" },
 ];
 
-/** Une seule alvéole au trait : le cadre légal du service. */
-function LegalArt() {
-  return (
-    <div className="relative h-44 w-40">
-      <svg viewBox="0 0 160 176" className="absolute inset-0 h-full w-full" fill="none">
-        <polygon points="80,4 154,46 154,130 80,172 6,130 6,46" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" />
-        <polygon points="80,22 138,55 138,121 80,154 22,121 22,55" stroke="#1a56cf" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
-      <Scale aria-hidden className="absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 text-white" strokeWidth={1.25} />
-    </div>
-  );
-}
-
 export default function MentionsLegalesPage() {
   return (
     <SiteShell>
@@ -61,7 +48,7 @@ export default function MentionsLegalesPage() {
         title="Mentions légales"
         lead="Qui édite Sentinelle, qui l'héberge, et quels prestataires et sources publiques il utilise."
         updated="7 décembre 2026"
-        art={<LegalArt />}
+        art={<SceneMentionsLegales className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
       />
 
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:py-16 lg:grid-cols-[14rem_1fr] lg:gap-14">

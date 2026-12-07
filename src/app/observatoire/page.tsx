@@ -181,7 +181,7 @@ export default function ObservatoirePage() {
           lead="Quatre temps, presque toujours les mêmes. Sentinelle intervient avant le dernier, quand il est encore temps."
         />
         <div className="mt-8 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
-          <ScamFlowArt dark={false} className="mx-auto h-auto w-full max-w-md" />
+          <ScamFlowArt className="mx-auto w-full max-w-3xl" />
         </div>
         <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {FLOW.map((f, i) => (

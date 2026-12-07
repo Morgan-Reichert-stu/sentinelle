@@ -135,7 +135,7 @@ export function Person({ role = "commercante", skin = 0, ...p }: At & { role?: R
 /* ---------- Objets ---------- */
 
 /** Lignes de texte factices (jamais de vrai texte : aucune donnée). */
-function Lines({ x, y, w, n = 3, color = P.skyMid, gap = 10 }: { x: number; y: number; w: number; n?: number; color?: string; gap?: number }) {
+export function Lines({ x, y, w, n = 3, color = P.skyMid, gap = 10 }: { x: number; y: number; w: number; n?: number; color?: string; gap?: number }) {
   return <g>{Array.from({ length: n }, (_, i) => <rect key={i} x={x} y={y + i * gap} width={w * (i === n - 1 ? 0.6 : 1)} height={5} rx={2.5} fill={color} />)}</g>;
 }
 
@@ -153,8 +153,11 @@ export function Laptop({ alert = false, ...p }: At & { alert?: boolean }) {
   );
 }
 
-/** Téléphone. `code` : deux cases de code saisies (validation sur le téléphone). */
-export function Phone({ code = false, ok = false, ...p }: At & { code?: boolean; ok?: boolean }) {
+/**
+ * Téléphone. `code` : deux cases de code saisies (validation sur le téléphone).
+ * `screen` : « sms » (deux bulles de message) ou « call » (appel entrant) ; sinon des lignes.
+ */
+export function Phone({ code = false, ok = false, screen = "lines", ...p }: At & { code?: boolean; ok?: boolean; screen?: "lines" | "sms" | "call" }) {
   return (
     <g transform={at(p)}>
       <rect x={0} y={0} width={62} height={120} rx={12} fill={P.white} stroke={P.night} strokeWidth={3} />
@@ -166,6 +169,20 @@ export function Phone({ code = false, ok = false, ...p }: At & { code?: boolean;
           <rect x={14} y={53} width={10} height={4} rx={2} fill={P.night} />
           <rect x={38} y={53} width={10} height={4} rx={2} fill={P.night} />
           {ok && <rect x={10} y={76} width={42} height={12} rx={6} fill={P.greenLight} stroke={P.green} strokeWidth={1.5} />}
+        </g>
+      ) : screen === "sms" ? (
+        <g>
+          <rect x={7} y={24} width={40} height={30} rx={8} fill={P.skyMid} stroke={P.night} strokeWidth={1.5} />
+          <Lines x={12} y={31} w={28} n={2} color={P.white} gap={9} />
+          <rect x={16} y={62} width={39} height={22} rx={8} fill={P.blue} stroke={P.night} strokeWidth={1.5} />
+          <rect x={22} y={70} width={24} height={5} rx={2.5} fill={P.white} />
+        </g>
+      ) : screen === "call" ? (
+        <g>
+          <circle cx={31} cy={38} r={13} fill={P.skyMid} stroke={P.night} strokeWidth={1.5} />
+          <rect x={14} y={58} width={34} height={5} rx={2.5} fill={P.skyLine} />
+          <circle cx={31} cy={88} r={10} fill={P.blue} stroke={P.night} strokeWidth={1.5} />
+          <path d="M26.5 85.5 Q27 92 34 92.5 L35.5 90.5 L33 88.6 L31.6 89.6 Q29.4 88.6 28.6 86.6 L29.6 85.2 L27.8 82.8 Z" fill={P.white} />
         </g>
       ) : (
         <Lines x={10} y={30} w={42} n={4} />
@@ -260,7 +277,7 @@ export function Office({ ...p }: At) {
   );
 }
 
-/** Bulle de parole. `tone` : neutre, alerte (Balise) ou vérifié (vert). Texte court, réel (jamais une donnée). */
+/** Bulle de parole. `tone` : neutre, alerte (Balise) ou vérifié (vert). Texte court, réel (jamais une donnée) ; texte vide = lignes factices. */
 export function Bubble({ text, tone = "neutral", w = 150, tail = "left", ...p }: At & { text: string; tone?: "neutral" | "alert" | "ok"; w?: number; tail?: "left" | "right" }) {
   const fill = tone === "alert" ? P.beaconLight : tone === "ok" ? P.greenLight : P.white;
   const edge = tone === "alert" ? P.beacon : tone === "ok" ? P.green : P.night;
@@ -270,7 +287,11 @@ export function Bubble({ text, tone = "neutral", w = 150, tail = "left", ...p }:
       <rect x={0} y={0} width={w} height={44} rx={14} fill={fill} stroke={edge} strokeWidth={SW} />
       <path d={`M${tx} 43 L${tx + 6} 58 L${tx + 14} 43`} fill={fill} stroke={edge} strokeWidth={SW} strokeLinejoin="round" />
       <rect x={tx + 1} y={41} width={12} height={4} fill={fill} />
-      <text x={w / 2} y={28} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={600} fontSize={15} fill={P.night}>{text}</text>
+      {text ? (
+        <text x={w / 2} y={28} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={600} fontSize={15} fill={P.night}>{text}</text>
+      ) : (
+        <Lines x={16} y={12} w={w - 32} n={2} color={tone === "alert" ? P.beacon : tone === "ok" ? P.green : P.skyLine} gap={12} />
+      )}
     </g>
   );
 }
@@ -299,6 +320,181 @@ export function Arrow({ from, to, color = P.night }: { from: [number, number]; t
     <g stroke={color} strokeWidth={SW} strokeLinecap="round" fill="none">
       <line x1={x1} y1={y1} x2={x2} y2={y2} />
       <polyline points={`${p1[0]},${p1[1]} ${x2},${y2} ${p2[0]},${p2[1]}`} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/* ---------- Objets ajoutés pour les schémas explicatifs ---------- */
+
+/** Cadre d'un dessin purement décoratif (le texte équivalent est à côté) : aria-hidden, fond Ciel arrondi. */
+export function Deco({ w, h, className, children, bg = true }: { w: number; h: number; className?: string; children: ReactNode; bg?: boolean }) {
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className={className} aria-hidden focusable="false" xmlns="http://www.w3.org/2000/svg">
+      {bg && <rect width={w} height={h} rx={Math.min(20, w / 8)} fill={P.sky} />}
+      {children}
+    </svg>
+  );
+}
+
+/** Texte court d'un schéma (13 à 16 px, Nuit, police des titres). */
+export function Label({ x, y, children, size = 15, anchor = "middle", weight = 600, color = P.night }: { x: number; y: number; children: ReactNode; size?: number; anchor?: "start" | "middle" | "end"; weight?: number; color?: string }) {
+  return <text x={x} y={y} textAnchor={anchor} fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={weight} fontSize={size} fill={color}>{children}</text>;
+}
+
+/** Pastille d'étape : alvéole numérotée (36 × 42). `tone` beacon = ce qui demande l'attention (chiffre Nuit). */
+export function NumberCell({ n, tone = "night", ...p }: At & { n: number | string; tone?: "night" | "blue" | "beacon" | "white" }) {
+  const fill = tone === "night" ? P.night : tone === "blue" ? P.blue : tone === "beacon" ? P.beacon : P.white;
+  const ink = tone === "night" || tone === "blue" ? P.white : P.night;
+  return (
+    <g transform={at(p)}>
+      <polygon points="18,0 36,10 36,32 18,42 0,32 0,10" fill={fill} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <text x={18} y={27} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={700} fontSize={17} fill={ink}>{n}</text>
+    </g>
+  );
+}
+
+/** Loupe (80 × 80) : les outils observent. */
+export function Magnifier({ ...p }: At) {
+  return (
+    <g transform={at(p)}>
+      <line x1={50} y1={50} x2={72} y2={72} stroke={P.night} strokeWidth={11} strokeLinecap="round" />
+      <circle cx={32} cy={32} r={27} fill={P.blue} stroke={P.night} strokeWidth={SW} />
+      <circle cx={32} cy={32} r={18} fill={P.sky} stroke={P.night} strokeWidth={SW} />
+      <path d="M22 28 Q24 21 31 20" fill="none" stroke={P.white} strokeWidth={4} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Balance (120 × 100) : les règles jugent, toujours de la même façon. */
+export function Scale({ ...p }: At) {
+  return (
+    <g transform={at(p)}>
+      <rect x={38} y={88} width={44} height={11} rx={5} fill={P.skyMid} stroke={P.night} strokeWidth={SW} />
+      <rect x={56} y={18} width={8} height={72} rx={3} fill={P.night} />
+      <rect x={8} y={20} width={104} height={7} rx={3.5} fill={P.night} />
+      <circle cx={60} cy={16} r={8} fill={P.blue} stroke={P.night} strokeWidth={SW} />
+      <path d="M16 26 L4 58 M16 26 L28 58 M104 26 L92 58 M104 26 L116 58" stroke={P.night} strokeWidth={1.5} />
+      <path d="M1 58 H31 Q31 74 16 74 Q1 74 1 58 Z" fill={P.white} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <path d="M89 58 H119 Q119 74 104 74 Q89 74 89 58 Z" fill={P.white} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** Cloche (70 × 80) : on alerte. `alert` : la cloche en Balise (une touche par scène). */
+export function Bell({ alert = false, ...p }: At & { alert?: boolean }) {
+  return (
+    <g transform={at(p)}>
+      <rect x={30} y={0} width={10} height={10} rx={5} fill={P.night} />
+      <circle cx={35} cy={68} r={8} fill={P.night} />
+      <path d="M35 6 Q13 8 12 34 L12 50 L4 62 H66 L58 50 L58 34 Q57 8 35 6 Z" fill={alert ? P.beacon : P.white} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <path d="M22 30 Q23 20 31 17" fill="none" stroke={alert ? P.beaconLight : P.skyMid} strokeWidth={4} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Cadenas (70 × 86) : votre espace, fermé. */
+export function Padlock({ ...p }: At) {
+  return (
+    <g transform={at(p)}>
+      <path d="M17 40 V25 Q17 5 35 5 Q53 5 53 25 V40" fill="none" stroke={P.night} strokeWidth={9} strokeLinecap="round" />
+      <path d="M17 40 V25 Q17 5 35 5 Q53 5 53 25 V40" fill="none" stroke={P.skyMid} strokeWidth={4} strokeLinecap="round" />
+      <rect x={3} y={36} width={64} height={48} rx={10} fill={P.blue} stroke={P.night} strokeWidth={SW} />
+      <circle cx={35} cy={54} r={7} fill={P.white} />
+      <path d="M31 58 H39 L41 72 H29 Z" fill={P.white} />
+    </g>
+  );
+}
+
+/** Bouclier (80 × 96). `ok` : coche blanche (protégé). */
+export function Shield({ ok = false, ...p }: At & { ok?: boolean }) {
+  return (
+    <g transform={at(p)}>
+      <path d="M40 3 L75 15 V44 Q75 76 40 93 Q5 76 5 44 V15 Z" fill={P.blue} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <path d="M40 14 L64 22 V44 Q64 67 40 80 Z" fill={P.blueMid} />
+      {ok && <path d="M25 47 L36 58 L56 36" fill="none" stroke={P.white} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />}
+    </g>
+  );
+}
+
+/** Dossier presque vide (100 × 78) : on garde le moins de données possible. */
+export function Folder({ ...p }: At) {
+  return (
+    <g transform={at(p)}>
+      <path d="M2 10 Q2 2 10 2 H36 L46 12 H90 Q98 12 98 20 V68 Q98 76 90 76 H10 Q2 76 2 68 Z" fill={P.skyMid} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <rect x={16} y={14} width={60} height={34} rx={4} fill={P.white} stroke={P.night} strokeWidth={SW} />
+      <rect x={24} y={22} width={30} height={5} rx={2.5} fill={P.skyLine} />
+      <path d="M2 30 Q2 26 6 26 H94 Q98 26 98 30 V68 Q98 76 90 76 H10 Q2 76 2 68 Z" fill={P.white} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** Bac « À traiter » (120 × 86). `alert` : une fiche Balise y arrive. */
+export function Tray({ alert = false, ...p }: At & { alert?: boolean }) {
+  return (
+    <g transform={at(p)}>
+      <path d="M10 32 L24 6 H96 L110 32 V78 Q110 84 104 84 H16 Q10 84 10 78 Z" fill={P.white} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <rect x={34} y={alert ? 0 : 14} width={52} height={34} rx={5} fill={alert ? P.beaconLight : P.sky} stroke={alert ? P.beacon : P.night} strokeWidth={SW} />
+      {alert && <rect x={44} y={10} width={32} height={5} rx={2.5} fill={P.beacon} />}
+      <path d="M10 32 H38 L45 48 H75 L82 32 H110 V78 Q110 84 104 84 H16 Q10 84 10 78 Z" fill={P.skyMid} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** Chronomètre (70 × 82) : l'urgence. */
+export function Timer({ ...p }: At) {
+  return (
+    <g transform={at(p)}>
+      <rect x={27} y={0} width={16} height={10} rx={3} fill={P.night} />
+      <rect x={52} y={14} width={12} height={8} rx={3} fill={P.night} transform="rotate(40 58 18)" />
+      <circle cx={35} cy={46} r={31} fill={P.white} stroke={P.night} strokeWidth={SW} />
+      <path d="M35 46 L35 21 A25 25 0 0 1 59 52 Z" fill={P.skyLine} />
+      <path d="M35 46 L35 26 M35 46 L48 54" stroke={P.night} strokeWidth={3.5} strokeLinecap="round" />
+      <circle cx={35} cy={46} r={4} fill={P.night} />
+    </g>
+  );
+}
+
+/** Pièce (70 × 70) portant un texte court (« 0 € »). */
+export function Coin({ text, ...p }: At & { text: string }) {
+  return (
+    <g transform={at(p)}>
+      <circle cx={35} cy={35} r={33} fill={P.skyMid} stroke={P.night} strokeWidth={SW} />
+      <circle cx={35} cy={35} r={25} fill={P.white} stroke={P.night} strokeWidth={1.5} />
+      <text x={35} y={42} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={700} fontSize={19} fill={P.night}>{text}</text>
+    </g>
+  );
+}
+
+/** Fenêtre de navigateur (220 × 160). `alert` : la barre d'adresse surlignée Balise (faux site). */
+export function Browser({ alert = false, ...p }: At & { alert?: boolean }) {
+  return (
+    <g transform={at(p)}>
+      <rect x={0} y={0} width={220} height={160} rx={12} fill={P.white} stroke={P.night} strokeWidth={SW} />
+      <path d="M0 12 Q0 0 12 0 H208 Q220 0 220 12 V34 H0 Z" fill={P.skyMid} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      {[16, 30, 44].map((cx) => <circle key={cx} cx={cx} cy={17} r={4} fill={P.night} />)}
+      <rect x={60} y={8} width={148} height={18} rx={9} fill={alert ? P.beaconLight : P.white} stroke={alert ? P.beacon : P.night} strokeWidth={SW} />
+      <rect x={72} y={15} width={70} height={4} rx={2} fill={alert ? P.beacon : P.skyLine} />
+      <Lines x={18} y={52} w={130} n={2} color={P.skyLine} gap={12} />
+      <rect x={18} y={84} width={184} height={30} rx={6} fill={P.sky} stroke={P.skyLine} strokeWidth={1.5} />
+      <rect x={18} y={126} width={78} height={22} rx={11} fill={P.blue} stroke={P.night} strokeWidth={SW} />
+    </g>
+  );
+}
+
+/** Mail ouvert (200 × 236) : expéditeur, objet, texte, pièce jointe. Aucune donnée lisible. */
+export function Message({ ...p }: At) {
+  return (
+    <g transform={at(p)}>
+      <rect x={0} y={0} width={200} height={236} rx={12} fill={P.white} stroke={P.night} strokeWidth={SW} />
+      <path d="M0 12 Q0 0 12 0 H188 Q200 0 200 12 V58 H0 Z" fill={P.sky} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
+      <circle cx={26} cy={29} r={13} fill={P.skyMid} stroke={P.night} strokeWidth={1.5} />
+      <rect x={48} y={20} width={96} height={6} rx={3} fill={P.skyLine} />
+      <rect x={48} y={33} width={62} height={5} rx={2.5} fill={P.skyMid} />
+      <rect x={16} y={74} width={128} height={7} rx={3.5} fill={P.skyLine} />
+      <Lines x={16} y={96} w={168} n={4} gap={14} />
+      <Lines x={16} y={160} w={150} n={2} gap={14} />
+      <rect x={16} y={198} width={80} height={24} rx={6} fill={P.sky} stroke={P.night} strokeWidth={1.5} />
+      <rect x={24} y={207} width={40} height={5} rx={2.5} fill={P.skyLine} />
     </g>
   );
 }

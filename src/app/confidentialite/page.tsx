@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LockKeyhole } from "lucide-react";
+import { SceneConfidentialite } from "@/components/illustrations/scenes";
 import { SiteShell, PageHero } from "@/components/site/site-shell";
 import { InPageToc, InShort, NextSteps, Section } from "@/components/site/kit";
 
@@ -43,19 +43,6 @@ const TOC = [
   { href: "#demo", label: "Instance de démonstration" },
 ];
 
-/** Une seule alvéole au trait : la serrure du logo, vos données gardées. */
-function PrivacyArt() {
-  return (
-    <div className="relative h-44 w-40">
-      <svg viewBox="0 0 160 176" className="absolute inset-0 h-full w-full" fill="none">
-        <polygon points="80,4 154,46 154,130 80,172 6,130 6,46" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" />
-        <polygon points="80,22 138,55 138,121 80,154 22,121 22,55" stroke="#1a56cf" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
-      <LockKeyhole aria-hidden className="absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 text-white" strokeWidth={1.25} />
-    </div>
-  );
-}
-
 const DATA: { title: string; items: string }[] = [
   { title: "Votre compte", items: "prénom, nom, fonction, adresse mail professionnelle, téléphone de confiance." },
   {
@@ -90,7 +77,7 @@ export default function ConfidentialitePage() {
         title="Politique de confidentialité"
         lead="Les données que Sentinelle traite, pourquoi, combien de temps, et comment exercer vos droits au titre du RGPD."
         updated="7 décembre 2026"
-        art={<PrivacyArt />}
+        art={<SceneConfidentialite className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
       />
 
       <Section tone="white" className="[&>div]:pb-0">

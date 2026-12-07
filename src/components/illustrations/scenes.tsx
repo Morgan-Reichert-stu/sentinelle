@@ -1,4 +1,4 @@
-import { Arrow, Bank, Bubble, Cells, Ground, Invoice, Laptop, Link, Mail, Office, P, Person, Phone, Rib, Scene, Sentinelle, Shop, Verified } from "./kit";
+import { Arrow, Bank, Bubble, Cells, Folder, Ground, Invoice, Laptop, Link, Mail, Office, P, Padlock, Person, Phone, Rib, Scale, Scene, Sentinelle, Shop, Verified } from "./kit";
 
 /**
  * SCÈNES composées avec le kit (une scène = une idée). Aucune donnée fictive : pas de nom, de montant, d'IBAN.
@@ -193,6 +193,34 @@ export function SceneAccessibilite({ className }: { className?: string }) {
       <Laptop x={150} y={196} s={0.95} />
       <Person role="banquier" skin={2} x={40} y={198} s={1} />
       <Sentinelle mood="ok" x={392} y={186} s={1.05} />
+    </Scene>
+  );
+}
+
+/** Confidentialité : le dossier presque vide, fermé à clé ; la Sentinelle veille dessus. */
+export function SceneConfidentialite({ className }: { className?: string }) {
+  return (
+    <Scene w={560} h={360} className={className} title="Vos données, gardées au minimum" desc="Un comptable à côté d'un dossier presque vide fermé par un cadenas. La Sentinelle tient une coche verte : les données sont protégées.">
+      <Cells x={460} y={24} n={3} />
+      <Ground x={30} y={318} w={500} />
+      <Person role="comptable" skin={1} x={50} y={198} s={1} />
+      <Folder x={170} y={230} s={1.12} />
+      <Padlock x={198} y={150} s={0.86} />
+      <Sentinelle mood="ok" x={370} y={186} s={1.05} />
+    </Scene>
+  );
+}
+
+/** Mentions légales : qui édite le service, dans quel cadre. */
+export function SceneMentionsLegales({ className }: { className?: string }) {
+  return (
+    <Scene w={560} h={360} className={className} title="Qui édite Sentinelle" desc="Un immeuble de bureaux, une balance et un document : le cadre légal du service. La Sentinelle veille à côté.">
+      <Cells x={40} y={24} n={3} />
+      <Ground x={30} y={318} w={500} />
+      <Office x={50} y={176} s={1.05} />
+      <Scale x={190} y={218} s={1} />
+      <Invoice x={232} y={60} s={0.8} />
+      <Sentinelle mood="veille" x={392} y={186} s={1.05} />
     </Scene>
   );
 }

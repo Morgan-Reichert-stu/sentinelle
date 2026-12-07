@@ -1,8 +1,11 @@
+import { Label, Laptop, Mail, NumberCell, P, Padlock, Phone, Scene, Verified } from "@/components/illustrations/kit";
+
 /**
- * Schéma « protections en couches » de la page Sécurité.
- * Quatre alvéoles emboîtées autour de votre espace (la serrure, seule touche Balise) :
- * 1. adresse professionnelle, 2. double authentification, 3. appareil reconnu, 4. validation sur le téléphone.
- * Trait 1,5 px. `dark` : sur fond bleu nuit (en-tête) ; sinon sur fond clair (version mobile, dans la page).
+ * Schéma « protections en couches » de la page Sécurité, au style du kit d'illustration :
+ * quatre alvéoles emboîtées (aplats alternés, contour Nuit) autour de votre espace (le cadenas),
+ * puis la légende, chaque protection avec son objet : 1. adresse professionnelle (mail vérifié),
+ * 2. double authentification (code sur le téléphone), 3. appareil reconnu, 4. validation sur le téléphone.
+ * Disposition verticale : lisible à 390 px de large. `dark` est conservé pour compatibilité (sans effet).
  */
 
 const LAYERS = ["Adresse professionnelle", "Double authentification", "Appareil reconnu", "Validation sur le téléphone"];
@@ -17,52 +20,46 @@ function hex(cx: number, cy: number, r: number) {
     .join(" ");
 }
 
-export function SecurityLayersArt({ dark = false, className }: { dark?: boolean; className?: string }) {
-  const ink = dark ? "#ffffff" : "#0d2556";
-  const bg = dark ? "#0d2556" : "#ffffff";
-  const cx = 160;
-  const cy = 190;
-  const radii = [150, 118, 86, 54];
-  const bands = [134, 102, 70, 42]; // milieu de chaque couche, sur l'axe vertical
-  const a11y = dark
-    ? { "aria-hidden": true as const }
-    : { role: "img" as const, "aria-label": `Quatre protections emboîtées autour de votre espace : ${LAYERS.map((l, i) => `${i + 1}. ${l}`).join(", ")}.` };
-
+export function SecurityLayersArt({ className }: { dark?: boolean; className?: string }) {
+  const cx = 220;
+  const cy = 174;
+  const radii = [158, 122, 86, 50];
+  const mids = [140, 104, 68, 35]; // milieu de chaque couche, sur l'axe horizontal
+  const fills = [P.white, P.skyMid, P.white, P.skyMid];
+  const rowY = (i: number) => 374 + i * 54;
   return (
-    <svg viewBox="0 0 560 380" className={className} {...a11y}>
-      {dark && <rect width={560} height={380} rx={16} fill="#0d2556" />}
+    <Scene
+      w={440}
+      h={652}
+      className={className}
+      title="Quatre protections autour de votre espace"
+      desc={`Quatre protections emboîtées gardent l'entrée de votre espace : ${LAYERS.map((l, i) => `${i + 1}. ${l}`).join(", ")}.`}
+    >
       {radii.map((r, i) => (
-        <polygon key={r} points={hex(cx, cy, r)} fill="none" stroke={ink} strokeWidth={1.5} strokeLinejoin="round" strokeOpacity={0.4 + i * 0.2} />
+        <polygon key={r} points={hex(cx, cy, r)} fill={fills[i]} stroke={P.night} strokeWidth={2} strokeLinejoin="round" />
       ))}
-      {/* Votre espace : la serrure du logo, seule touche de couleur */}
-      <polygon points={hex(cx, cy, 28)} fill="#f08a24" stroke="#f08a24" strokeWidth={1.5} strokeLinejoin="round" />
-      <rect x={cx - 9} y={cy - 3} width={18} height={14} rx={2} fill="none" stroke="#0d2556" strokeWidth={1.8} />
-      <path d={`M${cx - 5.5} ${cy - 3} v-4.5 a5.5 5.5 0 0 1 11 0 v4.5`} fill="none" stroke="#0d2556" strokeWidth={1.8} />
-
-      {/* Numéros posés dans chaque couche */}
-      {bands.map((b, i) => (
-        <g key={b}>
-          <circle cx={cx} cy={cy - b} r={10} fill={bg} stroke={ink} strokeWidth={1.5} />
-          <text x={cx} y={cy - b + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill={ink} className="font-mono">
-            {i + 1}
-          </text>
-        </g>
+      <Padlock x={cx - 17.5} y={cy - 22} s={0.5} />
+      {/* Le numéro de chaque couche, posé dans la couche (côté droit, sur l'axe horizontal) */}
+      {mids.map((m, i) => (
+        <NumberCell key={m} n={i + 1} x={cx + 0.866 * m - 11} y={cy - 13} s={0.62} />
       ))}
 
-      {/* Légende */}
-      <g fontSize={15} fill={ink}>
-        {LAYERS.map((l, i) => (
-          <g key={l} transform={`translate(336 ${96 + i * 44})`}>
-            <circle cx={10} cy={-5} r={10} fill="none" stroke={ink} strokeWidth={1.5} />
-            <text x={10} y={-1} textAnchor="middle" fontSize={12} fontWeight={600} className="font-mono">{i + 1}</text>
-            <text x={30} y={0}>{l}</text>
-          </g>
-        ))}
-        <g transform={`translate(336 ${96 + 4 * 44 + 6})`}>
-          <polygon points={hex(10, -5, 10)} fill="#f08a24" />
-          <text x={30} y={0} fontWeight={600}>Votre espace</text>
+      {/* Légende : chaque protection et son objet */}
+      {LAYERS.map((l, i) => (
+        <g key={l}>
+          <NumberCell n={i + 1} x={28} y={rowY(i) - 17} s={0.82} />
+          <Label x={72} y={rowY(i) + 6} anchor="start" size={16}>{l}</Label>
         </g>
+      ))}
+      <Mail ok x={360} y={rowY(0) - 16} s={0.4} />
+      <Phone code x={370} y={rowY(1) - 22} s={0.36} />
+      <g>
+        <Laptop x={352} y={rowY(2) - 16} s={0.3} />
+        <Verified x={398} y={rowY(2) - 24} s={0.5} />
       </g>
-    </svg>
+      <Phone code ok x={370} y={rowY(3) - 22} s={0.36} />
+      <Padlock x={32} y={rowY(4) - 18} s={0.42} />
+      <Label x={72} y={rowY(4) + 6} anchor="start" size={16}>Votre espace</Label>
+    </Scene>
   );
 }

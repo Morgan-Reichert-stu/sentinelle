@@ -7,13 +7,13 @@ import { Alveole, Faq, HexList, NextSteps, Section, SectionTitle } from "@/compo
 import { HoverLink } from "@/components/site/hover-link";
 import { TryIt } from "@/components/site/try-it";
 import { LiveInbox } from "@/components/site/live-inbox";
-import { Devices } from "@/components/site/devices";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkFlow } from "@/components/site/network-animation";
 import { IlluMail, IlluNetwork, IlluSimple } from "@/components/site/illustrations";
 import { ProofStrip } from "@/components/site/home/proof-strip";
 import { MoreLink } from "@/components/site/home/more-link";
-import { HeroCells, NetworkCells, ToolsFlow, ToolsFlowVertical, WhoPays } from "@/components/site/home/diagrams";
+import { HeroCells } from "@/components/site/home/diagrams";
+import { SceneConnecteurs, SceneDoubleVerif, SceneReseau, SceneValidation } from "@/components/illustrations/scenes";
 
 export const metadata: Metadata = {
   title: { absolute: "Sentinelle : ne payez plus jamais un escroc" },
@@ -193,7 +193,7 @@ export default function SitePage() {
               <span className="flex items-center gap-2 font-medium text-slate-900"><Shield aria-hidden className="h-4 w-4 text-brand-700" /> votre assureur</span>
             </div>
           </div>
-          <NetworkCells className="mx-auto h-auto w-full max-w-md" />
+          <SceneDoubleVerif className="mx-auto h-auto w-full max-w-md" />
         </div>
         <div className="mt-12"><NetworkFlow /></div>
         <div className="mt-8 flex flex-wrap gap-x-8">
@@ -208,14 +208,13 @@ export default function SitePage() {
         <div className="grid gap-14 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-x-16 lg:gap-y-8">
           <div className="flex flex-col gap-8 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
             <SectionTitle as="h2" id="securite-titre" title="Valider sur son téléphone" lead="Publier un RIB ou créer une clé d'accès se confirme en tapant sur le téléphone le code affiché à l'écran. Un pirate qui a volé le mot de passe reste bloqué." />
-            <div className="flex items-center justify-center rounded-2xl bg-white p-6"><Devices /></div>
+            <div className="flex items-center justify-center"><SceneValidation className="h-auto w-full" /></div>
             <MoreLink href="/securite" className="self-start justify-self-start">En savoir plus&nbsp;: sécurité et données</MoreLink>
           </div>
           <div className="flex flex-col gap-8 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
             <SectionTitle as="h2" id="outils-titre" title="Branché sur vos outils" lead="Votre comptabilité, vos factures ou votre CRM envoient leurs événements par l'API publique. Ce qui demande votre attention arrive dans « À traiter »." />
-            <div className="flex items-center justify-center rounded-2xl bg-white p-6">
-              <ToolsFlow className="hidden h-auto w-full sm:block" />
-              <ToolsFlowVertical className="mx-auto h-auto w-full max-w-[300px] sm:hidden" />
+            <div className="flex items-center justify-center">
+              <SceneConnecteurs className="h-auto w-full" />
             </div>
             <MoreLink href="/connecteurs" className="self-start justify-self-start">En savoir plus&nbsp;: ce qui est disponible, ce qui arrive</MoreLink>
           </div>
@@ -226,7 +225,7 @@ export default function SitePage() {
       <Section id="tarifs" labelledBy="tarifs-titre">
         <div className="grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
           <SectionTitle id="tarifs-titre" title="Gratuit pour votre entreprise" lead="Vous ne payez rien. Votre banque, votre expert-comptable ou votre assureur vous équipe : une fraude évitée chez vous leur évite aussi un sinistre ou un litige." />
-          <WhoPays className="mx-auto h-auto w-full max-w-md" />
+          <SceneReseau className="mx-auto h-auto w-full max-w-md" />
         </div>
         <div className="mt-12 grid items-stretch gap-4 lg:grid-cols-3">
           {PLANS.map((p) => (
