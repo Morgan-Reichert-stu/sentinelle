@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Figtree, IBM_Plex_Mono, IBM_Plex_Sans, Source_Sans_3, Spectral } from "next/font/google";
+import { Figtree, IBM_Plex_Mono, Overpass, Public_Sans, Raleway, Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import { AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = { title: "Polices du site : comparaison", robots: { index: false } };
 
 /** Page de travail : la même maquette (hero, chiffre, IBAN, ligne de console) dans chaque police candidate. */
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"] });
-const spectral = Spectral({ subsets: ["latin"], weight: ["400", "600"] });
-const sourceSans = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600"] });
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600"] });
+const raleway = Raleway({ subsets: ["latin"], weight: ["600", "700"] });
+const publicSans = Public_Sans({ subsets: ["latin"], weight: ["400", "600", "700"] });
+const redHatDisplay = Red_Hat_Display({ subsets: ["latin"], weight: ["600", "700"] });
+const redHatText = Red_Hat_Text({ subsets: ["latin"], weight: ["400", "500"] });
+const overpass = Overpass({ subsets: ["latin"], weight: ["400", "600", "700"] });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"] });
-const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"] });
 
 const OPTIONS = [
-  { id: "1", name: "Spectral + Source Sans 3", note: "Recommandée. Titres à empattement d'une fonderie parisienne, texte très lisible : sérieux, éditorial, français.", heading: spectral.className, body: sourceSans.className, mono: plexMono.className, headingWeight: "font-semibold" },
-  { id: "2", name: "IBM Plex Sans + IBM Plex Mono", note: "Technique et fiable, « banque et sécurité ». La version mono sert les IBAN, SIREN et codes.", heading: plexSans.className, body: plexSans.className, mono: plexMono.className, headingWeight: "font-semibold" },
-  { id: "3", name: "Atkinson Hyperlegible", note: "Dessinée pour la lisibilité (0/O, 1/l/I impossibles à confondre) : forte personnalité, très accessible.", heading: atkinson.className, body: atkinson.className, mono: atkinson.className, headingWeight: "font-bold" },
-  { id: "0", name: "Figtree (actuelle)", note: "Pour comparer.", heading: figtree.className, body: figtree.className, mono: figtree.className, headingWeight: "font-semibold" },
+  { id: "1", name: "Raleway (titres) + Figtree (texte)", note: "Votre proposition : titres élégants et affinés, texte inchangé.", heading: raleway.className, body: figtree.className, mono: plexMono.className, headingWeight: "font-bold" },
+  { id: "2", name: "Public Sans", note: "Police du gouvernement américain (design system officiel) : neutre, solide, très institutionnelle.", heading: publicSans.className, body: publicSans.className, mono: plexMono.className, headingWeight: "font-bold" },
+  { id: "3", name: "Red Hat Display + Red Hat Text", note: "Sérieuse et nette, deux variantes pensées pour les titres et pour le texte : « entreprise de confiance ».", heading: redHatDisplay.className, body: redHatText.className, mono: plexMono.className, headingWeight: "font-bold" },
+  { id: "4", name: "Overpass", note: "Inspirée de la signalétique routière (Highway Gothic) : lisible de loin, rassurante, officielle.", heading: overpass.className, body: overpass.className, mono: plexMono.className, headingWeight: "font-bold" },
+  { id: "0", name: "Figtree seule (actuelle)", note: "Pour comparer.", heading: figtree.className, body: figtree.className, mono: figtree.className, headingWeight: "font-semibold" },
 ];
 
 export default function FontsPage() {
