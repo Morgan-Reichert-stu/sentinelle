@@ -67,6 +67,9 @@ export async function publishRibChange(_: ActionState, form: FormData): Promise<
   const iban = String(form.get("iban") ?? "");
   const bank = String(form.get("bank") ?? "").slice(0, 80) || undefined;
   if (form.get("bankProof") !== "on") return { error: "Connectez votre banque pour prouver que le nouveau compte vous appartient." };
+  const { requireVerifiedIdentity } = await import("@/core/account/verified");
+  const unverified = await requireVerifiedIdentity(session.member.id);
+  if (unverified) return { error: unverified };
   const refused = await consumeApproval(session, "rib.publish", form.get("approval_id"), iban);
   if (refused) return { error: refused };
   try {

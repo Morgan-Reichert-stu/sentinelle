@@ -106,6 +106,9 @@ export async function addIban(_: StepState, form: FormData): Promise<StepState> 
   const iban = normalizeChannel("iban", String(form.get("iban") ?? ""));
   const bank = String(form.get("bank") ?? "").slice(0, 80);
   if (!isValidIban(iban)) return { error: "IBAN invalide (clé de contrôle incorrecte)." };
+  const { requireVerifiedIdentity } = await import("@/core/account/verified");
+  const unverified = await requireVerifiedIdentity(session.member.id);
+  if (unverified) return { error: unverified };
   const refused = await consumeApproval(session, "iban.add", form.get("approval_id"), String(form.get("iban") ?? ""));
   if (refused) return { error: refused };
   const db = createAdminClient();

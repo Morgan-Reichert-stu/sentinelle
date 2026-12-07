@@ -851,14 +851,14 @@ isOneToOne: false
                   ]
                 },"organization_members": {
                   Row: {
-                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"organization_id": string,"phone": string | null,"role": Database["public"]['Enums']["member_role"],"source": string,"user_id": string | null
+                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"id": string,"identity_method": string | null,"identity_verified_at": string | null,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"org_link_method": string | null,"org_link_verified_at": string | null,"organization_id": string,"phone": string | null,"phone_verified_at": string | null,"role": Database["public"]['Enums']["member_role"],"source": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"source"?: string,"user_id"?: string | null
+                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"identity_method"?: string | null,"identity_verified_at"?: string | null,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"org_link_method"?: string | null,"org_link_verified_at"?: string | null,"organization_id": string,"phone"?: string | null,"phone_verified_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"source"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"organization_id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"source"?: string,"user_id"?: string | null
+                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"identity_method"?: string | null,"identity_verified_at"?: string | null,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"org_link_method"?: string | null,"org_link_verified_at"?: string | null,"organization_id"?: string,"phone"?: string | null,"phone_verified_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"source"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1094,6 +1094,26 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"signup_challenges": {
+                  Row: {
+                    "attempts": number,"code_hash": string,"created_at": string,"expires_at": string,"id": string,"kind": string,"member_id": string,"target": string | null,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"code_hash": string,"created_at"?: string,"expires_at": string,"id"?: string,"kind": string,"member_id": string,"target"?: string | null,"used_at"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"code_hash"?: string,"created_at"?: string,"expires_at"?: string,"id"?: string,"kind"?: string,"member_id"?: string,"target"?: string | null,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "signup_challenges_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
       referencedColumns: ["id"]
     }
                   ]

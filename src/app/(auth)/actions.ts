@@ -107,12 +107,7 @@ const signupSchema = z.object({
   fullName: z.string().trim().min(2, "Indiquez votre nom").max(120),
   jobTitle: z.string().trim().min(2, "Indiquez votre fonction").max(120),
   email: proEmail,
-  password: z
-    .string()
-    .min(12, "Mot de passe : 12 caractères minimum")
-    .regex(/[A-Z]/, "Mot de passe : au moins une majuscule")
-    .regex(/[a-z]/, "Mot de passe : au moins une minuscule")
-    .regex(/[0-9]/, "Mot de passe : au moins un chiffre"),
+  code: z.string().trim().regex(/^\d{6}$/, "Saisissez le code à 6 chiffres reçu par mail."),
   consent: z.literal("on", { error: "Acceptez les conditions d'utilisation pour continuer." }),
   invite: z.string().trim().optional(),
   partner: z.string().trim().optional(),
@@ -120,7 +115,7 @@ const signupSchema = z.object({
 });
 
 export type CompanyLookup =
-  | { status: "found"; siren: string; name: string; legalForm: string; address: string; activity: string; createdOn: string; representatives: string[]; fromSirene: boolean }
+  | { status: "found"; siren: string; name: string; legalForm: string; address: string; activity: string; createdOn: string; representatives: string[]; fromSirene: boolean; legal: { severity: string; summary: string | null; struckOff: boolean } | null }
   | { status: "unknown"; siren: string }
   | { status: "taken"; siren: string }
   | { status: "invalid"; error: string };
@@ -137,13 +132,57 @@ export async function lookupCompany(rawSiren: string): Promise<CompanyLookup> {
   const e = await lookupCompanyRecord(siren);
   if (!e) return { status: "unknown", siren };
   const { source: _source, ...entry } = e;
-  return { status: "found", ...entry, fromSirene: e.source === "sirene" };
+  // Annonces légales (BODACC) : une entreprise radiée ne peut pas ouvrir d'espace ; une procédure est signalée
+  const { legalStatus } = await import("@/core/lookups/legal-notices");
+  const ls = await legalStatus(siren).catch(() => null);
+  const legal = ls && ls.severity !== "none" ? { severity: ls.severity, summary: ls.summary, struckOff: ls.notices.some((n) => n.kind === "radiation") } : null;
+  return { status: "found", ...entry, fromSirene: e.source === "sirene", legal };
+}
+
+/**
+ * Inscription, étape 3 : on prouve l'adresse mail par un code à 6 chiffres (pas de mot de passe à créer).
+ * Le compte n'est vraiment ouvert qu'une fois le code saisi (signup ci-dessous).
+ */
+export type SignupCodeState = { error?: string; sent?: boolean } | undefined;
+const sendCodeSchema = signupSchema.pick({ email: true, fullName: true, siren: true });
+
+export async function sendSignupCode(_: SignupCodeState, formData: FormData): Promise<SignupCodeState> {
+  const parsed = sendCodeSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (parsed.data.siren) {
+    const c = await lookupCompany(parsed.data.siren);
+    if (c.status === "invalid") return { error: c.error };
+    if (c.status === "taken") return { error: "Cette entreprise a déjà un espace Sentinelle : demandez une invitation à son administrateur." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({ email: parsed.data.email, options: { shouldCreateUser: true, data: { full_name: parsed.data.fullName } } });
+  if (error) return { error: "Envoi du code impossible pour l'instant. Réessayez dans une minute." };
+  return { sent: true };
+}
+
+/** L'entreprise a déjà un espace : on prévient ses administrateurs (sans rien révéler au demandeur). */
+export async function requestToJoin(siren: string, fullName: string, email: string): Promise<{ ok?: string; error?: string }> {
+  const parsed = z.object({ siren: z.string().regex(/^\d{9}$/), fullName: z.string().trim().min(2).max(120), email: proEmail }).safeParse({ siren, fullName, email });
+  if (!parsed.success) return { error: "Indiquez d'abord votre nom et votre adresse professionnelle." };
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const db = createAdminClient();
+  const { data: org } = await db.from("organizations").select("id").eq("siren", parsed.data.siren).maybeSingle();
+  if (org) {
+    await db.from("org_notifications").insert({
+      organization_id: org.id,
+      kind: "info",
+      title: `${parsed.data.fullName} demande à rejoindre votre espace`,
+      body: `Adresse indiquée : ${parsed.data.email}. Si vous la connaissez, invitez-la depuis Réglages > Équipe. Sinon, ignorez cette demande : il peut s'agir d'une tentative d'usurpation.`,
+      link: "/settings/equipe",
+    });
+  }
+  return { ok: "Demande transmise aux administrateurs de l'espace. Ils vous inviteront s'ils vous connaissent." };
 }
 
 export async function signup(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { fullName, companyName, jobTitle, email, password, siren, invite, partner, kind, address } = parsed.data;
+  const { fullName, companyName, jobTitle, email, code, siren, invite, partner, kind, address } = parsed.data;
 
   // Une entreprise = une page : on vérifie le SIREN avant de créer le compte
   let company: CompanyLookup | null = null;
@@ -154,16 +193,9 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: fullName } },
-  });
-  // Message générique : ne révèle pas si l'adresse a déjà un compte
-  if (error) return { error: "Inscription impossible avec cette adresse. Si vous avez déjà un compte, connectez-vous." };
-  if (!data.session) {
-    return { error: "Compte créé : confirmez votre adresse email puis connectez-vous." };
-  }
+  // Le code prouve que la personne reçoit bien les mails à cette adresse
+  const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error || !data.session || !data.user) return { error: "Code incorrect ou expiré. Vérifiez le dernier mail reçu, ou demandez un nouveau code." };
 
   const { data: orgId, error: orgError } = await supabase.rpc("create_organization", {
     org_name: company?.status === "found" ? company.name : companyName,
@@ -213,7 +245,7 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
       await activatePortfolio(row.id, orgId, data.user!.id);
     }
   }
-  redirect(isPartnerOrg ? "/portefeuille" : "/reseau/certification?welcome=1");
+  redirect(isPartnerOrg ? "/portefeuille" : "/inscription/verification");
 }
 
 const orgSchema = z.object({

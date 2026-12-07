@@ -2,8 +2,8 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Check, Circle, Landmark, Loader2, Lock, Search, ShieldCheck, Umbrella, UserRound } from "lucide-react";
-import { lookupCompany, signup, type CompanyLookup } from "../actions";
+import { ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Check, Landmark, Loader2, Lock, Search, ShieldCheck, Umbrella, UserRound } from "lucide-react";
+import { lookupCompany, requestToJoin, sendSignupCode, signup, type CompanyLookup } from "../actions";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { Button, Field, FormError, Input, cn } from "@/components/ui";
 import { Autocomplete } from "@/components/forms/autocomplete";
@@ -43,7 +43,7 @@ const KINDS = [
 const STEPS = [
   { title: "Votre entreprise", icon: Building2 },
   { title: "Vous", icon: UserRound },
-  { title: "Sécurité", icon: Lock },
+  { title: "Votre adresse", icon: Lock },
 ] as const;
 
 const FUNCTIONS = ["Dirigeant(e)", "Directeur / directrice administratif et financier", "Comptable", "Office manager", "Responsable des achats", "Autre"];
@@ -71,9 +71,9 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const [fullName, setFullName] = useState("");
   const [jobTitle, setJobTitle] = useState("");
   const [email, setEmail] = useState(defaults?.email ?? "");
-  // Étape 3
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  // Étape 3 : code reçu par mail
+  const [code, setCode] = useState("");
+  const [codeState, sendCode, sending] = useActionState(sendSignupCode, undefined);
 
   const search = (value = siren) =>
     startSearch(async () => {
@@ -90,16 +90,10 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
   const personal = !!domain && FREE_EMAIL_PROVIDERS.has(domain);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !personal;
-  const checks = [
-    { ok: password.length >= 12, label: "12 caractères minimum" },
-    { ok: /[A-Z]/.test(password) && /[a-z]/.test(password), label: "Majuscules et minuscules" },
-    { ok: /[0-9]/.test(password), label: "Au moins un chiffre" },
-    { ok: !!password && password === confirm, label: "Les deux saisies sont identiques" },
-  ];
 
-  const step1Ok = noSiren ? companyName.trim().length >= 2 : company?.status === "found" || (company?.status === "unknown" && companyName.trim().length >= 2);
+  const step1Ok = noSiren ? companyName.trim().length >= 2 : (company?.status === "found" && !company.legal?.struckOff) || (company?.status === "unknown" && companyName.trim().length >= 2);
   const step2Ok = fullName.trim().length >= 2 && jobTitle.trim().length >= 2 && emailOk;
-  const step3Ok = checks.every((c) => c.ok);
+  const step3Ok = /^\d{6}$/.test(code);
 
   // Partenaires (cabinet, assureur, banque) : écran à part, atteint par un lien discret
   if (!kind) {
@@ -192,17 +186,19 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
               </Field>
 
               {company?.status === "invalid" && <FormError message={company.error} />}
-              {company?.status === "taken" && (
-                <FormError message="Cette entreprise a déjà un espace Sentinelle. Demandez une invitation à son administrateur, ou contactez-nous si vous pensez qu'il s'agit d'une usurpation." />
-              )}
+              {company?.status === "taken" && <JoinExisting siren={company.siren} />}
               {company?.status === "found" && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-emerald-800"><BadgeCheck className="h-4 w-4" /> Trouvée au registre des entreprises</p>
+                  {company.legal && (
+                    <p className={cn("mt-2 rounded-md px-3 py-2 text-sm", company.legal.struckOff ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900")}>
+                      {company.legal.struckOff ? "Cette entreprise est radiée : elle ne peut pas ouvrir d'espace." : `Annonce légale : ${company.legal.summary ?? "procédure en cours"}.`}
+                    </p>
+                  )}
                   <p className="mt-2 font-semibold">{company.name} <span className="font-normal text-slate-500">· {company.legalForm}</span></p>
                   <dl className="mt-2 space-y-1 text-sm text-slate-600">
                     <div><dt className="inline text-slate-400">Adresse : </dt><dd className="inline">{company.address}</dd></div>
                     <div><dt className="inline text-slate-400">Activité : </dt><dd className="inline">{company.activity}</dd></div>
-                    {company.representatives.length > 0 && <div><dt className="inline text-slate-400">Représentant légal : </dt><dd className="inline">{company.representatives.join(", ")}</dd></div>}
                     <VatStatus siren={company.siren} />
                   </dl>
                 </div>
@@ -291,21 +287,35 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             <p className="font-medium">{companyName}</p>
             <p className="text-slate-500">{fullName} · {jobTitle} · {email}</p>
           </div>
-          <Field label="Mot de passe" name="password">
-            <Input id="password" name="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
-          </Field>
-          <Field label="Confirmez le mot de passe" name="confirm">
-            <Input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          </Field>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-label="Règles du mot de passe">
-            {checks.map((c) => (
-              <li key={c.label} className={cn("flex items-center gap-1.5", c.ok ? "text-emerald-700" : "text-slate-500")}>
-                {c.ok ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />} {c.label}
-              </li>
-            ))}
-          </ul>
+          {!codeState?.sent ? (
+            <div className="space-y-3">
+              <p className="text-sm text-slate-600">
+                Pour prouver que cette adresse est bien la vôtre, nous y envoyons un code à 6 chiffres. Pas de mot de passe à retenir.
+              </p>
+              <Button type="submit" formAction={sendCode} variant="secondary" className="w-full" disabled={sending}>
+                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} M&apos;envoyer le code
+              </Button>
+              <FormError message={codeState?.error} />
+            </div>
+          ) : (
+            <Field label={`Code reçu à ${email}`} name="code">
+              <Input
+                id="code"
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="123456"
+                className="text-center text-lg tracking-[0.4em]"
+                autoFocus
+              />
+              <button type="submit" formAction={sendCode} className="mt-1.5 text-xs text-brand-700 hover:underline" disabled={sending}>Renvoyer le code</button>
+            </Field>
+          )}
           <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 text-sm text-slate-600">
-            <input type="checkbox" name="consent" required className="mt-0.5 accent-brand-600" />
+            <input type="checkbox" name="consent" className="mt-0.5 accent-brand-600" />
             <span>
               J&apos;accepte les conditions d&apos;utilisation et je confirme agir pour le compte de <span className="font-medium text-slate-800">{companyName}</span>.
               Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
@@ -335,6 +345,33 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           </p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** L'entreprise a déjà un espace : on peut demander à le rejoindre (les administrateurs décident). */
+function JoinExisting({ siren }: { siren: string }) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [result, setResult] = useState<{ ok?: string; error?: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <p className="text-sm text-amber-900">Cette entreprise a déjà un espace Sentinelle. Demandez à le rejoindre : ses administrateurs valideront.</p>
+      {result?.ok ? (
+        <p className="text-sm font-medium text-emerald-800">{result.ok}</p>
+      ) : (
+        <>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Votre nom" />
+            <Input value={email} onChange={(e) => setEmail(e.target.value.trim())} type="email" placeholder="Adresse professionnelle" />
+          </div>
+          <Button type="button" variant="secondary" disabled={pending} onClick={() => start(async () => setResult(await requestToJoin(siren, fullName, email)))}>
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Demander à rejoindre l&apos;espace
+          </Button>
+          {result?.error && <FormError message={result.error} />}
+        </>
+      )}
     </div>
   );
 }
