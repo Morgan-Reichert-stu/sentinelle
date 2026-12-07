@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
 import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/compte-suspendu"];
 
 /**
  * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth
@@ -27,6 +27,17 @@ const matches = (pathname: string, list: string[]) => list.some((p) => pathname 
  * (Vérification "optimiste" : l'autorisation réelle est faite côté serveur par getSession() + la RLS.)
  */
 export async function proxy(request: NextRequest) {
+  const response = await handle(request);
+  // Console de l'équipe (/admin) : jamais en cache, jamais indexée, sur TOUTES les réponses (redirection vers /login comprise).
+  // Volontairement absente de robots.txt (qui révélerait son adresse).
+  if (matches(request.nextUrl.pathname, ["/admin"])) {
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
+async function handle(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   // Anciennes adresses de la démo du hackathon (archivée dans la branche archive/demo-hackathon) : introuvables.
   // La réécriture vers une adresse sans page affiche la page « introuvable » (src/app/not-found.tsx).

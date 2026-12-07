@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { ReportErrorButton } from "@/components/support/bug-report-button";
 
 /**
  * Erreur dans une page de la console : affichée DANS la console (menu et barre du haut restent en place),
@@ -17,6 +18,7 @@ export default function ConsoleError({ error, reset }: { error: Error & { digest
       <h1 className="text-xl font-bold text-[#0d2556]">Cette page n&apos;a pas pu s&apos;afficher</h1>
       <p className="mt-3 text-slate-600">Un service a mis trop de temps à répondre. Vos données sont intactes. Réessayez dans un instant.</p>
       {error.digest && <p className="mt-3 font-mono text-xs text-slate-500">Référence : {error.digest}</p>}
+      <ReportErrorButton error={error} />
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <button
           type="button"

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runCheck } from "@/core/integrations/checks";
 import { SIREN_PATTERN } from "@/lib/siren";
-import { apiError, guard, readJson } from "../_lib";
+import { apiError, featureOff, guard, readJson } from "../_lib";
 
 const body = z
   .object({
@@ -14,6 +14,9 @@ const body = z
 
 /** POST /api/v1/checks — « cet IBAN / ce mail est-il fiable pour ce tiers ? » (instantané). */
 export async function POST(req: Request) {
+  // Vérification en lecture : reste ouverte pendant la lecture seule générale
+  const off = await featureOff("api_v1", { writes: false });
+  if (off) return off;
   const principal = await guard(req, "checks:read");
   if (principal instanceof NextResponse) return principal;
   const parsed = body.safeParse(await readJson(req));

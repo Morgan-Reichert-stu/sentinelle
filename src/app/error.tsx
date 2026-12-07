@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { ReportErrorButton } from "@/components/support/bug-report-button";
 
 /**
  * Erreur inattendue dans une page (base indisponible, service lent…).
@@ -22,6 +23,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
           Un service a mis trop de temps à répondre. Vos données sont intactes. Réessayez dans un instant.
         </p>
         {error.digest && <p className="mt-3 font-mono text-xs text-slate-500">Référence : {error.digest}</p>}
+        <ReportErrorButton error={error} />
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <button
             type="button"

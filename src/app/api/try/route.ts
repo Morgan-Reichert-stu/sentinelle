@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isLimited } from "@/core/security/rate-limit";
 import { ipFromHeaders } from "@/lib/client-ip";
 import { quickCheck } from "@/core/verify/quick-check";
+import { featureGuard } from "@/core/staff/features";
 
 /**
  * ESSAI EN DIRECT du site vitrine : la vraie vérification de l'écran « Vérifier », sans compte.
@@ -16,6 +17,9 @@ import { quickCheck } from "@/core/verify/quick-check";
 const NO_ORG = "00000000-0000-0000-0000-000000000000";
 
 export async function POST(req: NextRequest) {
+  // Coupe-circuit de l'équipe (rien n'est écrit : la lecture seule générale ne la coupe pas)
+  const off = await featureGuard("public_check", { writes: false });
+  if (off) return NextResponse.json({ error: off }, { status: 503, headers: { "Cache-Control": "no-store" } });
   const ip = ipFromHeaders(req.headers);
   if (await isLimited("tryIp", ip)) return NextResponse.json({ error: "Beaucoup d'essais d'un coup : patientez une minute." }, { status: 429 });
   const parsed = z.object({ q: z.string().trim().min(3).max(120) }).safeParse(await req.json().catch(() => null));

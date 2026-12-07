@@ -2,7 +2,12 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { activeSanction, sanctionGuard, type Sanction } from "@/core/staff/sanctions";
+import { readonlyGuard } from "@/core/staff/features";
 import { can, type Permission, type Role } from "./permissions";
+
+/** Sanction active de l'entreprise (posée par l'équipe Sentinelle), lue une fois par requête. */
+const sanctionOf = cache(async (orgId: string): Promise<Sanction | null> => activeSanction(orgId).catch(() => null));
 
 export type Member = {
   id: string;
@@ -22,6 +27,8 @@ export type Session = {
   email: string;
   member: Member;
   organization: Organization;
+  /** Sanction active la plus grave (avertissement, réseau restreint, suspension), ou null. */
+  sanction: Sanction | null;
 };
 
 /**
@@ -53,6 +60,9 @@ export const getSession = cache(async (): Promise<Session> => {
   if (!m) redirect("/onboarding");
 
   const org = m.organizations as unknown as { id: string; name: string; email_domains: string[]; kind: OrgKind };
+  const sanction = await sanctionOf(org.id);
+  // Accès fermé par l'équipe Sentinelle : plus de console du tout
+  if (sanction?.kind === "banned") redirect("/compte-suspendu");
   return {
     userId: user.id,
     email: user.email ?? "",
@@ -66,14 +76,26 @@ export const getSession = cache(async (): Promise<Session> => {
       managerId: m.manager_id,
     },
     organization: { id: org.id, name: org.name, emailDomains: org.email_domains, kind: org.kind ?? "company" },
+    sanction,
   };
 });
 
-/** Exige une permission ; sinon erreur (à utiliser dans les Server Actions). */
+/** Permissions de simple lecture : toutes les autres écrivent (bloquées en suspension et en lecture seule générale). */
+const READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>(["audit.read", "finance.read", "mail.read"]);
+
+/**
+ * Exige une permission ; sinon erreur (à utiliser dans les Server Actions).
+ * Pour une permission qui écrit : refusée aussi si l'entreprise est suspendue (lecture seule)
+ * ou si Sentinelle est en lecture seule générale (coupe-circuit de l'équipe).
+ */
 export async function requirePermission(permission: Permission): Promise<Session> {
   const session = await getSession();
   if (!can(session.member.role, permission)) {
     throw new Error(`Permission refusée : ${permission}`);
+  }
+  if (!READ_PERMISSIONS.has(permission)) {
+    const refused = (await sanctionGuard(session.organization.id, "write")) ?? (await readonlyGuard());
+    if (refused) throw new Error(refused);
   }
   return session;
 }

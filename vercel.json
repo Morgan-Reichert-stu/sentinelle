@@ -9,6 +9,10 @@
     {
       "path": "/api/cron/shield-blocklist",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/moderation",
+      "schedule": "30 4 * * *"
     }
   ]
 }

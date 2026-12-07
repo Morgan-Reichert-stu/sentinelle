@@ -1,6 +1,7 @@
 import { badgeStatus, callerHost } from "@/core/badge/badge";
 import { cached } from "@/core/lookups/cache";
 import { clientIp } from "@/core/security/client-ip";
+import { featureGuard } from "@/core/staff/features";
 
 /**
  * GET /api/badge/{slug} — statut du badge pour la page qui l'affiche.
@@ -36,6 +37,10 @@ const CORS = { "Access-Control-Allow-Origin": "*", Vary: "Origin, Referer" };
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   if (limited(await clientIp())) {
     return Response.json({ status: "rate_limited" }, { status: 429, headers: { ...CORS, "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
+  // Badge coupé par l'équipe : statut neutre (le script affiche « Vérification impossible », jamais vert)
+  if (await featureGuard("badge", { writes: false })) {
+    return Response.json({ status: "unavailable" }, { status: 503, headers: { ...CORS, "Cache-Control": "no-store" } });
   }
   const { slug } = await params;
   const host = callerHost(req);

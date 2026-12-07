@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { consumeApproval } from "@/core/auth/approvals";
 import { requirePermission } from "@/core/auth/session";
+import { sanctionGuard } from "@/core/staff/sanctions";
 import { audit } from "@/core/audit/log";
 import { channelHash, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
 import { isLimited } from "@/core/security/rate-limit";
@@ -259,6 +260,9 @@ const respondSchema = z.object({
 
 export async function respondToVerification(_: StepState, form: FormData): Promise<StepState> {
   const session = await requirePermission("network.respond");
+  // Répondre « Ce n'est pas nous » signale la fraude au réseau : même garde que les signalements
+  const refused = await sanctionGuard(session.organization.id, "network");
+  if (refused) return { error: refused };
   const parsed = respondSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "Réponse invalide." };
   const { requestId, verdict, ibanLast4, note } = parsed.data;

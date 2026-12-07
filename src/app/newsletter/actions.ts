@@ -10,6 +10,7 @@ import { sendMail } from "@/core/security/mailer";
 import { limitByIp } from "@/core/security/rate-limit";
 import { legalDb, limited, limitedByIp } from "@/app/conditions/db";
 import { NEWSLETTER_CONSENT_VERSION } from "@/app/conditions/version";
+import { featureGuard } from "@/core/staff/features";
 
 /**
  * LETTRE MENSUELLE : DOUBLE INSCRIPTION (double opt-in).
@@ -27,6 +28,8 @@ const TTL_MS = 48 * 3600 * 1000;
 const RESEND_MS = 10 * 60 * 1000;
 
 export async function subscribeNewsletter(_prev: SubscribeState, formData: FormData): Promise<SubscribeState> {
+  const off = await featureGuard("newsletter");
+  if (off) return { ok: false, error: off };
   // Limite partagée en base (5 inscriptions par IP toutes les 10 minutes)
   if (await limitByIp("newsletterIp")) return { ok: false, error: "Trop de tentatives, réessayez dans quelques minutes." };
 

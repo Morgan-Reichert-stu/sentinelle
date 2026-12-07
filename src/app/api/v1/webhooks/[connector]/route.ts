@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { CONNECTORS } from "@/core/integrations/registry";
 import { ingest } from "@/core/integrations/ingest";
 import { pivotRecord } from "@/core/integrations/pivot";
-import { apiError, guard, readJson } from "../../_lib";
+import { apiError, featureOff, guard, readJson } from "../../_lib";
 
 /**
  * POST /api/v1/webhooks/{connecteur} — l'outil tiers envoie SON format ;
  * le connecteur le traduit vers le modèle pivot.
  */
 export async function POST(req: Request, { params }: { params: Promise<{ connector: string }> }) {
+  const off = (await featureOff("api_v1")) ?? (await featureOff("integrations_webhooks"));
+  if (off) return off;
   const { connector: id } = await params;
   const connector = Object.hasOwn(CONNECTORS, id) ? CONNECTORS[id] : undefined;
   if (!connector) return apiError(404, "unknown_connector", `Connecteur inconnu : ${id}`);

@@ -9,6 +9,8 @@ import { saveVerificationSecret } from "@/core/network/verification";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
+import { sanctionGuard } from "@/core/staff/sanctions";
+import { featureGuard } from "@/core/staff/features";
 
 const schema = z.object({
   alertId: z.uuid(),
@@ -49,6 +51,10 @@ export async function resolveAlert(formData: FormData) {
   }
   // Écrit par le serveur (fonction système) : les clients n'appellent plus report_identifier directement
   // (sinon la limite de signalements se contournait par l'API). Le rôle est vérifié par requirePermission.
+  // Signalement à la base de menaces et alerte de quartier : sautés (l'alerte est quand même close) si
+  // l'entreprise a le réseau restreint ou si l'équipe a coupé les signalements.
+  const reportRefused = ids.length ? (await sanctionGuard(session.organization.id, "network")) ?? (await featureGuard("threat_reports")) : null;
+  if (reportRefused) ids.length = 0;
   if (verdict === "fraud" || verdict === "legit") {
     const admin = createAdminClient();
     for (const id of ids) {
@@ -97,6 +103,8 @@ const requestSchema = z.object({
 export async function requestPartnerVerification(formData: FormData) {
   const session = await requirePermission("network.request");
   const { alertId, returnTo, channel } = requestSchema.parse(Object.fromEntries(formData));
+  const refused = (await sanctionGuard(session.organization.id, "network")) ?? (await featureGuard("verification_requests"));
+  if (refused) throw new Error(refused);
   const { verificationTargetForAlert, buildVerificationPayload } = await import("@/core/network/verification");
 
   const target = await verificationTargetForAlert(alertId);

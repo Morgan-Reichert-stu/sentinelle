@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ingest } from "@/core/integrations/ingest";
 import { pivotRecord } from "@/core/integrations/pivot";
-import { apiError, guard, readJson } from "../_lib";
+import { apiError, featureOff, guard, readJson } from "../_lib";
 
 const body = z.object({ source: z.string().regex(/^[a-z0-9-]{2,40}$/).default("api"), record: pivotRecord });
 
@@ -11,6 +11,8 @@ const body = z.object({ source: z.string().regex(/^[a-z0-9-]{2,40}$/).default("a
  * (nouvel IBAN, mail reçu, paiement préparé). Sentinelle l'analyse aussitôt.
  */
 export async function POST(req: Request) {
+  const off = await featureOff("api_v1");
+  if (off) return off;
   const principal = await guard(req, "events:write");
   if (principal instanceof NextResponse) return principal;
   const parsed = body.safeParse(await readJson(req));

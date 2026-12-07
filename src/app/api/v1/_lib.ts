@@ -1,6 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { authenticateApiKey, rateLimit, type ApiPrincipal } from "@/core/integrations/api-keys";
+import { activeSanction } from "@/core/staff/sanctions";
+import { featureGuard, type FeatureKey } from "@/core/staff/features";
 
 /** Erreur JSON homogène pour toute l'API publique. */
 export const apiError = (status: number, code: string, message: string) =>
@@ -12,7 +14,18 @@ export async function guard(req: Request, scope: string): Promise<ApiPrincipal |
   if (!principal) return apiError(401, "unauthorized", "Clé d'API absente, invalide ou révoquée.");
   if (!principal.scopes.includes(scope)) return apiError(403, "forbidden", `Portée requise : ${scope}`);
   if (!(await rateLimit(principal.keyId))) return apiError(429, "rate_limited", "Trop de requêtes : 60 par minute maximum.");
+  // Entreprise suspendue ou bannie par l'équipe Sentinelle : plus d'accès par l'API
+  const sanction = await activeSanction(principal.organizationId).catch(() => null);
+  if (sanction?.kind === "suspended" || sanction?.kind === "banned") {
+    return apiError(403, "organization_suspended", "L'accès de votre entreprise à l'API Sentinelle est suspendu. Contactez l'équipe Sentinelle.");
+  }
   return principal;
+}
+
+/** Coupe-circuit de l'équipe (table feature_flags) : 503 JSON avec le message prévu, sinon null. */
+export async function featureOff(key: Exclude<FeatureKey, "global_readonly">, opts?: { writes?: boolean }): Promise<NextResponse | null> {
+  const message = await featureGuard(key, opts);
+  return message ? NextResponse.json({ error: { code: "feature_disabled", message } }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "300" } }) : null;
 }
 
 const MAX_BODY = 200_000;

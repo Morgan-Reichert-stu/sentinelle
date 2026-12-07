@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { activeAnnouncements, type AnnouncementTone } from "@/core/staff/announcements";
 
 /**
@@ -12,6 +13,8 @@ const TONE: Record<AnnouncementTone, { box: string; label: string }> = {
 };
 
 export async function AnnouncementBanner({ audience, orgId }: { audience: "public" | "console" | "partners"; orgId?: string }) {
+  // Rendu à chaque requête : sans cela, les pages statiques du site figeraient les annonces au moment du build
+  await connection();
   const list = await activeAnnouncements(audience, orgId).catch(() => []);
   if (!list.length) return null;
   return (

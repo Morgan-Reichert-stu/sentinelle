@@ -1,3 +1,5 @@
+import { featureGuard } from "@/core/staff/features";
+
 /**
  * GET /badge.js — script à poser sur le site d'une entreprise certifiée :
  *   <div data-sentinelle-badge="mon-entreprise"></div>
@@ -6,6 +8,7 @@
  * et son statut est toujours demandé au serveur Sentinelle.
  */
 const SCRIPT = String.raw`(function () {
+  var OFF = __OFF__;
   var me = document.currentScript || document.querySelector('script[src*="/badge.js"]');
   var BASE = me ? new URL(me.src).origin : location.origin;
   var LOGO = '<img src="' + BASE + '/brand/sentinelle-mark.svg" width="21" height="24" alt="" aria-hidden="true" style="display:block">';
@@ -22,6 +25,10 @@ const SCRIPT = String.raw`(function () {
     var root = el.attachShadow ? el.attachShadow({ mode: "closed" }) : el;
     var link = BASE + "/v/" + encodeURIComponent(slug);
     root.innerHTML = '<style>' + CSS + '</style><a class="na" href="' + link + '" target="_blank" rel="noopener"><span class="s">Vérification Sentinelle…</span></a>';
+    if (OFF) {
+      root.innerHTML = '<style>' + CSS + '</style><a class="na" href="' + link + '" target="_blank" rel="noopener">' + LOGO + '<span><span class="t">Vérification indisponible</span><span class="s">Consultez la fiche sur Sentinelle.</span></span></a>';
+      return;
+    }
     var url = BASE + "/api/badge/" + encodeURIComponent(slug);
     fetch(url, { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (b) {
       var html;
@@ -45,11 +52,19 @@ const SCRIPT = String.raw`(function () {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
 })();`;
 
-export function GET() {
-  return new Response(SCRIPT, {
+const ON_SCRIPT = SCRIPT.replace("__OFF__", "false");
+/** Badge coupé par l'équipe : rendu NEUTRE (jamais vert), sans appel au serveur. */
+const OFF_SCRIPT = SCRIPT.replace("__OFF__", "true");
+
+// Lu à chaque requête (coupe-circuit) : jamais figé au build
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const off = await featureGuard("badge", { writes: false });
+  return new Response(off ? OFF_SCRIPT : ON_SCRIPT, {
     headers: {
       "Content-Type": "application/javascript; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": off ? "public, max-age=60" : "public, max-age=300",
       "Access-Control-Allow-Origin": "*",
     },
   });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ReportErrorButton } from "@/components/support/bug-report-button";
 
 /**
  * Dernier filet : erreur dans la mise en page racine elle-même.
@@ -28,6 +29,10 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <h1 style={{ margin: 0, fontSize: 24, color: "#0d2556" }}>Sentinelle est momentanément indisponible</h1>
           <p style={{ marginTop: 12, color: "#475569", lineHeight: 1.5 }}>Vos données sont intactes. Réessayez dans un instant.</p>
           {error.digest && <p style={{ marginTop: 12, fontFamily: "ui-monospace, monospace", fontSize: 12, color: "#64748b" }}>Référence : {error.digest}</p>}
+          {/* Bouton client autonome (aucun contexte de mise en page requis) ; styles en ligne au cas où la feuille ne serait pas chargée */}
+          <div style={{ marginTop: 8, fontSize: 14, color: "#1a56cf" }}>
+            <ReportErrorButton error={error} />
+          </div>
           <div style={{ marginTop: 28, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <button type="button" onClick={reset} style={{ ...button, border: "none", background: "#1a56cf", color: "#fff" }}>
               Réessayer

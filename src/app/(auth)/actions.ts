@@ -9,6 +9,7 @@ import { CAPTCHA_ERROR, verifyCaptcha } from "@/core/security/turnstile";
 import { assessHuman } from "@/core/security/humanity";
 import { recordLogin } from "@/core/security/devices";
 import { safeNext } from "@/lib/safe-next";
+import { featureGuard } from "@/core/staff/features";
 
 export type FormState = { error?: string } | undefined;
 /** Erreur rattachée à un champ et à son étape : le formulaire y revient et met le champ en évidence. */
@@ -165,6 +166,8 @@ function sendError(e: { status?: number; code?: string; message?: string }): Sig
 }
 
 export async function sendSignupCode(_: SignupCodeState, formData: FormData): Promise<SignupCodeState> {
+  const off = await featureGuard("signup");
+  if (off) return { error: off };
   const parsed = sendCodeSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (!(await verifyCaptcha(formData.get("cf-turnstile-response")))) return { error: CAPTCHA_ERROR };
@@ -258,6 +261,8 @@ export async function signup(_: SignupState, formData: FormData): Promise<Signup
   if (!parsed.success) return fieldError(parsed.error.issues[0]);
   if (await limitByIp("signupIp")) return { error: TOO_MANY };
   const { firstName, lastName, companyName, jobTitle, email, code, siren, invite, partner, partnerConsent, kind, address, claim, mandateName, mandateEmail } = parsed.data;
+  const off = (await featureGuard("signup")) ?? (kind !== "company" ? await featureGuard("partner_signup") : null);
+  if (off) return { error: off };
   const fullName = `${firstName} ${lastName}`;
   if (claim === "mandated" && (!mandateName || !mandateEmail)) return { error: "Indiquez le nom et l'adresse du dirigeant qui vous confie l'inscription.", field: "mandateName", step: 1 };
 
@@ -383,6 +388,8 @@ const orgSchema = z.object({
 });
 
 export async function createOrganization(_: FormState, formData: FormData): Promise<FormState> {
+  const off = await featureGuard("signup");
+  if (off) return { error: off };
   const parsed = orgSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 

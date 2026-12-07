@@ -14,6 +14,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isLimited } from "@/core/security/rate-limit";
 import { safeNext } from "@/lib/safe-next";
+import { sanctionGuard } from "@/core/staff/sanctions";
+import { featureGuard } from "@/core/staff/features";
+
+/** Signalement à la base de menaces : refusé si l'entreprise a le réseau restreint ou si l'équipe a coupé la fonction. */
+async function threatReportRefusal(orgId: string): Promise<string | null> {
+  return (await sanctionGuard(orgId, "network")) ?? (await featureGuard("threat_reports"));
+}
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -34,6 +41,10 @@ const watchSchema = z.object({ id: z.uuid(), action: z.enum(["report", "dismiss"
 export async function handleLookalike(form: FormData) {
   const session = await requirePermission("network.manage");
   const { id, action, returnTo } = watchSchema.parse(Object.fromEntries(form));
+  if (action === "report") {
+    const refused = await threatReportRefusal(session.organization.id);
+    if (refused) throw new Error(refused);
+  }
   const db = createAdminClient();
   const { data: hit } = await db.from("domain_watch").select("*").eq("id", id).eq("organization_id", session.organization.id).single();
   if (!hit) throw new Error("Domaine introuvable.");
@@ -109,6 +120,8 @@ const reportSchema = z.object({
 
 export async function reportThreat(_: ActionState, form: FormData): Promise<ActionState> {
   const session = await requirePermission("alerts.resolve");
+  const refused = await threatReportRefusal(session.organization.id);
+  if (refused) return { error: refused };
   const parsed = reportSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "Signalement invalide." };
   const d = detectKind(parsed.data.value);
