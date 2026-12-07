@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Calculator, Check, Landmark, Shield } from "lucide-react";
+import { ArrowRight, Calculator, Check, Landmark, Shield } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { BrandLogo, type BrandName } from "@/components/brand-logo";
 import { MadeInFrance } from "@/components/made-in-france";
@@ -9,7 +9,6 @@ import { Reveal } from "@/components/site/reveal";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
-import { HeroStamp } from "@/components/site/hero-stamp";
 import { Marquee } from "@/components/ui/marquee";
 import Aurora from "@/components/Aurora";
 import { HoverLink } from "@/components/site/hover-link";
@@ -41,6 +40,11 @@ const PROOFS = [
   { I: IlluNetwork, k: "Ensemble", t: "Le vrai partenaire confirme", d: "Chaque fraude déjouée protège les autres." },
   { I: IlluShop, k: "Pour les TPE", t: "Un assistant simple", d: "L'essentiel d'abord, le reste replié." },
 ];
+const SITUATIONS = [
+  { title: "J'ai reçu un nouveau RIB", action: "Le vérifier", href: "#essai", urgent: false },
+  { title: "On me demande un virement urgent", action: "Les bons réflexes", href: "/guide/fraude-au-president", urgent: false },
+  { title: "J'ai déjà payé", action: "Que faire maintenant", href: "/guide/deja-paye", urgent: true },
+];
 const PLANS = [
   { name: "Vérifié", price: "Gratuit", text: "Pour être reconnu par vos clients et fournisseurs.", items: ["Page entreprise certifiée", "Badge « Entreprise vérifiée »", "Répondre aux demandes de confirmation", "Alerte si l'on se fait passer pour vous"] },
   { name: "Protection", price: "Abonnement mensuel", text: "Pour ne plus payer un fraudeur.", items: ["Analyse des mails, IBAN et virements", "Double vérification entre entreprises", "Surveillance des domaines sosies", "Assistant et formations de l'équipe"], featured: true },
@@ -59,31 +63,45 @@ export default function SitePage() {
     <div className="min-h-dvh bg-white pb-20 text-slate-700 sm:pb-0">
       <SiteHeader />
 
-      {/* Héros : bleu nuit, hexagones du logo, le mail qui se fait tamponner */}
-      <section className="relative overflow-hidden bg-brand-900 text-white">
-        <div className="absolute inset-0 opacity-70"><Aurora colorStops={["#1a56cf", "#5a8ae9", "#0d2556"]} amplitude={0.8} blend={0.5} /></div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+      {/* Héros « service public » : on clique sur ce qui nous arrive. Photo d'une vraie petite entreprise. */}
+      <section className="border-t-4 border-brand-900 bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-14 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
-            <div>
-              <Kicker dark>Anti-fraude pour les TPE et PME</Kicker>
-              <h1 className="mt-3 text-[44px] font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-                Sachez à qui vous parlez <span className="text-brand-300">et qui vous payez.</span>
-              </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-100">
-                Les faux RIB et les faux dirigeants, repérés dans votre messagerie.
-              </p>
+            <Kicker>Le service de confiance des TPE et PME</Kicker>
+            <h1 className="mt-3 text-[40px] font-semibold leading-[1.08] tracking-tight text-brand-900 sm:text-[56px]">
+              Sachez à qui vous parlez et qui vous payez.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-slate-600">Fleuriste, garage, boulangerie, cabinet : que vous arrive-t-il&nbsp;?</p>
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              {SITUATIONS.map((s) => (
+                <Link
+                  key={s.title}
+                  href={s.href}
+                  className={`group rounded-lg border p-4 transition-colors ${s.urgent ? "border-red-300 bg-red-50/60 hover:border-red-500" : "border-slate-300 hover:border-brand-600 hover:bg-brand-50/50"}`}
+                >
+                  <p className={`font-semibold leading-snug ${s.urgent ? "text-red-800" : "text-brand-900"}`}>{s.title}</p>
+                  <p className={`mt-1 flex items-center gap-1 text-sm ${s.urgent ? "text-red-700" : "text-slate-500"}`}>
+                    {s.action} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </p>
+                </Link>
+              ))}
             </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <HoverLink href="/signup" variant="light">Essayer gratuitement</HoverLink>
-              <Link href="/visite" className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10">Voir la visite guidée</Link>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-200">
-              <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Inscription en 3 minutes</span>
-              <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Alerte, ne bloque jamais</span>
-              <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-300" /> Lecture seule</span>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
+              <span className="flex items-center gap-1.5"><Landmark className="h-4 w-4 text-brand-700" /> Données publiques de l&apos;État</span>
+              <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-600" /> Alerte, ne bloque jamais</span>
+              <MadeInFrance />
             </div>
           </div>
-          <HeroStamp />
+          <figure className="relative">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-xl sm:aspect-[4/3] lg:aspect-[4/5]">
+              <Image src="/site/hero-fleuriste.jpg" alt="Une fleuriste dans sa boutique" fill priority sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
+            </div>
+            <div className="absolute -left-4 bottom-8 max-w-[260px] rounded-lg border border-slate-200 bg-white p-4 shadow-xl sm:-left-8">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><Check className="h-4 w-4" /> Fournisseur vérifié</p>
+              <p className="mt-0.5 text-sm text-slate-700">Le nouveau RIB du grossiste a été confirmé par sa banque.</p>
+            </div>
+            <figcaption className="mt-2 text-right text-xs text-slate-400">Photo : Ellicia, Unsplash</figcaption>
+          </figure>
         </div>
       </section>
 
