@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { isLimited, limitByIp, TOO_MANY } from "@/core/security/rate-limit";
 import { CAPTCHA_ERROR, verifyCaptcha } from "@/core/security/turnstile";
+import { assessHuman } from "@/core/security/humanity";
 import { recordLogin } from "@/core/security/devices";
 import { safeNext } from "@/lib/safe-next";
 
@@ -88,6 +89,8 @@ export async function requestLoginCode(_: CodeState, formData: FormData): Promis
   if (shortcut) return shortcut;
   const parsed = proEmail.safeParse(formData.get("email"));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  // Robot détecté au rythme : même réponse qu'un succès, mais aucun mail n'est envoyé.
+  if ((await assessHuman(formData, "login-code")).bot) return { step: "code", email: parsed.data };
   if (!(await verifyCaptcha(formData.get("cf-turnstile-response")))) return { error: CAPTCHA_ERROR };
   if ((await limitByIp("loginCodeIp")) || (await isLimited("loginCodeEmail", parsed.data))) return { error: TOO_MANY };
   const supabase = await createClient();

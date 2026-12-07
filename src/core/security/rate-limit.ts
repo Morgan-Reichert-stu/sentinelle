@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp } from "./client-ip";
+import { noteRateLimited } from "./shield";
 
 /**
  * LIMITES D'USAGE, partagées entre tous les serveurs (table rate_limits, fonction atomique hit_rate_limit).
@@ -73,6 +74,11 @@ export async function isLimited(name: LimitName, id: string): Promise<boolean> {
   if (error) {
     console.error("[rate-limit] indisponible", name, error.message);
     return FAIL_CLOSED.has(name);
+  }
+  // Limite sensible dépassée : on le note pour le bouclier (bannissement auto au 30e dépassement en 10 min).
+  if (data === true && FAIL_CLOSED.has(name)) {
+    const ip = await clientIp().catch(() => "local");
+    void noteRateLimited(ip, name);
   }
   return data === true;
 }

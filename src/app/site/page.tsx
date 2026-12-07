@@ -174,11 +174,11 @@ export default function SitePage() {
 
       {/* Le verdict : le seul moment animé de la page */}
       <Section id="preuves" labelledBy="preuves-titre">
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <SectionTitle id="preuves-titre" title="Un verdict clair, avec la raison" lead="Votre équipe sait d'un coup d'œil quelle demande est sûre, et laquelle ne doit surtout pas être payée. Avec la raison, en français clair." />
+        <SectionTitle id="preuves-titre" title="Un verdict clair, avec la raison" />
+        <div className="mt-8 grid items-stretch gap-12 lg:grid-cols-[1fr_1.1fr]">
+          <div className="flex flex-col">
             {/* Honnêteté : pas encore de branchement direct sur la messagerie ; ce qui marche sans rien brancher */}
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+            <div className="flex-1 rounded-xl border border-slate-200 bg-slate-50 p-5">
               <h3 className="font-semibold text-slate-900">Dès aujourd&apos;hui, sans rien brancher</h3>
               <ul className="mt-3 space-y-3">
                 {READY_NOW.map((r) => (
@@ -194,10 +194,10 @@ export default function SitePage() {
                 <StatusBadge status="building" /> Branchement direct sur votre messagerie. D&apos;ici là, votre logiciel de comptabilité ou de factures peut transmettre les IBAN et les factures.
               </p>
             </div>
-            <MoreLink href="/comment-ca-marche" className="mt-6">En savoir plus&nbsp;: comment ça marche</MoreLink>
           </div>
           <LiveInbox />
         </div>
+        <MoreLink href="/comment-ca-marche" className="mt-6">En savoir plus&nbsp;: comment ça marche</MoreLink>
         <ul className="mt-14 hidden gap-10 border-t border-slate-200 pt-10 md:grid md:grid-cols-3">
           {PROOFS.map((p) => (
             <li key={p.t}>

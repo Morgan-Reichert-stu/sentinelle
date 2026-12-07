@@ -1,5 +1,6 @@
 "use client";
 
+import { HumanFields } from "@/components/forms/human-fields";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, KeyRound, MailCheck, Check } from "lucide-react";
@@ -134,6 +135,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
     <div>
       <Steps current={1} />
       <form key="email" action={(fd) => { setRestart(0); setSends((n) => n + 1); return request(fd); }} onSubmit={(e) => { if (requesting) e.preventDefault(); }} className="slide-in space-y-4">
+        <HumanFields formId="login-code" />
         <input type="hidden" name="next" value={next ?? "/"} />
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail professionnelle</label>

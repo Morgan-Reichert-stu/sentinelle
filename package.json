@@ -19,7 +19,8 @@
     "directory:import": "node --env-file=.env.local --experimental-strip-types scripts/import-sirene.ts",
     "alerts:route": "node --env-file=.env.local --experimental-strip-types scripts/route-alerts.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "shield:blocklist": "node --env-file=.env.local --experimental-strip-types scripts/shield-blocklist.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

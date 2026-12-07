@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
 import { env } from "@/lib/env";
+import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
 
 const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/v2"];
 
@@ -12,6 +13,13 @@ const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/r
  * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /delegation, /newsletter (session utile).
  */
 const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/v2"];
+
+/** Réécrit vers le labyrinthe en lui transmettant le chemin demandé (en-tête interne, écrasé s'il venait du client). */
+function toTrap(request: NextRequest, path: string) {
+  const headers = new Headers(request.headers);
+  headers.set("x-shield-path", path.slice(0, 300));
+  return NextResponse.rewrite(new URL("/api/shield/trap", request.url), { request: { headers } });
+}
 
 const matches = (pathname: string, list: string[]) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
@@ -25,6 +33,22 @@ export async function proxy(request: NextRequest) {
   // La réécriture vers une adresse sans page affiche la page « introuvable » (src/app/not-found.tsx).
   if (!env.DEMO_MODE && /^\/(demo|visite)(\/|$)/.test(pathname)) {
     return NextResponse.rewrite(new URL("/introuvable", request.url), { status: 404 });
+  }
+  // Bouclier : chemins pièges → labyrinthe (enregistré, banni, ralenti)
+  if (isTrapPath(pathname)) {
+    return toTrap(request, pathname + request.nextUrl.search);
+  }
+  // Réseau banni : arrêté sur les chemins sensibles (le site vitrine reste lisible).
+  // Les API reçoivent de fausses données ; les pages, un refus clair (au cas où ce serait une personne).
+  const blocked = isSensitivePath(pathname) ? await blockReason(ipFrom(request.headers)) : null;
+  if (blocked) {
+    if (blocked === "ban" && pathname.startsWith("/api/")) {
+      return toTrap(request, `/api/internal${pathname.slice(4)}${request.nextUrl.search}`);
+    }
+    return new NextResponse(
+      `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Accès bloqué</title><body style="font:16px system-ui;margin:48px;max-width:40rem">${blocked === "network" ? "<h1>Connexion refusée depuis ce réseau</h1><p>Pour protéger les comptes, Sentinelle n’accepte pas les connexions depuis certains VPN, réseaux d’anonymisation ou hébergeurs de serveurs. Désactivez votre VPN, ou connectez-vous depuis le réseau de votre entreprise ou votre connexion mobile.</p>" : "<h1>Accès temporairement bloqué</h1><p>Votre réseau a déclenché nos protections. Si vous pensez qu’il s’agit d’une erreur, réessayez plus tard ou écrivez-nous depuis une autre connexion.</p>"}</body></html>`,
+      { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+    );
   }
   if (matches(pathname, SESSIONLESS_PATHS)) return NextResponse.next();
 
