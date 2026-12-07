@@ -56,7 +56,7 @@ export function CluesArt({ example }: { example: GuideExample }) {
         const first = i === 0;
         return (
           <g key={flag.n}>
-            <path d={`M${ax} ${ay} C${ax + 70} ${ay} 250 ${y} 296 ${y}`} fill="none" stroke={P.night} strokeWidth={2} strokeDasharray="4 5" strokeLinecap="round" />
+            <path className="kit-line" d={`M${ax} ${ay} C${ax + 70} ${ay} 250 ${y} 296 ${y}`} fill="none" stroke={P.night} strokeWidth={2} strokeDasharray="4 5" strokeLinecap="round" />
             <circle cx={ax} cy={ay} r={6} fill={first ? P.beacon : P.white} stroke={P.night} strokeWidth={2} />
             <NumberCell n={flag.n} tone={first ? "beacon" : "night"} x={298} y={y - 17} s={0.82} />
             <Label x={338} y={y + 6} anchor="start" size={15}>{flag.title}</Label>

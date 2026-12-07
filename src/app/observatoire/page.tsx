@@ -180,7 +180,7 @@ export default function ObservatoirePage() {
           title="Le déroulé type d'une arnaque au virement"
           lead="Quatre temps, presque toujours les mêmes. Sentinelle intervient avant le dernier, quand il est encore temps."
         />
-        <div className="mt-8 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
+        <div className="mt-8">
           <ScamFlowArt className="mx-auto w-full max-w-3xl" />
         </div>
         <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">

@@ -1,226 +1,327 @@
-import { Arrow, Bank, Bubble, Cells, Folder, Ground, Invoice, Laptop, Link, Mail, Office, P, Padlock, Person, Phone, Rib, Scale, Scene, Sentinelle, Shop, Verified } from "./kit";
+import type { ReactNode } from "react";
+import { Arrow, Bank, Browser, Bubble, Coin, Folder, Invoice, Label, Laptop, Link, Mail, NumberCell, Office, P, Padlock, Person, Phone, Rib, Scale, Scene, Sentinelle, Shield, Shop, Timer, Tray, Verified } from "./kit";
 
 /**
- * SCÈNES composées avec le kit (une scène = une idée). Aucune donnée fictive : pas de nom, de montant, d'IBAN.
- * Chaque scène a un titre et une description pour les lecteurs d'écran.
+ * SCÈNES du site public : des schémas annotés au style du kit d'illustration, lisibles sans le texte d'à côté.
+ * Règle : lecture de gauche à droite (en colonne sur téléphone), étapes numérotées (NumberCell), une légende courte
+ * sous chaque étape, des flèches entre les étapes, le dialogue dans des bulles, une seule touche orange au moment de réagir.
+ * Aucune donnée fictive : pas de nom, de montant, d'IBAN ni de domaine.
+ *
+ * Chaque étape est dessinée dans une boîte de 190 × 170 ; `Diagram` la place en ligne (720 de large, dès 640 px d'écran)
+ * ou en colonne (360 de large, sur téléphone). Une seule des deux versions est affichée, donc lue.
  */
 
-/** Le faux RIB repéré : un mail suspect arrive, la Sentinelle lève le fanion avant le paiement. */
-export function SceneFauxRib({ className }: { className?: string }) {
+type Step = { l1: string; l2?: string; beacon?: boolean; art: ReactNode };
+
+const BOX_W = 190;
+const BOX_H = 170;
+
+function Diagram({ title, desc, steps, className, numbered = true, arrows = numbered }: { title: string; desc: string; steps: Step[]; className?: string; numbered?: boolean; arrows?: boolean }) {
+  const n = steps.length;
+  // En ligne : colonnes réparties sur 720
+  const colW = 720 / n;
+  const cx = (i: number) => colW * i + colW / 2;
+  const top = numbered ? 70 : 30;
+  const wideH = top + BOX_H + (steps.some((s) => s.l2) ? 86 : 62);
+  // En colonne : une rangée par étape
+  const rowH = 170;
+  const k = 0.78; // échelle de la boîte en colonne
+  const tallH = n * rowH + 10;
   return (
-    <Scene w={560} h={360} className={className} title="Un faux RIB repéré avant le paiement" desc="Une commerçante reçoit un mail qui annonce un nouveau RIB. La Sentinelle lève un fanion orange et dit : ne payez pas.">
-      <Cells x={470} y={22} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Mail alert x={44} y={60} s={1.1} />
-      <Arrow from={[160, 96]} to={[206, 150]} />
-      <Laptop alert x={150} y={196} s={0.95} />
-      <Person role="commercante" skin={1} x={56} y={198} s={1} />
-      <Sentinelle mood="alerte" x={392} y={186} s={1.05} />
-      <Bubble text="Ne payez pas" tone="alert" w={150} tail="right" x={330} y={110} />
-    </Scene>
+    <div className={className}>
+      <Scene w={720} h={wideH} title={title} desc={desc} className="hidden h-auto w-full sm:block">
+        {steps.map((s, i) => (
+          <g key={i}>
+            {numbered && <NumberCell n={i + 1} tone={s.beacon ? "beacon" : "night"} x={cx(i) - 18} y={16} />}
+            <g transform={`translate(${cx(i) - BOX_W / 2} ${top})`}>{s.art}</g>
+            <Label x={cx(i)} y={top + BOX_H + 34} size={20} weight={700}>{s.l1}</Label>
+            {s.l2 && <Label x={cx(i)} y={top + BOX_H + 60} size={18} weight={500}>{s.l2}</Label>}
+            {arrows && i < n - 1 && <Arrow from={[cx(i) + BOX_W / 2 + 4, top + BOX_H / 2]} to={[cx(i + 1) - BOX_W / 2 - 4, top + BOX_H / 2]} />}
+          </g>
+        ))}
+      </Scene>
+      <Scene w={360} h={tallH} title={title} desc={desc} className="h-auto w-full sm:hidden">
+        {steps.map((s, i) => {
+          const y = 10 + i * rowH;
+          return (
+            <g key={i}>
+              <g transform={`translate(8 ${y}) scale(${k})`}>{s.art}</g>
+              {numbered && <NumberCell n={i + 1} tone={s.beacon ? "beacon" : "night"} x={172} y={y + 22} s={0.8} />}
+              <Label x={172} y={y + (numbered ? 90 : 62)} anchor="start" size={18} weight={700}>{s.l1}</Label>
+              {s.l2 && <Label x={172} y={y + (numbered ? 114 : 86)} anchor="start" size={16} weight={500}>{s.l2}</Label>}
+              {arrows && i < n - 1 && <Arrow from={[82, y + BOX_H * k + 4]} to={[82, y + rowH + 4]} />}
+            </g>
+          );
+        })}
+      </Scene>
+    </div>
   );
 }
 
-/** La double vérification : on demande au vrai fournisseur, qui répond « Ce n'est pas nous ». */
+/* ---------- Accueil ---------- */
+
+/** La double vérification : un RIB suspect, le vrai fournisseur dément, ses autres clients sont prévenus. */
 export function SceneDoubleVerif({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="On demande au vrai fournisseur" desc="Une entreprise demande à son fournisseur s'il a vraiment changé de RIB. Le fournisseur répond que ce n'est pas lui. La Sentinelle relaie la question entre les deux.">
-      <Ground x={20} y={318} w={520} />
-      <Shop x={28} y={188} s={0.95} />
-      <Person role="dirigeante" skin={2} x={150} y={206} s={0.92} />
-      <Office x={430} y={176} s={1.05} />
-      <Person role="comptable" skin={0} x={326} y={206} s={0.92} />
-      <Sentinelle mood="veille" x={236} y={40} s={0.85} />
-      <Bubble text="C'est vous ?" w={128} x={56} y={98} />
-      <Bubble text="Ce n'est pas nous" tone="alert" w={170} tail="right" x={350} y={98} />
-      <Link from={[192, 160]} to={[240, 120]} dashed color={P.blueMid} />
-      <Link from={[324, 120]} to={[372, 160]} dashed color={P.blueMid} />
-    </Scene>
+    <Diagram
+      className={className}
+      title="La double vérification en trois étapes"
+      desc="1. Un nouveau RIB vous semble suspect : vous demandez au fournisseur si c'est lui. 2. Le vrai fournisseur répond : ce n'est pas nous. 3. Ses autres clients sont prévenus."
+      steps={[
+        { l1: "Un RIB suspect", l2: "vous demandez", art: <><Bubble text="C'est vous ?" w={120} x={20} y={0} s={1.25} /><Rib x={40} y={92} s={1} /></> },
+        { l1: "Le vrai fournisseur", l2: "dément", beacon: true, art: <><Bubble text="Pas nous !" tone="alert" w={110} tail="right" x={26} y={0} s={1.25} /><Office x={50} y={80} s={0.7} /></> },
+        {
+          l1: "Ses autres clients", l2: "sont prévenus",
+          art: (
+            <>
+              <Link from={[32, 110]} to={[158, 110]} dashed color={P.blueMid} />
+              <Shop x={0} y={64} s={0.45} />
+              <Shop x={127} y={64} s={0.45} />
+              <Shop x={63} y={112} s={0.45} />
+              <Mail ok x={67} y={4} s={0.58} />
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }
 
-/** Le réseau : la banque (ou le cabinet) au centre équipe ses clients, reliés entre eux. */
-export function SceneReseau({ className }: { className?: string }) {
-  // Commerces (échelle 0,8 : 112 × 101) aux quatre coins, banque au centre en bas ; aucun lien ne traverse un bâtiment
-  return (
-    <Scene w={560} h={360} className={className} title="Votre banque équipe ses clients, reliés entre eux" desc="Une banque au centre équipe quatre commerces. Chacun est vérifié, et les commerces sont reliés entre eux : quand l'un repère une fraude, les autres sont prévenus.">
-      <Ground x={30} y={318} w={500} />
-      {/* équipés par la banque (traits pleins) */}
-      <Link from={[226, 232]} to={[150, 132]} />
-      <Link from={[334, 232]} to={[410, 132]} />
-      <Link from={[210, 290]} to={[154, 290]} />
-      <Link from={[350, 290]} to={[406, 290]} />
-      {/* reliés entre eux (pointillés) */}
-      <Link from={[154, 70]} to={[406, 70]} dashed color={P.blueMid} />
-      <Link from={[98, 132]} to={[98, 216]} dashed color={P.blueMid} />
-      <Link from={[462, 132]} to={[462, 216]} dashed color={P.blueMid} />
-      <Bank x={210} y={196} s={1} />
-      {([[42, 30], [406, 30], [42, 216], [406, 216]] as const).map(([x, y], i) => (
-        <g key={i}>
-          <Shop x={x} y={y} s={0.8} />
-          <Verified x={x + 92} y={y - 8} s={0.7} />
-        </g>
-      ))}
-    </Scene>
-  );
-}
-
-/** Valider sur le téléphone : le code affiché à l'écran se tape sur le téléphone, la Sentinelle confirme. */
+/** Valider sur son téléphone : l'action sensible, le code tapé sur le téléphone, l'action validée. */
 export function SceneValidation({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Une action sensible se valide sur le téléphone" desc="Un artisan publie un nouveau RIB : il tape sur son téléphone le code affiché sur l'ordinateur. La Sentinelle tient une coche verte : c'est validé.">
-      <Cells x={36} y={26} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Laptop x={40} y={196} s={0.95} />
-      <Rib ok x={66} y={226} s={0.85} />
-      <Person role="artisan" skin={3} x={244} y={198} s={1} />
-      <Phone code ok x={330} y={168} s={0.95} />
-      <Sentinelle mood="ok" x={410} y={186} s={1} />
-      <Invoice x={460} y={30} s={0.55} />
-    </Scene>
+    <Diagram
+      className={className}
+      title="Une action sensible se valide sur le téléphone"
+      desc="1. Vous publiez un RIB sur l'ordinateur. 2. Vous tapez sur votre téléphone le code affiché à l'écran. 3. L'action est validée ; un pirate qui a volé le mot de passe reste bloqué."
+      steps={[
+        { l1: "Publier un RIB", l2: "sur l'ordinateur", art: <><Laptop x={0} y={40} s={0.95} /><Rib x={62} y={62} s={0.6} /></> },
+        { l1: "Taper le code", l2: "sur le téléphone", beacon: true, art: <><Person role="artisan" skin={3} x={0} y={50} s={0.95} /><Phone code x={112} y={30} s={1.05} /></> },
+        { l1: "C'est validé", l2: "le pirate reste bloqué", art: <Sentinelle mood="ok" x={30} y={30} s={1.05} /> },
+      ]}
+    />
   );
 }
 
-/** Connecteurs : vos outils (factures, logiciel RH, gestion) envoient leurs informations, la Sentinelle veille. */
+/** Branché sur vos outils : ils envoient leurs informations, Sentinelle analyse, le doute arrive dans « À traiter ». */
 export function SceneConnecteurs({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Vos outils envoient leurs informations à Sentinelle" desc="Une facture, un ordinateur de gestion et un bâtiment de bureaux envoient leurs informations à la Sentinelle, qui veille et ne signale que ce qui demande votre attention.">
-      <Cells x={36} y={24} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Invoice x={60} y={80} s={0.8} />
-      <Laptop x={30} y={200} s={0.75} />
-      <Office x={200} y={176} s={1.05} />
-      <Arrow from={[140, 140]} to={[372, 190]} color={P.blueMid} />
-      <Arrow from={[190, 250]} to={[370, 240]} color={P.blueMid} />
-      <Arrow from={[310, 210]} to={[372, 222]} color={P.blueMid} />
-      <Sentinelle mood="veille" x={392} y={186} s={1.05} />
-      <Mail ok x={410} y={60} s={0.9} />
-    </Scene>
+    <Diagram
+      className={className}
+      title="Vos outils envoient leurs informations à Sentinelle"
+      desc="1. Votre comptabilité, vos factures ou votre logiciel de gestion envoient leurs informations. 2. Sentinelle les analyse. 3. Ce qui demande votre attention arrive dans « À traiter »."
+      steps={[
+        { l1: "Vos outils", l2: "envoient l'information", art: <><Invoice x={6} y={10} s={0.75} /><Laptop x={52} y={86} s={0.68} /></> },
+        { l1: "Sentinelle", l2: "analyse", art: <><Sentinelle x={40} y={36} s={1.05} /></> },
+        { l1: "Le doute arrive", l2: "dans « À traiter »", beacon: true, art: <Tray alert x={14} y={46} s={1.35} /> },
+      ]}
+    />
   );
 }
 
-/** Observatoire : le déroulé d'une arnaque (message pressant, nouveau RIB) stoppé avant le virement. */
+/** Gratuit pour l'entreprise : la banque, le cabinet ou l'assureur équipe ses clients, reliés entre eux. */
+export function SceneReseau({ className }: { className?: string }) {
+  return (
+    <Diagram
+      className={className}
+      title="Votre banque, votre cabinet ou votre assureur vous équipe"
+      desc="1. Votre banque, votre expert-comptable ou votre assureur. 2. Il équipe ses clients : pour l'entreprise, zéro euro. 3. Ses clients sont reliés et se protègent entre eux."
+      steps={[
+        { l1: "Votre banque,", l2: "cabinet ou assureur", art: <Bank x={22} y={36} s={1.05} /> },
+        { l1: "Vous équipe", l2: "pour 0 €", art: <><Shop x={6} y={50} s={0.85} /><Coin text="0 €" x={110} y={6} s={1.05} /></> },
+        {
+          l1: "Ses clients", l2: "se protègent entre eux",
+          art: (
+            <>
+              <Link from={[34, 60]} to={[156, 60]} dashed color={P.blueMid} />
+              <Link from={[34, 60]} to={[95, 140]} dashed color={P.blueMid} />
+              <Link from={[156, 60]} to={[95, 140]} dashed color={P.blueMid} />
+              <Shop x={0} y={18} s={0.48} />
+              <Shop x={123} y={18} s={0.48} />
+              <Shop x={61} y={104} s={0.48} />
+              <Verified x={50} y={8} s={0.55} />
+              <Verified x={173} y={8} s={0.55} />
+              <Verified x={111} y={94} s={0.55} />
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+/* ---------- En-têtes de pages ---------- */
+
+/** Comment ça marche : le faux RIB repéré avant le paiement. */
+export function SceneFauxRib({ className }: { className?: string }) {
+  return (
+    <Diagram
+      className={className}
+      title="Un faux RIB repéré avant le paiement"
+      desc="1. Un mail annonce un nouveau RIB. 2. Sentinelle repère ce qui cloche et alerte. 3. Vous vérifiez avant de payer."
+      steps={[
+        { l1: "Un mail annonce", l2: "un nouveau RIB", art: <><Mail x={10} y={20} s={1.2} /><Rib x={70} y={96} s={0.95} /></> },
+        { l1: "Sentinelle", l2: "alerte", beacon: true, art: <Sentinelle mood="alerte" x={24} y={40} s={1} /> },
+        { l1: "Vous vérifiez", l2: "avant de payer", art: <><Person role="commercante" skin={1} x={0} y={50} s={0.95} /><Bubble text="Je vérifie" tone="ok" w={100} tail="left" x={84} y={0} s={1.05} /></> },
+      ]}
+    />
+  );
+}
+
+/** Observatoire : l'arnaque au virement, arrêtée avant le paiement. */
 export function SceneArnaque({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Une arnaque arrêtée avant le virement" desc="Un message pressant arrive avec une facture dont le RIB a changé. Le dirigeant est au téléphone. La Sentinelle lève son fanion avant que le virement parte.">
-      <Ground x={30} y={318} w={500} />
-      <Mail alert x={40} y={50} s={1} />
-      <Bubble text="C'est urgent !" w={140} x={36} y={140} />
-      <Invoice alert x={210} y={52} s={0.9} />
-      <Person role="dirigeante" skin={0} x={180} y={198} s={1} />
-      <Phone x={290} y={200} s={0.8} />
-      <Sentinelle mood="alerte" x={392} y={186} s={1.05} />
-      <Rib alert x={400} y={60} s={0.8} />
-    </Scene>
+    <Diagram
+      className={className}
+      title="Une arnaque arrêtée avant le virement"
+      desc="1. Un message pressant arrive. 2. Il apporte un nouveau RIB. 3. Sentinelle alerte avant que le virement parte."
+      steps={[
+        { l1: "Un message", l2: "pressant", art: <><Bubble text="C'est urgent !" w={124} x={10} y={0} s={1.2} /><Mail x={44} y={94} s={1} /></> },
+        { l1: "Un nouveau", l2: "RIB", art: <><Invoice x={10} y={14} s={1.05} /><Timer x={110} y={70} s={1} /></> },
+        { l1: "Sentinelle alerte", l2: "avant le virement", beacon: true, art: <Sentinelle mood="alerte" x={24} y={40} s={1} /> },
+      ]}
+    />
   );
 }
 
-/** Questions : une personne se pose une question, la Sentinelle répond. */
-export function SceneQuestions({ className }: { className?: string }) {
-  return (
-    <Scene w={560} h={360} className={className} title="Vos questions, nos réponses" desc="Un comptable se pose une question. La Sentinelle, à côté, a la réponse.">
-      <Cells x={460} y={24} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Person role="comptable" skin={2} x={110} y={198} s={1.05} />
-      <Bubble text="Qui paie ?" w={130} x={80} y={110} />
-      <Sentinelle mood="ok" x={330} y={186} s={1.05} />
-      <Bubble text="Pas vous." tone="ok" w={120} tail="right" x={300} y={100} />
-    </Scene>
-  );
-}
-
-/** Guides : au moindre doute, on rappelle sur le numéro qu'on connaît déjà. */
+/** Guide : au moindre doute, on rappelle sur le numéro déjà connu. */
 export function SceneGuide({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Au moindre doute, rappelez sur le numéro connu" desc="Une commerçante a reçu un message suspect. Elle rappelle son fournisseur sur le numéro qu'elle connaît déjà. La Sentinelle est à ses côtés.">
-      <Ground x={30} y={318} w={500} />
-      <Mail alert x={50} y={60} s={1} />
-      <Person role="commercante" skin={3} x={150} y={198} s={1.05} />
-      <Phone x={260} y={190} s={0.85} />
-      <Bubble text="Je vous rappelle" w={160} x={190} y={110} />
-      <Sentinelle mood="veille" x={392} y={186} s={1.05} />
-    </Scene>
+    <Diagram
+      className={className}
+      title="Au moindre doute, rappelez sur le numéro connu"
+      desc="1. Un message vous presse. 2. Vous rappelez sur le numéro que vous connaissez déjà, pas celui du message. 3. Le vrai interlocuteur confirme ou dément."
+      steps={[
+        { l1: "Un message", l2: "vous presse", beacon: true, art: <Mail alert x={30} y={52} s={1.3} /> },
+        { l1: "Rappelez le numéro", l2: "que vous connaissez", art: <><Person role="commercante" skin={3} x={0} y={50} s={0.95} /><Phone screen="call" x={116} y={30} s={1.05} /></> },
+        { l1: "Le vrai fournisseur", l2: "vous répond", art: <><Office x={20} y={40} s={0.95} /><Verified x={110} y={20} s={1.1} /></> },
+      ]}
+    />
   );
 }
 
-/** La lettre mensuelle : chaque mois, les bons réflexes arrivent dans votre boîte. */
+/** Questions : une question, une réponse claire. */
+export function SceneQuestions({ className }: { className?: string }) {
+  return (
+    <Diagram
+      className={className}
+      numbered={false}
+      arrows
+      title="Vos questions, nos réponses"
+      desc="Une question : qui paie ? La réponse de Sentinelle : pas vous."
+      steps={[
+        { l1: "Votre question", art: <><Person role="comptable" skin={2} x={10} y={60} s={0.9} /><Bubble text="Qui paie ?" w={104} x={58} y={0} s={1.2} /></> },
+        { l1: "Une réponse claire", art: <><Sentinelle mood="ok" x={0} y={50} s={0.95} /><Bubble text="Pas vous." tone="ok" w={96} tail="left" x={70} y={0} s={1.2} /></> },
+      ]}
+    />
+  );
+}
+
+/** Lettre mensuelle : les bons réflexes, une fois par mois. */
 export function SceneLettre({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Les bons réflexes, chaque mois dans votre boîte" desc="La Sentinelle tend un mail vérifié à un artisan.">
-      <Cells x={40} y={24} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Person role="artisan" skin={1} x={120} y={198} s={1.05} />
-      <Mail ok x={250} y={150} s={1} />
-      <Sentinelle mood="veille" x={392} y={186} s={1.05} />
-    </Scene>
+    <Diagram
+      className={className}
+      numbered={false}
+      arrows
+      title="Les bons réflexes, chaque mois dans votre boîte"
+      desc="Une lettre par mois arrive dans votre boîte ; vous y trouvez les bons réflexes contre les arnaques."
+      steps={[
+        { l1: "Une lettre", l2: "par mois", art: <Mail ok x={30} y={50} s={1.3} /> },
+        { l1: "Les bons réflexes", l2: "contre les arnaques", art: <><Person role="artisan" skin={1} x={0} y={50} s={0.95} /><Shield ok x={106} y={36} s={0.95} /></> },
+      ]}
+    />
   );
 }
 
-/** Nouveautés : le produit avance, la Sentinelle valide ce qui est livré. */
+/** Nouveautés : ce qui est livré, ce qui est en construction. */
 export function SceneNouveautes({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Sentinelle avance" desc="Des alvéoles s'empilent comme les nouveautés livrées. La Sentinelle tient une coche verte.">
-      <Ground x={30} y={318} w={500} />
-      {([[90, 250], [130, 250], [170, 250], [110, 216], [150, 216], [130, 182]] as const).map(([x, y], i) => (
-        <polygon key={i} transform={`translate(${x} ${y})`} points="20,0 40,11 40,34 20,45 0,34 0,11" fill={i === 5 ? P.beacon : i % 2 ? P.skyMid : P.white} stroke={P.night} strokeWidth={2} strokeLinejoin="round" />
-      ))}
-      <Sentinelle mood="ok" x={300} y={186} s={1.05} />
-      <Verified x={460} y={60} s={1} />
-    </Scene>
+    <Diagram
+      className={className}
+      numbered={false}
+      title="Ce qui est livré, ce qui arrive"
+      desc="À gauche, ce qui est déjà disponible, coché. À droite, ce qui est en construction."
+      steps={[
+        { l1: "Déjà livré", l2: "disponible", art: <><Verified x={58} y={24} s={2.1} /></> },
+        {
+          l1: "En construction", l2: "annoncé ici",
+          art: (
+            <>
+              <polygon points="95,4 165,44 165,124 95,164 25,124 25,44" fill={P.white} stroke={P.night} strokeWidth={2} strokeDasharray="6 6" strokeLinejoin="round" />
+              <Timer x={60} y={44} s={1} />
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }
 
-/** L'équipe : plusieurs profils de TPE, et la Sentinelle avec eux. */
+/** Équipe : pour qui Sentinelle est fait. */
 export function SceneEquipe({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Pour toutes les petites entreprises" desc="Une commerçante, un artisan, une dirigeante et un comptable, côte à côte avec la Sentinelle.">
-      <Cells x={470} y={24} n={3} />
-      <Ground x={20} y={318} w={520} />
-      <Person role="commercante" skin={1} x={20} y={198} s={1} />
-      <Person role="artisan" skin={3} x={120} y={198} s={1} />
-      <Sentinelle mood="veille" x={226} y={196} s={0.95} />
-      <Person role="dirigeante" skin={2} x={340} y={198} s={1} />
-      <Person role="comptable" skin={0} x={440} y={198} s={1} />
-    </Scene>
+    <Diagram
+      className={className}
+      numbered={false}
+      title="Pour toutes les petites entreprises"
+      desc="Sentinelle est conçu pour les commerces, les artisans et les dirigeants de TPE et PME."
+      steps={[
+        { l1: "Les commerces", art: <Person role="commercante" skin={1} x={35} y={40} s={1.1} /> },
+        { l1: "Les artisans", art: <Person role="artisan" skin={3} x={35} y={40} s={1.1} /> },
+        { l1: "Les dirigeants", art: <Person role="dirigeante" skin={2} x={35} y={40} s={1.1} /> },
+      ]}
+    />
   );
 }
 
-/** Accessibilité : tout le monde lit Sentinelle, au clavier comme à la souris. */
+/** Accessibilité : un site lisible par tous. */
 export function SceneAccessibilite({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Un site lisible par tous" desc="Un banquier lit une page sur son ordinateur, au clavier. La Sentinelle valide d'une coche.">
-      <Ground x={30} y={318} w={500} />
-      <Laptop x={150} y={196} s={0.95} />
-      <Person role="banquier" skin={2} x={40} y={198} s={1} />
-      <Sentinelle mood="ok" x={392} y={186} s={1.05} />
-    </Scene>
+    <Diagram
+      className={className}
+      numbered={false}
+      title="Un site lisible par tous"
+      desc="Le site se lit au clavier, sur téléphone et avec un lecteur d'écran."
+      steps={[
+        { l1: "Au clavier", art: <Laptop x={0} y={40} s={0.95} /> },
+        { l1: "Sur téléphone", art: <Phone x={60} y={22} s={1.2} /> },
+        { l1: "Lecteur d'écran", art: <><Person role="banquier" skin={2} x={0} y={50} s={0.95} /><Bubble text="" w={84} x={96} y={14} s={1.1} /></> },
+      ]}
+    />
   );
 }
 
-/** Confidentialité : le dossier presque vide, fermé à clé ; la Sentinelle veille dessus. */
+/** Confidentialité : le moins de données, protégées, jamais revendues. */
 export function SceneConfidentialite({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Vos données, gardées au minimum" desc="Un comptable à côté d'un dossier presque vide fermé par un cadenas. La Sentinelle tient une coche verte : les données sont protégées.">
-      <Cells x={460} y={24} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Person role="comptable" skin={1} x={50} y={198} s={1} />
-      <Folder x={170} y={230} s={1.12} />
-      <Padlock x={198} y={150} s={0.86} />
-      <Sentinelle mood="ok" x={370} y={186} s={1.05} />
-    </Scene>
+    <Diagram
+      className={className}
+      numbered={false}
+      title="Vos données, gardées au minimum"
+      desc="Sentinelle garde le moins de données possible, les protège, et ne les revend jamais."
+      steps={[
+        { l1: "Le minimum", l2: "de données", art: <Folder x={30} y={50} s={1.3} /> },
+        { l1: "Protégées", art: <Padlock x={52} y={30} s={1.25} /> },
+        { l1: "Jamais revendues", art: <Shield ok x={52} y={30} s={1.1} /> },
+      ]}
+    />
   );
 }
 
-/** Mentions légales : qui édite le service, dans quel cadre. */
+/** Mentions légales : qui édite le service, où il est hébergé, dans quel cadre. */
 export function SceneMentionsLegales({ className }: { className?: string }) {
   return (
-    <Scene w={560} h={360} className={className} title="Qui édite Sentinelle" desc="Un immeuble de bureaux, une balance et un document : le cadre légal du service. La Sentinelle veille à côté.">
-      <Cells x={40} y={24} n={3} />
-      <Ground x={30} y={318} w={500} />
-      <Office x={50} y={176} s={1.05} />
-      <Scale x={190} y={218} s={1} />
-      <Invoice x={232} y={60} s={0.8} />
-      <Sentinelle mood="veille" x={392} y={186} s={1.05} />
-    </Scene>
+    <Diagram
+      className={className}
+      numbered={false}
+      title="Qui édite Sentinelle"
+      desc="Les mentions légales : l'éditeur du service, son hébergement et le cadre légal."
+      steps={[
+        { l1: "L'éditeur", art: <Office x={45} y={20} s={1.05} /> },
+        { l1: "L'hébergement", art: <Browser x={8} y={30} s={0.8} /> },
+        { l1: "Le cadre légal", art: <Scale x={20} y={40} s={1.25} /> },
+      ]}
+    />
   );
 }

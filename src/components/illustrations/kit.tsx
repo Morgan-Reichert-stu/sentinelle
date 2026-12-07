@@ -36,11 +36,20 @@ const at = ({ x = 0, y = 0, s = 1 }: At) => `translate(${x} ${y}) scale(${s})`;
 
 /* ---------- Cadre ---------- */
 
-export function Scene({ w, h, title, desc, children, className, bg = true }: { w: number; h: number; title: string; desc: string; children: ReactNode; className?: string; bg?: boolean }) {
+/**
+ * Sur un fond bleu nuit (en-tête de page `bg-brand-900`) : les aplats et textes Nuit deviennent blancs, les traits libres
+ * (flèches, liens, classe `kit-line`) aussi ; les contours des objets clairs restent Nuit (le détail intérieur reste lisible) ;
+ * les textes posés dans une forme claire (bulle, pièce, pastille) gardent le Nuit (classe `kit-keep`).
+ */
+const DARK_CSS = `.bg-brand-900 .kit-scene .kit-line{stroke:#fff}.bg-brand-900 .kit-scene [fill="${"#0d2556"}"]{fill:#fff}.bg-brand-900 .kit-scene .kit-keep{fill:#0d2556}`;
+
+/** Le cadre d'une scène : aucun fond (le dessin se pose directement sur la page), titre et description accessibles. */
+export function Scene({ w, h, title, desc, children, className, bg = false }: { w: number; h: number; title: string; desc: string; children: ReactNode; className?: string; bg?: boolean }) {
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} role="img" className={className} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={`0 0 ${w} ${h}`} role="img" className={className ? `kit-scene ${className}` : "kit-scene"} xmlns="http://www.w3.org/2000/svg">
       <title>{title}</title>
       <desc>{desc}</desc>
+      <style>{DARK_CSS}</style>
       {bg && <rect width={w} height={h} rx={20} fill={P.sky} />}
       {children}
     </svg>
@@ -155,9 +164,9 @@ export function Laptop({ alert = false, ...p }: At & { alert?: boolean }) {
 
 /**
  * Téléphone. `code` : deux cases de code saisies (validation sur le téléphone).
- * `screen` : « sms » (deux bulles de message) ou « call » (appel entrant) ; sinon des lignes.
+ * `screen` : « sms » (deux bulles de message), « call » (appel entrant) ou « code6 » (code à 6 chiffres) ; sinon des lignes.
  */
-export function Phone({ code = false, ok = false, screen = "lines", ...p }: At & { code?: boolean; ok?: boolean; screen?: "lines" | "sms" | "call" }) {
+export function Phone({ code = false, ok = false, screen = "lines", ...p }: At & { code?: boolean; ok?: boolean; screen?: "lines" | "sms" | "call" | "code6" }) {
   return (
     <g transform={at(p)}>
       <rect x={0} y={0} width={62} height={120} rx={12} fill={P.white} stroke={P.night} strokeWidth={3} />
@@ -169,6 +178,15 @@ export function Phone({ code = false, ok = false, screen = "lines", ...p }: At &
           <rect x={14} y={53} width={10} height={4} rx={2} fill={P.night} />
           <rect x={38} y={53} width={10} height={4} rx={2} fill={P.night} />
           {ok && <rect x={10} y={76} width={42} height={12} rx={6} fill={P.greenLight} stroke={P.green} strokeWidth={1.5} />}
+        </g>
+      ) : screen === "code6" ? (
+        <g>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <g key={i}>
+              <rect x={7 + (i % 3) * 17} y={36 + Math.floor(i / 3) * 22} width={14} height={18} rx={4} fill={P.white} stroke={P.blue} strokeWidth={1.5} />
+              <circle cx={14 + (i % 3) * 17} cy={45 + Math.floor(i / 3) * 22} r={2.5} fill={P.night} />
+            </g>
+          ))}
         </g>
       ) : screen === "sms" ? (
         <g>
@@ -288,7 +306,7 @@ export function Bubble({ text, tone = "neutral", w = 150, tail = "left", ...p }:
       <path d={`M${tx} 43 L${tx + 6} 58 L${tx + 14} 43`} fill={fill} stroke={edge} strokeWidth={SW} strokeLinejoin="round" />
       <rect x={tx + 1} y={41} width={12} height={4} fill={fill} />
       {text ? (
-        <text x={w / 2} y={28} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={600} fontSize={15} fill={P.night}>{text}</text>
+        <text className="kit-keep" x={w / 2} y={28} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={600} fontSize={15} fill={P.night}>{text}</text>
       ) : (
         <Lines x={16} y={12} w={w - 32} n={2} color={tone === "alert" ? P.beacon : tone === "ok" ? P.green : P.skyLine} gap={12} />
       )}
@@ -308,7 +326,7 @@ export function Verified({ ...p }: At) {
 
 /** Lien entre deux points : plein (équipé) ou pointillé (relation, en construction). */
 export function Link({ from, to, dashed = false, color = P.night }: { from: [number, number]; to: [number, number]; dashed?: boolean; color?: string }) {
-  return <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={color} strokeWidth={SW} strokeDasharray={dashed ? "6 6" : undefined} strokeLinecap="round" />;
+  return <line className={color === P.night ? "kit-line" : undefined} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={color} strokeWidth={SW} strokeDasharray={dashed ? "6 6" : undefined} strokeLinecap="round" />;
 }
 
 /** Flèche simple entre deux points. */
@@ -317,7 +335,7 @@ export function Arrow({ from, to, color = P.night }: { from: [number, number]; t
   const a = Math.atan2(y2 - y1, x2 - x1); const h = 9;
   const p1 = [x2 - h * Math.cos(a - 0.5), y2 - h * Math.sin(a - 0.5)]; const p2 = [x2 - h * Math.cos(a + 0.5), y2 - h * Math.sin(a + 0.5)];
   return (
-    <g stroke={color} strokeWidth={SW} strokeLinecap="round" fill="none">
+    <g className={color === P.night ? "kit-line" : undefined} stroke={color} strokeWidth={SW} strokeLinecap="round" fill="none">
       <line x1={x1} y1={y1} x2={x2} y2={y2} />
       <polyline points={`${p1[0]},${p1[1]} ${x2},${y2} ${p2[0]},${p2[1]}`} strokeLinejoin="round" />
     </g>
@@ -326,10 +344,10 @@ export function Arrow({ from, to, color = P.night }: { from: [number, number]; t
 
 /* ---------- Objets ajoutés pour les schémas explicatifs ---------- */
 
-/** Cadre d'un dessin purement décoratif (le texte équivalent est à côté) : aria-hidden, fond Ciel arrondi. */
-export function Deco({ w, h, className, children, bg = true }: { w: number; h: number; className?: string; children: ReactNode; bg?: boolean }) {
+/** Cadre d'un dessin purement décoratif (le texte équivalent est à côté) : aria-hidden, sans fond par défaut. */
+export function Deco({ w, h, className, children, bg = false }: { w: number; h: number; className?: string; children: ReactNode; bg?: boolean }) {
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className={className} aria-hidden focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={`0 0 ${w} ${h}`} className={className ? `kit-scene ${className}` : "kit-scene"} aria-hidden focusable="false" xmlns="http://www.w3.org/2000/svg">
       {bg && <rect width={w} height={h} rx={Math.min(20, w / 8)} fill={P.sky} />}
       {children}
     </svg>
@@ -348,7 +366,7 @@ export function NumberCell({ n, tone = "night", ...p }: At & { n: number | strin
   return (
     <g transform={at(p)}>
       <polygon points="18,0 36,10 36,32 18,42 0,32 0,10" fill={fill} stroke={P.night} strokeWidth={SW} strokeLinejoin="round" />
-      <text x={18} y={27} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={700} fontSize={17} fill={ink}>{n}</text>
+      <text className="kit-keep" x={18} y={27} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={700} fontSize={17} fill={ink}>{n}</text>
     </g>
   );
 }
@@ -460,7 +478,7 @@ export function Coin({ text, ...p }: At & { text: string }) {
     <g transform={at(p)}>
       <circle cx={35} cy={35} r={33} fill={P.skyMid} stroke={P.night} strokeWidth={SW} />
       <circle cx={35} cy={35} r={25} fill={P.white} stroke={P.night} strokeWidth={1.5} />
-      <text x={35} y={42} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={700} fontSize={19} fill={P.night}>{text}</text>
+      <text className="kit-keep" x={35} y={42} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={700} fontSize={19} fill={P.night}>{text}</text>
     </g>
   );
 }

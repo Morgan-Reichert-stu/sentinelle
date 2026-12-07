@@ -109,18 +109,25 @@ const TOC = [
 function NumberMatching() {
   return (
     <figure className="mt-12 rounded-2xl bg-brand-900 p-6 text-white sm:p-8">
-      <div aria-hidden="true" className="grid items-center gap-6 sm:grid-cols-[1fr_auto_1fr]">
-        <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/15">
+      <div aria-hidden="true" className="flex flex-col items-stretch justify-center gap-4 md:flex-row md:gap-6">
+        <div className="flex flex-col rounded-2xl bg-white/5 p-5 ring-1 ring-white/15 md:w-80">
           <div className="flex items-center gap-2 text-sm text-brand-100">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-xs font-bold text-brand-900">1</span>
             <Laptop className="h-4 w-4" />
             <span>Sur l&apos;ordinateur</span>
           </div>
           <p className="mt-4 text-sm text-brand-100">Publier le RIB certifié. Tapez ce code sur votre téléphone :</p>
           <p className="mt-2 font-mono text-6xl font-semibold tracking-[0.2em] text-white">47</p>
         </div>
-        <div className="hidden h-px w-10 bg-beacon-500 sm:block" />
-        <div className="mx-auto w-full max-w-[15rem] rounded-[1.75rem] bg-white p-5 text-slate-900 shadow-lg">
+        <div className="flex items-center justify-center gap-3 py-5 text-sm font-medium text-beacon-300 md:flex-col md:py-0">
+          <svg viewBox="0 0 56 16" className="h-4 w-14 rotate-90 md:rotate-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 8h50M45 2l7 6-7 6" />
+          </svg>
+          <span>vous le tapez</span>
+        </div>
+        <div className="flex flex-col rounded-2xl bg-white p-5 text-slate-900 shadow-lg md:w-72">
           <div className="flex items-center gap-2 text-sm text-slate-600">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-900 text-xs font-bold text-white">2</span>
             <Smartphone className="h-4 w-4" />
             <span>Sur le téléphone</span>
           </div>
@@ -138,7 +145,7 @@ function NumberMatching() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-6 max-w-[60ch] text-sm leading-relaxed text-brand-100">
+      <figcaption className="mx-auto mt-8 max-w-[64ch] text-center text-sm leading-relaxed text-brand-100">
         Exemple de validation sur le téléphone : l&apos;ordinateur affiche un code à 2 chiffres, vous le tapez sur votre
         téléphone. Le code vit 2 minutes, accepte 3 essais et ne sert qu&apos;une fois. Il est lié à la valeur validée : un
         autre IBAN exigerait un autre code. « Ce n&apos;est pas moi » refuse l&apos;action et l&apos;inscrit au journal
