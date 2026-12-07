@@ -94,8 +94,10 @@ export async function requirePermission(permission: Permission): Promise<Session
     throw new Error(`Permission refusée : ${permission}`);
   }
   if (!READ_PERMISSIONS.has(permission)) {
-    const refused = (await sanctionGuard(session.organization.id, "write")) ?? (await readonlyGuard());
-    if (refused) throw new Error(refused);
+    // Refus « métier » (sanction, maintenance) : on explique sur une page dédiée plutôt qu'une page d'erreur.
+    // redirect() fonctionne aussi depuis une action serveur.
+    if (await sanctionGuard(session.organization.id, "write")) redirect("/lecture-seule");
+    if (await readonlyGuard()) redirect("/lecture-seule?motif=maintenance");
   }
   return session;
 }
