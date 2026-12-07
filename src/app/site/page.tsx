@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Calculator, Check, Landmark, Shield } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { FRAUD_STATS } from "@/core/site/fraud-stats";
 import { BrandLogo, type BrandName } from "@/components/brand-logo";
 import { MadeInFrance } from "@/components/made-in-france";
 import { Reveal } from "@/components/site/reveal";
@@ -40,11 +41,7 @@ const PROOFS = [
   { I: IlluNetwork, k: "Ensemble", t: "Le vrai partenaire confirme", d: "Chaque fraude déjouée protège les autres." },
   { I: IlluShop, k: "Pour les TPE", t: "Un assistant simple", d: "L'essentiel d'abord, le reste replié." },
 ];
-const STATS = [
-  { value: "+170 %", label: "de fraudes au virement en 2025.", source: "Cybermalveillance.gouv.fr", href: "https://www.cybermalveillance.gouv.fr/medias/2026/03/CP-RA2026.pdf" },
-  { value: "+45 %", label: "de piratages de comptes, 1re menace des professionnels.", source: "Cybermalveillance.gouv.fr", href: "https://www.cybermalveillance.gouv.fr/medias/2026/03/CP-RA2026.pdf" },
-  { value: "85 %", label: "des ETI et grandes entreprises visées en un an.", source: "Allianz Trade, 2026", href: "https://www.allianz-trade.com/mon-espace-allianz-trade/publications/horizons/fraude_en_entreprise_risque_et_protection_renforcee.html" },
-];
+const STATS = FRAUD_STATS;
 const SITUATIONS = [
   { title: "J'ai reçu un nouveau RIB", action: "Le vérifier", href: "#essai", urgent: false },
   { title: "On me demande un virement urgent", action: "Les bons réflexes", href: "/guide/fraude-au-president", urgent: false },

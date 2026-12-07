@@ -57,7 +57,7 @@ const FUNCTIONS = ["Dirigeant(e)", "Directeur / directrice administratif et fina
 export function SignupForm({ invite, defaults, partner }: { invite?: string; defaults?: { companyName: string; email: string; siren: string }; partner?: { token: string; name: string } }) {
   const [step, setStep] = useState(0);
   // Invitation (réseau ou partenaire) : forcément une entreprise
-  const [kind, setKind] = useState<(typeof KINDS)[number]["id"] | null>(invite || partner ? "company" : null);
+  const [kind, setKind] = useState<(typeof KINDS)[number]["id"] | null>("company");
   const [state, action, pending] = useActionState(signup, undefined);
 
   // Étape 1
@@ -101,18 +101,19 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const step2Ok = fullName.trim().length >= 2 && jobTitle.trim().length >= 2 && emailOk;
   const step3Ok = checks.every((c) => c.ok);
 
+  // Partenaires (cabinet, assureur, banque) : écran à part, atteint par un lien discret
   if (!kind) {
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium text-slate-700">Vous êtes…</p>
-        {KINDS.map((k) => (
+        <p className="text-sm font-medium text-slate-700">Vous équipez des entreprises&nbsp;?</p>
+        {KINDS.filter((k) => k.id !== "company").map((k) => (
           <button
             key={k.id}
             type="button"
             onClick={() => setKind(k.id)}
-            className="flex w-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-300 focus-visible:outline-3 focus-visible:outline-brand-500"
+            className="flex w-full items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 text-left transition-colors hover:border-brand-300 focus-visible:outline-3 focus-visible:outline-brand-500"
           >
-            <span className={cn("rounded-xl p-2.5", k.id === "company" ? "bg-brand-50 text-brand-600" : "bg-brand-50 text-brand-600")}><k.icon className="h-5 w-5" /></span>
+            <span className="rounded-md bg-brand-50 p-2 text-brand-700"><k.icon className="h-5 w-5" /></span>
             <span className="flex-1">
               <span className="block font-semibold text-slate-900">{k.title}</span>
               <span className="block text-sm text-slate-500">{k.text}</span>
@@ -121,12 +122,11 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           </button>
         ))}
         <p className="pt-2 text-xs text-slate-500">
-          <Briefcase className="mr-1 inline h-3.5 w-3.5" /> Les partenaires (cabinets, assureurs, banques) font vérifier leur habilitation (Ordre, ORIAS, ACPR) avant de pouvoir équiper des clients.
+          <Briefcase className="mr-1 inline h-3.5 w-3.5" /> Votre habilitation (Ordre, ORIAS, ACPR) est vérifiée avant de pouvoir équiper des clients.
         </p>
-        <p className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
-          Déjà un compte ?{" "}
-          <Link href="/login" className="font-medium text-brand-600 hover:underline">Se connecter</Link>
-        </p>
+        <button type="button" onClick={() => setKind("company")} className="text-sm font-medium text-brand-700 hover:underline">
+          Non, je déclare mon entreprise
+        </button>
       </div>
     );
   }
@@ -134,7 +134,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   return (
     <div>
       {kind !== "company" && !invite && !partner && (
-        <button type="button" onClick={() => { setKind(null); setStep(0); }} className="mb-4 inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100">
+        <button type="button" onClick={() => { setKind("company"); setStep(0); }} className="mb-4 inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100">
           {KINDS.find((k) => k.id === kind)?.title} · changer
         </button>
       )}
@@ -322,10 +322,19 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
         </form>
       )}
 
-      <p className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
-        Déjà un compte ?{" "}
-        <Link href="/login" className="font-medium text-brand-600 hover:underline">Se connecter</Link>
-      </p>
+      <div className="mt-6 space-y-2 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
+        <p>
+          Déjà un compte ?{" "}
+          <Link href="/login" className="font-medium text-brand-600 hover:underline">Se connecter</Link>
+        </p>
+        {kind === "company" && step === 0 && !invite && !partner && (
+          <p>
+            <button type="button" onClick={() => setKind(null)} className="text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline">
+              Vous êtes un cabinet, un assureur ou une banque&nbsp;?
+            </button>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
