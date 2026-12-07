@@ -18,7 +18,8 @@
     "alerts:route": "node --env-file=.env.local --experimental-strip-types scripts/route-alerts.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "shield:blocklist": "node --env-file=.env.local --experimental-strip-types scripts/shield-blocklist.ts"
+    "shield:blocklist": "node --env-file=.env.local --experimental-strip-types scripts/shield-blocklist.ts",
+    "staff:add": "node --env-file=.env.local --experimental-strip-types scripts/staff-add.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
