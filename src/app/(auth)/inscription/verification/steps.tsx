@@ -2,16 +2,17 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Building2, Check, Fingerprint, IdCard, Landmark, Loader2, Mail, MailOpen, Phone, UserCheck, UserRound } from "lucide-react";
+import { AlertTriangle, ArrowRight, Building2, Smartphone, Check, Fingerprint, IdCard, Landmark, Loader2, Mail, MailOpen, Phone, UserCheck, UserRound } from "lucide-react";
 import { Button, DemoTag, FormError, Input, cn } from "@/components/ui";
-import { checkRegistryLink, confirmOrgLink, confirmPhone, proveMyIdentity, startDelegation, startMailCode, startPhone, type VerifyState } from "./actions";
+import { checkRegistryLink, confirmOrgLink, confirmPhone, phoneLinkDone, proveMyIdentity, startDelegation, startMailCode, startPhone, startPhoneLink, type VerifyState } from "./actions";
+import { useRouter } from "next/navigation";
 
 /**
  * VÉRIFICATION DU COMPTE : les 6 preuves, dans l'ordre. Les trois premières sont faites à l'inscription
  * (entreprise au registre, personne, adresse mail par code). Les trois suivantes se font ici.
  * Chaque étape dit POURQUOI on la demande. On peut continuer plus tard (accès limité).
  */
-type Props = { companyName: string; fullName: string; email: string; identity: string | null; orgLink: string | null; phone: string | null; partnerAttest: boolean; mandate: { name: string; email: string } | null; signals: string[] };
+type Props = { companyName: string; fullName: string; email: string; identity: string | null; orgLink: string | null; phone: string | null; partnerAttest: boolean; mandate: { name: string; email: string } | null; signals: string[]; demo: boolean };
 
 const IDENTITY_LABEL: Record<string, string> = { digital_id: "Identité numérique", id_document: "Pièce d'identité et selfie", partner: "Attestation de votre cabinet ou banque" };
 const LINK_LABEL: Record<string, string> = { registry: "Dirigeant au Registre national des entreprises", delegation: "Délégation validée par le dirigeant", mail: "Code reçu par courrier au siège" };
@@ -70,7 +71,7 @@ export function AccountVerification(p: Props) {
                 <p className="mt-0.5 text-sm text-slate-500">{s.detail}</p>
                 {i === current && i === 3 && <IdentityStep partnerAttest={p.partnerAttest} />}
                 {i === current && i === 4 && <OrgLinkStep fullName={p.fullName} mandate={p.mandate} />}
-                {i === current && i === 5 && <PhoneStep />}
+                {i === current && i === 5 && <PhoneStep demo={p.demo} />}
               </div>
             </div>
           </li>
@@ -198,21 +199,77 @@ function OrgLinkStep({ fullName, mandate }: { fullName: string; mandate: Props["
 }
 
 /* ---------- 6. Téléphone de confiance ---------- */
-function PhoneStep() {
+/** QR code à scanner avec le téléphone (connecté au même compte) ; SMS en secours, en démo seulement. */
+function PhoneStep({ demo }: { demo: boolean }) {
+  const router = useRouter();
+  const [link, setLink] = useState<{ error?: string; id?: string; url?: string; svg?: string } | null>(null);
+  const [status, setStatus] = useState<"pending" | "linked" | "expired" | "unknown">("pending");
+  const [creating, startCreate] = useTransition();
+  const [sms, setSms] = useState(false);
+
+  // Attend que le téléphone confirme (vérification toutes les 2 secondes, 10 minutes au plus)
+  useEffect(() => {
+    if (!link?.id) return;
+    let alive = true;
+    const t = setInterval(async () => {
+      const st = await phoneLinkDone(link.id!);
+      if (!alive) return;
+      setStatus(st);
+      if (st !== "pending") clearInterval(t);
+      if (st === "linked") router.refresh();
+    }, 2000);
+    return () => { alive = false; clearInterval(t); };
+  }, [link?.id, router]);
+
+  const create = () => startCreate(async () => { setStatus("pending"); setLink(await startPhoneLink()); });
+
+  return (
+    <div className="mt-3 space-y-3">
+      {!link?.svg ? (
+        <>
+          <Button type="button" disabled={creating} onClick={create}>
+            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} Afficher le QR code
+          </Button>
+          <FormError message={link?.error} />
+        </>
+      ) : status === "expired" ? (
+        <div className="space-y-2">
+          <p className="text-sm text-amber-800">Le QR code a expiré (10 minutes).</p>
+          <Button type="button" variant="secondary" onClick={create}>Afficher un nouveau QR code</Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="h-44 w-44 shrink-0 rounded-lg border border-slate-200 bg-white p-2 [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: link.svg }} />
+          <ol className="space-y-1.5 text-sm text-slate-700">
+            <li>1. Scannez ce QR code avec l&apos;appareil photo de votre téléphone.</li>
+            <li>2. Connectez-vous avec la même adresse ({"code reçu par mail"}).</li>
+            <li>3. Touchez « Associer ce téléphone ».</li>
+            <li className="flex items-center gap-2 pt-1 text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> En attente de votre téléphone…</li>
+            {demo && <li className="pt-1 text-xs"><a href={link.url} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline">Démo sur un seul écran : ouvrir le lien ici</a></li>}
+          </ol>
+        </div>
+      )}
+      {demo && !sms && <button type="button" onClick={() => setSms(true)} className="text-xs text-slate-500 hover:underline">Pas de smartphone ? Recevoir un code par SMS</button>}
+      {demo && sms && <SmsPhone />}
+    </div>
+  );
+}
+
+function SmsPhone() {
   const [sent, send, sending] = useActionState(startPhone, undefined);
   const [code, setCode] = useState("");
   const [confirm, setConfirm] = useState<VerifyState>();
   const [confirming, start] = useTransition();
   return (
-    <div className="mt-3 space-y-2">
+    <div className="space-y-2 rounded-md bg-slate-50 p-3">
       {!(sent?.ok && !sent.error) ? (
         <form action={send} className="flex gap-2">
-          <Input name="phone" type="tel" inputMode="tel" placeholder="06 12 34 56 78" required />
+          <Input name="phone" type="tel" inputMode="tel" placeholder="06 12 34 56 78" aria-label="Numéro de mobile" required />
           <Button type="submit" disabled={sending}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Recevoir un code</Button>
         </form>
       ) : (
         <div className="flex gap-2">
-          <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="Code reçu par SMS" />
+          <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="Code reçu par SMS" aria-label="Code reçu par SMS" />
           <Button type="button" disabled={confirming || code.length !== 6} onClick={() => start(async () => setConfirm(await confirmPhone(code)))}>Valider</Button>
         </div>
       )}

@@ -91,10 +91,18 @@ export async function startDelegation(_: VerifyState, form: FormData): Promise<V
 
 export async function startMailCode(): Promise<VerifyState> {
   const s = await getSession();
-  const code = await challenge(s.member.id, "mail", null);
-  await audit({ organizationId: s.organization.id, actorUserId: s.userId, action: "account.mail_code_requested" });
-  // Production : lettre au siège (adresse du registre). Démo : le code est montré.
-  return { ok: "Courrier envoyé au siège de l'entreprise (sous 2 à 4 jours).", demoCode: env.DEMO_MODE ? code : undefined };
+  const db = createAdminClient();
+  const { data: org } = await db.from("organizations").select("name, address").eq("id", s.organization.id).single();
+  if (!org?.address) return { error: "Adresse du siège inconnue : complétez la fiche de l'entreprise, ou choisissez la délégation." };
+  // Un courrier à la fois : le précédent reste valable 15 jours
+  const { data: pending } = await db.from("signup_challenges").select("id").eq("member_id", s.member.id).eq("kind", "mail").is("used_at", null).gt("expires_at", new Date().toISOString()).limit(1).maybeSingle();
+  if (pending && !env.DEMO_MODE) return { ok: `Un courrier est déjà en route vers ${org.address}. Saisissez le code qu'il contient.` };
+  const code = await challenge(s.member.id, "mail", org.address);
+  const { sendPostalCode } = await import("@/core/providers/postal");
+  const sent = await sendPostalCode({ company: org.name, address: org.address, recipient: s.member.fullName, code });
+  if (!sent.ok) return { error: sent.error };
+  await audit({ organizationId: s.organization.id, actorUserId: s.userId, action: "account.mail_code_requested", metadata: { provider: sent.provider } });
+  return { ok: `Courrier envoyé au siège : ${org.address} (arrivée sous 2 à 4 jours ouvrés).`, demoCode: sent.provider === "simulated" ? code : undefined };
 }
 
 export async function confirmOrgLink(kind: "delegation" | "mail", code: string): Promise<VerifyState> {
@@ -107,8 +115,30 @@ export async function confirmOrgLink(kind: "delegation" | "mail", code: string):
 }
 
 /* ---------- 6. Téléphone de confiance ---------- */
+/** Voie principale : QR code à scanner avec le téléphone, connecté au même compte. */
+export async function startPhoneLink(): Promise<{ error?: string; id?: string; url?: string; svg?: string }> {
+  const s = await getSession();
+  const { isLimited, TOO_MANY } = await import("@/core/security/rate-limit");
+  if (await isLimited("deviceLinkUser", s.userId)) return { error: TOO_MANY };
+  const { headers } = await import("next/headers");
+  const h = await headers();
+  const origin = h.get("origin") ?? (h.get("host") ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : "");
+  const { createPhoneLink } = await import("@/core/security/phone-link");
+  return createPhoneLink(s.userId, s.member.id, origin);
+}
+
+export async function phoneLinkDone(id: string): Promise<"pending" | "linked" | "expired" | "unknown"> {
+  const s = await getSession();
+  const { phoneLinkStatus } = await import("@/core/security/phone-link");
+  const st = await phoneLinkStatus(s.userId, id);
+  if (st === "linked") revalidatePath(PATH);
+  return st;
+}
+
+/* Voie de secours (démo) : code par SMS */
 export async function startPhone(_: VerifyState, form: FormData): Promise<VerifyState> {
   const s = await getSession();
+  if (!env.DEMO_MODE) return { error: "L'envoi de SMS n'est pas encore disponible : associez votre téléphone avec le QR code." };
   const phone = String(form.get("phone") ?? "").replace(/[^\d+]/g, "");
   if (!/^(\+33|0)[67]\d{8}$/.test(phone)) return { error: "Indiquez un numéro de mobile français (06 ou 07)." };
   const code = await challenge(s.member.id, "sms", phone);
@@ -119,7 +149,7 @@ export async function confirmPhone(code: string): Promise<VerifyState> {
   const s = await getSession();
   const r = await consume(s.member.id, "sms", code);
   if ("error" in r) return { error: r.error };
-  await createAdminClient().from("organization_members").update({ phone: r.target, phone_verified_at: new Date().toISOString() }).eq("id", s.member.id);
+  await createAdminClient().from("organization_members").update({ phone: r.target, phone_verified_at: new Date().toISOString(), phone_method: "sms" }).eq("id", s.member.id);
   await audit({ organizationId: s.organization.id, actorUserId: s.userId, action: "account.phone_verified" });
   return done("Téléphone de confiance vérifié.");
 }
