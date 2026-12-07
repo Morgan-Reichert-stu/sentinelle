@@ -20,6 +20,11 @@ const schema = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional().default(""),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional().default(""),
   BREVO_API_KEY: z.string().optional().default(""),
+  // SMTP (Brevo : smtp-relay.brevo.com, port 587, identifiant « …@smtp-brevo.com », mot de passe = clé SMTP)
+  SMTP_HOST: z.string().optional().default(""),
+  SMTP_PORT: z.coerce.number().optional().default(587),
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASS: z.string().optional().default(""),
   MAIL_FROM: z.string().optional().default("securite@sentinelle.test"),
   APP_URL: z.string().optional().default("http://localhost:3000"),
   ENABLE_RDAP: z

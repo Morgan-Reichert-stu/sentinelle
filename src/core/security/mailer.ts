@@ -3,7 +3,8 @@ import { env } from "@/lib/env";
 
 /**
  * MAILS DE SÉCURITÉ envoyés par l'application (nouvelle connexion, appareil associé…).
- * Production : Brevo (prestataire français), expéditeur sur NOTRE domaine (SPF, DKIM, DMARC configurés).
+ * Production : Brevo (prestataire français), par son API (BREVO_API_KEY) ou par SMTP (SMTP_HOST/USER/PASS),
+ * expéditeur vérifié dans Brevo (MAIL_FROM), idéalement sur NOTRE domaine (SPF, DKIM, DMARC configurés).
  * Développement local : boîte de test Mailpit (http://localhost:54324). Sinon : rien n'est envoyé (journalisé).
  * Les mails de connexion eux-mêmes (codes) partent de Supabase Auth, branché sur le même SMTP.
  */
@@ -20,6 +21,12 @@ export async function sendMail(mail: Mail): Promise<boolean> {
         signal: AbortSignal.timeout(8000),
       });
       return res.ok;
+    }
+    if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
+      const { createTransport } = await import("nodemailer");
+      const transport = createTransport({ host: env.SMTP_HOST, port: env.SMTP_PORT, secure: env.SMTP_PORT === 465, auth: { user: env.SMTP_USER, pass: env.SMTP_PASS }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000 });
+      const info = await transport.sendMail({ from: { name: from.name, address: from.email }, to: mail.to, subject: mail.subject, text: mail.text, html: mail.html ?? textToHtml(mail.text) });
+      return info.accepted.length > 0;
     }
     if (/127\.0\.0\.1|localhost/.test(env.NEXT_PUBLIC_SUPABASE_URL)) {
       const res = await fetch("http://127.0.0.1:54324/api/v1/send", {
