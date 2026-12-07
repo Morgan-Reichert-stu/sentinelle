@@ -76,7 +76,7 @@ export default function SitePage() {
           {/* Sombre et flou derrière le texte, à gauche */}
           <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full backdrop-blur-[6px] [mask-image:linear-gradient(to_right,black_45%,transparent_70%)] md:w-[75%]" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/95 via-brand-900/75 to-brand-900/10 md:via-brand-900/70 md:to-transparent" />
-          <div className="mx-auto flex min-h-[520px] max-w-6xl items-center px-6 py-16 lg:min-h-[600px]">
+          <div className="mx-auto flex min-h-[440px] max-w-6xl items-center px-6 pb-10 pt-16 lg:min-h-[500px]">
             <div className="max-w-xl text-white">
               <Kicker dark>Le service de confiance des TPE et PME</Kicker>
               <h1 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-[54px]">Sachez à qui vous parlez et qui vous payez.</h1>
@@ -89,16 +89,15 @@ export default function SitePage() {
               </div>
             </div>
           </div>
-          {/* La fraude en chiffres (sources officielles, cliquables) */}
-          <div className="absolute bottom-6 right-6 hidden w-[360px] rounded-xl bg-white/95 p-5 shadow-xl backdrop-blur md:block">
-            <p className="text-xs font-semibold text-brand-700">La fraude en chiffres</p>
-            <dl className="mt-3 space-y-3">
+          {/* La fraude en chiffres : sources officielles, cliquables */}
+          <div className="border-t border-white/15 bg-brand-900/60 backdrop-blur-md">
+            <dl className="mx-auto grid max-w-6xl gap-6 px-6 py-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/15">
               {STATS.map((x) => (
-                <div key={x.value} className="flex items-baseline gap-3">
-                  <dt className="w-24 shrink-0 whitespace-nowrap text-2xl font-semibold tabular-nums text-brand-900">{x.value}</dt>
-                  <dd className="text-sm leading-snug text-slate-700">
+                <div key={x.value} className="sm:px-8 sm:first:pl-0">
+                  <dt className="whitespace-nowrap text-4xl font-semibold tabular-nums tracking-tight text-white">{x.value}</dt>
+                  <dd className="mt-1 text-sm text-brand-100">
                     {x.label}{" "}
-                    <a href={x.href} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-xs text-slate-500 underline underline-offset-2 hover:text-brand-700">{x.source}</a>
+                    <a href={x.href} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-xs text-brand-300 underline underline-offset-2 hover:text-white">{x.source}</a>
                   </dd>
                 </div>
               ))}
