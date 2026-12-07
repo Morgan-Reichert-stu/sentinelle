@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { createClient } from "@/lib/supabase/server";
 import { recordLogin } from "@/core/security/devices";
+import { safeNext } from "@/lib/safe-next";
 
 /**
  * RETOUR DE CONNEXION (Google, Microsoft, et à terme ProConnect).
@@ -12,8 +13,7 @@ import { recordLogin } from "@/core/security/devices";
 export async function GET(req: NextRequest) {
   const url = req.nextUrl;
   const code = url.searchParams.get("code");
-  const nextParam = url.searchParams.get("next") ?? "/";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
+  const next = safeNext(url.searchParams.get("next"));
   const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, url.origin));
 
   if (!code) return fail("oauth");

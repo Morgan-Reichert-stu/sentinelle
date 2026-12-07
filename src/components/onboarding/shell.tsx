@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Alveole } from "@/components/site/kit";
+import { CookieNotice } from "@/components/cookie-notice";
 import { Logo } from "@/components/logo";
 import { MadeInFrance } from "@/components/made-in-france";
 import { DemoBanner } from "@/components/demo-banner";
@@ -35,13 +36,14 @@ export function OnboardingShell({ children, aside }: { children: ReactNode; asid
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-5 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
-            {["Gratuit pour être vérifié", "Sans carte bancaire", "Alerte, ne bloque jamais"].map((t) => (
-              <li key={t} className="flex items-center gap-1.5"><Check aria-hidden className="h-3.5 w-3.5 text-emerald-700" /> {t}</li>
+            {["Gratuit pour votre entreprise", "On alerte, on ne bloque jamais", "Conçu en France"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5"><Alveole tone="brand" className="h-3 w-2.5" /> {t}</li>
             ))}
           </ul>
           <MadeInFrance />
         </div>
       </footer>
+      <CookieNotice />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { TotpForm } from "./totp-form";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Double authentification" };
 
 export default async function TotpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+  const next = safeNext((await searchParams).next);
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Double authentification</h1>

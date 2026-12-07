@@ -4,6 +4,7 @@ import { z } from "zod";
 import { answerGuestRequest } from "@/core/network/guest-verification";
 import { applyVerificationOutcome } from "@/core/network/outcome";
 import { audit } from "@/core/audit/log";
+import { limitByIp, TOO_MANY } from "@/core/security/rate-limit";
 
 export type GuestAnswerState = { error?: string; done?: "confirmed" | "denied" };
 
@@ -23,6 +24,7 @@ export async function answerGuest(_: GuestAnswerState, form: FormData): Promise<
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "Réponse invalide." };
   const { token, verdict, note, ibanLast4 } = parsed.data;
+  if (await limitByIp("guestConfirmIp")) return { error: TOO_MANY };
 
   const res = await answerGuestRequest(token, verdict, note ?? null, ibanLast4 ?? null);
   if (!res.ok) return { error: res.error };

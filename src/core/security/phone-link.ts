@@ -13,7 +13,7 @@ import { currentDeviceHash } from "./devices";
  *  3. il confirme : cet appareil devient le téléphone de confiance (il validera les actions sensibles).
  * Seule l'empreinte du jeton est stockée.
  */
-export async function createPhoneLink(userId: string, memberId: string, origin: string) {
+export async function createPhoneLink(userId: string, memberId: string) {
   const token = randomBytes(24).toString("base64url");
   const db = createAdminClient();
   const { data } = await db
@@ -21,7 +21,8 @@ export async function createPhoneLink(userId: string, memberId: string, origin: 
     .insert({ user_id: userId, member_id: memberId, token_hash: hashToken(token), expires_at: new Date(Date.now() + 10 * 60_000).toISOString() })
     .select("id")
     .single();
-  const url = `${(origin || env.APP_URL).replace(/\/$/, "")}/appareil/${token}`;
+  // Adresse officielle uniquement : jamais un hôte tiré des en-têtes de la requête
+  const url = `${env.APP_URL.replace(/\/$/, "")}/appareil/${token}`;
   const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b1f4d", light: "#ffffff" } });
   return { id: data!.id, url, svg };
 }

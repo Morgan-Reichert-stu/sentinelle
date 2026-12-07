@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable -- composant copié depuis une bibliothèque (Aceternity UI). Adaptations Sentinelle : icônes lucide, attribut data-scrolled,
+/* Composant copié depuis une bibliothèque (Aceternity UI). Adaptations Sentinelle : icônes lucide, attribut data-scrolled,
    lien actif (aria-current), bouton de menu mobile accessible (aria-expanded), contours de focus visibles. */
 import { cn } from "@/lib/utils";
 import { Menu as IconMenu2, X as IconX } from "lucide-react";
@@ -246,23 +246,6 @@ export const MobileNavToggle = ({
     >
       {isOpen ? <IconX aria-hidden className="h-6 w-6" /> : <IconMenu2 aria-hidden className="h-6 w-6" />}
     </button>
-  );
-};
-
-export const NavbarLogo = () => {
-  return (
-    <a
-      href="#"
-      className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal text-black"
-    >
-      <img
-        src="https://assets.aceternity.com/logo-dark.png"
-        alt="logo"
-        width={30}
-        height={30}
-      />
-      <span className="font-medium text-black dark:text-white">Startup</span>
-    </a>
   );
 };
 

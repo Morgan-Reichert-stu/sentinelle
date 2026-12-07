@@ -10,7 +10,7 @@ import { apiError, guard, readJson } from "../../_lib";
  */
 export async function POST(req: Request, { params }: { params: Promise<{ connector: string }> }) {
   const { connector: id } = await params;
-  const connector = CONNECTORS[id];
+  const connector = Object.hasOwn(CONNECTORS, id) ? CONNECTORS[id] : undefined;
   if (!connector) return apiError(404, "unknown_connector", `Connecteur inconnu : ${id}`);
   const principal = await guard(req, "events:write");
   if (principal instanceof NextResponse) return principal;

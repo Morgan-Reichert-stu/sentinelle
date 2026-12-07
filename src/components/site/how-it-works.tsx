@@ -1,66 +1,40 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { BellRing, Inbox, ListChecks, MessageSquareText, Scale } from "lucide-react";
-import { usePrefersReducedMotion } from "@/components/site/reveal";
+import { Alveole } from "@/components/site/kit";
 import { cn } from "@/lib/utils";
 
 /**
- * Le trajet d'une vérification, sur le vrai cas du faux RIB de TRR.
- * Chaque étape montre ce qui se passe réellement (exemple concret) ; elles s'allument une à une
- * (toutes d'emblée avec « réduire les animations »).
- * Les traits relient chaque étape à la suivante (rien ne dépasse après la dernière).
+ * Le trajet d'une vérification, en cinq étapes (vraie séquence : numérotée dans des alvéoles du logo).
+ * Statique : le seul moment animé de la page d'accueil est la boîte de réception.
+ * Ce qui est dit ici correspond au code : outils de src/ai/tools, score déterministe (src/ai/scoring.ts),
+ * explication par l'assistant, routage des alertes (src/core/team/alert-routing.ts).
  */
 const STEPS = [
-  { icon: Inbox, title: "Le mail arrive", text: "Lu dans votre messagerie, en lecture seule." },
-  { icon: ListChecks, title: "Huit vérifications", text: "Domaine, âge du domaine, authentification, IBAN, habitudes, réseau." },
-  { icon: Scale, title: "Les règles jugent", text: "Un score fixe, au seuil de vigilance que vous choisissez." },
-  { icon: MessageSquareText, title: "L'assistant explique", text: "En français, avec l'action à faire. Il ne décide jamais seul." },
-  { icon: BellRing, title: "Les bonnes personnes", text: "Les personnes concernées sont prévenues ; un absent est remplacé." },
+  { title: "Le mail arrive", text: "Transmis à Sentinelle, en lecture seule. Il ne peut ni envoyer ni supprimer." },
+  { title: "Les outils observent", text: "Domaine et son âge, authentification, IBAN, habitudes, réseau, annonces légales." },
+  { title: "Les règles jugent", text: "Un score fixe, comparé au seuil de vigilance que vous choisissez." },
+  { title: "L'assistant explique", text: "En français clair, avec l'action à faire. Il ne décide jamais seul." },
+  { title: "La bonne personne est prévenue", text: "Celle qui doit agir. Si elle est absente, son responsable." },
 ];
 
 export function HowItWorks({ dark = false }: { dark?: boolean }) {
-  const ref = useRef<HTMLOListElement>(null);
-  const [litCount, setLit] = useState(0);
-  const reduced = usePrefersReducedMotion();
-  const lit = reduced ? STEPS.length : litCount;
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced) return;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      timer = setInterval(() => setLit((n) => { if (n >= STEPS.length) { clearInterval(timer); return n; } return n + 1; }), 220);
-    }, { threshold: 0.3 });
-    io.observe(el);
-    return () => { io.disconnect(); clearInterval(timer); };
-  }, [reduced]);
   return (
-    <ol ref={ref} className="grid gap-10 md:grid-cols-5 md:gap-0">
-      {STEPS.map((s, i) => {
-        const on = i < lit;
-        return (
-          <li key={s.title} className="relative flex flex-col items-center px-3 text-center">
-            {/* Trait vers l'étape suivante */}
-            {i < STEPS.length - 1 && (
-              <span aria-hidden className={cn("absolute left-[calc(50%+32px)] right-[calc(-50%+32px)] top-6 hidden h-0.5 md:block", dark ? "bg-white/15" : "bg-slate-200")}>
-                <span className={cn("block h-full w-full origin-left transition-transform duration-300 ease-out motion-reduce:transition-none", dark ? "bg-brand-300" : "bg-brand-600", i + 1 < lit ? "scale-x-100" : "scale-x-0")} />
-              </span>
-            )}
-            <div className="flex items-center justify-center gap-3">
-              <span className={cn("relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 transition-colors duration-300 motion-reduce:transition-none", on ? (dark ? "border-white bg-white text-brand-900" : "border-brand-700 bg-brand-700 text-white") : dark ? "border-white/20 bg-white/5 text-white/40" : "border-slate-200 bg-white text-slate-400")}>
-                <s.icon aria-hidden className="h-5 w-5" />
-              </span>
-              <span className={cn("text-xs font-semibold tabular-nums transition-colors md:hidden", on ? "text-brand-700" : "text-slate-400")}>0{i + 1}</span>
-            </div>
-            <p className={cn("mt-4 flex items-baseline justify-center gap-2 font-semibold", dark ? "text-white" : "text-slate-900")}>
-              <span className={cn("hidden text-xs tabular-nums md:inline", dark ? "text-brand-300" : "text-brand-700")}>0{i + 1}</span> {s.title}
-            </p>
-            <p className={cn("mt-2 max-w-[16rem] text-sm leading-relaxed", dark ? "text-brand-100" : "text-slate-600")}>{s.text}</p>
-          </li>
-        );
-      })}
+    <ol className="grid gap-8 md:grid-cols-5 md:gap-0">
+      {STEPS.map((s, i) => (
+        <li key={s.title} className="relative flex gap-4 md:flex-col md:items-center md:px-3 md:text-center">
+          {i < STEPS.length - 1 && (
+            <span aria-hidden className={cn("absolute left-[calc(50%+30px)] right-[calc(-50%+30px)] top-7 hidden h-px md:block", dark ? "bg-brand-300/50" : "bg-brand-200")} />
+          )}
+          <Alveole tone={i === 0 ? "beacon" : dark ? "brand" : "night"} className="h-14 w-12">
+            <span className={cn("text-lg font-semibold tabular-nums", i === 0 ? "text-brand-900" : "text-white")}>{i + 1}</span>
+          </Alveole>
+          <div className="min-w-0">
+            <h3 className={cn("font-semibold md:mt-4", dark ? "text-white" : "text-slate-900")}>
+              <span className="sr-only">Étape {i + 1} : </span>
+              {s.title}
+            </h3>
+            <p className={cn("mt-1.5 max-w-[16rem] text-sm leading-relaxed md:mx-auto", dark ? "text-brand-100" : "text-slate-600")}>{s.text}</p>
+          </div>
+        </li>
+      ))}
     </ol>
   );
 }

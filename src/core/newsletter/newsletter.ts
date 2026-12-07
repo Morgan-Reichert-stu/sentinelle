@@ -31,7 +31,12 @@ const subscribeSchema = z.object({
 
 export type SubscribeResult = { ok: true } | { ok: false; error: string };
 
-/** Inscrit (ou réactive) une adresse. Idempotent : réinscrire ne crée pas de doublon. */
+/**
+ * Inscrit une adresse. Idempotent : réinscrire ne crée pas de doublon.
+ * Une adresse DÉSINSCRITE n'est jamais réactivée par un simple formulaire (n'importe qui peut taper
+ * l'adresse d'un autre) : on laisse la désinscription en place et on répond le même message neutre,
+ * pour ne pas révéler si l'adresse était déjà connue.
+ */
 export async function subscribe(email: string, opts: { organizationId?: string; source: "console" | "public" }): Promise<SubscribeResult> {
   const parsed = subscribeSchema.safeParse({ email, ...opts });
   if (!parsed.success) return { ok: false, error: "Adresse e-mail invalide." };
@@ -46,11 +51,11 @@ export async function subscribe(email: string, opts: { organizationId?: string; 
   if (readError) return { ok: false, error: "Inscription impossible pour le moment." };
 
   if (existing) {
-    const { error } = await db
-      .from("newsletter_subscribers")
-      .update({ status: "active", organization_id: existing.organization_id ?? organizationId ?? null })
-      .eq("id", existing.id);
-    return error ? { ok: false, error: "Inscription impossible pour le moment." } : { ok: true };
+    if (existing.status === "unsubscribed") return { ok: true };
+    if (!existing.organization_id && organizationId) {
+      await db.from("newsletter_subscribers").update({ organization_id: organizationId }).eq("id", existing.id);
+    }
+    return { ok: true };
   }
 
   const { error } = await db.from("newsletter_subscribers").insert({
@@ -119,7 +124,7 @@ const TIPS: Record<AttackType, { title: string; text: string }> = {
   },
   lookalike: {
     title: "Lisez l'adresse lettre par lettre.",
-    text: "« trr-transport.fr » n'est pas « trr-transports.fr ». Les fraudeurs achètent des domaines presque identiques à ceux de vos partenaires.",
+    text: "« fournisseur-exemple.fr » n'est pas « fournisseurs-exemple.fr ». Les fraudeurs achètent des domaines presque identiques à ceux de vos partenaires.",
   },
 };
 

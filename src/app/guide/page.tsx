@@ -1,71 +1,80 @@
 import type { Metadata } from "next";
+import { SceneGuide } from "@/components/illustrations/scenes";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { GuideFooterCta, GuideHeader } from "@/components/guide/learn-more-link";
+import { Alveole, NextSteps, Section, SectionTitle } from "@/components/site/kit";
+import { PageHero, SiteShell } from "@/components/site/site-shell";
 import { getSituation } from "@/core/guide/situations";
 import { GuideSearch } from "./guide-search";
 
 export const metadata: Metadata = {
-  title: "Que faire si… ?",
-  description: "Faux RIB, faux dirigeant, faux lien, faux conseiller : les bons réflexes, étape par étape, pour les TPE et PME.",
+  title: "Que faire si… ? Le guide des bons réflexes",
+  description:
+    "Faux RIB, fraude au président, faux lien, faux conseiller bancaire : comment reconnaître chaque situation et quoi faire, étape par étape. Gratuit, sans inscription.",
 };
 
 /**
- * GUIDE PUBLIC « QUE FAIRE SI… ? » (sans connexion, aucune donnée de session), format document.
- * Contenu : src/core/guide/situations.ts. Les alertes y renvoient (« En savoir plus »).
+ * GUIDE PUBLIC « QUE FAIRE SI… ? » (sans connexion, aucune donnée de session).
+ * Contenu : src/core/guide/situations.ts. Les alertes de la console y renvoient (« En savoir plus »).
+ * Ordre : urgence « J'ai déjà payé » (dans l'en-tête) → recherche → toutes les situations → trois réflexes.
  */
+
+const REFLEXES = [
+  { title: "Ralentir", text: "L'urgence est l'arme de l'escroc. Une vraie demande supporte toujours une vérification." },
+  { title: "Rappeler", text: "Sur le numéro que vous connaissez déjà, jamais sur celui donné dans le message." },
+  { title: "En parler", text: "Un collègue ou votre expert-comptable repère souvent ce qu'on ne voit plus." },
+];
+
 export default function GuidePage() {
   const paid = getSituation("deja-paye")!;
 
   return (
-    <div className="min-h-screen bg-white">
-      <GuideHeader />
+    <SiteShell>
+      <PageHero
+        title="Que faire si… ?"
+        lead="Un RIB qui change, un « patron » pressé, un appel « de la banque » : pour chaque situation, comment la reconnaître et quoi faire, étape par étape."
+        updated="7 décembre 2026"
+        art={<SceneGuide className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
+      >
+        <Link
+          href={`/guide/${paid.slug}`}
+          className="group mt-8 flex max-w-xl items-center gap-4 rounded-2xl border-l-4 border-alert bg-white p-5 text-slate-900 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-alert">Urgence</span>
+            <span className="mt-0.5 block text-lg font-semibold group-hover:underline group-hover:underline-offset-4">J&apos;ai déjà payé un fraudeur</span>
+            <span className="mt-0.5 block text-[15px] leading-relaxed text-slate-700">Chaque heure compte. Les gestes à faire maintenant, dans l&apos;ordre.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-alert transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+        </Link>
+      </PageHero>
 
-      <main className="mx-auto max-w-2xl px-5 pb-20 pt-10 sm:px-6 sm:pt-14">
-        <header className="border-b border-slate-200 pb-6">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-[34px]">Que faire si… ?</h1>
-          <p className="mt-3 text-lg leading-relaxed text-slate-600">
-            Un mail inhabituel, un RIB qui change, un appel « de la banque » : pour chaque situation, comment la reconnaître et quoi faire, étape par étape.
-          </p>
-        </header>
+      <Section labelledBy="guide-list-title">
+        <GuideSearch />
+      </Section>
 
-        {/* Urgence */}
-        <aside className="mt-8 border-l-4 border-red-600 bg-red-50/60 py-4 pl-5 pr-4">
-          <p className="text-[13px] font-semibold text-red-700">Urgence</p>
-          <Link href={`/guide/${paid.slug}`} className="group mt-1 flex items-center justify-between gap-4">
-            <span>
-              <span className="block text-base font-semibold text-slate-900 group-hover:underline">J&apos;ai déjà payé un fraudeur</span>
-              <span className="block text-sm text-slate-700">Chaque heure compte : les gestes à faire maintenant.</span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-red-700" aria-hidden />
-          </Link>
-        </aside>
+      <Section tone="sky" labelledBy="reflexes">
+        <SectionTitle id="reflexes" title="Trois réflexes qui évitent presque tout" lead="Ils valent pour toutes les situations du guide, dans cet ordre." />
+        <ol className="mt-10 grid gap-6 md:grid-cols-3">
+          {REFLEXES.map((r, i) => (
+            <li key={r.title} className="rounded-2xl border border-brand-100 bg-white p-6">
+              <Alveole tone={i === 0 ? "beacon" : "brand"} className="h-11 w-10 text-base font-semibold text-white">
+                <span className={i === 0 ? "text-brand-900" : undefined}>{i + 1}</span>
+              </Alveole>
+              <h3 className="mt-4 text-xl font-semibold text-slate-900">{r.title}</h3>
+              <p className="mt-2 leading-relaxed text-slate-700">{r.text}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
-        <div className="mt-10">
-          <GuideSearch />
-        </div>
-
-        {/* Réflexes */}
-        <section aria-labelledby="golden-title" className="mt-12">
-          <h2 id="golden-title" className="text-xl font-semibold text-slate-900">Trois réflexes qui évitent presque tout</h2>
-          <ol className="mt-4 space-y-4">
-            {[
-              { title: "Ralentir", text: "L'urgence est l'arme de l'escroc : une vraie demande supporte une vérification." },
-              { title: "Rappeler", text: "Sur le numéro que vous connaissez déjà, jamais celui donné dans le message." },
-              { title: "En parler", text: "Un collègue ou votre expert-comptable repère souvent ce qu'on ne voit plus." },
-            ].map((r, i) => (
-              <li key={r.title} className="flex gap-4">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-700">{i + 1}</span>
-                <p className="pt-0.5 text-[15px] leading-relaxed text-slate-600"><span className="font-semibold text-slate-900">{r.title}.</span> {r.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div className="mt-14">
-          <GuideFooterCta />
-        </div>
-      </main>
-    </div>
+      <NextSteps
+        items={[
+          { href: "/observatoire", title: "Observatoire de la fraude", text: "Les chiffres officiels et les six arnaques qui visent le plus les TPE et PME." },
+          { href: "/comment-ca-marche", title: "Comment ça marche", text: "Comment Sentinelle vous prévient avant le paiement, sans rien bloquer." },
+          { href: "/questions", title: "Questions fréquentes", text: "Qui paie, ce que Sentinelle lit et ne lit pas, ce qu'il fait d'une alerte." },
+        ]}
+      />
+    </SiteShell>
   );
 }

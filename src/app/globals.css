@@ -22,6 +22,16 @@
   --color-brand-700: #1546ab;
   --color-brand-800: #133a88;
   --color-brand-900: #0d2556;
+  /* Balise : l'accent chaleureux du veilleur (formes et illustrations seulement, jamais du texte sur blanc). docs/IDENTITE-DE-MARQUE.md */
+  --color-beacon-100: #fde9d3;
+  --color-beacon-300: #f8b46b;
+  --color-beacon-500: #f08a24;
+  --color-beacon-700: #97490c; /* 5,3:1 sur beacon-100 : texte lisible */
+  /* Statuts (réservés) */
+  --color-verified: #0f7a55;
+  --color-verified-bg: #e7f6ef;
+  --color-alert: #b42318;
+  --color-alert-bg: #fdecea;
   --color-canvas: #f5f7fb;
   --color-surface-2: #eef2f8;
   --color-select: #dde8fc;
@@ -209,6 +219,11 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Focus visible partout au clavier (WCAG 2.4.7), même là où un composant l'oublierait */
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground antialiased;

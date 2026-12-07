@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Confirmer une délégation", robots:
 /**
  * PAGE PUBLIQUE ouverte par le dirigeant depuis le mail de délégation (sans compte).
  * N'affiche que le nécessaire : qui demande, pour quelle entreprise, à quelle adresse le lien a été envoyé.
+ * Une fois le lien utilisé ou expiré : message générique, sans aucun nom.
  */
 export default async function DelegationPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -19,7 +20,8 @@ export default async function DelegationPage({ params }: { params: Promise<{ tok
       {!d ? (
         <Notice title="Lien invalide" text="Ce lien n'existe pas ou a été mal copié. Si vous attendiez une demande, demandez à la personne de la renvoyer." />
       ) : d.state === "accepted" || d.state === "refused" ? (
-        <Notice title="Vous avez déjà répondu" text={d.state === "accepted" ? `Vous avez confirmé que ${d.requester.name} agit pour ${d.company.name}.` : "Vous avez indiqué ne pas connaître cette demande : l'accès reste bloqué."} />
+        // Lien déjà utilisé : message générique, sans nom de personne ni d'entreprise (le lien a pu être transféré)
+        <Notice title="Lien déjà utilisé" text="Une réponse a déjà été donnée à cette demande. Ce lien ne sert plus." />
       ) : d.state === "expired" ? (
         <Notice icon="clock" title="Ce lien a expiré" text="Les liens de délégation sont valables 7 jours. Si la demande est légitime, la personne peut la renvoyer depuis Sentinelle." />
       ) : (

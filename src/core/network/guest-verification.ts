@@ -139,6 +139,7 @@ export async function answerGuestRequest(token: string, verdict: "confirmed" | "
   const hash = hashToken(token);
   const { data: req } = await db.from("verification_requests").select("id, requester_org_id, status, context, guest_expires_at").eq("guest_token_hash", hash).maybeSingle();
   if (!req) return { ok: false, error: "Lien invalide." };
+  if (req.status === "expired") return { ok: false, error: "Ce lien a expiré." };
   if (req.status !== "pending") return { ok: false, error: "Ce lien a déjà été utilisé." };
   if (!req.guest_expires_at || new Date(req.guest_expires_at) < new Date()) {
     await db.from("verification_requests").update({ status: "expired" }).eq("id", req.id).eq("status", "pending");
@@ -146,7 +147,13 @@ export async function answerGuestRequest(token: string, verdict: "confirmed" | "
   }
   const ctx = (req.context ?? {}) as Record<string, string | null>;
   // Comme pour un membre : confirmer un IBAN exige d'en connaître les 4 derniers caractères.
+  // Au plus 5 essais par demande (compteur partagé en base, table rate_limits) : au 5e échec, la demande expire.
   if (verdict === "confirmed" && ctx.iban_last4 && (ibanLast4 ?? "").trim().toUpperCase() !== String(ctx.iban_last4).toUpperCase()) {
+    const { isLimited } = await import("@/core/security/rate-limit");
+    if (await isLimited("guestConfirmRequest", req.id)) {
+      await db.from("verification_requests").update({ status: "expired" }).eq("id", req.id).eq("status", "pending");
+      return { ok: false, error: "Trop d'essais : ce lien a expiré. En cas de doute, appelez votre client à un numéro que vous connaissez." };
+    }
     return { ok: false, error: "Les 4 derniers caractères ne correspondent pas à ce compte. En cas de doute, répondez « Ce n'est pas nous »." };
   }
 

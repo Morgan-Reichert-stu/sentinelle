@@ -41,7 +41,15 @@ export function detectKind(raw: string): QuickKind | null {
 
 const normDomain = (s: string) => s.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
 
-export async function quickCheck(organizationId: string, raw: string): Promise<QuickResult | { error: string }> {
+/** Mention publique quand un IBAN ou un numéro appartient à une entreprise du réseau (jamais son nom). */
+const PUBLIC_OWNER = "une entreprise vérifiée du réseau";
+
+/**
+ * `publicView` (essai sans compte du site, /api/try) : pour un IBAN ou un numéro de téléphone, le nom de
+ * l'entreprise propriétaire n'est JAMAIS révélé (sinon l'essai public servirait d'annuaire inversé
+ * « IBAN → entreprise »). La console connectée garde le comportement complet.
+ */
+export async function quickCheck(organizationId: string, raw: string, opts: { publicView?: boolean } = {}): Promise<QuickResult | { error: string }> {
   const kind = detectKind(raw);
   if (!kind) return { error: "Je ne reconnais pas ce format : collez un IBAN, une adresse mail, un numéro de téléphone ou un site." };
   const db = createAdminClient();
@@ -75,7 +83,7 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
     if (!isValidIban(iban)) bad("IBAN invalide : la clé de contrôle est fausse (faute de frappe ou faux document).");
     else {
       owner = await certifiedBy("iban", iban);
-      if (owner) ok(`IBAN certifié par la banque de ${owner.name} (niveau ${owner.level}).`);
+      if (owner) ok(opts.publicView ? `IBAN déclaré par ${PUBLIC_OWNER} (niveau ${owner.level}).` : `IBAN certifié par la banque de ${owner.name} (niveau ${owner.level}).`);
       const { data: acc } = await db.from("bank_accounts").select("counterparty_id, verification, counterparties!inner(id, name, organization_id, country)").eq("iban", iban).eq("counterparties.organization_id", organizationId).limit(1).maybeSingle();
       if (acc) {
         const cp = acc.counterparties as unknown as { id: string; name: string; country: string };
@@ -130,7 +138,7 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
       if (l.tone === "bad") bad(l.text);
       else ok(l.text);
     }
-    if (owner) ok(`Numéro de confiance déclaré par ${owner.name}.`);
+    if (owner) ok(opts.publicView ? `Numéro de confiance déclaré par ${PUBLIC_OWNER}.` : `Numéro de confiance déclaré par ${owner.name}.`);
     else warn("Ce numéro n'est pas un numéro de confiance certifié : rappelez plutôt celui que vous connaissez déjà.");
     const rep = await reputation("phone", raw);
     if (rep?.status === "blacklisted") bad("Numéro signalé comme frauduleux par le réseau.");
@@ -179,13 +187,14 @@ export async function quickCheck(organizationId: string, raw: string): Promise<Q
   }
 
   const verdict: QuickVerdict = danger ? "danger" : caution ? "caution" : "ok";
-  const who = owner?.name ?? counterparty?.name;
+  const hideOwner = opts.publicView && (kind === "iban" || kind === "phone");
+  const who = hideOwner ? (owner ? PUBLIC_OWNER : null) : (owner?.name ?? counterparty?.name);
   const title =
     verdict === "danger"
       ? { iban: "Ne payez pas sur ce compte", email: "Ne faites pas confiance à cet expéditeur", domain: "Ne faites pas confiance à ce site", phone: "Ne rappelez pas ce numéro" }[kind]
       : verdict === "caution"
         ? "Prudence : vérifiez avant d'agir"
-        : who ? `Fiable : c'est bien ${who}` : "Rien d'anormal détecté";
+        : who ? (hideOwner ? `Fiable : déclaré par ${who}` : `Fiable : c'est bien ${who}`) : "Rien d'anormal détecté";
   if (!reasons.length) ok("Aucun signal d'alerte connu.");
-  return { kind, display, verdict, title, reasons, owner, counterparty, callback };
+  return { kind, display, verdict, title, reasons, owner: hideOwner ? null : owner, counterparty, callback };
 }

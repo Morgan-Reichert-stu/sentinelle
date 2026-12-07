@@ -18,6 +18,7 @@ const MAILS = [
 
 /**
  * Boîte de réception vivante : les mails arrivent un à un et reçoivent leur verdict.
+ * C'est LE seul moment animé de la page d'accueil (règle : une animation par page).
  * Avec « réduire les animations » : tout est affiché d'emblée.
  */
 export function LiveInbox() {
@@ -41,8 +42,8 @@ export function LiveInbox() {
   return (
     <div ref={ref} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-28px_rgba(13,37,86,0.35)]">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-        <span className="text-sm font-semibold text-slate-900">Boîte de réception</span>
-        <span className="text-xs text-slate-500">Ce que Sentinelle reconnaît</span>
+        <span className="text-sm font-semibold text-slate-900">Mails analysés</span>
+        <span className="text-xs text-slate-600">Ce que Sentinelle reconnaît</span>
       </div>
       <ul>
         {MAILS.map((m, i) => {
@@ -58,8 +59,8 @@ export function LiveInbox() {
               )}
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs text-slate-500">{m.from}</p>
-                <p className="truncate text-sm font-medium text-slate-900">{m.subject}</p>
+                <p className="text-xs text-slate-600 sm:truncate">{m.from}</p>
+                <p className="text-sm font-medium text-slate-900 sm:truncate">{m.subject}</p>
                 {"why" in m && (
                   <p className={cn("mt-0.5 text-xs font-medium text-red-700 transition-opacity duration-300 motion-reduce:transition-none", judged ? "opacity-100" : "opacity-0")}>{m.why}</p>
                 )}
@@ -68,7 +69,7 @@ export function LiveInbox() {
                 className={cn(
                   "shrink-0 rounded-md px-2 py-1 text-xs font-semibold transition-[opacity,transform] duration-300 motion-reduce:transition-none",
                   judged ? "scale-100 opacity-100" : "scale-75 opacity-0",
-                  m.verdict === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-red-600 text-white",
+                  m.verdict === "ok" ? "bg-verified-bg text-verified" : "bg-alert text-white",
                 )}
               >
                 {m.verdict === "ok" ? "Vérifié" : "Ne payez pas"}

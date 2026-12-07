@@ -23,15 +23,8 @@ export async function authenticateApiKey(header: string | null): Promise<ApiPrin
   return { organizationId: data.organization_id, keyId: data.id, scopes: data.scopes };
 }
 
-/** Limite simple par clé (mémoire du processus) : suffisante pour la démo, Redis en production. */
-const buckets = new Map<string, { count: number; reset: number }>();
-export function rateLimit(keyId: string, max = 60, windowMs = 60_000) {
-  const now = Date.now();
-  const b = buckets.get(keyId);
-  if (!b || b.reset < now) {
-    buckets.set(keyId, { count: 1, reset: now + windowMs });
-    return true;
-  }
-  b.count += 1;
-  return b.count <= max;
+/** Limite par clé (60 requêtes par minute), partagée entre tous les serveurs (table rate_limits). */
+export async function rateLimit(keyId: string): Promise<boolean> {
+  const { isLimited } = await import("@/core/security/rate-limit");
+  return !(await isLimited("apiKey", keyId));
 }

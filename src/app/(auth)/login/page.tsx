@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
 import { SocialLogin } from "./social-login";
 import { BrandLogo } from "@/components/brand-logo";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Connexion" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next, error } = await searchParams;
+  const { next: rawNext, error } = await searchParams;
+  const next = safeNext(rawNext);
   return (
     <>
       <h1 className="enter text-2xl font-semibold tracking-tight">Bon retour</h1>

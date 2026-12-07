@@ -30,11 +30,12 @@ export default async function ConfirmPage({ params }: { params: Promise<{ token:
           <Notice title="Lien invalide" text="Ce lien n'existe pas ou a été mal copié. Si vous attendiez une demande, contactez directement votre client." />
         ) : req.status === "confirmed" || req.status === "denied" ? (
           <div className="space-y-5">
-            <Notice title="Ce lien a déjà été utilisé" text={`Votre réponse a bien été transmise à ${req.requesterName}. Merci !`} />
+            {/* Lien déjà utilisé ou expiré : message générique, sans nom d'entreprise (le lien a pu être transféré) */}
+            <Notice title="Ce lien a déjà été utilisé" text="Une réponse a déjà été transmise pour cette demande. Merci !" />
             <SignupCta />
           </div>
         ) : req.expired ? (
-          <Notice icon="clock" title="Ce lien a expiré" text={`Les liens de confirmation sont valables 48 h. En cas de doute, appelez ${req.requesterName} à un numéro que vous connaissez.`} />
+          <Notice icon="clock" title="Ce lien a expiré" text="Ce lien n'est plus valable. En cas de doute, appelez votre client à un numéro que vous connaissez." />
         ) : (
           <div className="overflow-hidden rounded-xl bg-white">
             <div className="bg-brand-600 p-5 text-white">

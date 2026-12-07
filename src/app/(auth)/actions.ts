@@ -7,6 +7,7 @@ import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { isLimited, limitByIp, TOO_MANY } from "@/core/security/rate-limit";
 import { CAPTCHA_ERROR, verifyCaptcha } from "@/core/security/turnstile";
 import { recordLogin } from "@/core/security/devices";
+import { safeNext } from "@/lib/safe-next";
 
 export type FormState = { error?: string } | undefined;
 /** Erreur rattachée à un champ et à son étape : le formulaire y revient et met le champ en évidence. */
@@ -30,10 +31,6 @@ const loginSchema = z.object({
   next: z.string().optional(),
 });
 
-/** N'autorise que les redirections internes (évite les redirections ouvertes). */
-function safeNext(next?: string) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
 
 /** Après une connexion réussie : double authentification activée → code de l'application d'abord. */
 function afterLogin(user: { factors?: { status: string }[] | null } | null, next?: string): never {

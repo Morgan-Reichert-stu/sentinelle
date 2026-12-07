@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { safeNext } from "@/lib/safe-next";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite"];
 
 /**
  * Rafraîchit la session Supabase à chaque requête et redirige les visiteurs
@@ -46,7 +47,7 @@ export async function proxy(request: NextRequest) {
   if (!user && !isPublic && !pathname.startsWith("/api/v1/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", pathname);
+    url.searchParams.set("next", safeNext(pathname));
     return NextResponse.redirect(url);
   }
   // Double authentification activée mais pas encore confirmée pour cette session : code TOTP d'abord
@@ -57,7 +58,7 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login/2fa";
       url.search = "";
-      url.searchParams.set("next", pathname);
+      url.searchParams.set("next", safeNext(pathname));
       return NextResponse.redirect(url);
     }
   }

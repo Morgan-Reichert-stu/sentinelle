@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { env } from "@/lib/env";
 import { Figtree, IBM_Plex_Mono, Overpass, Public_Sans, Raleway, Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import { AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
 
@@ -22,6 +24,8 @@ const OPTIONS = [
 ];
 
 export default function FontsPage() {
+  // Page de travail : visible seulement sur l'instance de démonstration (jamais sur l'instance réelle)
+  if (!env.DEMO_MODE) notFound();
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
       <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Polices possibles pour Sentinelle</h1>

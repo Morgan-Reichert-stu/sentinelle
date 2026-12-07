@@ -2,13 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
+import { Alveole } from "@/components/site/kit";
+import { GuideIcon } from "@/components/guide/learn-more-link";
 import { GUIDE_SITUATIONS, normalizeForSearch, searchText } from "@/core/guide/situations";
 
 const INDEX = GUIDE_SITUATIONS.map((s) => ({ s, text: searchText(s) }));
 const SUGGESTIONS = ["RIB", "patron", "lien", "facture", "SMS", "mot de passe"];
 
-/** Recherche par mots-clés + grille des fiches. « J'ai déjà payé » est affichée en haut de page, hors grille (sauf si on la cherche). */
+/**
+ * Recherche par mots-clés + liste des fiches.
+ * « J'ai déjà payé » est mise en avant dans l'en-tête de page, hors liste (sauf si on la cherche).
+ */
 export function GuideSearch() {
   const [query, setQuery] = useState("");
   const q = normalizeForSearch(query.trim());
@@ -20,49 +25,55 @@ export function GuideSearch() {
   }, [q]);
 
   return (
-    <section aria-labelledby="guide-list-title">
-      <h2 id="guide-list-title" className="sr-only">
-        Toutes les situations
+    <div>
+      <h2 id="guide-list-title" className="max-w-3xl text-balance text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+        Trouvez votre situation
       </h2>
 
-      <div className="space-y-2.5">
-        <label htmlFor="guide-q" className="block text-sm font-medium text-slate-700">
-          Rechercher une situation
+      <div role="search" className="mt-6 max-w-2xl rounded-2xl border border-brand-100 bg-brand-50 p-4 sm:p-5">
+        <label htmlFor="guide-q" className="block font-semibold text-slate-900">
+          Décrivez ce qui vous arrive en un ou deux mots
         </label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
+        <div className="relative mt-3">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden />
           <input
             id="guide-q"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ex. : nouveau RIB, SMS de la banque…"
+            placeholder="Ex. : nouveau RIB"
             autoComplete="off"
-            className="h-11 w-full rounded-md border border-slate-300 bg-white pl-11 pr-11 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+            aria-describedby="guide-q-hint"
+            className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-14 text-lg text-slate-900 placeholder:text-slate-500 focus:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+              className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-700"
               aria-label="Effacer la recherche"
             >
               <X className="h-5 w-5" aria-hidden />
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Recherches fréquentes">
-          <span className="text-slate-400">Fréquent :</span>
-          {SUGGESTIONS.map((w) => (
-            <button
-              key={w}
-              type="button"
-              onClick={() => setQuery(w)}
-              className="text-sm text-slate-600 underline-offset-2 hover:text-brand-700 hover:underline"
-            >
-              {w}
-            </button>
-          ))}
+        <p id="guide-q-hint" className="sr-only">La liste des situations se met à jour pendant la saisie.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span id="guide-suggestions" className="text-slate-600">Recherches fréquentes :</span>
+          <ul aria-labelledby="guide-suggestions" className="flex flex-wrap gap-2">
+            {SUGGESTIONS.map((w) => (
+              <li key={w}>
+                <button
+                  type="button"
+                  onClick={() => setQuery(w)}
+                  aria-pressed={query === w}
+                  className="min-h-11 rounded-full border border-brand-200 bg-white px-4 text-sm font-medium text-brand-800 hover:border-brand-400 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 aria-pressed:border-brand-700 aria-pressed:bg-brand-700 aria-pressed:text-white"
+                >
+                  {w}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -70,27 +81,34 @@ export function GuideSearch() {
         {q ? `${results.length} situation${results.length > 1 ? "s" : ""} trouvée${results.length > 1 ? "s" : ""}` : ""}
       </p>
 
-      <h2 className="mt-8 text-xl font-semibold text-slate-900">{q ? "Résultats" : "Toutes les situations"}</h2>
+      <h3 className="mt-12 text-xl font-semibold text-slate-900">{q ? "Résultats" : "Toutes les situations"}</h3>
       {results.length === 0 ? (
-        <p className="mt-3 text-[15px] text-slate-600">
+        <p className="mt-3 leading-relaxed text-slate-700">
           Aucune fiche ne correspond.{" "}
-          <button type="button" onClick={() => setQuery("")} className="font-medium text-brand-700 underline underline-offset-2">Voir toutes les situations</button>
+          <button type="button" onClick={() => setQuery("")} className="font-medium text-brand-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brand-700">
+            Voir toutes les situations
+          </button>
         </p>
       ) : (
-        <ul key={q} className="mt-2 divide-y divide-slate-200 border-y border-slate-200">
+        <ul className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {results.map((s) => (
             <li key={s.slug}>
-              <Link href={`/guide/${s.slug}`} className="group flex items-center justify-between gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200">
+              <Link
+                href={`/guide/${s.slug}`}
+                className="group flex h-full gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 motion-reduce:transition-none"
+              >
+                <Alveole tone={s.slug === "deja-paye" ? "beacon" : "night"} className={`h-11 w-10 ${s.slug === "deja-paye" ? "text-brand-900" : "text-white"}`}>
+                  <GuideIcon name={s.icon} className="h-4.5 w-4.5" />
+                </Alveole>
                 <span className="min-w-0">
-                  <span className="block text-base font-semibold text-slate-900 group-hover:text-brand-700">{s.title}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-slate-500">{s.oneLiner}</span>
+                  <span className="block font-semibold text-slate-900 group-hover:text-brand-700 group-hover:underline group-hover:underline-offset-4">{s.title}</span>
+                  <span className="mt-1 block text-[15px] leading-relaxed text-slate-600">{s.oneLiner}</span>
                 </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-700" aria-hidden />
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

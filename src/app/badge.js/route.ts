@@ -19,6 +19,8 @@ const SCRIPT = String.raw`(function () {
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function render(el, slug, demoHost) {
     el.setAttribute("data-sb-done", "1");
+    // Site simulé (démo) : seulement sur les pages de Sentinelle elle-même ; le serveur le revérifie (Referer)
+    if (location.origin !== BASE) demoHost = null;
     var root = el.attachShadow ? el.attachShadow({ mode: "closed" }) : el;
     var link = BASE + "/v/" + encodeURIComponent(slug) + (demoHost ? "?demo_from=" + encodeURIComponent(demoHost) : "");
     root.innerHTML = '<style>' + CSS + '</style><a class="na" href="' + link + '" target="_blank" rel="noopener"><span class="s">Vérification Sentinelle…</span></a>';

@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/logo";
 import { LevelBadge } from "@/components/network/level-badge";
 import { acceptInvitationAsCurrentOrg } from "@/app/(app)/reseau/actions";
+import { maskSensitive } from "@/lib/mask-message";
 
-export const metadata: Metadata = { title: "Invitation au Réseau Sentinelle" };
+export const metadata: Metadata = { title: "Invitation au Réseau Sentinelle", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** Page publique d'invitation (accessible sans compte). */
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
@@ -40,7 +41,13 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
                 {inv.inviter?.name} invite {inv.company_name} à certifier ses coordonnées
               </h1>
               {inv.inviter && <div className="mt-3"><LevelBadge level={inv.inviter.certification_level} className="bg-white/15 text-white ring-white/30" /></div>}
-              {inv.message && <p className="mt-5 rounded-xl bg-white/10 p-4 text-sm italic">« {inv.message} »</p>}
+              {inv.message && (
+                // Texte libre de l'inviteur : signalé comme non vérifié, IBAN / liens / numéros masqués
+                <div className="mt-5 rounded-xl bg-white/10 p-4">
+                  <p className="text-xs font-medium text-brand-100">Message écrit par {inv.inviter?.name ?? "l'entreprise qui vous invite"}, non vérifié par Sentinelle</p>
+                  <p className="mt-1.5 whitespace-pre-line break-words text-sm italic">« {maskSensitive(inv.message)} »</p>
+                </div>
+              )}
             </div>
 
             <div className="grid gap-8 p-8 md:grid-cols-2">

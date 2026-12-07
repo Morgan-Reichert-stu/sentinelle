@@ -4,10 +4,10 @@ import { MadeInFrance } from "@/components/made-in-france";
 
 /** Pied de page commun au site public : les pages regroupées par besoin. */
 const COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: "Le produit", links: [["/comment-ca-marche", "Comment ça marche"], ["/connecteurs", "Connecteurs"], ["/securite", "Sécurité et données"], ["/site#tarifs", "Tarifs"]] },
-  { title: "Ressources", links: [["/observatoire", "Observatoire de la fraude"], ["/guide", "Que faire si… ?"]] },
+  { title: "Le produit", links: [["/comment-ca-marche", "Comment ça marche"], ["/connecteurs", "Connecteurs et API"], ["/securite", "Sécurité et données"], ["/nouveautes", "Nouveautés"], ["/site#tarifs", "Tarifs"]] },
+  { title: "Ressources", links: [["/guide", "Que faire si… ?"], ["/observatoire", "Observatoire de la fraude"], ["/questions", "Questions fréquentes"]] },
   { title: "Sentinelle", links: [["/partenaires-reseau", "Banques, cabinets, assureurs"], ["/equipe", "L'équipe"], ["/login", "Se connecter"]] },
-  { title: "Informations", links: [["/mentions-legales", "Mentions légales"], ["/confidentialite", "Confidentialité et cookies"]] },
+  { title: "Informations", links: [["/mentions-legales", "Mentions légales"], ["/confidentialite", "Confidentialité et cookies"], ["/accessibilite", "Accessibilité"]] },
 ];
 
 export function SiteFooter() {
@@ -24,7 +24,7 @@ export function SiteFooter() {
             <h2 className="text-sm font-semibold text-slate-900">{c.title}</h2>
             <ul className="mt-2">
               {c.links.map(([href, label]) => (
-                <li key={href}><Link href={href} className="inline-flex min-h-10 items-center text-sm text-slate-600 hover:text-slate-900 hover:underline">{label}</Link></li>
+                <li key={href}><Link href={href} className="inline-flex min-h-11 items-center text-sm text-slate-600 hover:text-slate-900 hover:underline">{label}</Link></li>
               ))}
             </ul>
           </nav>

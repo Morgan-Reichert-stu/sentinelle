@@ -184,6 +184,11 @@ function OrgLinkStep({ fullName, mandate }: { fullName: string; mandate: Props["
           </div>
           <p id="leader-email-hint" className="text-xs text-slate-600">Sur le même domaine que votre adresse. Il recevra un lien pour confirmer, sans créer de compte.</p>
           {delegation?.error && <FormError message={delegation.error} />}
+          {delegation?.recentDomain && (
+            <Button type="button" variant="secondary" onClick={() => setMode("mail")}>
+              <MailOpen className="h-4 w-4" /> Recevoir un code par courrier au siège
+            </Button>
+          )}
         </form>
       )}
       {waiting && <DelegationWaiting message={delegation?.ok ?? `Demande envoyée à ${pendingTo}. Cette étape se cochera dès qu'il aura confirmé.`} demoUrl={delegation?.demoUrl} onRetry={() => setPendingTo(null)} />}

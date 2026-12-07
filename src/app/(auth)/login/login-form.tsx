@@ -32,10 +32,10 @@ function Steps({ current }: { current: 1 | 2 }) {
         const active = n === current;
         return (
           <li key={label} className="flex flex-1 items-center gap-2">
-            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-500", done ? "bg-emerald-500 text-white" : active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400")}>
+            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-500", done ? "bg-emerald-500 text-white" : active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500")}>
               {done ? <Check className="size-3.5" /> : n}
             </span>
-            <span className={cn("transition-colors duration-500", active ? "text-slate-900" : "text-slate-400")}>{label}</span>
+            <span className={cn("transition-colors duration-500", active ? "text-slate-900" : "text-slate-500")}>{label}</span>
             {n === 1 && (
               <span className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                 <span className={cn("absolute inset-y-0 left-0 bg-emerald-500 transition-all duration-700", current > 1 ? "w-full" : "w-0")} />
@@ -68,7 +68,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
             <span className="pop flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><MailCheck className="h-5 w-5" /></span>
             <p className="text-sm text-slate-600">
               Code envoyé à <span className="font-semibold text-slate-900">{email}</span>.
-              <span className="block text-xs text-slate-400">Valable 10 minutes. Pensez à regarder les indésirables.</span>
+              <span className="block text-xs text-slate-500">Valable 10 minutes. Pensez à regarder les indésirables.</span>
               {requested?.info && <span className="mt-1 block text-xs text-brand-700">{requested.info}</span>}
             </p>
           </div>

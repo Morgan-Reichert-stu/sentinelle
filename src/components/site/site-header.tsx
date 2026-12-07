@@ -1,22 +1,79 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { Logo, LogoMark } from "@/components/logo";
 import { HoverLink } from "@/components/site/hover-link";
-import { MobileNav, MobileNavHeader, MobileNavMenu, MobileNavToggle, NavBody, NavItems, Navbar } from "@/components/navs/aceternity-resizable-navbar";
+import { ChevronDown } from "lucide-react";
+import { MobileNav, MobileNavHeader, MobileNavMenu, MobileNavToggle, NavBody, Navbar } from "@/components/navs/aceternity-resizable-navbar";
 import { cn } from "@/lib/utils";
 
-/** Pages du site ; « Tarifs » est une section de la page d'accueil. */
-const NAV = [
-  { href: "/comment-ca-marche", label: "Comment ça marche" },
-  { href: "/connecteurs", label: "Connecteurs" },
-  { href: "/securite", label: "Sécurité" },
-  { href: "/observatoire", label: "Observatoire" },
-  { href: "/site#tarifs", label: "Tarifs" },
+/** Navigation du site : trois menus et Tarifs (section de l'accueil). Une seule source pour la barre et le menu mobile. */
+type Item = { href: string; label: string; text?: string };
+const MENUS: { label: string; items: Item[] }[] = [
+  { label: "Produit", items: [
+    { href: "/comment-ca-marche", label: "Comment ça marche", text: "De l'inscription à l'alerte, étape par étape" },
+    { href: "/connecteurs", label: "Connecteurs et API", text: "Ce qui se branche déjà, ce qui se construit" },
+    { href: "/securite", label: "Sécurité et données", text: "Comment vos comptes et vos données sont protégés" },
+    { href: "/nouveautes", label: "Nouveautés", text: "Ce qui a changé récemment" },
+  ] },
+  { label: "Pour qui", items: [
+    { href: "/site", label: "Votre entreprise", text: "TPE et PME : gratuit, protection comprise" },
+    { href: "/partenaires-reseau#cabinets", label: "Experts-comptables", text: "Équipez et reliez votre portefeuille" },
+    { href: "/partenaires-reseau#banques", label: "Banques et assureurs", text: "Certifiez et protégez vos clients pros" },
+  ] },
+  { label: "Ressources", items: [
+    { href: "/guide", label: "Que faire si… ?", text: "Les bons réflexes, situation par situation" },
+    { href: "/observatoire", label: "Observatoire de la fraude", text: "Les chiffres officiels et les arnaques du moment" },
+    { href: "/questions", label: "Questions fréquentes", text: "Qui paie, que lisez-vous, que se passe-t-il si…" },
+  ] },
 ];
+
+/** Menu déroulant accessible : bouton (aria-expanded), Échap, clic à l'extérieur, flèches non requises. */
+function Dropdown({ label, items, pathname }: { label: string; items: Item[]; pathname: string | null }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const hoverOpened = useRef(false);
+  const id = useId();
+  const active = items.some((i) => i.href !== "/site" && pathname?.startsWith(i.href.split("#")[0]));
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); ref.current?.querySelector("button")?.focus(); } };
+    addEventListener("mousedown", onDown); addEventListener("keydown", onKey);
+    return () => { removeEventListener("mousedown", onDown); removeEventListener("keydown", onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative" onMouseLeave={() => setOpen(false)} onBlur={(e) => { if (!ref.current?.contains(e.relatedTarget as Node)) setOpen(false); }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => (hoverOpened.current ? true : !o))} /* clavier et toucher : bascule ; souris : le survol l'a déjà ouvert */
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") { hoverOpened.current = true; setOpen(true); } }}
+        onPointerLeave={() => { hoverOpened.current = false; }}
+        className={cn("flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 xl:px-4", active ? "text-brand-800" : "text-slate-700")}
+      >
+        {label}
+        <ChevronDown aria-hidden className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+      </button>
+      <div id={id} hidden={!open} className="absolute left-1/2 top-full z-50 w-[22rem] -translate-x-1/2 pt-2">
+        <ul className="rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_18px_40px_-16px_rgba(13,37,86,0.35)]">
+          {items.map((i) => (
+            <li key={i.href}>
+              <Link href={i.href} onClick={() => setOpen(false)} aria-current={pathname === i.href ? "page" : undefined} className="block rounded-xl px-3 py-2.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-700">
+                <span className="block text-sm font-semibold text-slate-900">{i.label}</span>
+                {i.text && <span className="block text-sm text-slate-600">{i.text}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 /**
  * En-tête du site : « Resizable Navbar » d'Aceternity UI. Pleine largeur en haut de page (barre blanche),
@@ -42,12 +99,11 @@ export function SiteHeader() {
   // Échap ferme le menu mobile, où que soit le focus
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); document.querySelector<HTMLButtonElement>('[aria-controls="menu-mobile"]')?.focus(); } };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [open]);
 
-  const items = NAV.map((n) => ({ name: n.label, link: n.href, active: n.href.includes("#") ? onPricing : pathname?.startsWith(n.href) ?? false }));
   const logo = (
     <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="relative z-20 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
       <Logo className="[&_img]:h-8 [&_span]:text-xl" />
@@ -56,13 +112,17 @@ export function SiteHeader() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <header>
       {/* En haut de page : barre blanche pleine largeur ; au défilement, seule la pilule reste visible */}
       <Navbar className="group/nav bg-white transition-colors duration-200 data-[scrolled=true]:bg-transparent">
         {/* Même largeur et mêmes marges que le contenu (max-w-6xl, px-6) ; trois colonnes : liens au vrai centre */}
         <NavBody className="h-16 max-w-6xl gap-4 px-6 py-0 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <div className="justify-self-start">{logo}</div>
           {/* Liens dans le flux (et non en position absolue comme dans la bibliothèque) : ils ne peuvent plus chevaucher le logo ni les boutons */}
-          <NavItems items={items} className="static inset-auto flex-none space-x-0 lg:space-x-0" />
+          <nav aria-label="Navigation principale" className="flex items-center">
+            {MENUS.map((m) => <Dropdown key={m.label} label={m.label} items={m.items} pathname={pathname} />)}
+            <Link href="/site#tarifs" aria-current={onPricing ? "true" : undefined} className={cn("whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 xl:px-4", onPricing ? "text-brand-800" : "text-slate-700")}>Tarifs</Link>
+          </nav>
           <div className="relative z-20 flex items-center gap-2 justify-self-end">
             <Link href="/login" className="hidden whitespace-nowrap xl:inline-flex group-data-[scrolled=true]/nav:hidden h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
             <HoverLink href="/signup" size="sm" className="whitespace-nowrap">Essayer gratuitement</HoverLink>
@@ -80,23 +140,24 @@ export function SiteHeader() {
             </div>
           </MobileNavHeader>
           <MobileNavMenu id="menu-mobile" isOpen={open} onClose={() => setOpen(false)}>
-            <nav aria-label="Menu" className="flex w-full flex-col">
-              {items.map((it) => (
-                <a
-                  key={it.link}
-                  href={it.link}
-                  onClick={() => setOpen(false)}
-                  aria-current={it.active ? "true" : undefined}
-                  className={cn("flex min-h-11 items-center rounded-md px-2 text-base", it.active ? "font-semibold text-brand-800" : "text-slate-700")}
-                >
-                  {it.name}
-                </a>
+            <nav aria-label="Menu" className="flex max-h-[70vh] w-full flex-col gap-4 overflow-y-auto overscroll-contain">
+              {MENUS.map((m) => (
+                <div key={m.label}>
+                  <p className="px-2 text-sm font-semibold text-slate-500">{m.label}</p>
+                  {m.items.map((it) => (
+                    <Link key={it.href} href={it.href} onClick={() => setOpen(false)} aria-current={pathname === it.href ? "page" : undefined} className={cn("flex min-h-11 items-center rounded-md px-2 text-base", pathname === it.href ? "font-semibold text-brand-800" : "text-slate-800")}>
+                      {it.label}
+                    </Link>
+                  ))}
+                </div>
               ))}
+              <Link href="/site#tarifs" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md px-2 text-base text-slate-800">Tarifs</Link>
             </nav>
             <HoverLink href="/signup" className="w-full">Essayer gratuitement</HoverLink>
           </MobileNavMenu>
         </MobileNav>
       </Navbar>
+      </header>
 
       {/* Mobile : l'action principale reste à portée de pouce, une fois le haut de page dépassé */}
       <div

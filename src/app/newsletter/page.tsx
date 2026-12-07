@@ -1,149 +1,130 @@
 import type { Metadata } from "next";
+import { SceneLettre } from "@/components/illustrations/scenes";
 import Link from "next/link";
-import { connection } from "next/server";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Bell, Lightbulb, Lock, Minus, ShieldAlert, Euro } from "lucide-react";
-import { monthlyEdition } from "@/core/newsletter/newsletter";
-import { env } from "@/lib/env";
-import { eurRound } from "@/lib/format";
-import { Logo } from "@/components/logo";
+import { HexList, InShort, NextSteps, Section, SectionTitle, StatusBadge } from "@/components/site/kit";
+import { PageHero, SiteShell } from "@/components/site/site-shell";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
-import { cn } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Le mois de la fraude",
-  description: "Chaque mois, les attaques les plus fréquentes observées sur le réseau Sentinelle et les bons réflexes pour les éviter.",
+  title: "Le mois de la fraude : la lettre mensuelle",
+  description:
+    "Une lettre par mois pour les TPE et PME : les arnaques à connaître, les chiffres officiels sourcés et des réflexes concrets. Gratuite, ouverte à tous, désinscription en un clic.",
 };
 
 /**
- * VERSION WEB DE LA LETTRE MENSUELLE (publique, sans connexion).
- * Uniquement des chiffres agrégés sur tout le réseau : aucun nom, mail ni IBAN.
+ * PAGE DE LA LETTRE MENSUELLE « LE MOIS DE LA FRAUDE » (publique, sans connexion).
+ * RÈGLE : aucun chiffre du réseau Sentinelle tant que le réseau réel n'a pas assez de données
+ * (l'instance de démonstration ne contient que des données fictives). On le dit honnêtement.
+ * Inscription : src/components/newsletter/subscribe-form.tsx → ./actions.ts (inchangés).
+ * L'envoi mensuel n'est pas encore en service (voir src/core/newsletter/newsletter.ts).
  */
-export default async function NewsletterPage() {
-  await connection(); // chiffres calculés à chaque visite, jamais figés au build
-  const e = await monthlyEdition(0);
-  const max = Math.max(1, ...e.attacks.map((a) => a.count));
-  const change = e.previousTotalAlerts > 0 ? Math.round(((e.totalAlerts - e.previousTotalAlerts) / e.previousTotalAlerts) * 100) : null;
 
+const REFLEXES = [
+  { title: "Un nouveau RIB ? On rappelle avant de payer.", text: "Appelez le fournisseur au numéro que vous connaissez déjà, jamais à celui du mail.", href: "/guide/faux-rib" },
+  { title: "Urgent et confidentiel : on ralentit.", text: "Une demande de virement « secrète » au nom du dirigeant se vérifie toujours par un autre canal.", href: "/guide/fraude-au-president" },
+  { title: "Jamais de mot de passe depuis un lien reçu.", text: "Ouvrez vous-même le site depuis vos favoris. Un vrai service ne demande pas vos codes par mail.", href: "/guide/hameconnage" },
+  { title: "Lisez l'adresse lettre par lettre.", text: "Les fraudeurs achètent des domaines presque identiques à ceux de vos partenaires : une lettre en plus ou en moins.", href: "/guide/domaine-sosie" },
+];
+
+const linkCls = "font-medium text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700";
+
+
+export default function NewsletterPage() {
   return (
-    <div className="min-h-screen bg-surface-2/60">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Link href="/newsletter" aria-label="Sentinelle"><Logo /></Link>
-          <span className="flex items-center gap-1.5 text-xs text-slate-500"><Lock className="h-3.5 w-3.5" /> Lettre mensuelle</span>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
-        {/* En-tête du numéro */}
-        <section className="rounded-xl bg-brand-600 p-6 text-white sm:p-8">
-          <p className="text-sm font-medium text-brand-100">Sentinelle · Lettre mensuelle</p>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Le mois de la fraude : {e.monthLabel}</h1>
-          <p className="mt-3 max-w-xl text-sm text-brand-50 sm:text-base">
-            Les attaques les plus fréquentes observées ce mois-ci sur le réseau Sentinelle, et les bons réflexes pour ne pas tomber dans le piège.
-          </p>
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs">
-            {env.DEMO_MODE ? "Données du réseau Sentinelle (démo)" : "Données du réseau Sentinelle"} · mois en cours
-          </p>
-        </section>
-
-        {/* Chiffres clés */}
-        <section aria-label="Chiffres clés" className="grid gap-3 sm:grid-cols-3">
-          <KeyFigure
-            icon={<Bell className="h-5 w-5" />}
-            value={String(e.totalAlerts)}
-            label={e.totalAlerts > 1 ? "situations suspectes signalées" : "situation suspecte signalée"}
-            hint={change === null ? "Premier mois de référence" : `${change > 0 ? "+" : ""}${change} % par rapport au mois dernier`}
-          />
-          <KeyFigure
-            icon={<ShieldAlert className="h-5 w-5" />}
-            value={String(e.newConfirmedThreats)}
-            label={e.newConfirmedThreats > 1 ? "nouvelles menaces confirmées" : "nouvelle menace confirmée"}
-            hint="Confirmées par plusieurs entreprises"
-          />
-          <KeyFigure
-            icon={<Euro className="h-5 w-5" />}
-            value={eurRound(e.fraudAmount)}
-            label="en jeu dans les fraudes avérées"
-            hint={e.fraudCount ? `${e.fraudCount} fraude${e.fraudCount > 1 ? "s" : ""} confirmée${e.fraudCount > 1 ? "s" : ""}` : "Aucune fraude confirmée pour l'instant"}
-          />
-        </section>
-
-        {/* Attaques du mois */}
-        <section className="rounded-xl border bg-white p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><AlertTriangle className="h-5 w-5 text-brand-600" /> Les attaques du mois</h2>
-          <p className="mt-1 text-sm text-slate-500">Nombre de cas repérés, et l&apos;évolution par rapport au mois précédent.</p>
-          <ol className="mt-5 space-y-4">
-            {e.attacks.map((a, i) => (
-              <li key={a.type}>
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className={cn("font-medium", a.count ? "text-slate-900" : "text-slate-400")}>
-                    {a.count > 0 && <span className="mr-1.5 text-slate-400">{i + 1}.</span>}
-                    {a.label}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2">
-                    <Trend pct={a.changePct} count={a.count} previous={a.previous} />
-                    <span className={cn("w-8 text-right font-semibold tabular-nums", a.count ? "text-slate-900" : "text-slate-400")}>{a.count}</span>
-                  </span>
-                </div>
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-                  {a.count > 0 && <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.max(4, (a.count / max) * 100)}%` }} />}
-                </div>
-                {a.count === 0 && <p className="mt-1 text-xs text-slate-400">Aucun cas repéré ce mois-ci : restez vigilants quand même.</p>}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Conseils */}
-        <section className="rounded-xl border bg-white p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><Lightbulb className="h-5 w-5 text-brand-600" /> Les bons réflexes</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {e.tips.map((t) => (
-              <li key={t.title} className="rounded-xl bg-brand-50 p-4">
-                <p className="font-semibold text-brand-800">{t.title}</p>
-                <p className="mt-1 text-sm text-slate-700">{t.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Inscription */}
-        <section id="abonnement" className="rounded-xl border bg-white p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Recevez le prochain numéro</h2>
-          <p className="mt-1 mb-4 text-sm text-slate-600">Le 1er de chaque mois : les chiffres du réseau et 3 à 5 conseils concrets. Ouvert à tous, gratuit.</p>
+    <SiteShell>
+      <PageHero
+        title="Le mois de la fraude"
+        lead="Une lettre par mois pour les TPE et PME : les arnaques à connaître, les chiffres officiels sourcés et des réflexes concrets. Gratuite, ouverte à tous."
+        art={<SceneLettre className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
+      >
+        <div id="abonnement" className="mt-8 max-w-xl scroll-mt-24 rounded-2xl bg-white p-5 text-slate-700 sm:p-6">
+          <h2 className="text-lg font-semibold text-slate-900">Recevoir la lettre</h2>
+          <p className="mb-4 mt-1 text-[15px] leading-relaxed text-slate-600">Votre adresse mail ne sert qu&apos;à cette lettre.</p>
           <SubscribeForm />
-        </section>
+        </div>
+      </PageHero>
 
-        <p className="px-1 text-xs text-slate-500">
-          Chiffres agrégés sur l&apos;ensemble des entreprises du réseau Sentinelle. Aucune entreprise, adresse, IBAN ni domaine n&apos;est jamais cité.
+      <Section>
+        <div className="max-w-2xl">
+          <InShort
+            items={[
+              <>L&apos;inscription est ouverte dès maintenant. Le premier numéro partira dès que l&apos;envoi mensuel sera en service.</>,
+              <>Chaque numéro&nbsp;: les arnaques du moment, les chiffres officiels avec leur source et 3 à 5 réflexes concrets.</>,
+              <>Aucun chiffre du réseau Sentinelle n&apos;est publié tant que le réseau n&apos;a pas assez de membres.</>,
+            ]}
+          />
+        </div>
+      </Section>
+
+      <Section tone="sky" labelledBy="contenu-lettre">
+        <SectionTitle id="contenu-lettre" title="Ce que contient chaque numéro" lead="Court, lisible sur un téléphone, sans jargon." />
+        <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          <li className="flex flex-col rounded-2xl border border-brand-100 bg-white p-6">
+            <div><StatusBadge status="available" /></div>
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">Les chiffres officiels</h3>
+            <p className="mt-2 leading-relaxed text-slate-700">
+              Banque de France, Cybermalveillance.gouv.fr : les derniers chiffres publiés, toujours avec leur source.
+            </p>
+            <p className="mt-auto pt-4 text-[15px]"><Link href="/observatoire" className={linkCls}>Les voir dans l&apos;Observatoire</Link></p>
+          </li>
+          <li className="flex flex-col rounded-2xl border border-brand-100 bg-white p-6">
+            <div><StatusBadge status="available" /></div>
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">Les arnaques et les bons réflexes</h3>
+            <p className="mt-2 leading-relaxed text-slate-700">
+              Comment reconnaître les arnaques du moment, et le geste qui les arrête, avec un lien vers la fiche du guide.
+            </p>
+            <p className="mt-auto pt-4 text-[15px]"><Link href="/guide" className={linkCls}>Ouvrir le guide</Link></p>
+          </li>
+          <li className="flex flex-col rounded-2xl border border-brand-100 bg-white p-6">
+            <div><StatusBadge status="building" /></div>
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">Les tendances du réseau</h3>
+            <p className="mt-2 leading-relaxed text-slate-700">
+              Les menaces confirmées par les entreprises du réseau. Elles seront publiées quand le réseau comptera assez de membres, jamais avant.
+            </p>
+            <p className="mt-auto pt-4 text-[15px]"><Link href="/observatoire#reseau" className={linkCls}>Les règles de publication</Link></p>
+          </li>
+        </ul>
+      </Section>
+
+      <Section labelledBy="reflexes">
+        <SectionTitle id="reflexes" title="Quatre réflexes à garder en tête" lead="En attendant le premier numéro, ceux qui reviennent dans presque toutes les situations." />
+        <ul className="mt-10 grid gap-4 md:grid-cols-2">
+          {REFLEXES.map((r) => (
+            <li key={r.title} className="rounded-2xl border border-slate-200 p-6">
+              <h3 className="text-lg font-semibold text-slate-900">{r.title}</h3>
+              <p className="mt-2 leading-relaxed text-slate-700">{r.text}</p>
+              <p className="mt-3 text-[15px]"><Link href={r.href} className={linkCls}>Lire la fiche du guide<span className="sr-only"> : {r.title}</span></Link></p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section tone="night" labelledBy="donnees">
+        <SectionTitle id="donnees" dark title="Ce que nous faisons de votre adresse" />
+        <HexList
+          dark
+          className="mt-8 max-w-2xl text-lg"
+          items={[
+            "Nous enregistrons votre adresse mail et la date d'inscription. Si vous êtes connecté à Sentinelle, l'inscription est rattachée à votre entreprise.",
+            "Elle ne sert qu'à cette lettre. Elle n'est ni vendue ni prêtée.",
+            "Chaque numéro contiendra un lien de désinscription en un clic.",
+          ]}
+        />
+        <p className="mt-6 text-[15px] text-brand-100">
+          Le détail&nbsp;:{" "}
+          <Link href="/confidentialite" className="font-medium text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            politique de confidentialité
+          </Link>
         </p>
-      </main>
-    </div>
-  );
-}
+      </Section>
 
-function KeyFigure({ icon, value, label, hint }: { icon: React.ReactNode; value: string; label: string; hint: string }) {
-  return (
-    <div className="rounded-xl border bg-white p-5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">{icon}</span>
-      <p className="mt-3 text-2xl font-bold text-slate-900 tabular-nums">{value}</p>
-      <p className="text-sm text-slate-600">{label}</p>
-      <p className="mt-2 text-xs text-slate-500">{hint}</p>
-    </div>
-  );
-}
-
-function Trend({ pct, count, previous }: { pct: number | null; count: number; previous: number }) {
-  if (pct === null) {
-    if (count > 0 && previous === 0) return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Nouveau</span>;
-    return null;
-  }
-  if (pct === 0) return <span className="flex items-center gap-0.5 text-xs text-slate-500"><Minus className="h-3.5 w-3.5" /> stable</span>;
-  const up = pct > 0;
-  return (
-    <span className={cn("flex items-center gap-0.5 text-xs font-medium", up ? "text-red-700" : "text-green-700")} title="Par rapport au mois précédent">
-      {up ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
-      {up ? "+" : ""}{pct} %
-    </span>
+      <NextSteps
+        items={[
+          { href: "/observatoire", title: "Observatoire de la fraude", text: "Les chiffres officiels, leurs sources et le déroulé type d'une arnaque." },
+          { href: "/guide", title: "Que faire si… ?", text: "Pour chaque situation, comment la reconnaître et quoi faire, étape par étape." },
+          { href: "/questions", title: "Questions fréquentes", text: "Qui paie, ce que Sentinelle lit et ne lit pas, ce qu'il fait d'une alerte." },
+        ]}
+      />
+    </SiteShell>
   );
 }

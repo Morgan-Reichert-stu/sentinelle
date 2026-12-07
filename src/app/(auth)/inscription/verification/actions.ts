@@ -79,7 +79,7 @@ export async function checkRegistryLink(): Promise<VerifyState> {
   return done(`Vous figurez au registre : ${found.role ?? "dirigeant"}.`);
 }
 
-export type DelegationState = { ok?: string; error?: string; demoUrl?: string } | undefined;
+export type DelegationState = { ok?: string; error?: string; demoUrl?: string; recentDomain?: boolean } | undefined;
 
 /** Mail au dirigeant avec un lien de validation (src/core/security/delegation.ts). */
 export async function startDelegation(_: DelegationState, form: FormData): Promise<DelegationState> {
@@ -90,12 +90,10 @@ export async function startDelegation(_: DelegationState, form: FormData): Promi
   if (await isLimited("delegationUser", s.userId)) return { error: TOO_MANY };
   const db = createAdminClient();
   const { data: m } = await db.from("organization_members").select("job_title").eq("id", s.member.id).single();
-  const { headers } = await import("next/headers");
-  const h = await headers();
-  const origin = h.get("origin") ?? (h.get("host") ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : "");
+  // Le lien part TOUJOURS vers l'adresse officielle (APP_URL), jamais vers un hôte tiré des en-têtes de la requête
   const { requestDelegation } = await import("@/core/security/delegation");
-  const r = await requestDelegation({ id: s.member.id, organizationId: s.organization.id, userId: s.userId, fullName: s.member.fullName, email: s.member.email, jobTitle: m?.job_title }, email.data, origin);
-  if ("error" in r) return { error: r.error };
+  const r = await requestDelegation({ id: s.member.id, organizationId: s.organization.id, userId: s.userId, fullName: s.member.fullName, email: s.member.email, jobTitle: m?.job_title }, email.data);
+  if ("error" in r) return { error: r.error, recentDomain: "recentDomain" in r ? r.recentDomain : undefined };
   return { ok: `Demande envoyée à ${r.to}. Le lien est valable 7 jours : cette étape se cochera dès qu'il aura confirmé.`, demoUrl: r.demoUrl };
 }
 
@@ -136,11 +134,8 @@ export async function startPhoneLink(): Promise<{ error?: string; id?: string; u
   const s = await getSession();
   const { isLimited, TOO_MANY } = await import("@/core/security/rate-limit");
   if (await isLimited("deviceLinkUser", s.userId)) return { error: TOO_MANY };
-  const { headers } = await import("next/headers");
-  const h = await headers();
-  const origin = h.get("origin") ?? (h.get("host") ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : "");
   const { createPhoneLink } = await import("@/core/security/phone-link");
-  return createPhoneLink(s.userId, s.member.id, origin);
+  return createPhoneLink(s.userId, s.member.id);
 }
 
 export async function phoneLinkDone(id: string): Promise<"pending" | "linked" | "expired" | "unknown"> {

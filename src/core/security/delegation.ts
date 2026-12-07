@@ -12,6 +12,8 @@ import { sendMail } from "./mailer";
  * Garde-fous :
  *  - l'adresse du dirigeant doit être sur le MÊME domaine que l'adresse professionnelle (déjà prouvée) du demandeur,
  *    et différente de celle-ci : un fraudeur ne peut pas se valider lui-même avec une boîte personnelle ;
+ *  - le domaine de cette adresse doit exister depuis au moins 90 jours (RDAP) : sinon un fraudeur qui a acheté
+ *    un domaine sosie la veille pourrait se créer deux boîtes et valider sa propre délégation ;
  *  - seul l'empreinte du lien est stockée (table signup_challenges, type « delegation ») ;
  *  - un refus est tracé, ajouté aux signaux du compte, et laisse le lien avec l'entreprise non prouvé.
  */
@@ -21,11 +23,36 @@ export type DelegationStatus = "none" | "pending" | "accepted" | "refused" | "ex
 
 const domainOf = (email: string) => email.split("@")[1]?.toLowerCase() ?? "";
 
-export async function requestDelegation(member: { id: string; organizationId: string; userId: string; fullName: string; email: string; jobTitle?: string | null }, leaderEmail: string, origin: string) {
+const MIN_DOMAIN_DAYS = 90;
+export const RECENT_DOMAIN_ERROR =
+  "Le domaine de votre adresse est trop récent (ou son ancienneté n'a pas pu être vérifiée) pour qu'une délégation par mail suffise : choisissez le code par courrier au siège.";
+
+/**
+ * Le domaine des adresses peut-il servir à une délégation ?
+ * 1. signal « domaine récent » relevé à l'inscription (organization_members.signup_signals) → non ;
+ * 2. sinon, âge du domaine au registre (RDAP) : moins de 90 jours → non ; inconnu → non, sauf en démo
+ *    (les domaines fictifs .test n'existent pas au registre ; les sosies de la démo ont un âge simulé).
+ */
+async function domainAllowsDelegation(memberId: string, domain: string): Promise<boolean> {
+  const db = createAdminClient();
+  const { data: m } = await db.from("organization_members").select("signup_signals").eq("id", memberId).maybeSingle();
+  const signals = Array.isArray(m?.signup_signals) ? (m.signup_signals as { kind?: string; code?: string }[]) : [];
+  if (signals.some((x) => x?.kind === "recent_domain" || x?.code === "recent_domain")) return false;
+  const { domainAge } = await import("@/core/lookups/domain-age");
+  const age = await domainAge(domain).catch(() => null);
+  if (!age) return env.DEMO_MODE;
+  return age.days >= MIN_DOMAIN_DAYS;
+}
+
+export async function requestDelegation(member: { id: string; organizationId: string; userId: string; fullName: string; email: string; jobTitle?: string | null }, leaderEmail: string) {
   const to = leaderEmail.trim().toLowerCase();
   if (to === member.email.toLowerCase()) return { error: "Indiquez l'adresse du dirigeant, pas la vôtre." } as const;
   if (domainOf(to) !== domainOf(member.email)) {
     return { error: `L'adresse du dirigeant doit être sur le domaine de l'entreprise (@${domainOf(member.email)}), comme la vôtre. Sinon, choisissez le code par courrier au siège.` } as const;
+  }
+  if (!(await domainAllowsDelegation(member.id, domainOf(member.email)))) {
+    await audit({ organizationId: member.organizationId, actorUserId: member.userId, action: "account.delegation_blocked", metadata: { reason: "recent_or_unknown_domain" } });
+    return { error: RECENT_DOMAIN_ERROR, recentDomain: true } as const;
   }
 
   const db = createAdminClient();
@@ -35,7 +62,7 @@ export async function requestDelegation(member: { id: string; organizationId: st
   const { token, hash } = newToken();
   await db.from("signup_challenges").insert({ member_id: member.id, kind: "delegation", target: to, code_hash: hash, expires_at: new Date(Date.now() + TTL_MS).toISOString() });
 
-  const url = `${origin || env.APP_URL}/delegation/${token}`;
+  const url = `${env.APP_URL.replace(/\/$/, "")}/delegation/${token}`;
   const company = `${org?.name ?? "votre entreprise"}${org?.siren ? ` (SIREN ${org.siren.replace(/(\d{3})(?=\d)/g, "$1 ")})` : ""}`;
   const sent = await sendMail({
     to,

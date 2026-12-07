@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Globe, Handshake, Info, Lock, ShieldCheck, Users } from "lucide-react";
-import { badgeProfile, hostMatches, lastVerification, MIN_BADGE_LEVEL } from "@/core/badge/badge";
+import { badgeProfile, fromSentinelleDemoPage, hostMatches, lastVerification, MIN_BADGE_LEVEL } from "@/core/badge/badge";
 import { LEVELS } from "@/core/network/levels";
 import { longDate } from "@/lib/format";
 import { Logo } from "@/components/logo";
@@ -15,18 +15,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: p ? `${p.name} · Fiche vérifiée` : "Fiche introuvable" };
 }
 
-/** Site d'où vient le visiteur, d'après son navigateur (en démo : site simulé du bureau simulé). */
+/**
+ * Site d'où vient le visiteur, d'après son navigateur (en-tête Referer).
+ * - Pas de Referer : on ne sait pas → message neutre (« vérifiez l'adresse »), JAMAIS une validation.
+ * - Referer = Sentinelle elle-même : en démo seulement, le site simulé (`demo_from`) est accepté, et
+ *   uniquement si la page d'origine est le site simulé du bureau (`/demo/site/…`).
+ */
 async function visitorFrom(demoFrom?: string) {
   const h = await headers();
   const referer = h.get("referer");
-  let host: string | null = null;
+  if (!referer) return null;
+  let refHost: string;
+  let host: string;
   try {
-    host = referer ? new URL(referer).hostname : null;
-  } catch {}
-  const self = new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").hostname;
-  // Démo uniquement : le site simulé du bureau simulé (le navigateur intégré n'envoie pas toujours l'origine)
-  if (host === self || !host) host = process.env.DEMO_MODE === "true" && demoFrom ? demoFrom : host === self ? null : host;
-  return host;
+    const u = new URL(referer);
+    refHost = u.host.toLowerCase();
+    host = u.hostname;
+  } catch {
+    return null;
+  }
+  const requestHost = h.get("host");
+  const self = new Set([process.env.NEXT_PUBLIC_APP_URL, process.env.APP_URL, "http://localhost:3000"].flatMap((u) => { try { return u ? [new URL(u).host.toLowerCase()] : []; } catch { return []; } }));
+  if (requestHost) self.add(requestHost.toLowerCase());
+  if (!self.has(refHost)) return host;
+  // Venu d'une page de Sentinelle : seul le site simulé du bureau peut indiquer le site « affiché »
+  return demoFrom && fromSentinelleDemoPage(referer, requestHost) ? demoFrom : null;
 }
 
 /**

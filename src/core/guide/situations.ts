@@ -1,13 +1,14 @@
 /**
+ * Domaines d'exemple : extension réservée « .example » (RFC 2606), qui n'appartient à personne : on ne désigne jamais un vrai site comme frauduleux.
  * GUIDE PUBLIC « QUE FAIRE SI… ? » — contenu des fiches.
  *
  * Module en TypeScript simple (ni `server-only`, ni React) : importable par les pages
  * publiques, les composants client et le moteur d'alertes.
  * Ton : un dirigeant de TPE qui lit sur son téléphone. Phrases courtes, pas de jargon ;
  * un mot technique inévitable est expliqué en 5 mots.
- * Exemples : uniquement les entreprises fictives de la démo
- * (Transports Rapides du Rhône : trr-transports.fr / faux trr-transport.fr ;
- *  Nova Services : nova-services.fr / faux nova-servises.fr).
+ * Exemples : pédagogiques et clairement génériques (fournisseur.example / faux fournisseurs.example,
+ * votre-entreprise.example / faux votre-entrepise.example). Aucun nom de personne ni d'entreprise,
+ * aucun montant précis, aucune donnée de la démo : ces fiches sont publiques.
  * Liens officiels : uniquement cybermalveillance.gouv.fr et service-public.fr.
  */
 
@@ -101,27 +102,27 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "email",
-      fromName: "Service comptabilité TRR",
-      from: ["compta@", { t: "trr-transport.fr", flag: 1 }],
+      fromName: "Service comptabilité",
+      from: ["compta@", { t: "fournisseur.example", flag: 1 }],
       subject: [{ t: "URGENT", flag: 2 }, " : changement de nos coordonnées bancaires"],
       body: [
         ["Bonjour,"],
-        ["Suite à un audit, nous avons changé de banque. Merci de régler la facture n° 2026-118 sur notre ", { t: "nouveau RIB", flag: 3 }, " ci-joint."],
+        ["Suite à un audit, nous avons changé de banque. Merci de régler la prochaine facture sur notre ", { t: "nouveau RIB", flag: 3 }, " ci-joint."],
         [{ t: "Le paiement doit partir aujourd'hui", flag: 2 }, " pour éviter des pénalités."],
-        ["IBAN : ", { t: "LT12 1000 0111 0100 1000", flag: 4 }],
+        ["IBAN : ", { t: "un compte ouvert dans un autre pays", flag: 4 }],
       ],
-      attachment: ["nouveau_RIB_TRR.pdf"],
+      attachment: ["nouveau_RIB.pdf"],
       flags: [
-        { n: 1, title: "Il manque un « s »", detail: "Le vrai site est trr-transports.fr. Ici : trr-transport.fr." },
+        { n: 1, title: "Il manque un « s »", detail: "Le vrai fournisseur écrit depuis fournisseurs.example. Ici : fournisseur.example." },
         { n: 2, title: "Urgence", detail: "On vous presse pour vous empêcher de vérifier." },
         { n: 3, title: "Nouveau RIB", detail: "Le signe n° 1 de cette arnaque." },
-        { n: 4, title: "Compte à l'étranger", detail: "« LT » = Lituanie. Le fournisseur est à Lyon." },
+        { n: 4, title: "Compte à l'étranger", detail: "Les deux premières lettres de l'IBAN donnent le pays. Votre fournisseur est en France." },
       ],
     },
     compare: {
       label: "L'adresse de l'expéditeur",
-      real: ["compta@trr-transport", { t: "s", flag: 1 }, ".fr"],
-      fake: ["compta@trr-transpor", { t: "t.", flag: 1 }, "fr"],
+      real: ["compta@fournisseur", { t: "s", flag: 1 }, ".fr"],
+      fake: ["compta@fournisseu", { t: "r.", flag: 1 }, "fr"],
       explain: "Une seule lettre en moins. À l'œil, on ne voit rien.",
     },
     steps: [
@@ -169,27 +170,27 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "email",
-      fromName: "Julien Morel (Directeur)",
-      from: [{ t: "j.morel.direction@mail-pro.net", flag: 1 }],
+      fromName: "Le directeur général",
+      from: [{ t: "direction.confidentiel@messagerie-perso.example", flag: 1 }],
       subject: ["Opération confidentielle"],
       body: [
-        ["Bonjour Sophie,"],
+        ["Bonjour,"],
         ["Je suis en réunion à l'étranger. Nous rachetons une société, c'est ", { t: "strictement confidentiel", flag: 2 }, "."],
-        ["Faites un virement de ", { t: "48 500 €", flag: 3 }, " ", { t: "avant 16 h", flag: 4 }, ". Je ne suis pas joignable par téléphone."],
+        ["Faites un virement ", { t: "d'un montant inhabituel", flag: 3 }, " ", { t: "avant 16 h", flag: 4 }, ". Je ne suis pas joignable par téléphone."],
         ["Merci de votre discrétion."],
       ],
       flags: [
-        { n: 1, title: "Adresse extérieure", detail: "Votre patron écrit avec @nova-services.fr, pas avec une autre adresse." },
+        { n: 1, title: "Adresse extérieure", detail: "Votre dirigeant écrit avec l'adresse de l'entreprise, pas avec une messagerie personnelle." },
         { n: 2, title: "Le secret", detail: "On vous isole pour que personne ne vérifie." },
-        { n: 3, title: "Gros montant", detail: "Bien plus que d'habitude." },
+        { n: 3, title: "Montant inhabituel", detail: "Bien plus que d'habitude, vers un bénéficiaire inconnu." },
         { n: 4, title: "Urgence + injoignable", detail: "Le duo classique de cette arnaque." },
       ],
     },
     compare: {
       label: "L'adresse du « patron »",
-      real: ["julien.morel@", { t: "nova-services.fr", flag: 1 }],
-      fake: ["j.morel.direction@", { t: "mail-pro.net", flag: 1 }],
-      explain: "Le nom est le bon. L'adresse, non.",
+      real: ["direction@", { t: "votre-entreprise.example", flag: 1 }],
+      fake: ["direction.confidentiel@", { t: "messagerie-perso.example", flag: 1 }],
+      explain: "Le nom affiché est le bon. L'adresse, non.",
     },
     steps: [
       { text: "Ne faites pas le virement.", detail: "Aucun vrai dirigeant ne vous reprochera d'avoir vérifié." },
@@ -227,25 +228,25 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     example: {
       kind: "email",
       fromName: "Support Messagerie",
-      from: ["securite@", { t: "messagerie-verif.com", flag: 1 }],
+      from: ["securite@", { t: "messagerie-verif.example", flag: 1 }],
       subject: ["Votre boîte mail ", { t: "sera bloquée dans 24 h", flag: 2 }],
       body: [
         ["Bonjour,"],
         ["Une connexion inhabituelle a été détectée. Pour garder l'accès, ", { t: "confirmez votre mot de passe", flag: 3 }, " :"],
       ],
-      button: [{ t: "Vérifier mon compte → nova-servises-login.com", flag: 4 }],
+      button: [{ t: "Vérifier mon compte → votre-entrepise-connexion.example", flag: 4 }],
       flags: [
         { n: 1, title: "Expéditeur inconnu", detail: "Ce n'est pas votre service informatique." },
         { n: 2, title: "Menace", detail: "La peur fait cliquer sans réfléchir." },
         { n: 3, title: "Mot de passe demandé", detail: "Aucun service sérieux ne le demande par mail." },
-        { n: 4, title: "Faux site", detail: "« servises » avec un « s » à la place du « c »." },
+        { n: 4, title: "Faux site", detail: "« entrepise » : il manque un « r », et ce n'est pas votre adresse habituelle." },
       ],
     },
     compare: {
       label: "L'adresse du site",
-      real: ["nova-ser", { t: "v", flag: 4 }, "i", { t: "c", flag: 4 }, "es.fr"],
-      fake: ["nova-ser", { t: "v", flag: 4 }, "i", { t: "s", flag: 4 }, "es-login.com"],
-      explain: "Une lettre change, et le site est faux.",
+      real: ["votre-entrep", { t: "r", flag: 4 }, "ise.example"],
+      fake: ["votre-entrep", { t: "ise-connexion.example", flag: 4 }],
+      explain: "Une lettre manque, la fin change, et le site est faux.",
     },
     steps: [
       { text: "Ne cliquez pas. Ne répondez pas.", detail: "Supprimez le mail ou signalez-le." },
@@ -282,19 +283,19 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "email",
-      fromName: "Transports Rapides du Rhône",
-      from: ["factures@", { t: "trr-transport.fr", flag: 1 }],
-      subject: ["Facture F-2026-0457 : ", { t: "relance avant pénalités", flag: 2 }],
+      fromName: "Votre transporteur",
+      from: ["factures@", { t: "fournisseur.example", flag: 1 }],
+      subject: ["Facture du mois : ", { t: "relance avant pénalités", flag: 2 }],
       body: [
         ["Bonjour,"],
-        ["Veuillez trouver la facture de transport du mois : ", { t: "7 850 € TTC", flag: 3 }, "."],
-        ["Règlement sur l'IBAN indiqué sur la facture : ", { t: "FR76 3000 4000 0500 0012 3456 789", flag: 4 }],
+        ["Veuillez trouver la facture de transport du mois, ", { t: "trois fois plus élevée que d'habitude", flag: 3 }, "."],
+        ["Règlement sur ", { t: "l'IBAN indiqué sur la facture", flag: 4 }, ", qui n'est plus celui des factures précédentes."],
       ],
-      attachment: ["F-2026-0457.pdf"],
+      attachment: ["facture.pdf"],
       flags: [
-        { n: 1, title: "Domaine sosie", detail: "Il manque le « s » de trr-transports.fr." },
+        { n: 1, title: "Domaine sosie", detail: "Il manque le « s » : le vrai fournisseur écrit depuis fournisseurs.example." },
         { n: 2, title: "Relance immédiate", detail: "Une vraie relance arrive après l'échéance." },
-        { n: 3, title: "Montant inhabituel", detail: "D'habitude, autour de 2 000 € par mois." },
+        { n: 3, title: "Montant inhabituel", detail: "Comparez avec les mois précédents." },
         { n: 4, title: "IBAN inconnu", detail: "Ce n'est pas le compte des factures d'avant." },
       ],
     },
@@ -333,9 +334,9 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "sms",
-      from: [{ t: "BANQUE-PRO", flag: 1 }],
+      from: [{ t: "MA-BANQUE", flag: 1 }],
       body: [
-        [{ t: "Alerte : virement de 3 900 € en cours", flag: 2 }, " depuis votre compte pro."],
+        [{ t: "Alerte : un virement important est en cours", flag: 2 }, " depuis votre compte pro."],
         ["Si ce n'est pas vous, un conseiller va vous appeler. ", { t: "Communiquez-lui le code reçu", flag: 3 }, " pour l'annuler."],
       ],
       flags: [
@@ -379,26 +380,26 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "website",
-      from: ["https://www.", { t: "nova-servises.fr", flag: 1 }],
+      from: ["https://www.", { t: "votre-entrepise.example", flag: 1 }],
       body: [
-        ["Nova Services : espace client"],
+        ["Votre entreprise : espace client"],
         [{ t: "Site créé il y a 6 jours", flag: 2 }],
         ["Pour régler vos factures, ", { t: "utilisez notre nouveau compte", flag: 3 }, "."],
       ],
       flags: [
-        { n: 1, title: "Une lettre change", detail: "« servises » au lieu de « services »." },
+        { n: 1, title: "Une lettre manque", detail: "« entrepise » au lieu de « entreprise »." },
         { n: 2, title: "Tout neuf", detail: "Un nom de domaine = l'adresse d'un site. Celui-ci est récent." },
         { n: 3, title: "But : l'argent", detail: "Le faux site détourne les paiements de vos clients." },
       ],
     },
     compare: {
       label: "Votre adresse et sa copie",
-      real: ["nova-servi", { t: "c", flag: 1 }, "es.fr"],
-      fake: ["nova-servi", { t: "s", flag: 1 }, "es.fr"],
+      real: ["votre-entrep", { t: "r", flag: 1 }, "ise.example"],
+      fake: ["votre-entrep", { t: "i", flag: 1 }, "se.example"],
       explain: "Vos clients ne verront pas la différence.",
     },
     steps: [
-      { text: "Prévenez vos clients et fournisseurs.", detail: "« Nos seules adresses : @nova-services.fr. »" },
+      { text: "Prévenez vos clients et fournisseurs.", detail: "« Nos seules adresses se terminent par @votre-entreprise.example. »" },
       { text: "Gardez des preuves.", detail: "Captures d'écran, mails reçus, date." },
       { text: "Signalez le site.", detail: "Sur Cybermalveillance.gouv.fr, et à votre hébergeur." },
       { text: "Faites suspendre le domaine.", detail: "Votre hébergeur ou un avocat peut vous aider." },
@@ -477,10 +478,10 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "website",
-      from: ["https://", { t: "nova-servises-login.com", flag: 1 }, "/connexion"],
+      from: ["https://", { t: "votre-entrepise-connexion.example", flag: 1 }, "/connexion"],
       body: [
         ["Connexion à votre messagerie"],
-        [{ t: "Adresse mail : sophie@nova-services.fr", flag: 2 }],
+        [{ t: "Adresse mail : vous@votre-entreprise.example", flag: 2 }],
         [{ t: "Mot de passe : ••••••••", flag: 2 }],
       ],
       button: ["Se connecter"],
@@ -525,15 +526,15 @@ export const GUIDE_SITUATIONS: GuideSituation[] = [
     ],
     example: {
       kind: "email",
-      fromName: "Nova Services",
-      from: ["contact@", { t: "nova-servises.fr", flag: 1 }],
+      fromName: "Votre entreprise",
+      from: ["contact@", { t: "votre-entrepise.example", flag: 1 }],
       subject: ["Information importante : ", { t: "nos coordonnées bancaires changent", flag: 2 }],
       body: [
         ["Chers clients,"],
         ["À partir d'aujourd'hui, merci de ", { t: "régler toutes vos factures sur notre nouveau compte", flag: 3 }, "."],
       ],
       flags: [
-        { n: 1, title: "Votre nom, pas votre adresse", detail: "Le vrai domaine est nova-services.fr." },
+        { n: 1, title: "Votre nom, pas votre adresse", detail: "Votre vrai domaine est votre-entreprise.example. Ici, il manque un « r »." },
         { n: 2, title: "Changement de RIB", detail: "Le but : détourner les paiements de vos clients." },
         { n: 3, title: "Toutes les factures", detail: "L'escroc vise tous vos clients en même temps." },
       ],

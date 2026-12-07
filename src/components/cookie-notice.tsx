@@ -30,7 +30,7 @@ export function CookieNotice() {
   return (
     <section
       aria-label="Information sur les cookies"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_40px_-12px_rgba(13,37,86,0.35)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0 sm:max-w-md"
+      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_40px_-12px_rgba(13,37,86,0.35)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0 sm:max-w-md"
     >
       <div className="flex gap-3">
         <Cookie aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
