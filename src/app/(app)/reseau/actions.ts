@@ -129,12 +129,17 @@ export async function verifyIbanWithBank(_: StepState, form: FormData): Promise<
   const db = createAdminClient();
   const { data: ch } = await db.from("org_channels").select("*").eq("id", id).eq("organization_id", session.organization.id).single();
   if (!ch || ch.kind !== "iban") return { error: "IBAN introuvable." };
-  // Production : connexion open banking (DSP2) via un agrégateur agréé, qui renvoie
-  // le titulaire du compte. En démo, la banque est simulée.
-  if (!env.DEMO_MODE) return { error: "Connexion bancaire non configurée." };
+  // Connexion bancaire (DSP2) : la banque renvoie le titulaire, comparé à la raison sociale du registre
+  const { data: org } = await db.from("organizations").select("name").eq("id", session.organization.id).single();
+  const { verifyAccountHolder } = await import("@/core/providers/bank-account");
+  const r = await verifyAccountHolder({ iban: ch.value, legalName: org?.name ?? session.organization.name });
+  if (r.status === "unavailable") return { error: r.reason };
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: r.status === "match" ? "network.iban_verified" : "network.iban_holder_mismatch", metadata: { result: r.status, provider: r.provider, simulated: r.simulated } });
+  if (r.status === "mismatch") return { error: `La banque indique un autre titulaire (« ${r.holder} »). Ce compte ne peut pas être certifié au nom de ${org?.name}.` };
+  if (r.status === "close") return { error: `Titulaire proche mais différent (« ${r.holder} ») : vérification manuelle nécessaire avant certification.` };
   await db.from("org_channels").update({ status: "verified", proof: "open_banking", verified_at: new Date().toISOString() }).eq("id", id);
   await recomputeLevel(session.organization.id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.iban_verified", metadata: { simulated: true } });
+  if (!r.simulated) return done(`Compte confirmé par la banque : titulaire « ${r.holder} ».`);
   return done("Compte confirmé par la banque : vous en êtes bien titulaire. (Connexion bancaire simulée en mode démo.)");
 }
 
