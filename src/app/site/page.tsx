@@ -63,45 +63,50 @@ export default function SitePage() {
     <div className="min-h-dvh bg-white pb-20 text-slate-700 sm:pb-0">
       <SiteHeader />
 
-      {/* Héros « service public » : on clique sur ce qui nous arrive. Photo d'une vraie petite entreprise. */}
-      <section className="border-t-4 border-brand-900 bg-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-14 lg:grid-cols-[1.15fr_1fr] lg:py-20">
-          <div>
-            <Kicker>Le service de confiance des TPE et PME</Kicker>
-            <h1 className="mt-3 text-[40px] font-semibold leading-[1.08] tracking-tight text-brand-900 sm:text-[56px]">
-              Sachez à qui vous parlez et qui vous payez.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600">Fleuriste, garage, boulangerie, cabinet : que vous arrive-t-il&nbsp;?</p>
-            <div className="mt-7 grid gap-3 sm:grid-cols-3">
-              {SITUATIONS.map((s) => (
-                <Link
-                  key={s.title}
-                  href={s.href}
-                  className={`group rounded-lg border p-4 transition-colors ${s.urgent ? "border-red-300 bg-red-50/60 hover:border-red-500" : "border-slate-300 hover:border-brand-600 hover:bg-brand-50/50"}`}
-                >
-                  <p className={`font-semibold leading-snug ${s.urgent ? "text-red-800" : "text-brand-900"}`}>{s.title}</p>
-                  <p className={`mt-1 flex items-center gap-1 text-sm ${s.urgent ? "text-red-700" : "text-slate-500"}`}>
-                    {s.action} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </p>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
-              <span className="flex items-center gap-1.5"><Landmark className="h-4 w-4 text-brand-700" /> Données publiques de l&apos;État</span>
-              <span className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-600" /> Alerte, ne bloque jamais</span>
-              <MadeInFrance />
+      {/* Héros : institutionnel et humain. Une vraie petite entreprise, une promesse, une action. */}
+      <section className="bg-white">
+        <div className="relative isolate overflow-hidden bg-brand-900">
+          {/* La photo couvre tout le héros ; la fleuriste reste nette à droite */}
+          <Image src="/site/hero-fleuriste.webp" alt="Une fleuriste prépare un bouquet dans sa boutique" fill priority sizes="100vw" className="-z-20 object-cover object-[70%_18%]" />
+          {/* Sombre et flou derrière le texte, à gauche */}
+          <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full backdrop-blur-[6px] [mask-image:linear-gradient(to_right,black_45%,transparent_70%)] md:w-[75%]" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/95 via-brand-900/75 to-brand-900/10 md:via-brand-900/70 md:to-transparent" />
+          <div className="mx-auto flex min-h-[520px] max-w-6xl items-center px-6 py-16 lg:min-h-[600px]">
+            <div className="max-w-xl text-white">
+              <Kicker dark>Le service de confiance des TPE et PME</Kicker>
+              <h1 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-[54px]">Sachez à qui vous parlez et qui vous payez.</h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-brand-100">
+                Faux RIB, faux dirigeant, faux fournisseur&nbsp;: Sentinelle vérifie avant que l&apos;argent ne parte.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <HoverLink href="/signup" variant="light">Essayer gratuitement</HoverLink>
+                <Link href="#essai" className="inline-flex h-12 items-center rounded-full border border-white/40 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10">Vérifier un RIB</Link>
+              </div>
             </div>
           </div>
-          <figure className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-xl sm:aspect-[4/3] lg:aspect-[4/5]">
-              <Image src="/site/hero-fleuriste.jpg" alt="Une fleuriste dans sa boutique" fill priority sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
-            </div>
-            <div className="absolute -left-4 bottom-8 max-w-[260px] rounded-lg border border-slate-200 bg-white p-4 shadow-xl sm:-left-8">
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><Check className="h-4 w-4" /> Fournisseur vérifié</p>
-              <p className="mt-0.5 text-sm text-slate-700">Le nouveau RIB du grossiste a été confirmé par sa banque.</p>
-            </div>
-            <figcaption className="mt-2 text-right text-xs text-slate-400">Photo : Ellicia, Unsplash</figcaption>
-          </figure>
+          <div className="absolute bottom-6 right-6 hidden items-center gap-3 rounded-xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur md:flex">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check className="h-5 w-5" /></span>
+            <span className="text-sm leading-tight">
+              <b className="block font-semibold text-slate-900">Fournisseur vérifié</b>
+              <span className="text-slate-500">Le nouveau RIB du grossiste est confirmé</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Que vous arrive-t-il ? */}
+        <div className="border-t border-slate-200 bg-slate-50">
+          <div className="mx-auto grid max-w-6xl divide-y divide-slate-200 px-6 md:grid-cols-[auto_1fr_1fr_1fr] md:divide-x md:divide-y-0">
+            <p className="flex items-center py-5 pr-8 text-base font-semibold text-brand-900">Que vous arrive-t-il&nbsp;?</p>
+            {SITUATIONS.map((s) => (
+              <Link key={s.title} href={s.href} className="group flex items-center justify-between gap-4 py-5 md:px-6">
+                <span>
+                  <span className={`block font-semibold ${s.urgent ? "text-red-700" : "text-slate-900"}`}>{s.title}</span>
+                  <span className="text-sm text-slate-500">{s.action}</span>
+                </span>
+                <ArrowRight className={`h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 ${s.urgent ? "text-red-600" : "text-brand-700"}`} />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
