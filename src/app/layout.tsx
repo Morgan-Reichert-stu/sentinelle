@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import { Red_Hat_Display, Red_Hat_Mono, Red_Hat_Text } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 
-const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+/** Polices : Red Hat Text (texte), Red Hat Display (titres), Red Hat Mono (IBAN, SIREN, codes). Une seule famille, sérieuse et nette. */
+const text = Red_Hat_Text({ variable: "--font-text", subsets: ["latin"] });
+const display = Red_Hat_Display({ variable: "--font-display", subsets: ["latin"] });
+const mono = Red_Hat_Mono({ variable: "--font-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Sentinelle", template: "%s · Sentinelle" },
@@ -28,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={figtree.variable} suppressHydrationWarning>
+    <html lang="fr" className={`${text.variable} ${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen font-sans" suppressHydrationWarning>
         {children}
         <ServiceWorker />

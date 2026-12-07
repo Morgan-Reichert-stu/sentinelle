@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * SITE VITRINE (public, /site). Charte de la console : bleu nuit, Figtree, aucun dégradé.
+ * SITE VITRINE (public, /site). Charte de la console : bleu nuit, Red Hat (Display, Text, Mono), aucun dégradé.
  * Fonds : hexagones du logo (sombre) et grille de points (clair). Images : vraies captures de l'app,
  * illustrations au trait dessinées pour Sentinelle. Aucun « partenaire » affiché sans accord.
  */

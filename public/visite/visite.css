@@ -20,7 +20,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0d2556; overflow: hidden; }
-body { font-family: Figtree, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+body { font-family: "Red Hat Text", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
 
 #viewport { position: fixed; inset: 0; }
 #stage {
@@ -136,8 +136,8 @@ body { font-family: Figtree, system-ui, sans-serif; color: var(--ink); -webkit-f
 .node.dim { opacity: 0.35; }
 .node h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .node .who { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
-.node .req { margin: 10px 0 0; font: 12px/1.5 "JetBrains Mono", ui-monospace, monospace; color: #1e3a8a; background: #eff4ff; border-radius: 6px; padding: 6px 8px; word-break: break-all; }
-.node .res { margin: 8px 0 0; font: 12px/1.55 "JetBrains Mono", ui-monospace, monospace; color: #065f46; background: var(--green-bg); border-radius: 6px; padding: 6px 8px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s var(--ease), opacity 0.4s; }
+.node .req { margin: 10px 0 0; font: 12px/1.5 "Red Hat Mono", ui-monospace, monospace; color: #1e3a8a; background: #eff4ff; border-radius: 6px; padding: 6px 8px; word-break: break-all; }
+.node .res { margin: 8px 0 0; font: 12px/1.55 "Red Hat Mono", ui-monospace, monospace; color: #065f46; background: var(--green-bg); border-radius: 6px; padding: 6px 8px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s var(--ease), opacity 0.4s; }
 .node.answered .res { max-height: 220px; opacity: 1; }
 .node.dark { background: #13295a; color: #fff; box-shadow: 0 0 0 1px rgba(147,180,245,0.25); }
 .node.dark .who { color: #9fb3dc; }
@@ -149,9 +149,9 @@ body { font-family: Figtree, system-ui, sans-serif; color: var(--ink); -webkit-f
 .tool { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f8fafc; font-size: 13px; line-height: 1.35; opacity: 0.35; transition: opacity 0.35s, background 0.35s; }
 .tool + .tool { margin-top: 6px; }
 .tool .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: #cbd5e1; transition: background 0.3s, box-shadow 0.3s; }
-.tool .name { flex: none; width: 112px; font: 11px/1.6 "JetBrains Mono", monospace; color: var(--ink-3); }
+.tool .name { flex: none; width: 112px; font: 11px/1.6 "Red Hat Mono", monospace; color: var(--ink-3); }
 .tool .lbl { flex: 1; color: var(--ink-2); }
-.tool .w { flex: none; font: 600 12px/1.5 "JetBrains Mono", monospace; color: var(--ink-3); min-width: 34px; text-align: right; }
+.tool .w { flex: none; font: 600 12px/1.5 "Red Hat Mono", monospace; color: var(--ink-3); min-width: 34px; text-align: right; }
 .tool.done { opacity: 1; }
 .tool.done.fail { background: var(--red-bg); } .tool.done.fail .dot { background: #dc2626; box-shadow: 0 0 0 3px #fecaca; } .tool.done.fail .w { color: var(--red); }
 .tool.done.warn { background: var(--amber-bg); } .tool.done.warn .dot { background: #d97706; box-shadow: 0 0 0 3px #fde68a; } .tool.done.warn .w { color: var(--amber); }
