@@ -13,6 +13,9 @@ import { SiteHeader } from "@/components/site/site-header";
 import { Marquee } from "@/components/ui/marquee";
 import Aurora from "@/components/Aurora";
 import { HoverLink } from "@/components/site/hover-link";
+
+// La visite guidée vit sur l'instance de démonstration ; l'instance réelle y renvoie (DEMO_URL)
+const DEMO_HREF = process.env.DEMO_MODE === "true" ? "/visite" : process.env.DEMO_URL ? `${process.env.DEMO_URL.replace(/\/$/, "")}/visite` : null;
 import { TryIt } from "@/components/site/try-it";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
@@ -273,7 +276,7 @@ export default function SitePage() {
             <p className="mt-1 text-2xl font-semibold">Porté par le groupe BRUTECH</p>
             <p className="mt-2 max-w-xl text-brand-100">Conçu et livré en 32 heures.</p>
           </div>
-          <HoverLink href="/visite" variant="light" className="shrink-0 sm:ml-auto">Voir la démo</HoverLink>
+          {DEMO_HREF && <HoverLink href={DEMO_HREF} variant="light" className="shrink-0 sm:ml-auto">Voir la démo</HoverLink>}
         </div>
       </section>
 

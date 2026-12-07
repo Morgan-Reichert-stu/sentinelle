@@ -16,6 +16,8 @@ export type CodeState = { error?: string; step?: "code"; email?: string; info?: 
 /** Adresse professionnelle uniquement : les messageries grand public sont refusées. */
 function proEmailError(email: string) {
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  // Instance réelle : les domaines réservés aux tests (.test, .example…) ne reçoivent pas de mail
+  if (process.env.DEMO_MODE !== "true" && /\.(test|example|invalid|localhost|local)$/.test(domain)) return "Cette adresse n'est pas une vraie adresse : utilisez celle de votre entreprise.";
   return FREE_EMAIL_PROVIDERS.has(domain)
     ? `${domain} est une messagerie personnelle. Utilisez l'adresse de votre entreprise (ex. prenom@votre-entreprise.fr).`
     : null;

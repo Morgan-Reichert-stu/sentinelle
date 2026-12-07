@@ -31,6 +31,10 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  // Instance réelle : le bureau simulé et la visite guidée n'existent pas (ils vivent sur l'instance de démo)
+  if (process.env.DEMO_MODE !== "true" && /^\/(demo|visite)(\/|$)/.test(pathname)) {
+    return NextResponse.rewrite(new URL("/introuvable", request.url), { status: 404 });
+  }
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   // Visiteur non connecté sur l'adresse principale : le site vitrine

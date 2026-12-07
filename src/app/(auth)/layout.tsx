@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { MadeInFrance } from "@/components/made-in-france";
+import { DemoBanner } from "@/components/demo-banner";
 import { FRAUD_STATS } from "@/core/site/fraud-stats";
 
 /**
@@ -13,6 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="flex flex-col justify-center overflow-y-auto px-6 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-md">
           <Logo className="mb-10" />
+          <DemoBanner />
           {children}
           <MadeInFrance className="mt-8 flex justify-center lg:hidden" />
         </div>

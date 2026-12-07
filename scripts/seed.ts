@@ -17,6 +17,12 @@ const PARTNER_EMAIL = DEMO_ACCOUNTS.find((a) => a.key === "trr")!.email;
 const DEMO_SIRENS = ["912345675", "812456788", "833123458", "792456121", "841339716", "845123678", "902678135"];
 const ORG_NAME = "Nova Services";
 
+// Garde-fou : les données fictives ne vont JAMAIS dans l'instance réelle (DEMO_MODE absent)
+if (process.env.DEMO_MODE !== "true") {
+  console.error("Refusé : DEMO_MODE n'est pas activé dans ces variables. Les données de démo ne s'installent que sur une instance de démonstration.");
+  process.exit(1);
+}
+
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false },
 });
