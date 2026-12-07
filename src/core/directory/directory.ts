@@ -24,7 +24,13 @@ export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord 
     // Registre national en direct : toute la France, y compris les entreprises fermées (pour pouvoir le dire)
     const api = await cached(`siren:${siren}`, 6 * 3600_000, () => getJson<{ results?: ApiCompany[] }>(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&per_page=3`, 4000));
     const r = api?.results?.find((x) => x.siren === siren);
-    if (!r) return null;
+    if (!r) {
+      // Secours : base Sirene de l'INSEE (API indisponible ou entreprise pas encore publiée)
+      const { sireneCompany } = await import("@/core/lookups/sirene");
+      const i = await sireneCompany(siren);
+      if (!i) return null;
+      return { siren, name: i.name, legalForm: i.legalForm, address: i.address, activity: i.nafCode ? `NAF ${i.nafCode}` : "—", createdOn: i.createdOn, representatives: [], source: "sirene", closed: i.closed };
+    }
     return {
       siren,
       name: r.nom_complet,

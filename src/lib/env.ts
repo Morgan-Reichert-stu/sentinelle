@@ -27,6 +27,8 @@ const schema = z.object({
   SMTP_PASS: z.string().optional().default(""),
   MAIL_FROM: z.string().optional().default("securite@sentinelle.test"),
   APP_URL: z.string().optional().default("http://localhost:3000"),
+  // API Sirene de l'INSEE (portail-api.insee.fr) : secours de l'API Recherche d'entreprises
+  INSEE_API_KEY: z.string().optional().default(""),
   ENABLE_RDAP: z
     .string()
     .default("true")
