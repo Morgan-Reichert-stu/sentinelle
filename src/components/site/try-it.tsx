@@ -10,11 +10,6 @@ import { cn } from "@/lib/utils";
  */
 type Result = { verdict: "ok" | "caution" | "danger"; title: string; display: string; reasons: { tone: "ok" | "warn" | "bad"; text: string }[]; demo: boolean };
 
-const EXAMPLES = [
-  { value: "trr-transport.fr", label: "un faux site de fournisseur" },
-  { value: "trr-transports.fr", label: "le vrai" },
-  { value: "06 12 98 44 10", label: "un numéro de rappel" },
-];
 
 const LOOK = {
   danger: { icon: AlertTriangle, box: "border-red-200 bg-red-50", title: "text-red-800", iconCls: "text-red-600" },
@@ -82,29 +77,6 @@ export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
         </div>
       </form>
 
-      {hero ? (
-        <p className="mt-3 text-sm text-brand-100">
-          Exemple&nbsp;:{" "}
-          <button type="button" onClick={() => check(EXAMPLES[0].value)} className="rounded font-medium text-white underline underline-offset-4 hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            {EXAMPLES[0].label}<span className="sr-only"> : {EXAMPLES[0].value}</span>
-          </button>
-        </p>
-      ) : (
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
-          <span className="text-slate-600">Essayez avec</span>
-          {EXAMPLES.map((e) => (
-            <button
-              key={e.value}
-              type="button"
-              onClick={() => check(e.value)}
-              className="min-h-9 rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
-            >
-              {e.label}
-              <span className="sr-only"> : {e.value}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       <div aria-live="polite" className="mt-4">
         {error && <p id="try-error" className={cn("text-sm", hero ? "font-medium text-amber-200" : "text-red-700")}>{error}</p>}
@@ -125,7 +97,7 @@ export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
                 </li>
               ))}
             </ul>
-            {res.demo && <p className="mt-3 text-xs text-slate-600">Vérifié comme si vous étiez Nova Services, l&apos;entreprise de démonstration (données fictives).</p>}
+            {res.demo && <p className="mt-3 text-xs text-slate-600">Version de démonstration&nbsp;: certaines vérifications sont simulées.</p>}
           </div>
         )}
       </div>

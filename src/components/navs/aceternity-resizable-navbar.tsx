@@ -133,7 +133,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
           onClick={onItemClick}
           aria-current={item.active ? "true" : undefined}
           className={cn(
-            "relative rounded-full px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700",
+            "relative whitespace-nowrap rounded-full px-3 py-2 xl:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700",
             item.active ? "text-brand-800" : "text-neutral-600 dark:text-neutral-300",
           )}
           key={`link-${idx}`}

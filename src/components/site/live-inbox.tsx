@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
 
+/**
+ * Les SITUATIONS que Sentinelle reconnaît (types de mails), sans aucun nom, adresse ni chiffre fictif :
+ * règle de l'équipe, pas de données de démonstration sur le site public.
+ */
 const MAILS = [
-  { from: "Nadia Benali, CloudNet", subject: "Votre facture de décembre est disponible", verdict: "ok" },
-  { from: "Claire Vasseur, Groupe Altitude", subject: "Re : proposition d'accompagnement 2027", verdict: "ok" },
-  { from: "compta@trr-transport.fr", subject: "Changement de coordonnées bancaires, URGENT", verdict: "danger", why: "Domaine sosie, IBAN lituanien" },
-  { from: "Camille Laurent (adresse extérieure)", subject: "Confidentiel : opération en cours", verdict: "danger", why: "Usurpation de la direction" },
-  { from: "Marc Roux, Cabinet Fidelis", subject: "Pièces à transmettre pour la clôture", verdict: "ok" },
+  { from: "Un fournisseur certifié", subject: "Facture habituelle, IBAN identique à celui qu'il a certifié", verdict: "ok" },
+  { from: "Votre expert-comptable", subject: "Pièces à transmettre, depuis son domaine vérifié", verdict: "ok" },
+  { from: "Un domaine qui imite celui d'un fournisseur", subject: "Changement de coordonnées bancaires, urgent", verdict: "danger", why: "Domaine sosie récent et IBAN jamais vu" },
+  { from: "Une adresse extérieure au nom du dirigeant", subject: "Virement confidentiel à faire aujourd'hui", verdict: "danger", why: "Le dirigeant est absent et n'écrit jamais d'ici" },
+  { from: "Un client du réseau", subject: "Demande de confirmation de votre RIB", verdict: "ok" },
 ] as const;
 
 /**
@@ -38,7 +42,7 @@ export function LiveInbox() {
     <div ref={ref} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-28px_rgba(13,37,86,0.35)]">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
         <span className="text-sm font-semibold text-slate-900">Boîte de réception</span>
-        <span className="text-xs text-slate-500">Sentinelle activé</span>
+        <span className="text-xs text-slate-500">Ce que Sentinelle reconnaît</span>
       </div>
       <ul>
         {MAILS.map((m, i) => {

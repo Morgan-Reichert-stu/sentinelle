@@ -3,6 +3,7 @@ import { Red_Hat_Display, Red_Hat_Mono, Red_Hat_Text } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { ServiceWorker } from "@/components/pwa/service-worker";
+import { CookieNotice } from "@/components/cookie-notice";
 
 /** Polices : Red Hat Text (texte), Red Hat Display (titres), Red Hat Mono (IBAN, SIREN, codes). Une seule famille, sérieuse et nette. */
 const text = Red_Hat_Text({ variable: "--font-text", subsets: ["latin"] });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans" suppressHydrationWarning>
         {children}
         <ServiceWorker />
+        <CookieNotice />
         <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: "font-sans" }} />
       </body>
     </html>

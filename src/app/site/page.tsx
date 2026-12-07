@@ -2,14 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Calculator, Check, Landmark, Shield } from "lucide-react";
-import { Logo } from "@/components/logo";
 import { FRAUD_STATS } from "@/core/site/fraud-stats";
-import { BrandLogo, type BrandName } from "@/components/brand-logo";
-import { MadeInFrance } from "@/components/made-in-france";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { NetworkAnimation } from "@/components/site/network-animation";
 import { SiteHeader } from "@/components/site/site-header";
-import { Marquee } from "@/components/ui/marquee";
+import { SiteFooter } from "@/components/site/site-footer";
 import { HoverLink } from "@/components/site/hover-link";
 
 // La visite guidée vit sur l'instance de démonstration ; l'instance réelle y renvoie (DEMO_URL)
@@ -27,15 +24,10 @@ export const metadata: Metadata = {
 /**
  * SITE VITRINE (public, /site). Charte de la console : bleu nuit, Red Hat (Display, Text, Mono), aucun dégradé.
  * Une seule audace : la vérification en direct dans le hero. Le reste reste calme (une animation : la boîte de réception).
- * Fonds : hexagones du logo (sombre) et grille de points (clair). Images : vraies captures de l'app,
- * illustrations au trait dessinées pour Sentinelle. Aucun « partenaire » affiché sans accord.
+ * Règle de l'équipe : AUCUNE donnée fictive ni exemple de la démo sur le site public, et seulement ce qui existe
+ * ou est en construction (pas de logos d'outils non intégrés, pas de partenaire affiché sans accord).
  */
 const SOURCES = ["Sirene (INSEE)", "Registre national des entreprises", "VIES", "Base Adresse Nationale", "BODACC"];
-const TOOLS: { name: BrandName; label: string }[] = [
-  { name: "google-gmail", label: "Gmail" }, { name: "microsoft-icon", label: "Microsoft 365" }, { name: "pennylane", label: "Pennylane" },
-  { name: "cegid", label: "Cegid" }, { name: "ebp", label: "EBP" }, { name: "sage", label: "Sage" }, { name: "payfit", label: "PayFit" },
-  { name: "lucca", label: "Lucca" }, { name: "sellsy", label: "Sellsy" }, { name: "axonaut", label: "Axonaut" },
-];
 const PROOFS = [
   { I: IlluSimple, t: "Trois minutes, avec le SIREN", d: "Votre banque peut même vous certifier dès l'ouverture du compte." },
   { I: IlluMail, t: "Le verdict avant de lire le mail", d: "Rien à installer ni à apprendre pour l'équipe : l'alerte dit quoi faire." },
@@ -48,10 +40,14 @@ const SITUATIONS = [
   { title: "On me demande un virement urgent", action: "Les bons réflexes", href: "/guide/fraude-au-president", urgent: false },
   { title: "J'ai déjà payé", action: "Que faire maintenant", href: "/guide/deja-paye", urgent: true },
 ];
+/**
+ * Modèle (décision de l'équipe) : l'entreprise ne paie jamais. Sa banque, son expert-comptable ou son assureur
+ * l'équipent et financent la protection, parce que chaque fraude évitée leur évite aussi un sinistre ou un litige.
+ */
 const PLANS = [
-  { name: "Vérifié", price: "Gratuit", cta: "Créer ma page gratuite", href: "/signup", text: "Pour être reconnu par vos clients et fournisseurs.", items: ["Page entreprise certifiée", "Badge « Entreprise vérifiée »", "Répondre aux demandes de confirmation", "Alerte si l'on se fait passer pour vous"] },
-  { name: "Protection", price: "Abonnement mensuel", cta: "Activer la protection", href: "/signup", text: "Pour ne plus payer un fraudeur.", items: ["Analyse des mails, IBAN et virements", "Double vérification entre entreprises", "Surveillance des domaines sosies", "Assistant et formations de l'équipe"], featured: true },
-  { name: "Partenaires", price: "Sur devis", cta: "Équiper mes clients", href: "/signup?partenaire=1", text: "Banques, cabinets, assureurs.", items: ["Équiper vos clients par SIREN", "Attester identité et IBAN", "Vue d'ensemble, sans données sensibles", "API et marque blanche"] },
+  { name: "Votre entreprise", price: "Gratuit", cta: "Créer la page de mon entreprise", href: "/signup", text: "Toujours gratuit pour les TPE et PME, protection comprise.", items: ["Page entreprise certifiée et badge à poser sur son site", "Analyse des mails, IBAN et factures reçus", "Confirmation par le vrai fournisseur", "Alerte si quelqu'un se fait passer pour vous"], featured: true },
+  { name: "Expert-comptable", price: "Sur devis", cta: "Équiper mes clients", href: "/signup?partenaire=1", text: "Vous équipez votre portefeuille de clients.", items: ["Équiper vos clients par leur SIREN", "Attester l'identité et le dirigeant", "Vue d'ensemble, sans mails ni IBAN", "Vos clients protégés entre eux"] },
+  { name: "Banque ou assureur", price: "Sur devis", cta: "Découvrir l'offre partenaires", href: "/partenaires-reseau", text: "Vous financez la protection de vos clients professionnels.", items: ["Certifier dès l'ouverture du compte pro", "Attester l'IBAN de vos clients", "Moins de sinistres de fraude", "API pour vos outils"] },
 ];
 
 function H2({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -104,7 +100,7 @@ export default function SitePage() {
         </section>
 
         {/* Sources et outils */}
-        <section aria-label="Sources et outils" className="border-b border-slate-200 bg-white">
+        <section aria-label="Chiffres et sources" className="border-b border-slate-200 bg-white">
           <div className="mx-auto max-w-6xl space-y-5 px-6 py-7">
             <dl className="grid gap-4 sm:grid-cols-2">
               {STATS.map((x) => (
@@ -120,21 +116,7 @@ export default function SitePage() {
             <p className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-5 text-sm text-slate-600">
               <span className="font-semibold text-slate-900">Vérifié à la source&nbsp;:</span>
               {SOURCES.map((s) => <span key={s}>{s}</span>)}
-              <span className="inline-flex items-center gap-1.5 rounded bg-[#000091] py-0.5 pl-1 pr-2 text-xs font-semibold text-white">
-                <Image src="/logos/proconnect-logo.png" alt="" width={20} height={17} className="h-4 w-auto" /> ProConnect
-              </span>
             </p>
-            <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center">
-              <span className="shrink-0 font-semibold text-slate-900">Se branche sur vos outils</span>
-              <Marquee pauseOnHover className="min-w-0 flex-1 [--duration:28s] [--gap:0.75rem] p-0">
-                {TOOLS.map((t) => (
-                  <span key={t.name} className="flex items-center gap-2 rounded-md border border-slate-200 bg-white py-1.5 pl-1.5 pr-3">
-                    <BrandLogo name={t.name} className="h-6 w-6" />
-                    <span className="whitespace-nowrap font-medium text-slate-700">{t.label}</span>
-                  </span>
-                ))}
-              </Marquee>
-            </div>
           </div>
         </section>
 
@@ -203,13 +185,13 @@ export default function SitePage() {
         {/* Tarifs */}
         <section id="tarifs" className="relative scroll-mt-20 overflow-hidden border-y border-brand-100 bg-brand-50">
           <div className="relative mx-auto max-w-6xl px-6 py-16">
-            <H2>Gratuit pour être reconnu, payant pour être protégé</H2>
-            <div className="mt-12 grid items-stretch gap-4 lg:grid-cols-3">
+            <H2>Gratuit pour votre entreprise</H2>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">Vous ne payez rien. Votre banque, votre expert-comptable ou votre assureur vous équipe&nbsp;: une fraude évitée chez vous leur évite aussi un sinistre ou un litige.</p>
+            <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-3">
               {PLANS.map((p) => (
                 <div key={p.name} className={`relative flex h-full flex-col rounded-xl p-7 ${p.featured ? "bg-brand-900 text-white lg:-my-3 lg:py-10" : "border border-slate-200 bg-white"}`}>
                   <h3 className={`flex items-center justify-between gap-3 text-base font-semibold ${p.featured ? "text-brand-100" : "text-brand-700"}`}>
                     {p.name}
-                    {p.featured && <span className="rounded bg-white/15 px-2 py-0.5 text-xs font-medium text-white">Recommandé</span>}
                   </h3>
                   <p className={`mt-2 text-2xl font-semibold ${p.featured ? "text-white" : "text-slate-900"}`}>{p.price}</p>
                   <p className={`mt-1 text-sm ${p.featured ? "text-brand-100" : "text-slate-600"}`}>{p.text}</p>
@@ -236,17 +218,7 @@ export default function SitePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 pb-24 sm:pb-0">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-6 text-sm text-slate-600">
-          <span translate="no"><Logo className="[&_img]:h-6 [&_span]:text-base" /></span>
-          <nav aria-label="Pied de page" className="flex flex-wrap gap-x-6">
-            {[["/guide", "Que faire si… ?"], ["/newsletter", "Le mois de la fraude"], ["/login", "Se connecter"], ["/mentions-legales", "Mentions légales"], ["/confidentialite", "Confidentialité"]].map(([href, label]) => (
-              <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-slate-900 hover:underline">{label}</Link>
-            ))}
-          </nav>
-          <MadeInFrance className="ml-auto" />
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

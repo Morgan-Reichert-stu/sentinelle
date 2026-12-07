@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
  * Les traits relient chaque étape à la suivante (rien ne dépasse après la dernière).
  */
 const STEPS = [
-  { icon: Inbox, title: "Le mail arrive", text: "Lu dans votre messagerie, en lecture seule.", example: <>compta@trr-transport.fr</> },
-  { icon: ListChecks, title: "Huit vérifications", text: "Domaine, âge du domaine, authentification, IBAN, habitudes, réseau.", example: <>Domaine sosie, IBAN lituanien</> },
-  { icon: Scale, title: "Les règles jugent", text: "Un score fixe, au seuil que vous choisissez.", example: <><b className="font-semibold text-red-700">86</b> sur 100, seuil 40</> },
-  { icon: MessageSquareText, title: "L'agent explique", text: "En français, avec l'action à faire. Il ne décide jamais seul.", example: <>« Ne payez pas »</> },
-  { icon: BellRing, title: "Les bonnes personnes", text: "Le gérant et la comptable ; un absent est remplacé.", example: <>Julien et Sophie prévenus</> },
+  { icon: Inbox, title: "Le mail arrive", text: "Lu dans votre messagerie, en lecture seule." },
+  { icon: ListChecks, title: "Huit vérifications", text: "Domaine, âge du domaine, authentification, IBAN, habitudes, réseau." },
+  { icon: Scale, title: "Les règles jugent", text: "Un score fixe, au seuil de vigilance que vous choisissez." },
+  { icon: MessageSquareText, title: "L'assistant explique", text: "En français, avec l'action à faire. Il ne décide jamais seul." },
+  { icon: BellRing, title: "Les bonnes personnes", text: "Les personnes concernées sont prévenues ; un absent est remplacé." },
 ];
 
 export function HowItWorks({ dark = false }: { dark?: boolean }) {
@@ -57,9 +57,7 @@ export function HowItWorks({ dark = false }: { dark?: boolean }) {
             <p className={cn("mt-4 flex items-baseline justify-center gap-2 font-semibold", dark ? "text-white" : "text-slate-900")}>
               <span className={cn("hidden text-xs tabular-nums md:inline", dark ? "text-brand-300" : "text-brand-700")}>0{i + 1}</span> {s.title}
             </p>
-            <p className={cn("mt-3 self-center rounded-md border bg-white px-2.5 py-1 text-xs text-slate-700 transition-[opacity,transform,border-color] duration-300 motion-reduce:transition-none", on ? "translate-y-0 border-slate-200 opacity-100" : "translate-y-1 border-transparent opacity-0")}>
-              {s.example}
-            </p>
+            <p className={cn("mt-2 max-w-[16rem] text-sm leading-relaxed", dark ? "text-brand-100" : "text-slate-600")}>{s.text}</p>
           </li>
         );
       })}

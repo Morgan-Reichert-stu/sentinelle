@@ -1,0 +1,332 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Building2, Landmark, Calculator, Shield } from "lucide-react";
+import { SiteShell, PageHero } from "@/components/site/site-shell";
+import { HoverLink } from "@/components/site/hover-link";
+
+export const metadata: Metadata = {
+  title: "Comment ça marche, en pratique | Sentinelle",
+  description:
+    "De l'inscription à la double vérification : ce que fait Sentinelle quand un mail annonce un changement de RIB, qui est prévenu et quoi faire.",
+};
+
+/**
+ * PAGE PUBLIQUE « Comment ça marche ». Parcours réel, en six étapes (vraie séquence : numérotation légitime).
+ * Aucune donnée de démonstration : uniquement le fonctionnement générique du produit.
+ * Une seule audace : le barème des signaux (étape 2), tiré des règles par défaut (src/ai/rules/defaults.ts).
+ */
+
+const LEVELS = [
+  { n: 1, name: "Entreprise identifiée", text: "Le SIREN est vérifié au registre des entreprises." },
+  { n: 2, name: "Domaine certifié", text: "L'entreprise prouve qu'elle contrôle son domaine de messagerie, par un enregistrement DNS." },
+  { n: 3, name: "Coordonnées bancaires certifiées", text: "L'IBAN est prouvé par la banque." },
+  { n: 4, name: "Dirigeant vérifié", text: "Le déclarant est le représentant légal inscrit au registre, ou agit avec son accord." },
+];
+
+// Poids par défaut, modifiables dans Réglages > Règles (src/ai/rules/defaults.ts)
+const SIGNALS: { family: string; rows: [string, number][] }[] = [
+  {
+    family: "Ce qui est nouveau",
+    rows: [
+      ["L'IBAN n'est pas celui que le fournisseur a certifié", 55],
+      ["Le domaine imite celui du fournisseur", 45],
+      ["Le pays de l'IBAN ne correspond pas à celui du fournisseur", 30],
+    ],
+  },
+  {
+    family: "Ce qui met la pression",
+    rows: [
+      ["Le message demande de changer de RIB", 30],
+      ["Le message insiste sur l'urgence", 20],
+    ],
+  },
+  {
+    family: "Ce qui est en jeu",
+    rows: [
+      ["Le montant dépasse largement vos habitudes avec ce fournisseur", 35],
+      ["Le montant dépasse votre seuil de vigilance", 20],
+    ],
+  },
+];
+
+const THRESHOLDS = [
+  { name: "Détendu", value: 55 },
+  { name: "Équilibré", value: 40 },
+  { name: "Strict", value: 25 },
+];
+
+function Step({ n, id, title, children }: { n: number; id: string; title: string; children: ReactNode }) {
+  return (
+    <li id={id} className="scroll-mt-24 border-t border-slate-200 py-14 first:border-t-0 lg:py-16">
+      <div className="grid gap-6 lg:grid-cols-[17rem_1fr] lg:gap-12">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <span aria-hidden className="block text-5xl font-semibold tabular-nums leading-none text-brand-700">{n}</span>
+          <h2 className="mt-3 text-balance text-2xl font-semibold tracking-tight text-slate-900">
+            <span className="sr-only">Étape {n}&nbsp;: </span>
+            {title}
+          </h2>
+        </div>
+        <div className="max-w-2xl space-y-5 text-[17px] leading-relaxed text-slate-700">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+function H3({ children }: { children: ReactNode }) {
+  return <h3 className="pt-2 text-lg font-semibold text-slate-900">{children}</h3>;
+}
+
+export default function HowItWorksPage() {
+  return (
+    <SiteShell>
+      <PageHero
+        title="Comment ça marche, en pratique"
+        lead="Un mail annonce que l'un de vos fournisseurs change de banque. Voici ce que fait Sentinelle, de l'inscription jusqu'au virement."
+      >
+        <nav aria-label="Étapes" className="mt-10">
+          <ol className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-brand-100">
+            {[
+              ["inscription", "S'inscrire et se certifier"],
+              ["analyse", "L'analyse"],
+              ["alerte", "L'alerte"],
+              ["double-verification", "La double vérification"],
+              ["telephone", "La validation sur téléphone"],
+              ["deja-paye", "Si l'argent est parti"],
+            ].map(([id, label], i) => (
+              <li key={id}>
+                <a href={`#${id}`} className="underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <span className="tabular-nums">{i + 1}.</span> {label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </PageHero>
+
+      <div className="mx-auto max-w-6xl px-6">
+        <ol className="list-none">
+          <Step n={1} id="inscription" title="Créer la page de son entreprise, puis la certifier">
+            <p>
+              Tout commence par une identité fiable. Chaque entreprise crée sa page, puis prouve ce qu&apos;elle déclare. Ce sont
+              ces preuves qui permettent ensuite de reconnaître un faux.
+            </p>
+            <H3>L&apos;inscription, en trois preuves</H3>
+            <ul className="space-y-3">
+              <li>
+                <strong className="font-semibold text-slate-900">L&apos;entreprise existe.</strong> Le SIREN est vérifié au registre.
+                Les annonces légales du BODACC s&apos;affichent ; une entreprise radiée ne peut pas s&apos;inscrire.
+              </li>
+              <li>
+                <strong className="font-semibold text-slate-900">Vous avez le droit de l&apos;inscrire.</strong> Votre nom est comparé
+                aux dirigeants du Registre national des entreprises. Sinon, un dirigeant vous mandate.
+              </li>
+              <li>
+                <strong className="font-semibold text-slate-900">Votre adresse est professionnelle.</strong> Un code à 6 chiffres
+                arrive sur votre adresse. Les messageries grand public sont refusées.
+              </li>
+            </ul>
+            <H3>La certification, en quatre niveaux</H3>
+            <ol className="divide-y divide-slate-200 border-y border-slate-200">
+              {LEVELS.map((l) => (
+                <li key={l.n} className="grid grid-cols-[5.5rem_1fr] gap-4 py-3">
+                  <span className="text-sm font-semibold text-brand-700">Niveau {l.n}</span>
+                  <span>
+                    <span className="font-semibold text-slate-900">{l.name}.</span> {l.text}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p>
+              Les numéros de vos interlocuteurs se confirment aussi par SMS. Votre banque, votre expert-comptable ou votre
+              assureur peut attester ces éléments pour vous&nbsp;: la banque connaît déjà votre SIREN, votre dirigeant et votre IBAN.
+            </p>
+          </Step>
+
+          <Step n={2} id="analyse" title="Un mail arrive : les outils observent, les règles jugent">
+            <p>
+              Un mail annonce un changement de RIB d&apos;un de vos fournisseurs, avec une facture à régler vite. Sentinelle
+              l&apos;analyse dès son arrivée, en trois temps qui ne se mélangent jamais.
+            </p>
+            <H3>Les outils observent</H3>
+            <p>
+              Ils relèvent des faits&nbsp;: le domaine de l&apos;expéditeur et son âge, le pays de l&apos;IBAN, vos habitudes de
+              paiement avec ce fournisseur, ce qu&apos;il a certifié dans le réseau, les signalements de la base de menaces.
+            </p>
+            <H3>Les règles jugent</H3>
+            <p>
+              Chaque fait suspect a un poids connu à l&apos;avance. Le même mail donne toujours le même score. Plusieurs signaux de
+              natures différentes pèsent plus qu&apos;un seul signal fort.
+            </p>
+
+            <figure className="rounded-xl border border-brand-100 bg-brand-50 p-5 sm:p-6">
+              <figcaption className="text-base font-semibold text-brand-900">Quelques poids par défaut</figcaption>
+              <div className="mt-4 space-y-5">
+                {SIGNALS.map((g) => (
+                  <table key={g.family} className="w-full text-[15px]">
+                    <caption className="pb-1 text-left text-sm font-semibold text-slate-600">{g.family}</caption>
+                    <thead className="sr-only">
+                      <tr><th scope="col">Signal</th><th scope="col">Poids</th></tr>
+                    </thead>
+                    <tbody>
+                      {g.rows.map(([label, w]) => (
+                        <tr key={label} className="border-t border-brand-100">
+                          <td className="py-2 pr-4">{label}</td>
+                          <td className="w-12 py-2 text-right font-mono font-semibold tabular-nums text-brand-900">{w}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ))}
+              </div>
+              <div className="mt-6 border-t border-brand-200 pt-4">
+                <p className="text-[15px] text-slate-700">
+                  Au-dessus de votre seuil de vigilance, Sentinelle vous alerte. En dessous, il ne dérange personne.
+                </p>
+                <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[15px]">
+                  {THRESHOLDS.map((t) => (
+                    <div key={t.name} className="flex items-baseline gap-2">
+                      <dt className="text-slate-600">{t.name}</dt>
+                      <dd className="font-mono font-semibold tabular-nums text-brand-900">{t.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </figure>
+
+            <H3>L&apos;IA explique, sans décider</H3>
+            <p>
+              Une IA rédige l&apos;explication en français clair. Elle ne peut ni baisser le score ni décider seule. Notre règle&nbsp;:
+              les outils observent, les règles jugent, l&apos;IA explique.
+            </p>
+          </Step>
+
+          <Step n={3} id="alerte" title="L'alerte : la bonne personne, une seule action">
+            <H3>Qui est prévenu</H3>
+            <p>
+              Sentinelle déduit le type de fraude, puis prévient les personnes choisies pour ce type dans Réglages, Équipe. À
+              défaut, la personne concernée et les dirigeants. Si quelqu&apos;un est en congés, son responsable reçoit
+              l&apos;alerte à sa place.
+            </p>
+            <H3>Ce qu&apos;il faut faire</H3>
+            <p>
+              L&apos;alerte ne montre pas un score&nbsp;: elle dit quoi faire, et pourquoi. Elle s&apos;affiche en tête du mail
+              et dans «&nbsp;À traiter&nbsp;».
+            </p>
+            <figure className="border-l-4 border-red-600 bg-red-50 px-5 py-4">
+              <p className="font-semibold text-red-900">Ne payez pas cette facture pour l&apos;instant.</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-red-950">
+                <li>L&apos;adresse imite celle du fournisseur, à une lettre près.</li>
+                <li>Cet IBAN n&apos;est pas celui que le fournisseur a certifié.</li>
+              </ul>
+              <p className="mt-3 text-[15px] font-semibold text-red-900">Action&nbsp;: demander confirmation au fournisseur.</p>
+              <figcaption className="sr-only">Exemple d&apos;alerte affichée en tête d&apos;un mail</figcaption>
+            </figure>
+            <p className="text-xl font-semibold leading-snug text-brand-900">
+              On alerte, on ne bloque pas. Le mail reste là, le virement reste possible&nbsp;: vous décidez, en sachant.
+            </p>
+          </Step>
+
+          <Step n={4} id="double-verification" title="La double vérification : demander au vrai partenaire">
+            <p>
+              Un clic envoie la question au fournisseur, par son espace Sentinelle et jamais par l&apos;adresse du mail suspect.
+              S&apos;il n&apos;a pas encore d&apos;espace, son contact connu peut répondre par un lien. La réponse tient en deux boutons.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl bg-brand-900 p-5 text-white">
+                <h3 className="text-lg font-semibold">«&nbsp;Ce n&apos;est pas nous&nbsp;»</h3>
+                <ul className="mt-3 space-y-2 text-[15px] text-brand-100">
+                  <li>La fraude est confirmée chez vous.</li>
+                  <li>L&apos;IBAN et le domaine rejoignent la base de menaces.</li>
+                  <li>Le fournisseur apprend qu&apos;on se fait passer pour lui.</li>
+                  <li>Ses autres clients du réseau sont prévenus, sans savoir qui a signalé.</li>
+                </ul>
+              </div>
+              <div className="rounded-xl border border-slate-200 p-5">
+                <h3 className="text-lg font-semibold text-slate-900">«&nbsp;C&apos;est bien nous&nbsp;»</h3>
+                <ul className="mt-3 space-y-2 text-[15px] text-slate-700">
+                  <li>L&apos;alerte se ferme.</li>
+                  <li>Sentinelle retient ce domaine et cet IBAN comme fiables pour ce fournisseur.</li>
+                  <li>La prochaine facture passe sans alerte.</li>
+                </ul>
+              </div>
+            </div>
+            <p>
+              Chaque entreprise qui répond protège toutes celles qui travaillent avec elle. Plus le réseau grandit, plus un faux
+              se repère vite.
+            </p>
+          </Step>
+
+          <Step n={5} id="telephone" title="Valider une action sensible sur son téléphone">
+            <p>
+              Publier un RIB certifié, déclarer un IBAN ou créer une clé d&apos;accès&nbsp;: ces actions se confirment sur un
+              téléphone déjà connecté à votre compte. Un pirate qui a volé votre mot de passe reste bloqué.
+            </p>
+            <div className="flex flex-wrap items-center gap-6">
+              <div className="rounded-lg border border-slate-300 px-6 py-4 text-center">
+                <p className="text-sm text-slate-600">L&apos;ordinateur affiche</p>
+                <p className="mt-1 font-mono text-4xl font-semibold tabular-nums text-brand-900">47</p>
+              </div>
+              <div className="rounded-[1.25rem] border-2 border-slate-800 px-6 py-4 text-center">
+                <p className="text-sm text-slate-600">Vous tapez sur le téléphone</p>
+                <p className="mt-1 flex justify-center gap-2 font-mono text-2xl font-semibold tabular-nums text-brand-900">
+                  <span className="rounded border border-slate-300 px-2.5 py-1">4</span>
+                  <span className="rounded border border-slate-300 px-2.5 py-1">7</span>
+                </p>
+              </div>
+            </div>
+            <p>
+              Un simple «&nbsp;Accepter&nbsp;» ne suffit pas&nbsp;: il faut taper le code. Il expire en 2 minutes, accepte 3 essais
+              et ne sert qu&apos;une fois, pour cette valeur précise. «&nbsp;Ce n&apos;est pas moi&nbsp;» refuse l&apos;action et
+              la trace dans le journal.
+            </p>
+          </Step>
+
+          <Step n={6} id="deja-paye" title="Si l'argent est déjà parti">
+            <p>
+              Chaque heure compte. Appelez votre banque tout de suite et demandez le «&nbsp;rappel des fonds&nbsp;». Portez
+              plainte, puis prévenez votre assureur et votre expert-comptable.
+            </p>
+            <p>
+              Sentinelle rassemble les preuves de l&apos;alerte pour la plainte et l&apos;assureur.{" "}
+              <Link href="/guide/deja-paye" className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-900">
+                Lire la marche à suivre complète
+              </Link>
+            </p>
+          </Step>
+        </ol>
+      </div>
+
+      <section aria-labelledby="commencer" className="bg-brand-900 text-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div>
+            <h2 id="commencer" className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+              Votre entreprise ne paie rien
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-100">
+              Ceux qui vous connaissent déjà vous équipent&nbsp;: votre banque dès l&apos;ouverture du compte pro, votre
+              expert-comptable pour ses clients, votre assureur pour éviter les sinistres.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+              <li className="flex items-center gap-2"><Landmark aria-hidden className="h-4 w-4 text-brand-200" /> votre banque</li>
+              <li className="flex items-center gap-2"><Calculator aria-hidden className="h-4 w-4 text-brand-200" /> votre expert-comptable</li>
+              <li className="flex items-center gap-2"><Shield aria-hidden className="h-4 w-4 text-brand-200" /> votre assureur</li>
+            </ul>
+          </div>
+          <div className="flex flex-col items-start gap-4">
+            <HoverLink href="/signup" variant="light">
+              <Building2 aria-hidden className="mr-2 h-4 w-4" />
+              Créer la page de mon entreprise
+            </HoverLink>
+            <Link
+              href="/site#essai"
+              className="font-semibold text-white underline underline-offset-4 hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Essayer la vérification d&apos;un IBAN ou d&apos;un mail
+            </Link>
+          </div>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

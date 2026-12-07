@@ -1,28 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { isLimited } from "@/core/security/rate-limit";
-import { env } from "@/lib/env";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { quickCheck } from "@/core/verify/quick-check";
 
 /**
  * ESSAI EN DIRECT du site vitrine : la vraie vérification de l'écran « Vérifier », sans compte.
- * - Contexte : l'entreprise de démonstration (Nova Services, fictive) en mode démo, sinon aucun
- *   partenaire (seuls le réseau certifié, la base de menaces et les registres comptent).
+ * - Contexte : aucune entreprise, même en démo (règle de l'équipe : aucune donnée fictive sur le site public).
+ *   Seuls le réseau certifié, la base de menaces et les registres publics comptent.
  * - Public mais limité : 10 essais par minute et par adresse IP ; rien n'est enregistré.
  * - Réponse réduite : verdict, titre, raisons ; jamais de numéro de rappel ni d'identifiant interne.
  */
 
 const NO_ORG = "00000000-0000-0000-0000-000000000000";
-let demoOrg: string | null | undefined;
-async function contextOrg() {
-  if (!env.DEMO_MODE) return NO_ORG;
-  if (demoOrg === undefined) {
-    const { data } = await createAdminClient().from("organizations").select("id").eq("name", "Nova Services").limit(1).maybeSingle();
-    demoOrg = data?.id ?? null;
-  }
-  return demoOrg ?? NO_ORG;
-}
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -30,8 +19,7 @@ export async function POST(req: NextRequest) {
   const parsed = z.object({ q: z.string().trim().min(3).max(120) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Collez un IBAN, une adresse mail, un numéro ou un site." }, { status: 400 });
   try {
-    const org = await contextOrg();
-    const r = await quickCheck(org, parsed.data.q);
+    const r = await quickCheck(NO_ORG, parsed.data.q);
     if ("error" in r) return NextResponse.json({ error: r.error }, { status: 400 });
     return NextResponse.json({
       verdict: r.verdict,
@@ -39,7 +27,7 @@ export async function POST(req: NextRequest) {
       display: r.display,
       reasons: r.reasons.slice(0, 4),
       certifiedBy: r.owner ? { name: r.owner.name, level: r.owner.level } : null,
-      demo: org !== NO_ORG,
+      demo: false,
     });
   } catch {
     return NextResponse.json({ error: "Vérification indisponible pour l'instant." }, { status: 503 });

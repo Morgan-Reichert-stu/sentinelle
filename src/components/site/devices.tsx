@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 const DONE = 3;
 
 /**
- * Ordinateur + téléphone : l'alerte sur l'ordinateur (vraie capture de l'app), la validation par
- * code à 2 chiffres sur le téléphone (reproduit l'écran /valider). Le code se tape une seule fois,
+ * Le téléphone : la validation par code à 2 chiffres (reproduit l'écran /valider). Pas de capture de la démo
+ * (règle de l'équipe : aucune donnée fictive sur le site public). Le code se tape une seule fois,
  * à l'arrivée à l'écran, puis reste sur « Validé ». Avec « réduire les animations » : état final d'emblée.
  */
 export function Devices() {
@@ -34,19 +34,9 @@ export function Devices() {
   const digits = ["4", "2"].map((d, i) => (step > i ? d : ""));
   const ok = step >= DONE;
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-4xl pb-10">
-      {/* Ordinateur */}
-      <div className="relative mx-auto w-[88%]">
-        <div className="rounded-t-xl border-[10px] border-b-0 border-slate-800 bg-slate-800">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-t-sm bg-white">
-            <Image src="/visite/captures/certification.jpg" alt="La certification de l'entreprise dans la console Sentinelle" fill sizes="(min-width: 1024px) 800px, 90vw" className="object-cover object-top" />
-          </div>
-        </div>
-        <div className="mx-[-6%] h-3 rounded-b-xl bg-slate-300" />
-        <div className="mx-auto h-1.5 w-1/4 rounded-b-lg bg-slate-400" />
-      </div>
+    <div ref={ref} className="relative mx-auto flex w-full max-w-4xl justify-center py-4">
       {/* Téléphone : proportions réelles (≈ 9:19,5), île, barre d'état, en-tête de l'appli, barre d'accueil */}
-      <div role="img" aria-label="Sur le téléphone : publier un nouveau RIB ? Code 42 saisi, validé" className="absolute -bottom-6 right-0 w-[28%] min-w-[150px] max-w-[200px] sm:right-[3%]">
+      <div role="img" aria-label="Sur le téléphone : publier un nouveau RIB ? Code 42 saisi, validé" className="w-[230px]">
         <div aria-hidden className="relative aspect-[9/19.5] rounded-[2.2rem] bg-slate-900 p-[6px] shadow-2xl ring-1 ring-slate-700">
           <div className="relative flex h-full flex-col overflow-hidden rounded-[1.8rem] bg-white">
             <div className="absolute left-1/2 top-2 h-[16px] w-[26%] -translate-x-1/2 rounded-full bg-slate-900" />

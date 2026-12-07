@@ -2,46 +2,43 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { Logo, LogoMark } from "@/components/logo";
 import { HoverLink } from "@/components/site/hover-link";
 import { MobileNav, MobileNavHeader, MobileNavMenu, MobileNavToggle, NavBody, NavItems, Navbar } from "@/components/navs/aceternity-resizable-navbar";
 import { cn } from "@/lib/utils";
 
+/** Pages du site ; « Tarifs » est une section de la page d'accueil. */
 const NAV = [
-  { href: "#preuves", label: "Produit" },
-  { href: "#fonctionnement", label: "Comment ça marche" },
-  { href: "#reseau", label: "Réseau" },
-  { href: "#tarifs", label: "Tarifs" },
-  { href: "/guide", label: "Guide" },
+  { href: "/comment-ca-marche", label: "Comment ça marche" },
+  { href: "/connecteurs", label: "Connecteurs" },
+  { href: "/securite", label: "Sécurité" },
+  { href: "/observatoire", label: "Observatoire" },
+  { href: "/site#tarifs", label: "Tarifs" },
 ];
 
 /**
  * En-tête du site : « Resizable Navbar » d'Aceternity UI. Pleine largeur en haut de page (barre blanche),
- * puis pilule flottante au défilement. Lien de la section affichée souligné (aucun en haut de page).
+ * puis pilule flottante au défilement. Lien actif : la page en cours, ou la section Tarifs quand elle est à l'écran sur l'accueil.
  * Sur mobile : menu repliable, et un bouton fixe en bas qui n'apparaît qu'une fois le haut de page dépassé.
  * Les animations suivent le réglage « réduire les animations » du système (MotionConfig).
  */
 export function SiteHeader() {
+  const pathname = usePathname();
   const [pastHero, setPastHero] = useState(false);
-  const [active, setActive] = useState("");
+  const [onPricing, setOnPricing] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const visible = new Set<string>();
-    const pick = () => setActive(window.scrollY < 200 ? "" : (NAV.find((n) => visible.has(n.href))?.href ?? ""));
-    const onScroll = () => {
-      setPastHero(window.scrollY > 520);
-      if (window.scrollY < 200) setActive("");
-    };
+    const onScroll = () => setPastHero(window.scrollY > 520);
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? visible.add(`#${e.target.id}`) : visible.delete(`#${e.target.id}`)));
-      pick();
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    NAV.forEach((n) => { if (n.href.startsWith("#")) { const el = document.querySelector(n.href); if (el) io.observe(el); } });
-    return () => { removeEventListener("scroll", onScroll); io.disconnect(); };
-  }, []);
+    // Sur l'accueil, « Tarifs » est actif quand sa section occupe le milieu de l'écran
+    const el = document.getElementById("tarifs");
+    const io = el ? new IntersectionObserver(([e]) => setOnPricing(e.isIntersecting), { rootMargin: "-45% 0px -50% 0px" }) : null;
+    if (el) io!.observe(el);
+    return () => { removeEventListener("scroll", onScroll); io?.disconnect(); };
+  }, [pathname]);
   // Échap ferme le menu mobile, où que soit le focus
   useEffect(() => {
     if (!open) return;
@@ -50,7 +47,7 @@ export function SiteHeader() {
     return () => removeEventListener("keydown", onKey);
   }, [open]);
 
-  const items = NAV.map((n) => ({ name: n.label, link: n.href, active: active === n.href }));
+  const items = NAV.map((n) => ({ name: n.label, link: n.href, active: n.href.includes("#") ? onPricing : pathname?.startsWith(n.href) ?? false }));
   const logo = (
     <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="relative z-20 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
       <Logo className="[&_img]:h-8 [&_span]:text-xl" />
@@ -67,8 +64,8 @@ export function SiteHeader() {
           {/* Liens dans le flux (et non en position absolue comme dans la bibliothèque) : ils ne peuvent plus chevaucher le logo ni les boutons */}
           <NavItems items={items} className="static inset-auto flex-none space-x-0 lg:space-x-0" />
           <div className="relative z-20 flex items-center gap-2 justify-self-end">
-            <Link href="/login" className="group-data-[scrolled=true]/nav:hidden inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
-            <HoverLink href="/signup" size="sm">Essayer gratuitement</HoverLink>
+            <Link href="/login" className="hidden whitespace-nowrap xl:inline-flex group-data-[scrolled=true]/nav:hidden h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
+            <HoverLink href="/signup" size="sm" className="whitespace-nowrap">Essayer gratuitement</HoverLink>
           </div>
         </NavBody>
 

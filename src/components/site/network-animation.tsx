@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Send, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Send } from "lucide-react";
 import { usePrefersReducedMotion } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
 
 /**
  * Le réseau en trois écrans, joués une fois à l'apparition :
- * 1. Nova demande à TRR (sur sa page certifiée) ; 2. Élodie, chez TRR, répond « Ce n'est pas nous » ;
- * 3. la fraude est confirmée et les autres clients de TRR sont protégés.
+ * 1. vous demandez à votre fournisseur (sur sa page certifiée) ; 2. il répond « Ce n'est pas nous » ;
+ * 3. la fraude est confirmée et ses autres clients sont protégés. Aucun nom fictif (règle de l'équipe).
  * Avec « réduire les animations » : état final d'emblée.
  */
 function Arrow({ visible }: { visible: boolean }) {
   return <ArrowRight aria-hidden className={cn("hidden h-5 w-5 shrink-0 self-center text-brand-600 transition-opacity duration-300 motion-reduce:transition-none lg:block", visible ? "opacity-100" : "opacity-0")} />;
 }
 
-const CLIENTS = ["Imprimerie Lumen", "Clinique des Lilas", "Hôtel Belle Rive"];
+const CLIENTS = ["Ses autres clients sont prévenus", "L'IBAN est signalé dans le réseau", "Le domaine sosie est surveillé"];
 
 export function NetworkAnimation() {
   const ref = useRef<HTMLDivElement>(null);
@@ -39,17 +39,17 @@ export function NetworkAnimation() {
     <div ref={ref} className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
       {/* 1. La question */}
       <div className={cn(card, "border-slate-200", shown(1))}>
-        <p className="text-xs font-semibold text-brand-700">Chez Nova Services</p>
+        <p className="text-xs font-semibold text-brand-700">Chez vous</p>
         <p className="mt-1 font-semibold text-slate-900">Un doute sur le nouvel IBAN</p>
-        <p className="mt-2 text-sm text-slate-600">La question part vers la page certifiée de TRR.</p>
+        <p className="mt-2 text-sm text-slate-600">La question part vers la page certifiée de votre fournisseur.</p>
         <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand-700 px-3 py-2 text-sm font-medium text-white">
-          <Send aria-hidden className="h-4 w-4" /> Vérifier auprès de TRR
+          <Send aria-hidden className="h-4 w-4" /> Demander au fournisseur
         </p>
       </div>
       <Arrow visible={step >= 2} />
       {/* 2. La réponse */}
       <div className={cn(card, step >= 4 ? "border-red-300" : "border-slate-200", shown(2))}>
-        <p className="text-xs font-semibold text-brand-700">Chez TRR, Élodie Faure</p>
+        <p className="text-xs font-semibold text-brand-700">Chez votre fournisseur</p>
         <p className="mt-1 font-semibold text-slate-900">« Avez-vous changé d&apos;IBAN ? »</p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-medium">
           <span className="rounded-md border border-slate-200 px-3 py-2 text-center text-slate-500">C&apos;est bien nous</span>
@@ -57,7 +57,7 @@ export function NetworkAnimation() {
             Ce n&apos;est pas nous
           </span>
         </div>
-        <p className={cn("mt-3 text-sm text-red-700 transition-opacity duration-300 motion-reduce:transition-none", step >= 4 ? "opacity-100" : "opacity-0")}>TRR est prévenue de l&apos;usurpation.</p>
+        <p className={cn("mt-3 text-sm text-red-700 transition-opacity duration-300 motion-reduce:transition-none", step >= 4 ? "opacity-100" : "opacity-0")}>Le fournisseur est prévenu qu&apos;on se fait passer pour lui.</p>
       </div>
       <Arrow visible={step >= 5} />
       {/* 3. La protection de tous */}
@@ -70,7 +70,6 @@ export function NetworkAnimation() {
             <li key={c} className={cn("flex items-center gap-2 text-sm transition-opacity duration-300 motion-reduce:transition-none", step >= 6 ? "opacity-100" : "opacity-0")} style={reduced ? undefined : { transitionDelay: `${i * 120}ms` }}>
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check aria-hidden className="h-3 w-3" /></span>
               <span className="text-slate-800">{c}</span>
-              <span className="ml-auto flex items-center gap-1 text-xs text-emerald-700"><ShieldCheck aria-hidden className="h-3.5 w-3.5" /> protégé</span>
             </li>
           ))}
         </ul>
