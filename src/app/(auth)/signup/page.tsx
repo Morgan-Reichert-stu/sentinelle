@@ -28,9 +28,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           <p><span className="font-semibold">{inv.inviter?.name}</span> vous invite à rejoindre le Réseau Sentinelle. Créez la page de votre entreprise, puis certifiez vos coordonnées.</p>
         </div>
       )}
-      <h1 className="text-2xl font-semibold tracking-tight">{valid ? "Créez la page de votre entreprise" : "Déclarez votre entreprise"}</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">
-        Trois minutes. Vous serez l&apos;administrateur de l&apos;espace ; vous certifierez ensuite votre domaine et vos coordonnées bancaires.
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{valid ? "Créez la page de votre entreprise" : "Déclarez votre entreprise"}</h1>
+      <p className="mb-8 mt-2 max-w-xl text-base text-slate-600">
+        Environ trois minutes. Vous serez l&apos;administrateur de l&apos;espace ; vous certifierez ensuite votre domaine et vos coordonnées bancaires.
       </p>
       <SignupForm
         invite={valid ? invite : undefined}

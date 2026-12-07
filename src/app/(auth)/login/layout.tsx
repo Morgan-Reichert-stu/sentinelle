@@ -5,10 +5,10 @@ import { DemoBanner } from "@/components/demo-banner";
 import { FRAUD_STATS } from "@/core/site/fraud-stats";
 
 /**
- * Connexion et inscription : le formulaire à gauche ; à droite, le même discours que le site
+ * Connexion : le formulaire à gauche ; à droite, le même discours que le site
  * (bleu nuit, la promesse, les chiffres officiels de la fraude avec leur source).
  */
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function LoginLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:h-screen lg:grid-cols-[1fr_1fr] lg:overflow-hidden">
       <div className="flex flex-col justify-center overflow-y-auto px-6 py-12 sm:px-12">

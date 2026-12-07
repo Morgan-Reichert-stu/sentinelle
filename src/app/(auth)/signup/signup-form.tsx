@@ -1,20 +1,23 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
-import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Check, CircleHelp, Landmark, Loader2, Lock, Pencil, Search, ShieldCheck, Umbrella, UserCheck, UserRound, Users } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, CircleHelp, Landmark, Loader2, Lock, Pencil, Search, ShieldCheck, Umbrella, UserCheck, UserRound, Users } from "lucide-react";
 import { checkSignupPerson, lookupCompany, requestToJoin, sendSignupCode, signup, type CompanyLookup, type PersonCheck } from "../actions";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { Button, FormError, Input, Label, Select, cn } from "@/components/ui";
 import { Autocomplete } from "@/components/forms/autocomplete";
 import { EmailTypoHint } from "@/components/forms/smart-inputs";
 import { Captcha } from "@/components/forms/captcha";
+import { Journey, type JourneyState } from "@/components/onboarding/journey";
 
 type CompanySuggestion = { siren: string; name: string; address: string; city: string; source: "demo" | "annuaire" | "registre" };
 type AddressSuggestion = { label: string };
-const FIELD = "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors placeholder:text-slate-500 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-red-400 md:text-sm";
+const FIELD = "h-10 w-full min-w-0 rounded-md border border-input bg-white px-3 py-1 text-base outline-none transition-colors placeholder:text-slate-500 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-red-400 md:text-sm";
 const DRAFT_KEY = "sentinelle-signup-draft";
 const RESEND_DELAY = 60;
+/** Défilement doux, sauf si la personne a demandé de réduire les animations. */
+const scrollMode = (): ScrollBehavior => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+type Issue = { field: string; error: string };
 
 /** Clé de Luhn du SIREN, vérifiée dès la saisie (même règle que le serveur). */
 function sirenLooksValid(raw: string) {
@@ -37,11 +40,11 @@ function VatStatus({ siren }: { siren: string }) {
     fetch(`/api/lookup/vat?q=${siren}`).then((x) => (x.ok ? x.json() : null)).then((d) => alive && setR(d)).catch(() => {});
     return () => { alive = false; };
   }, [siren]);
-  if (!r) return <div><dt className="inline text-slate-400">N° de TVA : </dt><dd className="inline text-slate-400">vérification…</dd></div>;
+  if (!r) return <div><dt className="inline text-slate-500">N° de TVA : </dt><dd className="inline text-slate-500">vérification…</dd></div>;
   const label = { valid: "actif au registre européen VIES", invalid: "inconnu du registre européen VIES", unavailable: "registre VIES indisponible, vérifié plus tard", simulated: "calculé (vérification VIES simulée en démo)" }[r.status] ?? "";
   return (
     <div>
-      <dt className="inline text-slate-400">N° de TVA : </dt>
+      <dt className="inline text-slate-500">N° de TVA : </dt>
       <dd className="inline font-mono">{r.vat.replace(/^(FR\d{2})(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4")}</dd>
       <dd className={cn("text-xs", r.status === "valid" ? "text-emerald-700" : r.status === "invalid" ? "text-amber-700" : "text-slate-500")}>{label}</dd>
     </div>
@@ -68,11 +71,11 @@ const FUNCTIONS = ["Gérant(e)", "Président(e)", "Directeur / directrice géné
 function Help({ items }: { items: { q: string; a: ReactNode }[] }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white">
-      <p className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 text-xs font-semibold text-slate-600"><CircleHelp className="h-3.5 w-3.5" /> Besoin d&apos;aide ?</p>
+      <p className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 text-xs font-semibold text-slate-600"><CircleHelp aria-hidden className="h-3.5 w-3.5" /> Besoin d&apos;aide ?</p>
       {items.map((it) => (
         <details key={it.q} className="group border-b border-slate-100 last:border-0">
-          <summary className="cursor-pointer list-none px-3 py-2 text-sm text-slate-700 marker:hidden hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
-            <span className="mr-1.5 inline-block text-slate-400 transition-transform group-open:rotate-90">›</span>{it.q}
+          <summary className="cursor-pointer list-none rounded-md px-3 py-2.5 text-sm text-slate-700 marker:hidden hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="mr-1.5 inline-block text-slate-500 transition-transform motion-reduce:transition-none group-open:rotate-90">›</span>{it.q}
           </summary>
           <div className="px-3 pb-3 pl-7 text-sm text-slate-600">{it.a}</div>
         </details>
@@ -102,6 +105,8 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const [state, action, pending] = useActionState(signup, undefined);
   const [err, setErr] = useState<{ error?: string; field?: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
 
   // Étape 1
   const [siren, setSiren] = useState(defaults?.siren ?? "");
@@ -167,10 +172,16 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
       if (state.step != null) setStep(state.step);
     }
   }
+  // Changement d'étape : le titre de l'étape reçoit le focus (annoncé par les lecteurs d'écran)
+  useEffect(() => {
+    if (!moved.current) return;
+    top.current?.scrollIntoView({ behavior: scrollMode(), block: "start" });
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
   useEffect(() => {
     if (!state?.error) return;
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (state.field) document.getElementById(state.field)?.focus();
+    top.current?.scrollIntoView({ behavior: scrollMode(), block: "start" });
+    if (state.field) document.getElementById(state.field === "claim" ? "claim-representative" : state.field)?.focus();
   }, [state, step]);
 
   // Délai avant de pouvoir renvoyer un code
@@ -199,7 +210,9 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   }
   const clear = (field: string) => { if (err?.field === field) setErr(null); };
   const fieldErr = (field: string) => (err?.field === field ? err.error : null);
-  const go = (n: number) => { setErr(null); setStep(n); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const go = (n: number) => { setErr(null); moved.current = true; setStep(n); };
+  /** Montre ce qui bloque, sur le champ concerné, et y place le focus. */
+  const showIssue = (e: Issue) => { setErr(e); document.getElementById(e.field === "claim" ? "claim-representative" : e.field)?.focus(); };
 
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
   const personal = !!domain && FREE_EMAIL_PROVIDERS.has(domain);
@@ -210,14 +223,22 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
 
   const step1Ok = noSiren ? companyName.trim().length >= 2 : (company?.status === "found" && !company.legal?.struckOff) || (company?.status === "unknown" && companyName.trim().length >= 2);
   const mandateOk = claim !== "mandated" || (mandateName.trim().length >= 3 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mandateEmail));
-  const step2Missing = [
-    !firstName.trim() && "votre prénom",
-    !lastName.trim() && "votre nom",
-    jobTitle.trim().length < 2 && "votre fonction",
-    !claim && "votre rôle",
-    !mandateOk && "le dirigeant qui vous mandate",
-    !emailOk && "une adresse professionnelle",
-  ].filter(Boolean) as string[];
+  const step1Issue: Issue = noSiren || company?.status === "unknown"
+    ? { field: "companyName", error: "Indiquez le nom de l'entreprise (2 caractères au moins)." }
+    : company?.status === "taken" ? { field: "siren", error: "Cette entreprise a déjà un espace : demandez à le rejoindre ci-dessous." }
+    : company?.status === "found" && company.legal?.struckOff ? { field: "siren", error: "Cette entreprise est radiée : elle ne peut pas ouvrir d'espace." }
+    : { field: "siren", error: "Recherchez votre entreprise, puis choisissez-la dans la liste ou cliquez sur « Rechercher »." };
+  const step2Issues = [
+    !firstName.trim() && { field: "firstName", error: "Indiquez votre prénom." },
+    !lastName.trim() && { field: "lastName", error: "Indiquez votre nom." },
+    !fn && { field: "jobTitle", error: "Choisissez votre fonction." },
+    fn === "Autre" && fnOther.trim().length < 2 && { field: "jobTitleOther", error: "Précisez votre fonction." },
+    !claim && { field: "claim", error: "Indiquez si vous êtes représentant légal ou si vous agissez pour le compte du dirigeant." },
+    claim === "mandated" && mandateName.trim().length < 3 && { field: "mandateName", error: "Indiquez le prénom et le nom du dirigeant." },
+    claim === "mandated" && !mandateOk && mandateName.trim().length >= 3 && { field: "mandateEmail", error: "Indiquez une adresse mail valide pour le dirigeant." },
+    !emailShapeOk && { field: "email", error: "Indiquez une adresse mail valide, par exemple camille@martin-industries.fr." },
+    personal && { field: "email", error: `${domain} est une messagerie personnelle. Utilisez l'adresse de votre entreprise : c'est elle qui prouve votre lien avec elle.` },
+  ].filter(Boolean) as Issue[];
 
   /** Étape 2 → 3 : vérification au registre et du domaine, puis passage automatique si tout est clair. */
   function verifyPerson(force = false) {
@@ -239,8 +260,8 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   // Partenaires (cabinet, assureur, banque) : écran à part, atteint par un lien discret
   if (!kind) {
     return (
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-slate-700">Vous équipez des entreprises&nbsp;?</p>
+      <section aria-labelledby="kind-title" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <h2 id="kind-title" className="text-lg font-semibold text-slate-900">Vous équipez des entreprises&nbsp;?</h2>
         {KINDS.filter((k) => k.id !== "company").map((k) => (
           <button
             key={k.id}
@@ -253,7 +274,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
               <span className="block font-semibold text-slate-900">{k.title}</span>
               <span className="block text-sm text-slate-500">{k.text}</span>
             </span>
-            <ArrowRight className="h-4 w-4 text-slate-300" />
+            <ArrowRight aria-hidden className="h-4 w-4 text-slate-500" />
           </button>
         ))}
         <p className="pt-2 text-xs text-slate-500">
@@ -262,7 +283,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
         <button type="button" onClick={() => setKind("company")} className="text-sm font-medium text-brand-700 hover:underline">
           Non, je déclare mon entreprise
         </button>
-      </div>
+      </section>
     );
   }
 
@@ -273,31 +294,19 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           {KINDS.find((k) => k.id === kind)?.title} · changer
         </button>
       )}
-      {/* Étapes */}
-      <ol className="mb-3 flex items-center gap-2" aria-label="Étapes de l'inscription">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="flex flex-1 items-center gap-2">
-            <button
-              type="button"
-              disabled={i >= step}
-              onClick={() => go(i)}
-              className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition enabled:hover:ring-4 enabled:hover:ring-emerald-100",
-                i < step ? "bg-emerald-600 text-white" : i === step ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400",
-              )}
-              aria-current={i === step ? "step" : undefined}
-              aria-label={`Étape ${i + 1} : ${s.title}${i < step ? " (terminée, modifier)" : ""}`}
-            >
-              {i < step ? <Check className="h-4 w-4" /> : i + 1}
-            </button>
-            <span className={cn("hidden text-xs font-medium sm:block", i === step ? "text-slate-900" : "text-slate-400")}>{s.title}</span>
-            {i < STEPS.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-emerald-300" : "bg-slate-200")} />}
-          </li>
-        ))}
-      </ol>
-      <p className="mb-6 text-sm text-slate-500">
-        <span className="font-medium text-slate-700">Étape {step + 1} sur 3.</span> {STEPS[step].why}
-      </p>
+      <Journey
+        states={[0, 1, 2, 3, 4, 5].map((i): JourneyState => (i < step ? "done" : i === step ? "current" : "todo"))}
+        onGo={(i) => go(i)}
+      />
+
+      <section aria-labelledby="step-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <h2 id="step-title" ref={heading} tabIndex={-1} className="flex items-center gap-2.5 text-lg font-semibold text-slate-900 outline-none">
+        {(() => { const Icon = STEPS[step].icon; return <Icon aria-hidden className="h-5 w-5 text-brand-700" />; })()}
+        {STEPS[step].title}
+      </h2>
+      <p className="mt-1 text-sm text-slate-600">{STEPS[step].why}</p>
+      {step < 2 && <p className="mb-6 mt-3 text-xs text-slate-600">Tous les champs sont obligatoires.</p>}
+      {step === 2 && <div className="mb-6" />}
 
       {err?.error && !err.field && <div className="mb-4"><FormError message={err.error} /></div>}
 
@@ -355,10 +364,10 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                   )}
                   <p className="mt-2 font-semibold">{company.name} <span className="font-normal text-slate-500">· {company.legalForm}</span></p>
                   <dl className="mt-2 space-y-1 text-sm text-slate-600">
-                    <div><dt className="inline text-slate-400">SIREN : </dt><dd className="inline font-mono">{company.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}</dd></div>
-                    <div><dt className="inline text-slate-400">Adresse : </dt><dd className="inline">{company.address}</dd></div>
-                    <div><dt className="inline text-slate-400">Activité : </dt><dd className="inline">{company.activity}</dd></div>
-                    {company.createdOn && <div><dt className="inline text-slate-400">Créée le : </dt><dd className="inline">{new Date(company.createdOn).toLocaleDateString("fr-FR")}</dd></div>}
+                    <div><dt className="inline text-slate-500">SIREN : </dt><dd className="inline font-mono">{company.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}</dd></div>
+                    <div><dt className="inline text-slate-500">Adresse : </dt><dd className="inline">{company.address}</dd></div>
+                    <div><dt className="inline text-slate-500">Activité : </dt><dd className="inline">{company.activity}</dd></div>
+                    {company.createdOn && <div><dt className="inline text-slate-500">Créée le : </dt><dd className="inline">{new Date(company.createdOn).toLocaleDateString("fr-FR")}</dd></div>}
                     <VatStatus siren={company.siren} />
                   </dl>
                   <p className="mt-3 text-xs text-slate-500">Ce n&apos;est pas la bonne ? Vérifiez le SIREN sur un Kbis ou une facture de l&apos;entreprise.</p>
@@ -369,7 +378,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                   <p className="text-sm text-slate-600">SIREN valide, mais introuvable au registre pour le moment (entreprise très récente ?). Indiquez la raison sociale : elle sera vérifiée lors de la certification.</p>
                   <div>
                     <Label htmlFor="companyName">Raison sociale</Label>
-                    <Input id="companyName" value={companyName} onChange={(e) => { setCompanyName(e.target.value); clear("companyName"); }} placeholder="Martin Industries" aria-invalid={!!fieldErr("companyName") || undefined} />
+                    <Input id="companyName" autoComplete="organization" value={companyName} onChange={(e) => { setCompanyName(e.target.value); clear("companyName"); }} placeholder="Martin Industries" aria-invalid={!!fieldErr("companyName") || undefined} aria-describedby="companyName-msg" />
                     <FieldMsg id="companyName" error={fieldErr("companyName")} />
                   </div>
                   <div>
@@ -397,13 +406,13 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             <>
               <div>
                 <Label htmlFor="companyName">Nom de l&apos;entreprise</Label>
-                <Input id="companyName" value={companyName} onChange={(e) => { setCompanyName(e.target.value); clear("companyName"); }} placeholder="Martin Industries" aria-invalid={!!fieldErr("companyName") || undefined} />
+                <Input id="companyName" autoComplete="organization" value={companyName} onChange={(e) => { setCompanyName(e.target.value); clear("companyName"); }} placeholder="Martin Industries" aria-invalid={!!fieldErr("companyName") || undefined} aria-describedby="companyName-msg" />
                 <FieldMsg id="companyName" error={fieldErr("companyName")} hint="Vous ajouterez le SIREN dès qu'il sera attribué : il est nécessaire pour être certifié." />
               </div>
               <button type="button" onClick={() => setNoSiren(false)} className="text-sm text-slate-500 hover:text-slate-800 hover:underline">J&apos;ai un numéro SIREN</button>
             </>
           )}
-          <Button type="button" className="w-full" disabled={!step1Ok} onClick={() => go(1)}>
+          <Button type="button" className="h-11 w-full" onClick={() => (step1Ok ? go(1) : showIssue(step1Issue))}>
             {company?.status === "found" ? "C'est bien mon entreprise" : "Continuer"} <ArrowRight className="h-4 w-4" />
           </Button>
           <Help
@@ -421,7 +430,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="firstName">Prénom</Label>
-              <Input id="firstName" autoComplete="given-name" value={firstName} onChange={(e) => { setFirstName(e.target.value); clear("firstName"); resetCheck(); }} placeholder="Camille" autoFocus aria-invalid={!!fieldErr("firstName") || undefined} aria-describedby="firstName-msg" />
+              <Input id="firstName" autoComplete="given-name" value={firstName} onChange={(e) => { setFirstName(e.target.value); clear("firstName"); resetCheck(); }} placeholder="Camille" aria-invalid={!!fieldErr("firstName") || undefined} aria-describedby="firstName-msg" />
               <FieldMsg id="firstName" error={fieldErr("firstName")} />
             </div>
             <div>
@@ -434,25 +443,25 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
 
           <div>
             <Label htmlFor="jobTitle">Votre fonction</Label>
-            <Select id="jobTitle" value={fn} onChange={(e) => { setFn(e.target.value); clear("jobTitle"); if (!claim && /Gérant|Président|général/.test(e.target.value)) setClaim("representative"); }} aria-invalid={!!fieldErr("jobTitle") || undefined}>
+            <Select id="jobTitle" value={fn} onChange={(e) => { setFn(e.target.value); clear("jobTitle"); if (!claim && /Gérant|Président|général/.test(e.target.value)) setClaim("representative"); }} autoComplete="organization-title" aria-invalid={!!fieldErr("jobTitle") || undefined} aria-describedby="jobTitle-msg">
               <option value="">Choisissez…</option>
               {FUNCTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
               <option value="Autre">Autre</option>
             </Select>
-            {fn === "Autre" && <Input className="mt-2" value={fnOther} onChange={(e) => setFnOther(e.target.value)} placeholder="Votre fonction" aria-label="Votre fonction" />}
+            {fn === "Autre" && <><Input id="jobTitleOther" className="mt-2" value={fnOther} onChange={(e) => { setFnOther(e.target.value); clear("jobTitleOther"); }} placeholder="Précisez votre fonction" aria-label="Précisez votre fonction" aria-invalid={!!fieldErr("jobTitleOther") || undefined} aria-describedby="jobTitleOther-msg" /><FieldMsg id="jobTitleOther" error={fieldErr("jobTitleOther")} /></>}
             <FieldMsg id="jobTitle" error={fieldErr("jobTitle")} hint="Elle sert à vous envoyer les bonnes alertes (virements, factures, accès)." />
           </div>
 
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-slate-800">Avez-vous le droit d&apos;inscrire l&apos;entreprise ?</legend>
+            <legend className="mb-1.5 text-sm font-medium text-slate-900">Avez-vous le droit d&apos;inscrire l&apos;entreprise ?</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {([
                 { id: "representative", icon: UserCheck, title: "Je suis représentant légal", text: "Gérant, président, directeur général…" },
                 { id: "mandated", icon: Users, title: "J'agis pour le compte du dirigeant", text: "Il validera votre accès." },
               ] as const).map((o) => (
-                <label key={o.id} className={cn("flex cursor-pointer gap-2.5 rounded-lg border p-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-brand-500/40", claim === o.id ? "border-brand-600 bg-brand-50/50" : "border-slate-200 hover:border-brand-300")}>
-                  <input type="radio" name="claim-choice" value={o.id} checked={claim === o.id} onChange={() => { setClaim(o.id); clear("claim"); resetCheck(); }} className="sr-only" />
-                  <o.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+                <label key={o.id} className={cn("flex cursor-pointer gap-2.5 rounded-lg border p-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-brand-500/40", claim === o.id ? "border-brand-600 bg-brand-50/50 ring-1 ring-brand-600" : fieldErr("claim") ? "border-red-300" : "border-slate-300 hover:border-brand-400")}>
+                  <input id={`claim-${o.id}`} type="radio" name="claim-choice" value={o.id} aria-describedby="claim-msg" checked={claim === o.id} onChange={() => { setClaim(o.id); clear("claim"); resetCheck(); }} className="sr-only" />
+                  <o.icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
                   <span><span className="block font-semibold text-slate-900">{o.title}</span><span className="block text-xs text-slate-500">{o.text}</span></span>
                 </label>
               ))}
@@ -464,12 +473,12 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             <div className="space-y-3 rounded-lg bg-slate-50 p-3">
               <div>
                 <Label htmlFor="mandateName">Nom du dirigeant</Label>
-                <Input id="mandateName" value={mandateName} onChange={(e) => { setMandateName(e.target.value); clear("mandateName"); resetCheck(); }} placeholder="Prénom et nom" aria-invalid={!!fieldErr("mandateName") || undefined} />
+                <Input id="mandateName" value={mandateName} onChange={(e) => { setMandateName(e.target.value); clear("mandateName"); resetCheck(); }} placeholder="Prénom et nom" aria-invalid={!!fieldErr("mandateName") || undefined} aria-describedby="mandateName-msg" />
                 <FieldMsg id="mandateName" error={fieldErr("mandateName")} hint="Il doit figurer au registre comme dirigeant de l'entreprise." />
               </div>
               <div>
                 <Label htmlFor="mandateEmail">Son adresse professionnelle</Label>
-                <Input id="mandateEmail" type="email" value={mandateEmail} onChange={(e) => { setMandateEmail(e.target.value.trim()); clear("mandateEmail"); resetCheck(); }} placeholder="dirigeant@votre-entreprise.fr" aria-invalid={!!fieldErr("mandateEmail") || undefined} />
+                <Input id="mandateEmail" type="email" value={mandateEmail} onChange={(e) => { setMandateEmail(e.target.value.trim()); clear("mandateEmail"); resetCheck(); }} placeholder="dirigeant@votre-entreprise.fr" autoComplete="off" aria-invalid={!!fieldErr("mandateEmail") || undefined} aria-describedby="mandateEmail-msg" />
                 <FieldMsg id="mandateEmail" error={fieldErr("mandateEmail")} hint="Après l'inscription, il recevra une demande pour valider votre accès. Rien n'est envoyé avant." />
               </div>
             </div>
@@ -495,12 +504,11 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           {check && <PersonCheckResult check={check} claim={claim} onSwitchToMandate={() => { setClaim("mandated"); resetCheck(); }} />}
 
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => go(0)}><ArrowLeft className="h-4 w-4" /> Retour</Button>
-            <Button type="button" className="flex-1" disabled={step2Missing.length > 0 || checking} onClick={() => verifyPerson(!!check)}>
+            <Button type="button" variant="secondary" className="h-11" onClick={() => go(0)}><ArrowLeft aria-hidden className="h-4 w-4" /> Retour</Button>
+            <Button type="button" className="h-11 flex-1" disabled={checking} onClick={() => (step2Issues.length ? showIssue(step2Issues[0]) : verifyPerson(!!check))}>
               {checking ? <><Loader2 className="h-4 w-4 animate-spin" /> Vérification au registre…</> : check ? <>Continuer quand même <ArrowRight className="h-4 w-4" /></> : <>Vérifier et continuer <ArrowRight className="h-4 w-4" /></>}
             </Button>
           </div>
-          {step2Missing.length > 0 && <p className="text-xs text-slate-500">Il manque : {step2Missing.join(", ")}.</p>}
           <Help
             items={[
               { q: "Pourquoi une adresse professionnelle ?", a: <>Elle prouve que vous faites partie de l&apos;entreprise, et son domaine (ex. martin-industries.fr) servira à certifier vos mails auprès de vos partenaires.</> },
@@ -548,7 +556,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           <Captcha resetKey={sends} />
           {!codeState?.sent ? (
             <div className="space-y-3">
-              <Button id="send-code" type="submit" className="w-full" disabled={sending || cooldown > 0}>
+              <Button id="send-code" type="submit" className="h-11 w-full" disabled={sending || cooldown > 0}>
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {cooldown > 0 ? `Nouvel envoi possible dans ${cooldown} s` : `Envoyer le code à ${email}`}
               </Button>
               <FormError message={codeState?.error} />
@@ -583,15 +591,15 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             </div>
           )}
 
-          <label className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-sm text-slate-600", fieldErr("honor") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
-            <input id="honor" type="checkbox" name="honor" checked={honor} onChange={(e) => { setHonor(e.target.checked); clear("honor"); }} className="mt-0.5 accent-brand-600" />
+          <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm text-slate-700", fieldErr("honor") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
+            <input id="honor" type="checkbox" name="honor" checked={honor} onChange={(e) => { setHonor(e.target.checked); clear("honor"); }} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" aria-invalid={!!fieldErr("honor") || undefined} />
             <span>
               Je certifie sur l&apos;honneur être <span className="font-medium text-slate-800">{fullName || "la personne indiquée"}</span> et être habilité(e) à inscrire <span className="font-medium text-slate-800">{companyName}</span>
               {claim === "mandated" ? <> à la demande de {mandateName}</> : null}. Une fausse déclaration est passible de poursuites (article 441-7 du code pénal).
             </span>
           </label>
-          <label className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-sm text-slate-600", fieldErr("consent") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
-            <input id="consent" type="checkbox" name="consent" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear("consent"); }} className="mt-0.5 accent-brand-600" />
+          <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm text-slate-700", fieldErr("consent") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
+            <input id="consent" type="checkbox" name="consent" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear("consent"); }} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" aria-invalid={!!fieldErr("consent") || undefined} />
             <span>
               J&apos;accepte les conditions d&apos;utilisation. Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
               {partner && <> J&apos;accepte que <span className="font-medium text-slate-800">{partner.name}</span> suive notre niveau de protection (jamais nos mails ni nos coordonnées bancaires).</>}
@@ -600,8 +608,8 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
           {(err?.field === "honor" || err?.field === "consent") && <FormError message={err.error} />}
 
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => go(1)} disabled={pending}><ArrowLeft className="h-4 w-4" /> Retour</Button>
-            <Button id="create-space" type="submit" className="flex-1" disabled={pending || !codeState?.sent}>
+            <Button type="button" variant="secondary" className="h-11" onClick={() => go(1)} disabled={pending}><ArrowLeft aria-hidden className="h-4 w-4" /> Retour</Button>
+            <Button id="create-space" type="submit" className="h-11 flex-1" disabled={pending || !codeState?.sent}>
               {pending ? <><Loader2 className="h-4 w-4 animate-spin" /> Création de l&apos;espace…</> : invite ? "Créer ma page et rejoindre le réseau" : "Créer l'espace de l'entreprise"}
             </Button>
           </div>
@@ -616,19 +624,15 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
         </form>
       )}
 
-      <div className="mt-6 space-y-2 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
-        <p>
-          Déjà un compte ?{" "}
-          <Link href="/login" className="font-medium text-brand-600 hover:underline">Se connecter</Link>
+      </section>
+
+      {kind === "company" && step === 0 && !invite && !partner && (
+        <p className="mt-6 text-center text-sm">
+          <button type="button" onClick={() => setKind(null)} className="rounded text-slate-600 underline underline-offset-2 hover:text-slate-900">
+            Vous êtes un cabinet, un assureur ou une banque&nbsp;?
+          </button>
         </p>
-        {kind === "company" && step === 0 && !invite && !partner && (
-          <p>
-            <button type="button" onClick={() => setKind(null)} className="text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline">
-              Vous êtes un cabinet, un assureur ou une banque&nbsp;?
-            </button>
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 }
@@ -636,7 +640,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
 function Recap({ label, value, onEdit }: { label: string; value: ReactNode; onEdit: () => void }) {
   return (
     <div className="flex items-start gap-3 py-2.5">
-      <dt className="w-20 shrink-0 text-slate-400">{label}</dt>
+      <dt className="w-20 shrink-0 text-slate-500">{label}</dt>
       <dd className="min-w-0 flex-1 break-words text-slate-800">{value}</dd>
       <button type="button" onClick={onEdit} className="shrink-0 text-xs text-brand-700 hover:underline" aria-label={`Modifier : ${label}`}><Pencil className="inline h-3 w-3" /> Modifier</button>
     </div>

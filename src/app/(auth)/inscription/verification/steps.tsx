@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowRight, Building2, Smartphone, Check, Fingerprint, I
 import { Button, DemoTag, FormError, Input, cn } from "@/components/ui";
 import { checkRegistryLink, confirmOrgLink, confirmPhone, phoneLinkDone, proveMyIdentity, startDelegation, startMailCode, startPhone, startPhoneLink, type VerifyState } from "./actions";
 import { useRouter } from "next/navigation";
+import { Journey, type JourneyState } from "@/components/onboarding/journey";
 
 /**
  * VÉRIFICATION DU COMPTE : les 6 preuves, dans l'ordre. Les trois premières sont faites à l'inscription
@@ -33,8 +34,9 @@ export function AccountVerification(p: Props) {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Vérifions votre compte</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <Journey states={steps.map((s, i): JourneyState => (s.done ? "done" : i === current ? "current" : "todo"))} />
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Vérifions votre compte</h1>
+      <p className="mt-2 max-w-xl text-base text-slate-600">
         Vos partenaires doivent pouvoir vous faire confiance. Chaque preuve rend {p.companyName} plus difficile à usurper.
       </p>
 
@@ -49,26 +51,20 @@ export function AccountVerification(p: Props) {
         </div>
       )}
 
-      <div className="mt-6">
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="font-medium text-slate-900">{count === 6 ? "Compte vérifié" : `${count} preuves sur 6`}</span>
-          <span className="text-slate-500">{count === 6 ? "Merci" : `${6 - count} restante${6 - count > 1 ? "s" : ""}`}</span>
-        </div>
-        <div className="mt-2 flex gap-1">
-          {steps.map((s, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors", s.done ? "bg-emerald-500" : i === current ? "bg-brand-600" : "bg-slate-200")} />)}
-        </div>
-      </div>
+      <p className="mt-6 text-sm font-medium text-slate-900" aria-live="polite">
+        {count === 6 ? "Compte vérifié : merci." : `${count} preuves sur 6 · ${6 - count} restante${6 - count > 1 ? "s" : ""}`}
+      </p>
 
-      <ol className="mt-6 space-y-2">
+      <ol className="mt-3 space-y-3" aria-label="Les 6 preuves">
         {steps.map((s, i) => (
-          <li key={s.title} className={cn("rounded-lg border", i === current ? "border-brand-300 bg-white" : "border-slate-200 bg-white")}>
-            <div className="flex items-start gap-3 p-4">
-              <span className={cn("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold", s.done ? "bg-emerald-500 text-white" : i === current ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-500")}>
+          <li key={s.title} aria-current={i === current ? "step" : undefined} className={cn("rounded-2xl border bg-white shadow-sm", i === current ? "border-brand-400 ring-1 ring-brand-400" : "border-slate-200")}>
+            <div className="flex items-start gap-3 p-4 sm:p-5">
+              <span aria-hidden className={cn("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold", s.done ? "bg-emerald-500 text-white" : i === current ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-500")}>
                 {s.done ? <Check className="h-4 w-4" /> : i + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <p className={cn("font-semibold", s.done ? "text-slate-700" : "text-slate-900")}>{s.title}</p>
-                <p className="mt-0.5 text-sm text-slate-500">{s.detail}</p>
+                <h2 className={cn("font-semibold", s.done ? "text-slate-700" : "text-slate-900")}>{s.title}<span className="sr-only">{s.done ? " (faite)" : i === current ? " (en cours)" : " (à faire)"}</span></h2>
+                <p className="mt-0.5 text-sm text-slate-600">{s.detail}</p>
                 {i === current && i === 3 && <IdentityStep partnerAttest={p.partnerAttest} />}
                 {i === current && i === 4 && <OrgLinkStep fullName={p.fullName} mandate={p.mandate} />}
                 {i === current && i === 5 && <PhoneStep demo={p.demo} />}
@@ -128,7 +124,7 @@ function IdentityStep({ partnerAttest }: { partnerAttest: boolean }) {
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">{m.title} {m.demo && <DemoTag title="Parcours simulé pour la démonstration" />}</span>
             <span className="block text-xs text-slate-500">{m.text}</span>
           </span>
-          {running === m.id ? <Loader2 className="h-4 w-4 animate-spin text-brand-700" /> : <ArrowRight className="h-4 w-4 text-slate-300" />}
+          {running === m.id ? <Loader2 className="h-4 w-4 animate-spin text-brand-700" /> : <ArrowRight aria-hidden className="h-4 w-4 text-slate-500" />}
         </button>
       ))}
       <Result state={state} />
