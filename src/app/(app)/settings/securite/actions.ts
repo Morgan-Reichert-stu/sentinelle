@@ -17,8 +17,10 @@ const PATH = "/settings/securite";
 
 /** 1. Activer : Supabase crée le secret ; on affiche le QR code à scanner. */
 export async function startTotp(): Promise<MfaState> {
-  await getSession();
   const supabase = await createClient();
+  // Simple compte connecté suffit : un membre de l'équipe Sentinelle n'a pas forcément d'entreprise (/admin/activer).
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   // Une tentative abandonnée laisse un facteur non vérifié : on le retire avant d'en créer un autre
   const { data: list } = await supabase.auth.mfa.listFactors();
   for (const f of list?.all ?? []) if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
@@ -27,9 +29,18 @@ export async function startTotp(): Promise<MfaState> {
   return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
 }
 
+/** Compte qui active sa double authentification : avec ou sans entreprise (équipe Sentinelle). */
+async function totpAccount(): Promise<{ userId: string; email: string; organizationId: string | null }> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: m } = await supabase.from("organization_members").select("organization_id").eq("user_id", user.id).eq("is_active", true).order("created_at").limit(1).maybeSingle();
+  return { userId: user.id, email: user.email ?? "", organizationId: m?.organization_id ?? null };
+}
+
 /** 2. Confirmer avec le premier code : la session passe au niveau « aal2 ». */
 export async function confirmTotp(_: MfaState, form: FormData): Promise<MfaState> {
-  const session = await getSession();
+  const session = await totpAccount();
   const factorId = z.uuid().safeParse(form.get("factorId"));
   const code = String(form.get("code") ?? "").replace(/\s/g, "");
   if (!factorId.success) return { error: "Recommencez l'activation." };
@@ -38,8 +49,8 @@ export async function confirmTotp(_: MfaState, form: FormData): Promise<MfaState
   const supabase = await createClient();
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factorId.data, code });
   if (error) return { error: "Code incorrect. Vérifiez que l'heure de votre téléphone est automatique, puis saisissez le code affiché maintenant.", factorId: factorId.data, qr: String(form.get("qr") ?? ""), secret: String(form.get("secret") ?? "") };
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "auth.mfa_enabled" });
-  await sendMail({ to: session.email, subject: "Double authentification activée", text: `Bonjour,\n\nLa double authentification vient d'être activée sur votre compte Sentinelle. Chaque connexion demandera désormais le code de votre application.\n\nSi ce n'est pas vous, prévenez immédiatement l'administrateur de votre entreprise.\n\nL'équipe Sentinelle` });
+  if (session.organizationId) await audit({ organizationId: session.organizationId, actorUserId: session.userId, action: "auth.mfa_enabled" });
+  await sendMail({ to: session.email, subject: "Double authentification activée", text: `Bonjour,\n\nLa double authentification vient d'être activée sur votre compte Sentinelle. Chaque connexion demandera désormais le code de votre application.\n\nSi ce n'est pas vous, prévenez immédiatement l'administrateur de votre entreprise (ou l'équipe Sentinelle).\n\nL'équipe Sentinelle` });
   revalidatePath(PATH);
   return { ok: "Double authentification activée. Elle sera demandée à chaque connexion." };
 }

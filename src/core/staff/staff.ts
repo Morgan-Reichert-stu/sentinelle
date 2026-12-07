@@ -81,7 +81,7 @@ export async function requireStaff(permission: StaffPermission = "overview.read"
     case "aal2":
       redirect(`/login/2fa?next=${encodeURIComponent(next)}`);
     case "enroll":
-      redirect(`/settings/securite?staff=1`);
+      redirect("/admin-activation");
     case "idle":
       redirect(`/admin/reprise?next=${encodeURIComponent(next)}`);
     default:

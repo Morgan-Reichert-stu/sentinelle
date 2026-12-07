@@ -112,6 +112,15 @@ async function handle(request: NextRequest): Promise<NextResponse> {
     }
   }
   if (user && (pathname === "/login" || pathname === "/signup")) {
+    // Le jeton peut être encore lisible alors que la session n'existe plus côté Supabase (compte supprimé,
+    // session révoquée, déconnexion ailleurs). Les pages, elles, revérifient avec getUser() et renvoient
+    // vers /login : sans ce contrôle, /login → / → /login… tourne en boucle. On vérifie donc vraiment,
+    // et une session morte est effacée : la page de connexion s'affiche normalement.
+    const { data: live } = await supabase.auth.getUser();
+    if (!live.user) {
+      await supabase.auth.signOut({ scope: "local" });
+      return response;
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";
