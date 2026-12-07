@@ -1,8 +1,124 @@
-<div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #1e293b;">
-  <p style="font-size: 20px; font-weight: 600; color: #1a56cf;">sentinelle</p>
-  <p>Bonjour,</p>
-  <p>Voici votre code de connexion à Sentinelle :</p>
-  <p style="font-size: 32px; font-weight: 700; letter-spacing: 8px; background: #f1f5f9; padding: 16px; text-align: center; border-radius: 12px;">{{ .Token }}</p>
-  <p style="color: #64748b; font-size: 14px;">Il est valable 10 minutes. Si vous n'avez rien demandé, ignorez ce message : personne ne peut se connecter sans ce code.</p>
-  <p style="color: #64748b; font-size: 13px;">Sentinelle ne vous demandera jamais ce code par téléphone ni par mail.</p>
-</div>
+<!doctype html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>Votre code de connexion Sentinelle</title>
+  <!--
+    Modèle du code de connexion (Supabase Auth, « magic_link »). Variables : {{ .Token }}, {{ .Email }}, {{ .SiteURL }}.
+    Charte : docs/IDENTITE-DE-MARQUE.md (Nuit #0d2556, Bleu #1a56cf, Ciel #eef3fd, Balise #f08a24 en filet seulement).
+    Compatible messageries : tableaux, styles en ligne, logo PNG (pas de SVG), largeur 560 px, texte lisible sans images.
+  -->
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6fb; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+  <!-- Aperçu affiché dans la liste des messages -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#f4f6fb;">
+    Votre code de connexion Sentinelle, valable 10 minutes. Ne le communiquez à personne.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f6fb;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:560px; border-collapse:separate;">
+
+          <!-- En-tête : logo sur fond Nuit, filet Balise -->
+          <tr>
+            <td style="background-color:#0d2556; border-radius:12px 12px 0 0; padding:24px 32px;">
+              <a href="{{ .SiteURL }}" style="text-decoration:none;">
+                <img src="{{ .SiteURL }}/brand/sentinelle-logo-white.png" width="148" height="39" alt="Sentinelle" style="display:block; border:0; outline:none; width:148px; height:39px; color:#ffffff; font-family:Arial, Helvetica, sans-serif; font-size:22px; font-weight:bold;" />
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#f08a24; height:4px; line-height:4px; font-size:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Corps -->
+          <tr>
+            <td style="background-color:#ffffff; padding:36px 32px 8px 32px; font-family:'Red Hat Text', 'Segoe UI', Arial, Helvetica, sans-serif; color:#0d2556;">
+              <h1 style="margin:0 0 16px 0; font-family:'Red Hat Display', 'Segoe UI', Arial, Helvetica, sans-serif; font-size:24px; line-height:32px; font-weight:700; color:#0d2556;">
+                Votre code de connexion
+              </h1>
+              <p style="margin:0 0 24px 0; font-size:16px; line-height:24px; color:#334155;">
+                Bonjour,<br />
+                voici le code demandé pour vous connecter à Sentinelle avec l&rsquo;adresse
+                <strong style="color:#0d2556;">{{ .Email }}</strong>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Le code -->
+          <tr>
+            <td style="background-color:#ffffff; padding:0 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#eef3fd; border:1px solid #c9d8f6; border-radius:12px; padding:22px 12px;">
+                    <p style="margin:0 0 6px 0; font-family:'Red Hat Text', 'Segoe UI', Arial, Helvetica, sans-serif; font-size:13px; line-height:18px; color:#1546ab; text-transform:uppercase; letter-spacing:1px; font-weight:600;">
+                      Code à saisir
+                    </p>
+                    <p style="margin:0; font-family:'Red Hat Mono', 'SFMono-Regular', Consolas, 'Courier New', monospace; font-size:36px; line-height:44px; font-weight:700; letter-spacing:10px; color:#0d2556;">
+                      {{ .Token }}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color:#ffffff; padding:16px 32px 28px 32px; font-family:'Red Hat Text', 'Segoe UI', Arial, Helvetica, sans-serif;">
+              <p style="margin:0; font-size:14px; line-height:21px; color:#475569; text-align:center;">
+                Valable <strong style="color:#0d2556;">10 minutes</strong>, utilisable une seule fois.
+                Seul le dernier code demandé fonctionne.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Sécurité -->
+          <tr>
+            <td style="background-color:#ffffff; padding:0 32px 32px 32px; font-family:'Red Hat Text', 'Segoe UI', Arial, Helvetica, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-left:3px solid #1a56cf; background-color:#f8fafc; padding:14px 16px; border-radius:0 8px 8px 0;">
+                    <p style="margin:0 0 6px 0; font-size:14px; line-height:21px; color:#0d2556; font-weight:700;">
+                      Ne communiquez ce code à personne.
+                    </p>
+                    <p style="margin:0; font-size:14px; line-height:21px; color:#475569;">
+                      Sentinelle ne vous le demandera jamais, ni par téléphone, ni par mail, ni par SMS.
+                      Vous n&rsquo;êtes pas à l&rsquo;origine de cette demande&nbsp;? Ignorez ce message&nbsp;:
+                      personne ne peut se connecter à votre compte sans ce code.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied de page -->
+          <tr>
+            <td style="background-color:#ffffff; border-top:1px solid #e2e8f0; border-radius:0 0 12px 12px; padding:20px 32px 24px 32px; font-family:'Red Hat Text', 'Segoe UI', Arial, Helvetica, sans-serif;">
+              <p style="margin:0 0 8px 0; font-size:13px; line-height:19px; color:#0d2556; font-weight:600;">
+                Sentinelle &middot; Ne payez plus jamais un escroc.
+              </p>
+              <p style="margin:0; font-size:12px; line-height:18px; color:#64748b;">
+                Message de sécurité envoyé automatiquement à la suite d&rsquo;une demande de connexion à votre compte&nbsp;:
+                il ne contient aucune publicité et ne nécessite aucun désabonnement. Merci de ne pas y répondre.
+              </p>
+              <p style="margin:12px 0 0 0; font-size:12px; line-height:18px; color:#64748b;">
+                <a href="{{ .SiteURL }}/mentions-legales" style="color:#1546ab; text-decoration:underline;">Mentions légales</a>
+                &nbsp;&middot;&nbsp;
+                <a href="{{ .SiteURL }}/confidentialite" style="color:#1546ab; text-decoration:underline;">Confidentialité et données personnelles</a>
+                &nbsp;&middot;&nbsp;
+                Conçu en France pour les TPE et PME.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
