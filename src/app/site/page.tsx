@@ -53,8 +53,8 @@ const PROOFS = [
  * l'équipent et financent la protection, parce que chaque fraude évitée leur évite aussi un sinistre ou un litige.
  */
 const PLANS = [
-  { name: "Votre entreprise", price: "Gratuit", cta: "Créer ma page gratuite", href: "/signup", text: "Toujours gratuit pour les TPE et PME, protection comprise. Même si votre banque n'est pas encore partenaire.", items: ["Page entreprise certifiée et badge à poser sur son site", "Vérification des IBAN, mails et factures", "Confirmation par le vrai fournisseur", "Alerte si quelqu'un se fait passer pour vous"], featured: true },
-  { name: "Expert-comptable", price: "Sur devis", cta: "Équiper mes clients", href: "/signup?partenaire=1", text: "Vous équipez votre portefeuille de clients.", items: ["Équiper vos clients par leur SIREN", "Attester l'identité et le dirigeant", "Vue d'ensemble, sans mails ni IBAN", "Vos clients protégés entre eux"] },
+  { name: "Votre entreprise", price: "Gratuit", cta: "Mon entreprise veut être protégée", href: "/signup", text: "Toujours gratuit pour les TPE et PME, protection comprise. Votre banque, votre cabinet ou votre assureur vous inscrit.", items: ["Page entreprise certifiée et badge à poser sur son site", "Vérification des IBAN, mails et factures", "Confirmation par le vrai fournisseur", "Alerte si quelqu'un se fait passer pour vous"], featured: true },
+  { name: "Expert-comptable", price: "Sur devis", cta: "Équiper mes clients", href: "/signup/partenaire", text: "Vous équipez votre portefeuille de clients.", items: ["Équiper vos clients par leur SIREN", "Attester l'identité et le dirigeant", "Vue d'ensemble, sans mails ni IBAN", "Vos clients protégés entre eux"] },
   { name: "Banque ou assureur", price: "Sur devis", cta: "Découvrir l'offre partenaires", href: "/partenaires-reseau", text: "Vous financez la protection de vos clients professionnels.", items: ["Certifier dès l'ouverture du compte pro", "Attester l'IBAN de vos clients", "Moins de sinistres de fraude", "API pour vos outils"] },
 ];
 
@@ -72,12 +72,12 @@ const FAQ = [
   },
   {
     q: "Et si ma banque n'est pas partenaire ?",
-    text: "C'est gratuit quand même. Vous créez la page de votre entreprise vous-même et prouvez chaque élément : SIREN, adresse pro, domaine, IBAN, dirigeant. Un partenaire peut seulement attester certains éléments pour aller plus vite. Votre entreprise ne paie jamais, dans les deux cas.",
+    text: "Sentinelle s'obtient par votre banque, votre expert-comptable ou votre assureur : il vous connaît déjà, son attestation remplace les pièces d'identité. S'il n'est pas encore partenaire, dites-nous lequel : nous le contactons et vous prévenons. Votre entreprise ne paie jamais.",
     a: (
       <p>
-        C&apos;est gratuit quand même. Vous créez la page de votre entreprise vous-même et prouvez chaque élément&nbsp;: SIREN, adresse pro,
-        domaine, IBAN, dirigeant. Un partenaire peut seulement attester certains éléments pour aller plus vite. Votre entreprise ne paie
-        jamais, dans les deux cas.
+        Sentinelle s&apos;obtient par votre banque, votre expert-comptable ou votre assureur&nbsp;: il vous connaît déjà, son attestation
+        remplace les pièces d&apos;identité. S&apos;il n&apos;est pas encore partenaire, <a href="/signup" className="font-medium text-brand-700 underline underline-offset-2">dites-nous lequel</a>&nbsp;:
+        nous le contactons et vous prévenons. Votre entreprise ne paie jamais.
       </p>
     ),
   },

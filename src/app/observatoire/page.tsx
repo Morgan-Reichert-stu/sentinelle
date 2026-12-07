@@ -400,10 +400,10 @@ export default function ObservatoirePage() {
         <SectionTitle
           id="suite"
           title="Faites partie des entreprises qui se protègent entre elles"
-          lead="Chaque entreprise vérifiée rend les usurpations plus faciles à repérer pour ses clients et ses fournisseurs. La page certifiée est gratuite."
+          lead="Chaque entreprise vérifiée rend les usurpations plus faciles à repérer pour ses clients et ses fournisseurs. Gratuit pour votre entreprise : votre banque, votre cabinet ou votre assureur vous inscrit."
         />
         <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
-          <HoverLink href="/signup">Créer ma page gratuite</HoverLink>
+          <HoverLink href="/signup">Mon entreprise veut être protégée</HoverLink>
           <Link href="/newsletter" className={linkCls}>Recevoir « Le mois de la fraude »</Link>
         </div>
       </Section>

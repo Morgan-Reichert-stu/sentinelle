@@ -6,7 +6,7 @@ import { MadeInFrance } from "@/components/made-in-france";
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Le produit", links: [["/comment-ca-marche", "Comment ça marche"], ["/connecteurs", "Connecteurs et API"], ["/securite", "Sécurité et données"], ["/nouveautes", "Nouveautés"], ["/site#tarifs", "Tarifs"]] },
   { title: "Ressources", links: [["/guide", "Que faire si… ?"], ["/observatoire", "Observatoire de la fraude"], ["/questions", "Questions fréquentes"]] },
-  { title: "Sentinelle", links: [["/partenaires-reseau", "Banques, cabinets, assureurs"], ["/equipe", "L'équipe"], ["/login", "Se connecter"]] },
+  { title: "Sentinelle", links: [["/signup", "Mon entreprise veut être protégée"], ["/partenaires-reseau", "Banques, cabinets, assureurs"], ["/signup/partenaire", "Équiper mes clients"], ["/equipe", "L'équipe"], ["/login", "Se connecter"]] },
   { title: "Informations", links: [["/mentions-legales", "Mentions légales"], ["/confidentialite", "Confidentialité et cookies"], ["/accessibilite", "Accessibilité"]] },
 ];
 

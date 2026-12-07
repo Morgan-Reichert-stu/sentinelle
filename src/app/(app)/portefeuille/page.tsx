@@ -9,8 +9,9 @@ import { Avatar, Badge, PageHeader, cn } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
 import { LevelBadge } from "@/components/network/level-badge";
 import { NetworkGraph } from "@/components/partners/network-graph";
-import { equipClient, requestApproval } from "./actions";
+import { equipClient, resendInvite, submitRegistration } from "./actions";
 import { IbanInput } from "@/components/forms/smart-inputs";
+import { ClientSiren } from "./client-siren";
 
 export const metadata: Metadata = { title: "Portefeuille" };
 
@@ -25,8 +26,9 @@ export default async function PortfolioPage() {
   const kind = session.organization.kind;
   if (!isPartnerKind(kind)) redirect("/");
   const K = PARTNER_KINDS[kind];
-  const { data: me } = await createAdminClient().from("organizations").select("partner_status, partner_registration").eq("id", session.organization.id).single();
-  const approved = me?.partner_status === "approved";
+  const { data: me } = await createAdminClient().from("organizations").select("partner_status, partner_registration, partner_review_note").eq("id", session.organization.id).single();
+  const status = me?.partner_status ?? "none";
+  const approved = status === "approved";
   const { clients, links, totals } = await portfolio(session.organization.id);
   const active = clients.filter((c) => c.status === "active" && c.org);
   const isBank = kind === "bank";
@@ -35,22 +37,32 @@ export default async function PortfolioPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-6 xl:px-8">
       <PageHeader title={K.clients} description={K.pitch} />
 
-      {/* Agrément */}
-      <section className={cn("flex flex-wrap items-center gap-4 rounded-xl border p-5", approved ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/50")}>
+      {/* Agrément : vérifié à la main par l'équipe Sentinelle */}
+      <section className={cn("flex flex-wrap items-start gap-4 rounded-xl border p-5", approved ? "border-emerald-200 bg-emerald-50/50" : status === "rejected" ? "border-red-200 bg-red-50/50" : "border-amber-200 bg-amber-50/50")}>
         <span className={cn("rounded-xl p-3", approved ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>
-          {approved ? <BadgeCheck className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+          {approved ? <BadgeCheck className="h-5 w-5" /> : status === "pending" ? <Clock className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{approved ? `Partenaire agréé · ${K.label}` : "Faites vérifier votre habilitation"}</p>
+          <p className="font-semibold">
+            {approved ? `Partenaire agréé · ${K.label}` : status === "pending" ? "En cours de vérification par l'équipe Sentinelle" : status === "info_requested" ? "L'équipe Sentinelle a besoin d'une précision" : status === "rejected" ? "Demande de partenariat refusée" : "Faites vérifier votre habilitation"}
+          </p>
           <p className="text-sm text-slate-600">
             {approved
-              ? `${K.registry} n° ${me?.partner_registration}. Vous pouvez équiper vos clients et attester ${K.attests}.`
-              : `Seuls les partenaires agréés peuvent équiper des clients : nous vérifions votre inscription auprès de : ${K.registry}.`}
+              ? `${K.registry} n° ${me?.partner_registration}. Vous pouvez inscrire vos clients et attester ${K.attests}.`
+              : status === "pending"
+                ? `Nous vérifions votre numéro (${K.registry} n° ${me?.partner_registration ?? "—"}) sur le registre officiel. Vous recevrez un mail dès que c'est fait. Aucun client ne peut être inscrit avant.`
+                : status === "rejected"
+                  ? "Répondez au mail reçu si vous pensez qu'il s'agit d'une erreur."
+                  : `Seuls les partenaires agréés peuvent inscrire des entreprises : nous vérifions votre inscription auprès de : ${K.registry}.`}
           </p>
+          {me?.partner_review_note && !approved && status !== "pending" && (
+            <p className="mt-2 whitespace-pre-line rounded-lg bg-white p-3 text-sm text-slate-700 ring-1 ring-slate-200">{me.partner_review_note}</p>
+          )}
         </div>
-        {!approved && (
-          <ActionForm action={requestApproval} submit="Vérifier mon habilitation" className="flex items-end gap-2 space-y-0">
-            <input name="registration" required placeholder={K.registryHint} className={cn(input, "w-64")} />
+        {(status === "none" || status === "info_requested") && (
+          <ActionForm action={submitRegistration} submit={status === "info_requested" ? "Répondre" : "Envoyer mon numéro"} className="w-full space-y-2 sm:w-auto">
+            <input name="registration" required defaultValue={me?.partner_registration ?? ""} placeholder={K.registryHint} aria-label={K.registryHint} className={cn(input, "sm:w-72")} />
+            {status === "info_requested" && <textarea name="reply" maxLength={600} rows={2} placeholder="Votre réponse" aria-label="Votre réponse à l'équipe Sentinelle" className={cn(input, "sm:w-72")} />}
           </ActionForm>
         )}
       </section>
@@ -82,6 +94,7 @@ export default async function PortfolioPage() {
                 </div>
                 {c.status === "active" && c.org && c.stats ? (
                   <>
+                    <Badge tone="green">Actif</Badge>
                     <LevelBadge level={c.org.level} />
                     <span className="w-20 text-right text-sm tabular-nums" title="Score de résilience">
                       <span className="font-semibold">{c.stats.score}</span><span className="text-slate-400">/100</span>
@@ -91,13 +104,18 @@ export default async function PortfolioPage() {
                     </span>
                   </>
                 ) : (
-                  <Badge tone={c.status === "declined" ? "red" : "amber"}>
-                    <Clock className="h-3 w-3" /> {c.status === "invited" ? "Invitation envoyée" : c.status === "pending" ? "En attente d'accord" : "Refusé"}
-                  </Badge>
+                  <>
+                    <Badge tone={c.status === "declined" || c.expired ? "red" : "amber"}>
+                      <Clock className="h-3 w-3" /> {c.status === "invited" ? (c.expired ? "Invitation expirée" : "Invité · pas encore activé") : c.status === "pending" ? "En attente d'accord" : "Refusé"}
+                    </Badge>
+                    {c.status === "invited" && approved && (
+                      <ActionForm action={resendInvite} submit="Renvoyer" hidden={{ id: c.id }} className="space-y-1" submitClassName="bg-white px-3 py-1 text-xs text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50" />
+                    )}
+                  </>
                 )}
               </li>
             ))}
-            {!clients.length && <li className="py-6 text-center text-sm text-slate-500">Aucun client pour l&apos;instant : équipez le premier ci-contre.</li>}
+            {!clients.length && <li className="py-6 text-center text-sm text-slate-500">{approved ? "Aucun client pour l'instant : inscrivez le premier ci-contre." : "Vos clients apparaîtront ici une fois votre habilitation vérifiée."}</li>}
           </ul>
         </section>
 
@@ -117,29 +135,34 @@ export default async function PortfolioPage() {
           <section className="rounded-xl border border-brand-200 bg-brand-50/30 p-5">
             <h2 className="mb-1 flex items-center gap-2 font-semibold">
               {isBank ? <Landmark className="h-4 w-4 text-brand-600" /> : <UserPlus className="h-4 w-4 text-brand-600" />}
-              {isBank ? "Certifier à l'ouverture d'un compte pro" : "Équiper un client"}
+              {isBank ? "Certifier à l'ouverture d'un compte pro" : "Inscrire un client"}
             </h2>
             <p className="mb-4 text-sm text-slate-500">
               {isBank
-                ? "Vous avez déjà vérifié l'entreprise, son dirigeant et l'IBAN : avec l'accord du client, il démarre certifié."
-                : "Le client reçoit une invitation ; rien n'est partagé avant son accord."}
+                ? "Vous avez déjà vérifié l'entreprise, son dirigeant et l'IBAN : le client reçoit un lien et démarre certifié."
+                : "Le client reçoit un lien par mail, active son espace avec un code à 6 chiffres et démarre certifié. Rien ne vous est partagé avant son accord."}
             </p>
             {approved ? (
-              <ActionForm action={equipClient} submit={isBank ? "Certifier et inviter" : "Inviter le client"}>
+              <ActionForm action={equipClient} submit={isBank ? "Certifier et inviter" : "Inscrire et inviter"}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">SIREN</span><input name="siren" required inputMode="numeric" placeholder="123 456 789" className={cn(input, "font-mono")} /></label>
-                  <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">Mail du dirigeant</span><input name="email" type="email" placeholder="prenom@entreprise.fr" className={input} /></label>
+                  <ClientSiren className={input} />
+                  <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">Adresse professionnelle du dirigeant</span><input name="email" type="email" required placeholder="prenom@entreprise.fr" className={input} /></label>
+                </div>
+                <fieldset className="space-y-2 rounded-xl bg-white p-3 text-sm text-slate-700 ring-1 ring-slate-200">
+                  <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Ce que {session.organization.name} atteste</legend>
+                  <label className="flex items-start gap-2"><input type="checkbox" name="attestDirector" required className="mt-0.5 accent-brand-600" /><span>Identité du dirigeant vérifiée</span></label>
+                  <label className="flex items-start gap-2"><input type="checkbox" name="attestClient" required className="mt-0.5 accent-brand-600" /><span>L&apos;entreprise est notre cliente</span></label>
                   {isBank && (
                     <>
-                      <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">IBAN du compte ouvert</span><IbanInput name="iban" placeholder="FR76 …" className={cn(input, "w-full")} /></label>
-                      <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">Nom de la banque</span><input name="bankName" defaultValue={session.organization.name} className={input} /></label>
+                      <label className="flex items-start gap-2"><input type="checkbox" name="attestIban" className="mt-0.5 accent-brand-600" /><span>IBAN du compte professionnel ouvert chez nous</span></label>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">IBAN du compte professionnel</span><IbanInput name="iban" placeholder="FR76 …" className={cn(input, "w-full")} /></label>
+                        <label className="text-sm"><span className="mb-1 block font-medium text-slate-700">Nom de la banque</span><input name="bankName" defaultValue={session.organization.name} className={input} /></label>
+                      </div>
                     </>
                   )}
-                </div>
-                <label className="flex items-start gap-2 rounded-xl bg-white p-3 text-sm text-slate-600 ring-1 ring-slate-200">
-                  <input type="checkbox" name="attest" defaultChecked={isBank} className="mt-0.5 accent-brand-600" />
-                  <span>J&apos;atteste avoir vérifié {K.attests}. Cette attestation engage {session.organization.name} et sera visible sur la fiche du client.</span>
-                </label>
+                  <p className="text-xs text-slate-500">Cette attestation engage {session.organization.name}. Elle remplace les preuves d&apos;identité du client et figure sur sa certification.</p>
+                </fieldset>
               </ActionForm>
             ) : (
               <p className="text-sm text-slate-500">Disponible dès que votre habilitation est vérifiée.</p>

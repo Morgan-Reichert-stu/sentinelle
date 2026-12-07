@@ -5,8 +5,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * RÈGLES DE CONFIANCE communes au calcul du niveau et à la preuve de domaine.
  *
- * 1. Lien personne ⇄ entreprise : seules les preuves réelles comptent (délégation validée par le dirigeant,
- *    ou nom trouvé au registre + identité attestée par un partenaire agréé).
+ * 1. Lien personne ⇄ entreprise : seules les preuves réelles comptent (attestation du partenaire agréé qui a
+ *    inscrit l'entreprise ; anciens comptes : délégation validée par le dirigeant, ou nom trouvé au registre
+ *    + identité attestée par un partenaire agréé).
  * 2. Domaine : un domaine trop jeune, ou qui imite un domaine déjà certifié par une autre entreprise,
  *    ne donne jamais le niveau 2 (c'est exactement le profil d'un domaine sosie).
  */
@@ -45,7 +46,9 @@ export function linkCounts(
   m: { org_link_method: string | null; org_link_verified_at: string | null; identity_method: string | null; identity_verified_at: string | null },
 ): boolean {
   if (!m.org_link_verified_at) return false;
-  // Délégation validée par le dirigeant
+  // Attesté par le partenaire agréé (banque, cabinet, assureur) qui a inscrit l'entreprise
+  if (m.org_link_method === "partner") return true;
+  // Anciens comptes : délégation validée par le dirigeant
   if (m.org_link_method === "delegation") return true;
   // Nom trouvé au registre : le registre est public, ce n'est qu'une DÉCLARATION. Elle ne compte que si
   // l'identité de la personne a été attestée par un partenaire agréé.

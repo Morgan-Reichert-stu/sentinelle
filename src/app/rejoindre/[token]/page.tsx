@@ -76,7 +76,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
               <div className="rounded-xl bg-surface-2/60 p-5">
                 <h2 className="font-semibold">Les étapes</h2>
                 <ol className="mt-3 space-y-2 text-sm text-slate-600">
-                  {["Créer votre page entreprise (SIREN)", "Certifier votre domaine de messagerie", "Certifier vos coordonnées bancaires", "Ajouter vos contacts de confiance"].map((t, i) => (
+                  {["Être inscrit par votre banque, votre cabinet ou votre assureur", "Activer votre espace (code reçu par mail)", "Certifier votre domaine de messagerie", "Ajouter vos contacts de confiance"].map((t, i) => (
                     <li key={t} className="flex items-center gap-3">
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand-700 ring-1 ring-brand-200">{i + 1}</span>
                       {t}
@@ -97,7 +97,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
                   ) : (
                     <>
                       <Link href={`/signup?invite=${token}`} className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
-                        <ShieldCheck className="h-4 w-4" /> Créer la page de mon entreprise
+                        <ShieldCheck className="h-4 w-4" /> Mon entreprise veut être protégée
                       </Link>
                       <Link href={`/login?next=/rejoindre/${token}`} className="block text-center text-sm text-brand-700 hover:underline">
                         J&apos;ai déjà un compte Sentinelle

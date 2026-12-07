@@ -75,21 +75,13 @@ const HOSTING: { who: string; what: string; where: string }[] = [
 
 const SOURCES: { name: string; use: string }[] = [
   { name: "Sirene (INSEE)", use: "l'entreprise existe et elle est active" },
-  { name: "Registre national des entreprises", use: "la personne qui s'inscrit est bien dirigeante" },
+  { name: "Registre national des entreprises", use: "l'entreprise inscrite par un partenaire existe et est active" },
   { name: "BODACC", use: "procédure collective, radiation, changement récent" },
   { name: "VIES", use: "le numéro de TVA intracommunautaire" },
   { name: "Base Adresse Nationale", use: "l'adresse du siège" },
 ];
 
 const NOT_YET: { t: string; d: string }[] = [
-  {
-    t: "Vérification d'identité à distance",
-    d: "Par un prestataire certifié par l'ANSSI, à brancher. L'attestation par le cabinet ou la banque, elle, fonctionne déjà.",
-  },
-  {
-    t: "Code envoyé par courrier au siège",
-    d: "L'envoi de la lettre par un prestataire reste à brancher.",
-  },
   {
     t: "Titulaire de l'IBAN par connexion bancaire",
     d: "Via un agrégateur agréé DSP2, à brancher. L'attestation de la banque, elle, fonctionne déjà.",
@@ -246,7 +238,7 @@ export default function SecuritePage() {
               className="mt-4"
               items={[
                 "L'annuaire ne contient que des entreprises, sans aucun nom de dirigeant.",
-                "Le dirigeant est comparé en direct au registre : seul le résultat est gardé.",
+                "Le dirigeant est vérifié par le partenaire qui inscrit l'entreprise (banque, cabinet, assureur) : Sentinelle ne garde que son attestation.",
                 "Un appareil est reconnu sans identifier la personne.",
                 "Une clé d'API ne s'affiche qu'une fois, à sa création.",
               ]}
@@ -275,7 +267,7 @@ export default function SecuritePage() {
         <SectionTitle
           id="sources-titre"
           title="Vérifié aux sources officielles"
-          lead="Quand une entreprise s'inscrit ou qu'un partenaire est analysé, Sentinelle interroge les registres publics. Si un registre ne répond pas, nous l'indiquons : nous n'inventons jamais de résultat."
+          lead="Quand un partenaire inscrit une entreprise ou qu'un tiers est analysé, Sentinelle interroge les registres publics. Si un registre ne répond pas, nous l'indiquons : nous n'inventons jamais de résultat."
         />
         <dl className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
           {SOURCES.map((s) => (
@@ -321,7 +313,7 @@ export default function SecuritePage() {
           hébergeurs : voyez les <Link href="/mentions-legales" className={linkOnNight}>mentions légales</Link>.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <HoverLink href="/signup" variant="light">Créer l&apos;espace de mon entreprise</HoverLink>
+          <HoverLink href="/signup" variant="light">Mon entreprise veut être protégée</HoverLink>
           <Link
             href="/partenaires-reseau"
             className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-6 text-[15px] font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"

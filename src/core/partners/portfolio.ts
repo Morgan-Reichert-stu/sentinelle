@@ -1,6 +1,6 @@
 import "server-only";
 import { audit } from "@/core/audit/log";
-import { channelHash, hashToken, normalizeChannel } from "@/core/network/identity";
+import { channelHash, normalizeChannel } from "@/core/network/identity";
 import { recomputeLevel } from "@/core/network/registry";
 import { resilienceParts } from "@/core/resilience";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,18 +17,21 @@ export const PARTNER_KINDS = {
     label: "Cabinet d'expertise comptable", short: "cabinet", clients: "Mes clients",
     pitch: "Équipez votre portefeuille : vos clients sont protégés, et reliés entre eux.",
     registry: "Ordre des experts-comptables", registryHint: "N° d'inscription au tableau de l'Ordre",
+    registryUrl: "https://annuaire.experts-comptables.org/", registryUrlLabel: "Annuaire de l'Ordre des experts-comptables",
     attests: "l'identité de l'entreprise et son dirigeant (lettre de mission)",
   },
   insurer: {
     label: "Assureur ou courtier", short: "assureur", clients: "Mes assurés",
     pitch: "Réduisez les sinistres de fraude de vos assurés professionnels.",
     registry: "ORIAS", registryHint: "N° d'immatriculation ORIAS",
+    registryUrl: "https://www.orias.fr/", registryUrlLabel: "Registre ORIAS",
     attests: "l'identité de l'entreprise et son dirigeant (souscription du contrat)",
   },
   bank: {
     label: "Banque", short: "banque", clients: "Mes clients pros",
     pitch: "Certifiez vos clients dès l'ouverture du compte professionnel.",
-    registry: "ACPR", registryHint: "Code d'établissement agréé par l'ACPR",
+    registry: "ACPR", registryHint: "Code d'établissement agréé (REGAFI)",
+    registryUrl: "https://www.regafi.fr/", registryUrlLabel: "REGAFI (établissements agréés par l'ACPR)",
     attests: "l'identité, le dirigeant et l'IBAN du compte ouvert (contrôles d'ouverture de compte)",
   },
 } as const;
@@ -42,6 +45,8 @@ export type PortfolioClient = {
   siren: string | null;
   createdAt: string;
   attested: boolean;
+  /** Invitation dont le lien a expiré (à renvoyer). */
+  expired: boolean;
   org: { id: string; name: string; slug: string | null; level: number } | null;
   stats: { score: number; open: number; critical: number; lastAlertAt: string | null; lookalikes: number } | null;
 };
@@ -50,7 +55,7 @@ export async function portfolio(partnerOrgId: string) {
   const db = createAdminClient();
   const { data: rows } = await db
     .from("partner_portfolios")
-    .select("id, status, company_name, siren, client_org_id, created_at, attest_identity")
+    .select("id, status, company_name, siren, client_org_id, created_at, attest_identity, token_expires_at")
     .eq("partner_org_id", partnerOrgId)
     .neq("status", "revoked")
     .order("created_at");
@@ -77,6 +82,7 @@ export async function portfolio(partnerOrgId: string) {
       siren: r.siren,
       createdAt: r.created_at,
       attested: r.attest_identity,
+      expired: r.status === "invited" && !!r.token_expires_at && new Date(r.token_expires_at).getTime() < Date.now(),
       org: r.status === "active" && o ? { id: o.id, name: o.name, slug: o.slug, level: o.certification_level } : null,
       stats:
         r.status === "active" && sc
@@ -120,15 +126,6 @@ export async function partnersOf(clientOrgId: string) {
     const o = (orgs ?? []).find((x) => x.id === r.partner_org_id);
     return { id: r.id, status: r.status, createdAt: r.created_at, attested: r.attest_identity, name: o?.name ?? "Un partenaire", kind: (o?.kind ?? "accountant") as PartnerKind };
   });
-}
-
-/** Invitation reçue par lien (client sans espace Sentinelle) : informations publiques seulement. */
-export async function portfolioInvitation(token: string) {
-  const db = createAdminClient();
-  const { data: r } = await db.from("partner_portfolios").select("id, status, company_name, siren, email, partner_org_id, attest_identity").eq("token_hash", hashToken(token)).maybeSingle();
-  if (!r || r.status !== "invited") return null;
-  const { data: p } = await db.from("organizations").select("name, kind").eq("id", r.partner_org_id).single();
-  return { id: r.id, companyName: r.company_name, siren: r.siren, email: r.email, attested: r.attest_identity, partnerName: p?.name ?? "Votre partenaire", partnerKind: (p?.kind ?? "accountant") as PartnerKind };
 }
 
 /**

@@ -98,9 +98,9 @@ export function SignupCta() {
       <p className="flex items-center gap-2 font-semibold text-slate-900">
         <ShieldCheck className="h-5 w-5 text-brand-600" /> Vos clients vérifient vos mails et IBAN avec Sentinelle
       </p>
-      <p className="mt-1 text-sm text-slate-600">Créez votre espace gratuit en 2 minutes : plus personne ne pourra se faire passer pour vous.</p>
+      <p className="mt-1 text-sm text-slate-600">Gratuit pour votre entreprise : votre banque, votre cabinet ou votre assureur vous inscrit, et plus personne ne pourra se faire passer pour vous.</p>
       <Link href="/signup" className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-sm font-semibold text-white active:scale-[0.98]">
-        Créer mon espace gratuit
+        Mon entreprise veut être protégée
       </Link>
     </div>
   );

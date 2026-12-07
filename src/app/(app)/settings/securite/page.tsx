@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Laptop, LogOut, ShieldAlert, ShieldCheck, Smartphone } from "lucide-react";
 import { PageHeader, cn } from "@/components/ui";
 import { getSession } from "@/core/auth/session";
@@ -9,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { removeTotp, revokeDeviceAction, signOutEverywhere } from "./actions";
 import { TotpSetup } from "./totp-setup";
+import { PhoneLink } from "./phone-link";
 import { numericDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Sécurité du compte" };
@@ -71,7 +71,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
             <p className="mt-0.5 text-sm text-slate-600">
               {phone ? `${phone.label}, associé par QR code. C'est lui qui valide les actions sensibles (code à 2 chiffres).` : me?.phone_verified_at ? "Numéro vérifié par SMS." : "Aucun téléphone associé : les actions sensibles ne peuvent pas être validées."}
             </p>
-            <Link href="/inscription/verification" className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline">{phone ? "Changer de téléphone" : "Associer mon téléphone"}</Link>
+            <PhoneLink label={phone ? "Changer de téléphone" : "Associer mon téléphone"} />
           </div>
         </div>
       </section>

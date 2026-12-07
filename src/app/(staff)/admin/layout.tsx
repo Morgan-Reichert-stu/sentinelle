@@ -20,6 +20,8 @@ const NAV: (NavItem & { permission: StaffPermission })[] = [
   { href: "/admin", label: "Vue d'ensemble", group: "Pilotage", permission: "overview.read" },
   { href: "/admin/reseau", label: "Réseau", group: "Pilotage", permission: "orgs.read" },
   { href: "/admin/membres", label: "Membres", group: "Pilotage", permission: "members.read" },
+  { href: "/admin/partenaires", label: "Partenaires à agréer", group: "Pilotage", permission: "partners.review" },
+  { href: "/admin/liste-attente", label: "Liste d'attente", group: "Pilotage", permission: "waitlist.read" },
   { href: "/admin/alertes", label: "Alertes", group: "Pilotage", permission: "alerts.read" },
   { href: "/admin/moderation", label: "Modération", group: "Modération", permission: "moderation.read" },
   { href: "/admin/menaces", label: "Base de menaces", group: "Modération", permission: "threats.read" },

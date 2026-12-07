@@ -82,9 +82,8 @@ Le site de l'instance réelle renvoie vers la visite de la démo via la variable
 |---|---|---|
 | Courrier au siège | envoi de lettres par API (Maileva / La Poste, Merci Facteur…) | `src/core/providers/postal.ts` |
 | Titulaire de l'IBAN | agrégateur bancaire agréé DSP2 (information sur les comptes) | `src/core/providers/bank-account.ts` |
-| Identité de la personne | prestataire de vérification d'identité à distance (PVID) certifié par l'ANSSI | `proveMyIdentity` dans `src/app/(auth)/inscription/verification/actions.ts` |
 
-FranceConnect+ demande une habilitation de plusieurs semaines : prévu après la V1.
+V1 : l'identité de la personne et le lien avec l'entreprise sont attestés par le partenaire agréé qui inscrit l'entreprise (banque, cabinet, assureur) ; aucune vérification d'identité à distance n'est prévue pour la V1. FranceConnect+ demande une habilitation de plusieurs semaines : prévu après la V1.
 
 ## Développement local
 - Les mails de sécurité arrivent dans Mailpit (http://localhost:54324), comme les codes.

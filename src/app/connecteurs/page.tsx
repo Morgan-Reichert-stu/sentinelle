@@ -269,14 +269,14 @@ export default function ConnectorsPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-14 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 id="suite" className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-              Commencez par la page de votre entreprise
+              Commencez par protéger votre entreprise
             </h2>
             <p className="mt-3 max-w-xl text-brand-100">
-              Gratuit pour votre entreprise. Les connecteurs s&apos;ajoutent ensuite, dans Réglages.
+              Gratuit pour votre entreprise&nbsp;: votre banque, votre cabinet ou votre assureur vous inscrit. Les connecteurs s&apos;ajoutent ensuite, dans Réglages.
             </p>
           </div>
           <div className="flex flex-col items-start gap-4">
-            <HoverLink href="/signup" variant="light">Créer la page de mon entreprise</HoverLink>
+            <HoverLink href="/signup" variant="light">Mon entreprise veut être protégée</HoverLink>
           </div>
         </div>
       </section>

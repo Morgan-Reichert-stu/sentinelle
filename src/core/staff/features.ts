@@ -22,8 +22,8 @@ export const FEATURE_KEYS = [
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
-  signup: "Inscription des entreprises",
-  partner_signup: "Inscription des partenaires",
+  signup: "Entreprises : liste d'attente et activation par lien partenaire",
+  partner_signup: "Candidatures des partenaires",
   api_v1: "API publique (/api/v1)",
   public_check: "Vérification publique (IBAN, mail)",
   threat_reports: "Signalements à la base de menaces",

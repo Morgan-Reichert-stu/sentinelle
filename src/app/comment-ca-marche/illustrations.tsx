@@ -9,7 +9,7 @@ import { IconAlert, IconCertified, IconConfirme, IconExplain, IconInscription, I
 type Icon = ComponentType<{ className?: string }>;
 
 const PARCOURS: { label: string; sub: string; Icon: Icon }[] = [
-  { label: "Inscription", sub: "SIREN, mail pro", Icon: IconInscription },
+  { label: "Inscription", sub: "par votre banque ou cabinet", Icon: IconInscription },
   { label: "Certification", sub: "niveaux 1 à 4", Icon: IconCertified },
   { label: "Analyse", sub: "mail, IBAN, habitudes", Icon: IconObserve },
   { label: "Alerte", sub: "quoi faire, pourquoi", Icon: IconAlert },

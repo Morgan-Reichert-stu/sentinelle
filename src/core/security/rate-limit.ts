@@ -7,7 +7,7 @@ import { noteRateLimited } from "./shield";
  * LIMITES D'USAGE, partagées entre tous les serveurs (table rate_limits, fonction atomique hit_rate_limit).
  * Une clé = une action + un identifiant (IP, adresse mail…). Fenêtre fixe.
  * Si la base ne répond pas :
- *  - limites SENSIBLES (connexion, codes, mots de passe, inscription, double authentification, délégation,
+ *  - limites SENSIBLES (connexion, codes, mots de passe, inscription, double authentification,
  *    clés d'API, réponses sans compte) : on BLOQUE (fail closed) — mieux vaut refuser un instant que laisser
  *    passer une attaque par essais successifs ;
  *  - recherches publiques et confort : on laisse passer, mais on le journalise.
@@ -22,15 +22,12 @@ export const LIMITS = {
   passwordEmail: { max: 5, windowSec: 900 },
   signupCodeIp: { max: 5, windowSec: 3600 },
   signupIp: { max: 10, windowSec: 3600 },
+  waitlistIp: { max: 5, windowSec: 3600 },
   companyLookupIp: { max: 30, windowSec: 60 },
-  personCheckIp: { max: 20, windowSec: 600 },
-  joinRequestIp: { max: 5, windowSec: 3600 },
   publicLookupIp: { max: 40, windowSec: 60 },
   tryIp: { max: 10, windowSec: 60 },
   deviceLinkUser: { max: 10, windowSec: 600 },
   totpUser: { max: 8, windowSec: 600 },
-  delegationUser: { max: 5, windowSec: 3600 },
-  delegationAnswerIp: { max: 20, windowSec: 600 },
   apiKey: { max: 60, windowSec: 60 },
   newsletterIp: { max: 5, windowSec: 600 },
   guestConfirmIp: { max: 20, windowSec: 600 },
@@ -56,8 +53,6 @@ const FAIL_CLOSED: ReadonlySet<LimitName> = new Set<LimitName>([
   "signupIp",
   "totpUser",
   "deviceLinkUser",
-  "delegationUser",
-  "delegationAnswerIp",
   "apiKey",
   "guestConfirmIp",
   "guestConfirmRequest",

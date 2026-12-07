@@ -3,13 +3,13 @@ import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
 import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/compte-suspendu"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/compte-suspendu"];
 
 /**
  * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth
  * (un aller-retour réseau de moins par requête). Le badge, collé sur les sites des membres,
  * est appelé à chaque visite de chacun de ces sites : c'est le chemin le plus chaud.
- * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /delegation, /newsletter (session utile).
+ * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /newsletter (session utile).
  */
 const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
 

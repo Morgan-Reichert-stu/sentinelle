@@ -72,3 +72,19 @@ export async function signOutEverywhere() {
   await supabase.auth.signOut({ scope: "global" });
   redirect("/login");
 }
+
+/** Téléphone de confiance : QR code à scanner avec le téléphone, connecté au même compte. */
+export async function startPhoneLink(): Promise<{ error?: string; id?: string; url?: string; svg?: string }> {
+  const s = await getSession();
+  if (await isLimited("deviceLinkUser", s.userId)) return { error: TOO_MANY };
+  const { createPhoneLink } = await import("@/core/security/phone-link");
+  return createPhoneLink(s.userId, s.member.id);
+}
+
+export async function phoneLinkDone(id: string): Promise<"pending" | "linked" | "expired" | "unknown"> {
+  const s = await getSession();
+  const { phoneLinkStatus } = await import("@/core/security/phone-link");
+  const st = await phoneLinkStatus(s.userId, id);
+  if (st === "linked") revalidatePath(PATH);
+  return st;
+}

@@ -2,7 +2,7 @@
 
 > Read this first. It tells you **where things are** so you don't have to scan the repo.
 > Product and decisions: `CLAUDE.md` (French). Database, security, GDPR: `docs/DATABASE.md`.
-> Up to date as of 2026-12-07 (migrations 0001–0024 and 0026). Feature list: `docs/FEATURES.md`. Account security: `docs/SECURITE-COMPTES.md`.
+> Up to date as of 2026-12-08 (migrations 0001–0024, 0026–0032). Feature list: `docs/FEATURES.md`. Account security: `docs/SECURITE-COMPTES.md`.
 > **V1**: the hackathon demo (simulated office, guided tour, demo accounts, fictional data, `DEMO_MODE`) was removed from `main`. It is archived in the branch `archive/demo-hackathon` (tag `demo-hackathon-final`). `main` only contains what really works.
 
 ## 1. In one paragraph
@@ -38,7 +38,7 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `(app)/annuaire` | Company directory (Sirene import + network members). |
 | `(app)/reseau/*` | "Mon entreprise": certification (4 steps: SIREN, DNS TXT domain, IBAN attested by the bank, director at the RNE + identity attested by a partner), public page, badge, received requests. `reseau/actions.ts` holds the certification server actions. |
 | `(app)/protection/*` | Threat base, look-alike domains, trainings, KPIs. |
-| `(app)/portefeuille` | Partner space (accountant, insurer, bank): equip clients, aggregates only. |
+| `(app)/portefeuille` | Partner space (accountant, insurer, bank): application status (pending / info requested / approved), enrol a client (SIREN + attestations, bank IBAN), resend invitation, aggregates only. |
 | `(app)/settings/*` | Settings: API keys (`settings/api`), team and HR (`settings/equipe`), account security: TOTP, devices (`settings/securite`). |
 | `(app)/rules` | Detection rules and vigilance level. |
 | `(app)/connectors` | Connector catalogue: only the FEC import and the API are available; direct connections are listed as « Bientôt ». |
@@ -49,10 +49,11 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `auth/callback` | OAuth return (Google, Microsoft, later ProConnect): professional email only. |
 | `(app)/verifier` | Mobile "Verify" screen: paste an IBAN, email, phone or domain and get a verdict. |
 | `(app)/valider` | Phone screen to approve sensitive actions (2-digit number matching). |
-| `(auth)/login`, `(auth)/signup`, `(auth)/actions.ts` | Email OTP login (6 digits, professional email only), signup steps 1-3 (company, person and right to register, email code). |
-| `(auth)/inscription/verification` | Signup steps 4-6: identity (partner attestation), link with the company (RNE match or delegation by the director, by mail), trusted phone (QR code). |
+| `(auth)/login`, `(auth)/actions.ts` | Email OTP login (6 digits, professional email only, `src/lib/pro-email.ts`). |
+| `(auth)/signup`, `signup/actions.ts` | **V1: companies cannot sign up alone.** `/signup` « Mon entreprise veut être protégée »: how partner enrolment works + waitlist (`waitlist_requests`). `/signup/partenaire`: partner application (SIREN, kind, Ordre / ORIAS / REGAFI number, contact, email code) → `partner_status = 'pending'`. |
+| `rejoindre/client/[token]` | Client activation from the partner's link: 6-digit code sent only to the address given by the partner, terms + partner access consent, lands certified in `/reseau/certification`. |
 | `(auth)/login/2fa` | TOTP code when two-factor auth is on. |
-| `onboarding/`, `appareil/[token]`, `delegation/[token]`, `confirmer/[token]` | First steps after signup; trusted phone by QR code; delegation signed by a director; partner confirmation without an account. |
+| `onboarding/`, `appareil/[token]`, `confirmer/[token]` | Account without a company (explains how to get one, no self-creation); trusted phone by QR code (started from Réglages > Sécurité); partner confirmation without an account. |
 | `v/[slug]` | Public official company page. `rejoindre/[token]` is the public invitation link. |
 | `badge.js`, `api/badge/[slug]` | Embeddable "verified company" badge. |
 | `api/v1/*` | Public API (key `stl_live_…`): `events` (pivot format), `webhooks/[connector]` (no connector registered yet), `checks`. |
@@ -82,13 +83,14 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 | `events/bus.ts`, `events/catalog.ts`, `events/recovery.ts`, `events/unfinished.ts` | Event bus: **analysis triggers** go through it. Every run first claims the event atomically (`update … where status = 'pending'` → `processing` in `bus.ts`; recovery claims straight to `processing` with its `_recovery.at` marker), so an event is never analysed twice in parallel. `recovery.ts` re-runs events stuck `pending` (> 2 min) or `processing` (> 10 min), and events the orchestrator marked `failed` (exception, < 24 h old), at most 2 times in total, then leaves them `failed` for good. `unfinished.ts` lists `failed` events and events stuck > 15 min (last 30 days, one per situation, none if an alert exists or a later analysis of the same entity succeeded) for À traiter, and `dismissUnfinishedAnalysis` closes one (« J'ai vérifié »). Before a re-run it closes the event's investigations left `running` and skips the re-run if an alert already exists (no duplicate alert). It runs once after each new event of the same company, and from the cron route `api/cron/recover-events`. |
 | `integrations/` | Connectors: the `Connector.toPivot` contract, the Zod pivot model (`pivot.ts`), idempotent ingestion (`ingest.ts`), API keys, instant checks (`checks.ts`). Tool-specific connectors go in `connectors/` (none yet). |
 | `network/` | Network: certification levels, channels (domain / IBAN / contact hashes), invitations (mail: `invitation-mail.ts`), verification requests (partner without an account: one-time link by mail, `guest-verification.ts`), outcomes, trust rules (`trust-rules.ts`). |
-| `partners/portfolio.ts` | Partner space (Ordre / ORIAS / ACPR approval: request recorded as pending, checked by hand). Aggregates only. |
+| `partners/portfolio.ts`, `partners/enrolment.ts` | Partner space (aggregates only) and V1 enrolment: partner application, client enrolment with attestation (org created invisible until activation), invitation mail, client activation. |
+| `staff/partners.ts` | Staff review of partner applications (`/admin/partenaires`: approve with fresh TOTP, refuse with reason, ask for information; staff log + mail) and waitlist (`/admin/liste-attente`, CSV export). |
 | `protection/` | Threat base, look-alikes (`lookalike.ts`: received mails + real DNS lookups), certified IBAN changes, KPIs, `savings.ts` (protected money, weekly summary: counts with `head`, sums paged by 1,000 rows since PostgREST caps each response). |
 | `lookups/` | Public APIs with a timeout and cache: company search, address (IGN), VAT/VIES, domain age (RDAP), BODACC, **RNE directors** (`representatives.ts`). No simulated answer: an unavailable service is said, never invented. |
 | `verify/quick-check.ts` | Engine behind the "Verify" screen. |
 | `team/` | Alert routing (categories, recipients, absent people replaced by their manager). |
 | `badge/badge.ts`, `directory/`, `training/`, `inbox.ts`, `resilience.ts` | Badge, directory, trainings, unified inbox, resilience score (counts only, no full table loads). |
-| `security/` | Database rate limits (`rate-limit.ts`, table `rate_limits`, atomic `hit_rate_limit`), client IP, Turnstile CAPTCHA, TOTP (`strong-auth.ts`), devices, mailer (Brevo / SMTP / Mailpit), delegation, phone link. |
+| `security/` | Database rate limits (`rate-limit.ts`, table `rate_limits`, atomic `hit_rate_limit`), client IP, Turnstile CAPTCHA, TOTP (`strong-auth.ts`), devices, mailer (Brevo / SMTP / Mailpit), phone link. |
 | `account/verified.ts`, `assistant/`, `guide/`, `site/` | Verified identity gate, in-app assistant (rules, closed page list), guide sheets, public fraud stats. |
 | `audit/log.ts` | `audit()`: log every sensitive action. Never put a secret or a full IBAN in it. |
 
@@ -101,7 +103,7 @@ Local mail (login codes): Mailpit at http://localhost:54324.
 - `src/proxy.ts`: session refresh and login redirect. Public paths that never need a session (`SESSIONLESS_PATHS`: website, guide, badge, `/api/lookup`, `/api/v1`…) skip the Supabase Auth call; the other paths use `auth.getClaims()` (local JWT check with asymmetric signing keys, falls back to `getUser()` otherwise). Optimistic only: real authorization is `getSession()` + RLS.
 
 ### Other
-- `supabase/migrations/` (0001 → 0026; check `ls supabase/migrations` and take the next free number), `supabase/templates/magic_link.html`.
+- `supabase/migrations/` (0001 → 0032; 0032 = V1 enrolment: `waitlist_requests`, partner application fields, attestation fields, `create_organization` dropped; check `ls supabase/migrations` and take the next free number), `supabase/templates/magic_link.html`.
 - `.github/workflows/ci.yml`: types + lint + unit tests (`pnpm test`, Vitest, `tests/`) on every push and pull request (no secrets, no build).
 - `scripts/import-sirene.ts` (`pnpm directory:import`), `scripts/route-alerts.ts` (`pnpm alerts:route`), `scripts/shield-blocklist.ts` (`pnpm shield:blocklist`), `scripts/make-icons.ts`.
 - `docs/DATABASE.md` (schema, RLS, GDPR, pre-production gaps) and `docs/sentinelle-point-etape.pdf` (status report).

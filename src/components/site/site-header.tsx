@@ -23,6 +23,7 @@ const MENUS: { label: string; items: Item[] }[] = [
     { href: "/site", label: "Votre entreprise", text: "TPE et PME : gratuit, protection comprise" },
     { href: "/partenaires-reseau#cabinets", label: "Experts-comptables", text: "Équipez et reliez votre portefeuille" },
     { href: "/partenaires-reseau#banques", label: "Banques et assureurs", text: "Certifiez et protégez vos clients pros" },
+    { href: "/signup/partenaire", label: "Équiper mes clients", text: "Candidature des banques, cabinets et assureurs" },
   ] },
   { label: "Ressources", items: [
     { href: "/guide", label: "Que faire si… ?", text: "Les bons réflexes, situation par situation" },
@@ -131,7 +132,7 @@ export function SiteHeader() {
           </nav>
           <div className="relative z-20 flex items-center gap-2 justify-self-end">
             <Link href="/login" className="hidden whitespace-nowrap xl:inline-flex group-data-[scrolled=true]/nav:hidden h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
-            <HoverLink href="/signup" size="sm" className="whitespace-nowrap">Créer ma page gratuite</HoverLink>
+            <HoverLink href="/signup" size="sm" className="whitespace-nowrap">Mon entreprise veut être protégée</HoverLink>
           </div>
         </NavBody>
 
@@ -159,7 +160,8 @@ export function SiteHeader() {
               ))}
               <Link href="/site#tarifs" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md px-2 text-base text-slate-800">Tarifs</Link>
             </nav>
-            <HoverLink href="/signup" className="w-full">Créer ma page gratuite</HoverLink>
+            <HoverLink href="/signup" className="w-full">Mon entreprise veut être protégée</HoverLink>
+            <Link href="/signup/partenaire" onClick={() => setOpen(false)} className="flex min-h-11 w-full items-center justify-center rounded-full text-sm font-medium text-brand-800 ring-1 ring-brand-200">Équiper mes clients</Link>
           </MobileNavMenu>
         </MobileNav>
       </Navbar>
@@ -174,7 +176,7 @@ export function SiteHeader() {
           pastHero ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
         )}
       >
-        <HoverLink href="/signup" className="w-full">Créer ma page gratuite</HoverLink>
+        <HoverLink href="/signup" className="w-full">Mon entreprise veut être protégée</HoverLink>
       </div>
     </MotionConfig>
   );

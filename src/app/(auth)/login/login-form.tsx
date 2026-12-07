@@ -197,7 +197,7 @@ function Footer({ children }: { children: ReactNode }) {
     <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-sm text-slate-600">
       {children}
       <span>
-        Nouveau ? <Link href="/signup" className="font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900">Déclarer mon entreprise</Link>
+        Nouveau ? <Link href="/signup" className="font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900">Mon entreprise veut être protégée</Link>
       </span>
     </div>
   );

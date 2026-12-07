@@ -16,7 +16,7 @@ const SECRET = () => process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local-humanity";
 const sign = (v: string) => createHmac("sha256", `humanity:${SECRET()}`).update(v).digest("base64url");
 
 /** Délai minimal humain, en millisecondes, par formulaire. */
-const MIN_MS: Record<string, number> = { "login-code": 1200, "login-password": 1500, "signup-code": 2500 };
+const MIN_MS: Record<string, number> = { "login-code": 1200, "login-password": 1500, "partner-code": 2500, "client-code": 1500, waitlist: 2500 };
 const MAX_MS = 2 * 60 * 60 * 1000;
 
 export function issueFormTicket(formId: string): string {

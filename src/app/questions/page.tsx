@@ -39,9 +39,14 @@ const THEMES: Theme[] = [
         links: [{ href: "/site#tarifs", label: "Voir les tarifs" }],
       },
       {
+        q: "Comment mon entreprise est-elle inscrite ?",
+        text: "Par votre banque, votre expert-comptable ou votre assureur, s'il est partenaire de Sentinelle. Il vous connaît déjà : il atteste que votre entreprise est sa cliente et qu'il a vérifié son dirigeant (une banque peut aussi attester votre IBAN). Vous recevez un lien par mail, un code à 6 chiffres confirme que c'est vous, et votre espace démarre certifié. Aucune pièce à envoyer.",
+        links: [{ href: "/comment-ca-marche#inscription", label: "L'inscription, étape par étape" }],
+      },
+      {
         q: "Et si ma banque n'est pas partenaire ?",
-        text: "C'est gratuit quand même. Vous créez la page de votre entreprise vous-même et prouvez chaque élément : SIREN, adresse pro, domaine, IBAN, dirigeant. Une banque, un cabinet ou un assureur partenaire peut seulement attester certains éléments pour aller plus vite. Votre entreprise ne paie jamais, dans les deux cas.",
-        links: [{ href: "/signup", label: "Créer ma page gratuite" }],
+        text: "Dites-nous qui est votre banque, votre cabinet ou votre assureur : nous le contactons pour qu'il puisse vous inscrire, et nous vous prévenons. Votre entreprise ne paie jamais.",
+        links: [{ href: "/signup", label: "Mon entreprise veut être protégée" }],
       },
       {
         q: "Faut-il installer un logiciel ?",
@@ -140,12 +145,12 @@ const THEMES: Theme[] = [
     items: [
       {
         q: "Je suis expert-comptable. Comment équiper mes clients ?",
-        text: "Inscrivez votre cabinet comme partenaire. Votre habilitation est vérifiée, puis vous équipez vos clients par leur SIREN. Chaque client voit ce que vous verrez et ne verrez jamais, puis accepte ou refuse.",
-        links: [{ href: "/signup?partenaire=1", label: "Inscrire mon cabinet" }],
+        text: "Candidatez comme partenaire. L'équipe Sentinelle vérifie à la main votre inscription au tableau de l'Ordre, puis vous inscrivez vos clients par leur SIREN en attestant ce que vous avez vérifié. Chaque client reçoit un lien, voit ce que vous verrez et ne verrez jamais, et active son espace.",
+        links: [{ href: "/signup/partenaire", label: "Équiper mes clients" }],
       },
       {
         q: "Que peut attester une banque ?",
-        text: "À l'ouverture d'un compte pro, la banque atteste l'identité de son client, son dirigeant et son IBAN, seulement si le SIREN correspond. Il ne reste au client qu'à prouver son nom de domaine pour atteindre le niveau de vérification le plus haut.",
+        text: "À l'ouverture d'un compte pro, la banque inscrit son client et atteste que l'entreprise est sa cliente, l'identité de son dirigeant et l'IBAN du compte. Il ne reste au client qu'à prouver son nom de domaine pour atteindre le niveau de vérification le plus haut.",
         links: [{ href: "/partenaires-reseau#banques", label: "L'offre pour les banques" }],
       },
       {

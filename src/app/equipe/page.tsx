@@ -98,11 +98,11 @@ export default function TeamPage() {
           <li className="flex flex-col rounded-2xl border border-white/20 bg-white/5 p-6">
             <h3 className="text-xl font-semibold text-white">Vous dirigez une TPE ou une PME</h3>
             <p className="mt-2 flex-1 leading-relaxed text-brand-100">
-              Créez la page de votre entreprise. C&apos;est gratuit, même si votre banque, votre expert-comptable ou votre
-              assureur n&apos;est pas encore partenaire.
+              Votre banque, votre expert-comptable ou votre assureur vous inscrit, gratuitement. S&apos;il n&apos;est pas encore
+              partenaire, dites-nous lequel&nbsp;: nous le contactons.
             </p>
             <div className="mt-6">
-              <HoverLink href="/signup" variant="light">Créer ma page gratuite</HoverLink>
+              <HoverLink href="/signup" variant="light">Mon entreprise veut être protégée</HoverLink>
             </div>
           </li>
         </ul>

@@ -78,7 +78,7 @@ function compute(a: Record<string, string>): Result {
       lead: `Vous équipez ${who} : eux ne paient jamais, et chaque fraude évitée vous évite un litige ou un sinistre.`,
       recos: [
         { title: "L'offre pour les partenaires", text: "Ce que vous voyez (des indicateurs) et ce que vous ne voyez jamais (mails, IBAN, montants).", href: "/partenaires-reseau", cta: "Découvrir l'offre" },
-        { title: "Créer votre espace partenaire", text: "Votre habilitation est vérifiée, puis vous ajoutez vos clients par leur SIREN.", href: "/signup?partenaire=1", cta: "Équiper mes clients" },
+        { title: "Créer votre espace partenaire", text: "L'équipe Sentinelle vérifie votre habilitation à la main, puis vous inscrivez vos clients par leur SIREN.", href: "/signup/partenaire", cta: "Équiper mes clients" },
       ],
     };
   }
@@ -100,7 +100,7 @@ function compute(a: Record<string, string>): Result {
   if (a.outils === "logiciel") recos.push({ title: "Branchez votre logiciel", text: "Vos factures et nouveaux IBAN sont vérifiés à leur arrivée, et le doute arrive dans « À traiter ».", href: "/connecteurs", cta: "Voir les connecteurs" });
   else recos.push({ title: "Sans rien brancher", text: "Pas encore de connexion directe à la messagerie : vous vérifiez un IBAN ou un mail en le collant, et vous demandez confirmation au vrai fournisseur depuis Sentinelle.", href: "/comment-ca-marche", cta: "Comment ça marche" });
   if (a.equipe === "plusieurs") recos.push({ title: "Une équipe, des alertes bien adressées", text: "L'alerte va à la personne qui doit agir, et un RIB ne se publie qu'après validation sur le téléphone.", href: "/securite", cta: "Sécurité et données" });
-  if (a.equipe === "cabinet") recos.push({ title: "Votre cabinet peut vous équiper", text: "Parlez-lui de Sentinelle : il vous équipe, vous ne payez rien.", href: "/partenaires-reseau", cta: "L'offre partenaires" });
+  if (a.equipe === "cabinet") recos.push({ title: "Votre cabinet peut vous inscrire", text: "Parlez-lui de Sentinelle : il vous inscrit, vous ne payez rien.", href: "/partenaires-reseau", cta: "L'offre partenaires" });
   if (a.vecu === "tentative") recos.push({ title: "Reconnaître la prochaine tentative", text: "Les indices d'un faux RIB, exemple annoté à l'appui.", href: "/guide/faux-rib", cta: "Lire le guide" });
 
   const signals = [a.virements === "semaine" || a.virements === "mois", a.equipe === "plusieurs", a.vecu === "tentative" || a.vecu === "paye"].filter(Boolean).length;
@@ -109,7 +109,7 @@ function compute(a: Record<string, string>): Result {
       level: "moyen",
       title: "Sentinelle vous servira surtout à être reconnu",
       lead: "Sans virements à vos fournisseurs, le risque de faux RIB est faible. Votre page certifiée aide en revanche vos clients à vous reconnaître et à repérer qui se ferait passer pour vous.",
-      recos: [{ title: "Créer votre page certifiée", text: "Gratuit pour votre entreprise, protection comprise.", href: "/signup", cta: "Créer ma page gratuite" }, ...recos.slice(0, 2)],
+      recos: [{ title: "Être inscrit par votre banque ou votre cabinet", text: "Gratuit pour votre entreprise. Votre banque, votre expert-comptable ou votre assureur vous inscrit ; s'il n'est pas encore partenaire, dites-nous lequel.", href: "/signup", cta: "Mon entreprise veut être protégée" }, ...recos.slice(0, 2)],
     };
   }
   return {
@@ -118,7 +118,7 @@ function compute(a: Record<string, string>): Result {
     lead: signals >= 1
       ? "Vous payez des fournisseurs par virement : c'est exactement là que frappent les faux RIB et les fausses urgences. Sentinelle les repère avant le paiement, gratuitement pour votre entreprise."
       : "Vos virements sont rares, mais une seule erreur peut coûter cher. Sentinelle reste gratuit pour votre entreprise.",
-    recos: [{ title: "Créer votre page gratuite", text: "Toujours gratuit pour les TPE et PME, protection comprise.", href: "/signup", cta: "Créer ma page gratuite" }, ...recos],
+    recos: [{ title: "Être inscrit par votre banque ou votre cabinet", text: "Toujours gratuit pour les TPE et PME. Votre banque, votre expert-comptable ou votre assureur vous inscrit, et votre espace démarre certifié. S'il n'est pas encore partenaire, nous le contactons.", href: "/signup", cta: "Mon entreprise veut être protégée" }, ...recos],
   };
 }
 

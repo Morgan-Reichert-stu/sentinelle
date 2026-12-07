@@ -38,7 +38,7 @@ const TRAP = /^\/(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|phpm
 export const isTrapPath = (pathname: string) => TRAP.test(pathname);
 
 /** Chemins sensibles où un réseau banni est arrêté (le site vitrine reste lisible pour tout le monde). */
-const SENSITIVE = /^\/(login|signup|auth|rejoindre|confirmer|delegation|appareil|valider|api\/(v1|try|lookup|verifications|investigations|alerts|evidence))(\/|$)/;
+const SENSITIVE = /^\/(login|signup|auth|rejoindre|confirmer|appareil|valider|api\/(v1|try|lookup|verifications|investigations|alerts|evidence))(\/|$)/;
 export const isSensitivePath = (pathname: string) => SENSITIVE.test(pathname);
 
 // Cache par instance (60 s) : évite une requête en base à chaque appel d'un même réseau.

@@ -26,24 +26,24 @@ const ghostOnNight =
   "inline-flex min-h-12 items-center rounded-full border border-white/40 px-6 text-[15px] font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 const LEVELS: { n: number; t: string; bank: boolean; by: string }[] = [
-  { n: 1, t: "L'entreprise existe au registre", bank: true, by: "Registre public" },
+  { n: 1, t: "L'entreprise existe au registre et elle est votre cliente", bank: true, by: "Registre public et votre attestation" },
   { n: 2, t: "L'adresse de son site et de ses mails est prouvée", bank: false, by: "À faire par le client" },
   { n: 3, t: "Son IBAN est vérifié", bank: true, by: "Attesté par la banque" },
-  { n: 4, t: "Son dirigeant est vérifié", bank: true, by: "Attesté par la banque" },
+  { n: 4, t: "Son dirigeant est vérifié", bank: true, by: "Attesté par vous" },
 ];
 
 const STEPS: { t: string; d: string }[] = [
   {
-    t: "Nous vérifions votre habilitation",
-    d: "Avant d'équiper un client, votre structure prouve son statut : inscription à l'Ordre des experts-comptables, immatriculation à l'ORIAS (registre des intermédiaires en assurance), ou agrément de l'ACPR (autorité de contrôle des banques et assureurs).",
+    t: "Nous vérifions votre habilitation, à la main",
+    d: "Vous candidatez avec votre numéro : inscription à l'Ordre des experts-comptables, immatriculation à l'ORIAS (registre des intermédiaires en assurance), ou agrément de l'ACPR (liste REGAFI). L'équipe Sentinelle le contrôle sur le registre officiel avant de vous agréer.",
   },
   {
-    t: "Vous ajoutez vos clients par leur SIREN",
-    d: "Depuis votre portefeuille, un SIREN suffit. Le registre public confirme l'entreprise.",
+    t: "Vous inscrivez vos clients par leur SIREN",
+    d: "Depuis votre portefeuille : le SIREN, l'adresse du dirigeant, et ce que vous attestez (l'entreprise est votre cliente, son dirigeant est vérifié ; pour une banque, l'IBAN du compte pro). Le registre public confirme l'entreprise. Seuls les partenaires agréés peuvent inscrire des entreprises.",
   },
   {
     t: "Votre client donne son accord",
-    d: "S'il a déjà un espace, il reçoit une demande qui détaille ce que vous verrez et ne verrez jamais. Il accepte ou refuse. Sinon, il reçoit un lien d'inscription qui demande son accord explicite.",
+    d: "Il reçoit un lien par mail, prouve son adresse avec un code à 6 chiffres, accepte les conditions et ce que vous verrez (et ne verrez jamais). Son espace démarre certifié. S'il a déjà un espace, il reçoit une demande qu'il accepte ou refuse.",
   },
   {
     t: "Vous suivez votre portefeuille",
@@ -62,22 +62,22 @@ const NEVER = ["Le contenu des mails", "Les IBAN", "Les montants détaillés", "
 const FAQ = [
   {
     q: "Comment mon habilitation est-elle vérifiée ?",
-    text: "À l'inscription, vous indiquez votre statut : inscription à l'Ordre des experts-comptables, immatriculation ORIAS ou agrément ACPR. Votre espace partenaire reste en attente tant que ce statut n'est pas validé, et vous ne pouvez équiper aucun client avant.",
+    text: "En candidatant, vous indiquez votre numéro : inscription à l'Ordre des experts-comptables, immatriculation ORIAS ou agrément ACPR (REGAFI). L'équipe Sentinelle le vérifie à la main sur le registre officiel. Votre espace reste « en cours de vérification » jusque-là, et vous ne pouvez inscrire aucun client avant.",
     a: (
       <p>
-        À l&apos;inscription, vous indiquez votre statut : inscription à l&apos;Ordre des experts-comptables,
-        immatriculation ORIAS ou agrément ACPR. Votre espace partenaire reste en attente tant que ce statut n&apos;est pas
-        validé, et vous ne pouvez équiper aucun client avant.
+        En candidatant, vous indiquez votre numéro : inscription à l&apos;Ordre des experts-comptables, immatriculation
+        ORIAS ou agrément ACPR (REGAFI). L&apos;équipe Sentinelle le vérifie à la main sur le registre officiel. Votre espace
+        reste « en cours de vérification » jusque-là, et vous ne pouvez inscrire aucun client avant.
       </p>
     ),
   },
   {
     q: "Mon client doit-il donner son accord ?",
-    text: "Oui, toujours. Un client qui a déjà un espace reçoit une demande qui détaille ce que vous verrez et ne verrez jamais ; il accepte ou refuse. Un client sans espace reçoit un lien d'inscription qui demande son accord explicite. Il peut retirer votre accès à tout moment, depuis la rubrique Mon entreprise.",
+    text: "Oui, toujours. Un client qui a déjà un espace reçoit une demande qui détaille ce que vous verrez et ne verrez jamais ; il accepte ou refuse. Un client sans espace reçoit un lien d'activation qui demande son accord explicite. Il peut retirer votre accès à tout moment, depuis la rubrique Mon entreprise.",
     a: (
       <p>
         Oui, toujours. Un client qui a déjà un espace reçoit une demande qui détaille ce que vous verrez et ne verrez
-        jamais ; il accepte ou refuse. Un client sans espace reçoit un lien d&apos;inscription qui demande son accord
+        jamais ; il accepte ou refuse. Un client sans espace reçoit un lien d&apos;activation qui demande son accord
         explicite. Il peut retirer votre accès à tout moment, depuis la rubrique Mon entreprise.
       </p>
     ),
@@ -126,7 +126,7 @@ export default function PartenairesReseauPage() {
         art={<SceneReseau className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
       >
         <div className="mt-8 flex flex-wrap gap-3">
-          <HoverLink href="/signup?partenaire=1" variant="light">Équiper mes clients</HoverLink>
+          <HoverLink href="/signup/partenaire" variant="light">Équiper mes clients</HoverLink>
           <Link href="/connecteurs" className={ghostOnNight}>Voir l&apos;API et les connecteurs</Link>
         </div>
       </PageHero>
@@ -297,7 +297,7 @@ export default function PartenairesReseauPage() {
           lead="Une API publique vérifie un IBAN ou une adresse mail et reçoit les nouveaux IBAN et factures de vos outils. Une intégration en marque blanche se discute avec chaque partenaire. Les tarifs sont sur devis."
         />
         <div className="mt-8 flex flex-wrap gap-3">
-          <HoverLink href="/signup?partenaire=1" variant="light">Équiper mes clients</HoverLink>
+          <HoverLink href="/signup/partenaire" variant="light">Équiper mes clients</HoverLink>
           <Link href="/connecteurs" className={ghostOnNight}>Voir l&apos;API et les connecteurs</Link>
         </div>
       </Section>

@@ -23,10 +23,10 @@ export const metadata: Metadata = {
  */
 
 const LEVELS = [
-  { n: 1, name: "Entreprise identifiée", text: "Le SIREN est vérifié au registre des entreprises." },
+  { n: 1, name: "Entreprise identifiée", text: "Le SIREN est vérifié au registre des entreprises, et un partenaire agréé atteste que l'entreprise est sa cliente." },
   { n: 2, name: "Domaine certifié", text: "L'entreprise prouve qu'elle contrôle l'adresse de son site et de ses mails, en ajoutant une ligne de vérification chez son hébergeur." },
   { n: 3, name: "Coordonnées bancaires certifiées", text: "L'IBAN est prouvé par la banque." },
-  { n: 4, name: "Dirigeant vérifié", text: "Le déclarant est le représentant légal inscrit au registre, ou agit avec son accord." },
+  { n: 4, name: "Dirigeant vérifié", text: "Le partenaire qui a inscrit l'entreprise atteste avoir vérifié l'identité de son dirigeant." },
 ];
 
 // Poids par défaut, modifiables dans Réglages > Règles (src/ai/rules/defaults.ts)
@@ -91,7 +91,7 @@ function H3({ children }: { children: ReactNode }) {
 }
 
 const TOC = [
-  { href: "#inscription", label: "1. L'inscription" },
+  { href: "#inscription", label: "1. L'inscription par un partenaire" },
   { href: "#certification", label: "2. La certification" },
   { href: "#analyse", label: "3. L'analyse" },
   { href: "#alerte", label: "4. L'alerte" },
@@ -178,29 +178,32 @@ export default function HowItWorksPage() {
       </Section>
 
       <ol className="list-none">
-          <Step n={1} id="inscription" tone="sky" title="Créer la page de son entreprise">
+          <Step n={1} id="inscription" tone="sky" title="Être inscrit par sa banque, son cabinet ou son assureur">
             <p>
-              Tout commence par une identité fiable. Chaque entreprise crée sa page, puis prouve ce qu&apos;elle déclare. Ce sont
-              ces preuves qui permettent ensuite de reconnaître un faux.
+              Tout commence par une identité fiable. Une entreprise ne s&apos;inscrit pas seule sur Sentinelle&nbsp;: c&apos;est sa banque,
+              son expert-comptable ou son assureur qui l&apos;inscrit. Il la connaît déjà, et c&apos;est ce qui rend un faux si difficile.
             </p>
-            <H3>Trois preuves dès l&apos;inscription</H3>
+            <H3>Ce que le partenaire atteste</H3>
             <ul className="space-y-3">
               <li>
-                <strong className="font-semibold text-slate-900">L&apos;entreprise existe.</strong> Le SIREN est vérifié au registre.
-                Les annonces légales du BODACC s&apos;affichent ; une entreprise radiée ne peut pas s&apos;inscrire.
+                <strong className="font-semibold text-slate-900">Le partenaire est vérifié.</strong> L&apos;équipe Sentinelle contrôle
+                à la main son inscription au registre officiel&nbsp;: Ordre des experts-comptables, ORIAS pour les assureurs et courtiers,
+                REGAFI pour les banques.
               </li>
               <li>
-                <strong className="font-semibold text-slate-900">Vous avez le droit de l&apos;inscrire.</strong> Votre nom est comparé
-                aux dirigeants du Registre national des entreprises. Sinon, un dirigeant vous mandate.
+                <strong className="font-semibold text-slate-900">L&apos;entreprise est sa cliente, son dirigeant est vérifié.</strong>{" "}
+                Le SIREN est retrouvé au registre des entreprises&nbsp;; une entreprise fermée ou radiée ne peut pas être inscrite.
+                Une banque peut aussi attester l&apos;IBAN du compte professionnel.
               </li>
               <li>
-                <strong className="font-semibold text-slate-900">Votre adresse est professionnelle.</strong> Un code à 6 chiffres
-                arrive sur votre adresse. Les messageries grand public sont refusées.
+                <strong className="font-semibold text-slate-900">Vous activez votre espace.</strong> Vous recevez un lien par mail.
+                Un code à 6 chiffres, envoyé sur votre adresse professionnelle, confirme que c&apos;est bien vous.
               </li>
             </ul>
             <p>
-              Ces trois preuves suffisent pour créer votre espace. La vérification de votre identité, de votre lien avec l&apos;entreprise
-              et de votre téléphone vient ensuite&nbsp;: tout de suite, ou plus tard.
+              Vous n&apos;avez aucune pièce à envoyer&nbsp;: l&apos;attestation de votre partenaire remplace les autres preuves.
+              Votre banque ou votre cabinet ne propose pas encore Sentinelle&nbsp;? Inscrivez-vous sur la liste d&apos;attente&nbsp;:
+              nous le contactons.
             </p>
           </Step>
 
@@ -220,8 +223,8 @@ export default function HowItWorksPage() {
               ))}
             </ol>
             <p>
-              Votre banque, votre expert-comptable ou votre
-              assureur peut attester ces éléments pour vous&nbsp;: la banque connaît déjà votre SIREN, votre dirigeant et votre IBAN.
+              Les niveaux 1 et 4 viennent de l&apos;attestation de votre partenaire, le niveau 3 de votre banque. Il vous reste à
+              prouver votre domaine (niveau 2) pour obtenir le badge à poser sur votre site.
             </p>
           </Step>
 
@@ -347,8 +350,8 @@ export default function HowItWorksPage() {
             </h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-100">
               Ceux qui vous connaissent déjà financent la protection&nbsp;: votre banque dès l&apos;ouverture du compte pro,
-              votre expert-comptable pour ses clients, votre assureur pour éviter les sinistres. Et si aucun n&apos;est encore
-              partenaire, c&apos;est gratuit quand même.
+              votre expert-comptable pour ses clients, votre assureur pour éviter les sinistres. Si aucun n&apos;est encore
+              partenaire, dites-nous lequel&nbsp;: nous le contactons.
             </p>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
               <li className="flex items-center gap-2"><Landmark aria-hidden className="h-4 w-4 text-brand-200" /> votre banque</li>
@@ -359,7 +362,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-col items-start gap-4">
             <HoverLink href="/signup" variant="light">
               <Building2 aria-hidden className="mr-2 h-4 w-4" />
-              Créer ma page gratuite
+              Mon entreprise veut être protégée
             </HoverLink>
             <Link
               href="/site#essai"

@@ -42,6 +42,8 @@ const MIN_ROLE = {
   "features.manage": "admin",
   "members.manage": "admin", // désactiver un membre, réinitialiser la double authentification
   "pending.approve": "admin", // seconde validation (quatre yeux)
+  "partners.review": "admin", // agrément des partenaires (banques, cabinets, assureurs), vérifié à la main
+  "waitlist.read": "admin", // liste d'attente des entreprises (lecture, export)
   // super-administration
   "staff.manage": "superadmin",
   "sanctions.permanent": "superadmin",

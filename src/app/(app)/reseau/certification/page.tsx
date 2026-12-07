@@ -56,7 +56,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
           <li className="rounded-xl bg-emerald-500 p-5 text-white">
             <p className="text-lg font-semibold">Votre espace est prêt</p>
             <p className="text-sm text-emerald-50">
-              Dernière ligne droite : certifiez votre domaine et vos coordonnées bancaires. Vos partenaires pourront alors vérifier vos mails et vos IBAN, et vous protéger des usurpations.
+              Dernière ligne droite : prouvez votre domaine de messagerie. Ce que votre banque, votre cabinet ou votre assureur a déjà attesté s&apos;ajoute alors à votre niveau, et vos partenaires peuvent vérifier vos mails et vos IBAN.
             </p>
           </li>
         )}
