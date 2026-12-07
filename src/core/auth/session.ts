@@ -36,6 +36,10 @@ export const getSession = cache(async (): Promise<Session> => {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Double authentification activée mais pas confirmée pour cette session (le proxy ne voit pas
+  // les redirections faites par une action serveur : on revérifie ici, sans appel réseau)
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/login/2fa");
 
   const { data: m } = await supabase
     .from("organization_members")

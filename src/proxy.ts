@@ -49,6 +49,18 @@ export async function proxy(request: NextRequest) {
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
+  // Double authentification activée mais pas encore confirmée pour cette session : code TOTP d'abord
+  if (user && !isPublic && pathname !== "/login/2fa") {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Double authentification requise." }, { status: 401 });
+      const url = request.nextUrl.clone();
+      url.pathname = "/login/2fa";
+      url.search = "";
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
+  }
   if (user && (pathname === "/login" || pathname === "/signup")) {
     const url = request.nextUrl.clone();
     url.pathname = "/";

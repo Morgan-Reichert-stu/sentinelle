@@ -35,6 +35,13 @@ function safeNext(next?: string) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
 }
 
+/** Après une connexion réussie : double authentification activée → code de l'application d'abord. */
+function afterLogin(user: { factors?: { status: string }[] | null } | null, next?: string): never {
+  const target = safeNext(next);
+  if (user?.factors?.some((f) => f.status === "verified")) redirect(`/login/2fa?next=${encodeURIComponent(target)}`);
+  redirect(target);
+}
+
 
 /**
  * DÉMO UNIQUEMENT — raccourcis de connexion : taper « demo », « trr », « cabinet » ou
@@ -50,9 +57,10 @@ async function demoShortcut(raw: FormDataEntryValue | null, next?: string) {
   const account = DEMO_ACCOUNTS.find((a) => a.key === key);
   if (!account) return null;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
   if (error) return { error: "Compte de démo introuvable : relancez `pnpm seed`." };
-  redirect(safeNext(next));
+  await recordLogin(data.user, data.session?.access_token);
+  afterLogin(data.user, next);
 }
 
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
@@ -72,8 +80,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   // Message volontairement générique : ne révèle pas si le compte existe.
   if (error || !data.user) return { error: "Email ou mot de passe incorrect." };
   await recordLogin(data.user, data.session?.access_token);
-
-  redirect(safeNext(parsed.data.next));
+  afterLogin(data.user, parsed.data.next);
 }
 
 // =============================================================================
@@ -112,7 +119,7 @@ export async function verifyLoginCode(_: CodeState, formData: FormData): Promise
   const { data, error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "email" });
   if (error || !data.user) return { step: "code", email, error: "Code incorrect ou expiré. Vérifiez le dernier mail reçu, ou demandez un nouveau code." };
   await recordLogin(data.user, data.session?.access_token);
-  redirect(safeNext(parsed.data.next));
+  afterLogin(data.user, parsed.data.next);
 }
 
 const NAME_RE = /^[\p{L}][\p{L}' -]*$/u;
@@ -419,7 +426,8 @@ export async function switchDemoAccount(formData: FormData) {
 
   const supabase = await createClient();
   await supabase.auth.signOut();
-  const { error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
   if (error) throw new Error("Compte de démo introuvable : lancez `pnpm seed`.");
-  redirect(safeNext(next));
+  await recordLogin(data.user, data.session?.access_token);
+  afterLogin(data.user, next);
 }

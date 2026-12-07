@@ -131,6 +131,27 @@ export async function setMemberActive(form: FormData) {
   revalidatePath(PATH);
 }
 
+/**
+ * Téléphone perdu : un administrateur supprime la double authentification d'un membre placé sous lui.
+ * Toutes ses sessions sont coupées ; il devra se reconnecter (code par mail) puis la réactiver.
+ */
+export async function resetMemberMfa(form: FormData) {
+  const session = await requirePermission("team.manage");
+  const id = z.uuid().parse(form.get("id"));
+  const supabase = await createClient();
+  const { data: target } = await supabase.from("organization_members").select("id, role, user_id").eq("id", id).eq("organization_id", session.organization.id).single();
+  if (!target?.user_id || target.id === session.member.id || !canAssign(session.member.role, target.role as Role)) return;
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const admin = createAdminClient();
+  const { data } = await admin.auth.admin.mfa.listFactors({ userId: target.user_id });
+  for (const f of data?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: target.user_id, id: f.id });
+  const { data: devices } = await admin.from("user_devices").select("id").eq("user_id", target.user_id).is("revoked_at", null);
+  const { revokeDevice } = await import("@/core/security/devices");
+  for (const d of devices ?? []) await revokeDevice(target.user_id, d.id);
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "team.member_mfa_reset", entityType: "member", entityId: id });
+  revalidatePath(PATH);
+}
+
 // -----------------------------------------------------------------------------
 // Absences et déplacements (utilisés par la détection de fraude au président)
 // -----------------------------------------------------------------------------

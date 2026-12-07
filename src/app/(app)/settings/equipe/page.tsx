@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso, eurRound, shortDate, smartTime } from "@/lib/format";
 import { Avatar, Badge, PageHeader, cn, type Tone } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
-import { addAbsence, addMember, deleteAbsence, saveAlertRoute, setMemberActive, syncSirh, updateMember } from "./actions";
+import { addAbsence, addMember, deleteAbsence, resetMemberMfa, saveAlertRoute, setMemberActive, syncSirh, updateMember } from "./actions";
 
 export const metadata: Metadata = { title: "Équipe et rôles" };
 
@@ -151,6 +151,12 @@ export default async function TeamPage() {
                         <button className={cn("text-sm font-medium hover:underline", m.is_active ? "text-red-700" : "text-brand-700")}>
                           {m.is_active ? "Désactiver l'accès (départ, fin de mission)" : "Réactiver l'accès"}
                         </button>
+                      </form>
+                    )}
+                    {m.id !== session.member.id && m.is_active && m.user_id && (
+                      <form action={resetMemberMfa} className="mt-2">
+                        <input type="hidden" name="id" value={m.id} />
+                        <button className="text-sm text-slate-600 hover:text-slate-900 hover:underline">Réinitialiser sa double authentification (téléphone perdu)</button>
                       </form>
                     )}
                   </div>

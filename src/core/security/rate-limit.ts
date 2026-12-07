@@ -21,6 +21,7 @@ export const LIMITS = {
   publicLookupIp: { max: 40, windowSec: 60 },
   tryIp: { max: 10, windowSec: 60 },
   deviceLinkUser: { max: 10, windowSec: 600 },
+  totpUser: { max: 8, windowSec: 600 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

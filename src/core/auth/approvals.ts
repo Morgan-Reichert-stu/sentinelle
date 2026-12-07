@@ -102,6 +102,10 @@ export async function answerApproval(session: Session, id: string, answer: { cod
  * si la validation est bonne (elle est alors consommée : utilisable une seule fois).
  */
 export async function consumeApproval(session: Session, action: ApprovalAction, id: FormDataEntryValue | null, value: string): Promise<string | null> {
+  // Action bancaire : connexion à double authentification exigée pour les rôles concernés
+  const { requireStrongAuth } = await import("@/core/security/strong-auth");
+  const weak = await requireStrongAuth(session);
+  if (weak) return weak;
   if (typeof id !== "string" || !id) return "Validez cette action sur votre téléphone.";
   const db = createAdminClient();
   const { data, error } = await db

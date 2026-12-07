@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Braces, ChevronDown, Gauge, Plug, SlidersHorizontal, Upload, Users } from "lucide-react";
+import { ArrowRight, Braces, ChevronDown, Gauge, Plug, ShieldCheck, SlidersHorizontal, Upload, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getSimpleMode } from "@/core/simple-mode";
 
@@ -12,6 +12,7 @@ type Section = { href: string; icon: typeof Plug; title: string; text: string };
 const ESSENTIALS: Section[] = [
   { href: "/connectors", icon: Plug, title: "Connecter mes outils", text: "Votre messagerie, votre banque et le logiciel de votre comptable : Sentinelle veille ensuite tout seul." },
   { href: "/rules", icon: Gauge, title: "Niveau de vigilance", text: "Détendu, équilibré ou strict : choisissez à partir de quand Sentinelle vous prévient." },
+  { href: "/settings/securite", icon: ShieldCheck, title: "Sécurité de mon compte", text: "Double authentification, téléphone de confiance, appareils connectés." },
   { href: "/settings/equipe", icon: Users, title: "Mon équipe", text: "Qui utilise Sentinelle, et qui est absent (une demande urgente pendant des congés est suspecte)." },
   { href: "/import", icon: Upload, title: "Importer mes fournisseurs", text: "Le fichier des écritures comptables (FEC) de votre comptable : fournisseurs et habitudes de paiement en une fois, puis invitation au réseau." },
 ];
