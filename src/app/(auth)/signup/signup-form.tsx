@@ -568,7 +568,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                 aria-describedby="code-msg"
                 autoFocus
               />
-              <FieldMsg id="code" error={fieldErr("code")} hint={`Valable 1 heure. Seul le dernier code reçu fonctionne.`} />
+              <FieldMsg id="code" error={fieldErr("code")} hint="Valable 10 minutes. Seul le dernier code reçu fonctionne." />
               {tries >= 3 && <p className="mt-1.5 text-xs text-amber-800">Plusieurs essais sans succès : demandez un nouveau code, et vérifiez qu&apos;il s&apos;agit du mail le plus récent.</p>}
               <div className="mt-1.5 flex items-center justify-between text-xs">
                 <button id="send-code" type="submit" className="text-brand-700 hover:underline disabled:text-slate-400 disabled:no-underline" disabled={sending || cooldown > 0}>
