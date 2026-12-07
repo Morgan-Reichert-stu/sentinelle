@@ -23,7 +23,7 @@ export default function LoginLayout({ children }: { children: React.ReactNode })
       <aside className="hidden bg-brand-900 text-white lg:flex lg:flex-col lg:justify-center lg:px-16 lg:py-12">
         <div className="max-w-md">
           <p className="text-sm font-semibold text-brand-200">Le service de confiance des TPE et PME</p>
-          <h2 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight">Sachez à qui vous parlez et qui vous payez.</h2>
+          <h2 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight">Ne payez plus jamais un escroc.</h2>
 
           <dl className="mt-10 space-y-6 border-t border-white/15 pt-8">
             {FRAUD_STATS.map((x) => (

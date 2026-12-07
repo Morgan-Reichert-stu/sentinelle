@@ -20,7 +20,7 @@ import { Devices } from "@/components/site/devices";
 import { IlluMail, IlluNetwork, IlluSimple } from "@/components/site/illustrations";
 
 export const metadata: Metadata = {
-  title: "Sentinelle : sachez à qui vous parlez et qui vous payez",
+  title: "Sentinelle : ne payez plus jamais un escroc",
   description: "Le registre de confiance des entreprises, et la protection contre les faux RIB, la fraude au président et l'hameçonnage, directement dans votre messagerie.",
 };
 
@@ -81,9 +81,9 @@ export default function SitePage() {
           <div aria-hidden className="absolute inset-y-0 left-0 -z-10 hidden w-1/2 bg-gradient-to-r from-brand-900/60 to-transparent md:block" />
           <div className="mx-auto max-w-6xl px-6 pb-14 pt-14 lg:pb-20 lg:pt-20">
             <div className="max-w-xl text-white">
-              <h1 className="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-[54px]">Sachez à qui vous parlez et qui vous payez.</h1>
+              <h1 className="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-[54px]">Ne payez plus jamais un escroc.</h1>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-brand-100">
-                Faux RIB, faux dirigeant, faux fournisseur&nbsp;: <span translate="no">Sentinelle</span> vérifie avant que l&apos;argent ne parte, même quand vous n&apos;êtes pas là.
+                Faux RIB, faux patron, faux fournisseur&nbsp;: <span translate="no">Sentinelle</span> les repère avant le virement. Conçu en France pour les TPE et PME.
               </p>
               <div className="mt-9"><TryIt variant="hero" /></div>
             </div>

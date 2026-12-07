@@ -136,7 +136,7 @@ D'un mvp safe, documenté et fonctionel.
 ## Connexion rapide et présence (démo)
 - En `DEMO_MODE` uniquement : taper « demo » (Julien, Nova), « demo 2 » (Sophie, Nova), « trr », « cabinet » ou « banque » à la place de l'adresse connecte directement ; boutons « Démo rapide » sous le formulaire.
 - Présence en temps réel (`src/components/layout/presence.tsx`, Supabase Realtime, canal par entreprise) : bulles des collègues connectés en haut à droite, avec la page où ils se trouvent. Production : passer en canal privé avec autorisation.
-- Slogan : « Sachez à qui vous parlez et qui vous payez. » (« payer quelqu'un », sans « à »).
+- Slogan (depuis le 7 décembre 2026) : « Ne payez plus jamais un escroc. » Sous-titre : « Faux RIB, faux patron, faux fournisseur : Sentinelle les repère avant le virement. Conçu en France pour les TPE et PME. » Dire « conçu en France », jamais « hébergé en France » (Vercel aux États-Unis, Supabase à Francfort).
 
 ## Validation des actions sensibles sur le téléphone
 - Principe (« number matching ») : l'ordinateur affiche un **code à 2 chiffres** ; la personne le **saisit** sur son téléphone déjà connecté (un simple « Accepter » ne suffit pas). 2 minutes, 3 essais, usage unique, liée à la valeur validée (empreinte de l'IBAN, du nom de clé). « Ce n'est pas moi » refuse et trace dans le journal d'audit.

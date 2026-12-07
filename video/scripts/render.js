@@ -302,7 +302,7 @@
     ctx.save();
     ctx.globalAlpha = out(enter);
     logo(W / 2, 360, 2.2, prog(t, 0.1, 1));
-    words("Sachez à qui vous parlez et qui vous payez.", W / 2, 540, t - 0.5, { size: 64, weight: 800, align: "center", maxW: 1700 });
+    words("Ne payez plus jamais un escroc.", W / 2, 540, t - 0.5, { size: 64, weight: 800, align: "center", maxW: 1700 });
     words("Identité vérifiée · Alertes expliquées · Confirmation par le vrai partenaire", W / 2, 640, t - 1.6, { size: 34, weight: 500, color: "#c7d2fe", align: "center", maxW: 1700, stagger: 0.03 });
     const p = prog(t, 2.6, 0.6);
     ctx.save();

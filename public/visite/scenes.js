@@ -126,7 +126,7 @@ window.SCENES = [
   },
   {
     type: "card", act: 4, end: true,
-    title: "Sachez à qui vous parlez et qui vous payez.",
-    sub: "Simple, dans le mail, efficace, collectif, fait pour les TPE.",
+    title: "Ne payez plus jamais un escroc.",
+    sub: "Conçu en France pour les TPE et PME.",
   },
 ];

@@ -19,7 +19,7 @@ Site : https://sentinelle-weld.vercel.app · Visite animée (secours) : https://
 8. **Si le mal est fait** : bouton rouge « J'ai payé un fraudeur » : procédure minutée, dossier de preuves.
 9. **Les partenaires** (si le temps) : se connecter `cabinet` : portefeuille et liens entre clients, sans jamais voir mails ni montants.
 
-Conclure : « Sachez à qui vous parlez et qui vous payez. »
+Conclure : « Ne payez plus jamais un escroc. »
 
 ## Si quelque chose casse
 - Plus d'alerte ouverte : Bureau simulé > Messagerie > menu **Simuler** > « Faux RIB » (analyse en direct).

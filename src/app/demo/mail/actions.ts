@@ -255,7 +255,7 @@ export async function forwardToSentinelle(emailId: string): Promise<ForwardResul
     "Un doute ? Transférez-nous n'importe quel mail à " + SENTINELLE_VERIFY_ADDRESS + " : réponse en moins d'une minute.",
     "",
     "Sentinelle",
-    "Sachez à qui vous parlez et qui vous payez.",
+    "Ne payez plus jamais un escroc.",
   ].join("\n");
 
   const { data: reply, error } = await supabase
