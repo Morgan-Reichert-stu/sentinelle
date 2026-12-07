@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { isLimited } from "@/core/security/rate-limit";
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { quickCheck } from "@/core/verify/quick-check";
@@ -11,17 +12,6 @@ import { quickCheck } from "@/core/verify/quick-check";
  * - Public mais limité : 10 essais par minute et par adresse IP ; rien n'est enregistré.
  * - Réponse réduite : verdict, titre, raisons ; jamais de numéro de rappel ni d'identifiant interne.
  */
-const hits = new Map<string, { n: number; at: number }>();
-function limited(ip: string) {
-  const now = Date.now();
-  const h = hits.get(ip);
-  if (!h || now - h.at > 60_000) {
-    hits.set(ip, { n: 1, at: now });
-    if (hits.size > 5000) hits.clear();
-    return false;
-  }
-  return ++h.n > 10;
-}
 
 const NO_ORG = "00000000-0000-0000-0000-000000000000";
 let demoOrg: string | null | undefined;
@@ -36,7 +26,7 @@ async function contextOrg() {
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(ip)) return NextResponse.json({ error: "Beaucoup d'essais d'un coup : patientez une minute." }, { status: 429 });
+  if (await isLimited("tryIp", ip)) return NextResponse.json({ error: "Beaucoup d'essais d'un coup : patientez une minute." }, { status: 429 });
   const parsed = z.object({ q: z.string().trim().min(3).max(120) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Collez un IBAN, une adresse mail, un numéro ou un site." }, { status: 400 });
   try {

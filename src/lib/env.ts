@@ -16,6 +16,12 @@ const schema = z.object({
     .string()
     .default("false")
     .transform((v) => v === "true"),
+  // Sécurité des comptes (vides en local : CAPTCHA ignoré, mails vers Mailpit)
+  TURNSTILE_SECRET_KEY: z.string().optional().default(""),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional().default(""),
+  BREVO_API_KEY: z.string().optional().default(""),
+  MAIL_FROM: z.string().optional().default("securite@sentinelle.test"),
+  APP_URL: z.string().optional().default("http://localhost:3000"),
   ENABLE_RDAP: z
     .string()
     .default("true")

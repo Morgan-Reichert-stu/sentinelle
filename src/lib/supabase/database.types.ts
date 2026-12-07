@@ -413,6 +413,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"device_links": {
+                  Row: {
+                    "created_at": string,"device_id": string | null,"expires_at": string,"id": string,"member_id": string,"token_hash": string,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"device_id"?: string | null,"expires_at": string,"id"?: string,"member_id": string,"token_hash": string,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"device_id"?: string | null,"expires_at"?: string,"id"?: string,"member_id"?: string,"token_hash"?: string,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_links_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "user_devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "device_links_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"directory_companies": {
                   Row: {
                     "address": string | null,"city": string | null,"created_on": string | null,"department": string | null,"employees_band": string | null,"imported_at": string,"legal_form_code": string | null,"naf_code": string | null,"naf_section": string | null,"name": string,"postal_code": string | null,"siren": string,"size_category": string | null,"source": string,"source_updated_at": string | null
@@ -851,14 +877,14 @@ isOneToOne: false
                   ]
                 },"organization_members": {
                   Row: {
-                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"honor_statement_at": string | null,"id": string,"identity_method": string | null,"identity_verified_at": string | null,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"mandate_email": string | null,"mandate_name": string | null,"org_link_method": string | null,"org_link_verified_at": string | null,"organization_id": string,"phone": string | null,"phone_verified_at": string | null,"role": Database["public"]['Enums']["member_role"],"signup_claim": string | null,"signup_signals": NonNullable<Json>,"source": string,"user_id": string | null
+                    "approval_limit": number,"created_at": string,"email": string,"full_name": string,"honor_statement_at": string | null,"id": string,"identity_method": string | null,"identity_verified_at": string | null,"is_active": boolean,"job_title": string | null,"manager_id": string | null,"mandate_email": string | null,"mandate_name": string | null,"org_link_method": string | null,"org_link_verified_at": string | null,"organization_id": string,"phone": string | null,"phone_method": string | null,"phone_verified_at": string | null,"role": Database["public"]['Enums']["member_role"],"signup_claim": string | null,"signup_signals": NonNullable<Json>,"source": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"honor_statement_at"?: string | null,"id"?: string,"identity_method"?: string | null,"identity_verified_at"?: string | null,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"mandate_email"?: string | null,"mandate_name"?: string | null,"org_link_method"?: string | null,"org_link_verified_at"?: string | null,"organization_id": string,"phone"?: string | null,"phone_verified_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"signup_claim"?: string | null,"signup_signals"?: NonNullable<Json>,"source"?: string,"user_id"?: string | null
+                    "approval_limit"?: number,"created_at"?: string,"email": string,"full_name": string,"honor_statement_at"?: string | null,"id"?: string,"identity_method"?: string | null,"identity_verified_at"?: string | null,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"mandate_email"?: string | null,"mandate_name"?: string | null,"org_link_method"?: string | null,"org_link_verified_at"?: string | null,"organization_id": string,"phone"?: string | null,"phone_method"?: string | null,"phone_verified_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"signup_claim"?: string | null,"signup_signals"?: NonNullable<Json>,"source"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"honor_statement_at"?: string | null,"id"?: string,"identity_method"?: string | null,"identity_verified_at"?: string | null,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"mandate_email"?: string | null,"mandate_name"?: string | null,"org_link_method"?: string | null,"org_link_verified_at"?: string | null,"organization_id"?: string,"phone"?: string | null,"phone_verified_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"signup_claim"?: string | null,"signup_signals"?: NonNullable<Json>,"source"?: string,"user_id"?: string | null
+                    "approval_limit"?: number,"created_at"?: string,"email"?: string,"full_name"?: string,"honor_statement_at"?: string | null,"id"?: string,"identity_method"?: string | null,"identity_verified_at"?: string | null,"is_active"?: boolean,"job_title"?: string | null,"manager_id"?: string | null,"mandate_email"?: string | null,"mandate_name"?: string | null,"org_link_method"?: string | null,"org_link_verified_at"?: string | null,"organization_id"?: string,"phone"?: string | null,"phone_method"?: string | null,"phone_verified_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"signup_claim"?: string | null,"signup_signals"?: NonNullable<Json>,"source"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -981,6 +1007,20 @@ isOneToOne: false
                   }
                   Update: {
                     "avatar_url"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rate_limits": {
+                  Row: {
+                    "hits": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "hits"?: number,"key": string,"window_start"?: string
+                  }
+                  Update: {
+                    "hits"?: number,"key"?: string,"window_start"?: string
                   }
                   Relationships: [
                     
@@ -1149,6 +1189,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"user_devices": {
+                  Row: {
+                    "device_hash": string,"first_seen_at": string,"id": string,"ip_prefix": string | null,"label": string,"last_seen_at": string,"revoked_at": string | null,"session_id": string | null,"trusted_phone": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "device_hash": string,"first_seen_at"?: string,"id"?: string,"ip_prefix"?: string | null,"label": string,"last_seen_at"?: string,"revoked_at"?: string | null,"session_id"?: string | null,"trusted_phone"?: boolean,"user_id": string
+                  }
+                  Update: {
+                    "device_hash"?: string,"first_seen_at"?: string,"id"?: string,"ip_prefix"?: string | null,"label"?: string,"last_seen_at"?: string,"revoked_at"?: string | null,"session_id"?: string | null,"trusted_phone"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"verification_requests": {
                   Row: {
                     "alert_id": string | null,"context": NonNullable<Json>,"counterparty_id": string | null,"created_at": string,"expires_at": string,"guest_channel": string | null,"guest_contact_id": string | null,"guest_expires_at": string | null,"guest_token_hash": string | null,"id": string,"question": string,"requested_by": string | null,"requester_org_id": string,"responded_at": string | null,"responded_by": string | null,"response_note": string | null,"status": string,"subject_id": string | null,"subject_type": string,"target_org_id": string | null
@@ -1211,6 +1265,9 @@ isOneToOne: false
 "has_org_role":
 { Args: { "org": string,"roles": (Database["public"]['Enums']["member_role"])[] }; Returns: boolean
                            },
+"hit_rate_limit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
 "identifier_hash":
 { Args: { "kind": string,"raw": string }; Returns: string
                            },
@@ -1233,6 +1290,9 @@ isOneToOne: false
                            },
 "report_identifier_system":
 { Args: { "kind": string,"org": string,"raw": string,"verdict": string }; Returns: undefined
+                           },
+"revoke_auth_session":
+{ Args: { "p_session": string,"p_user": string }; Returns: undefined
                            },
 "seed_threat":
 { Args: { "category": string,"kind": string,"label": string,"raw": string,"status": string }; Returns: undefined

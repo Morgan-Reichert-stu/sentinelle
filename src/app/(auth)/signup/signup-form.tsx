@@ -8,6 +8,7 @@ import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { Button, FormError, Input, Label, Select, cn } from "@/components/ui";
 import { Autocomplete } from "@/components/forms/autocomplete";
 import { EmailTypoHint } from "@/components/forms/smart-inputs";
+import { Captcha } from "@/components/forms/captcha";
 
 type CompanySuggestion = { siren: string; name: string; address: string; city: string; source: "demo" | "annuaire" | "registre" };
 type AddressSuggestion = { label: string };
@@ -128,6 +129,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const [consent, setConsent] = useState(false);
   const [tries, setTries] = useState(0);
   const [, startSubmit] = useTransition();
+  const [sends, setSends] = useState(0);
 
   const jobTitle = fn === "Autre" ? fnOther : fn;
   const fullName = `${firstName} ${lastName}`.trim();
@@ -518,7 +520,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             e.preventDefault();
             const submitter = (e.nativeEvent as SubmitEvent).submitter;
             const fd = new FormData(e.currentTarget);
-            if (submitter?.id === "send-code") return startSubmit(() => sendCode(fd));
+            if (submitter?.id === "send-code") { setSends((n) => n + 1); return startSubmit(() => sendCode(fd)); }
             const missing = !/^\d{6}$/.test(code) ? { field: "code", error: "Saisissez le code à 6 chiffres reçu par mail." } : !honor ? { field: "honor", error: "Confirmez sur l'honneur être habilité(e) à inscrire l'entreprise." } : !consent ? { field: "consent", error: "Acceptez les conditions d'utilisation pour continuer." } : null;
             if (missing) { setErr(missing); document.getElementById(missing.field)?.focus(); return; }
             startSubmit(() => action(fd));
@@ -543,6 +545,7 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             <Recap label="Adresse" value={email} onEdit={() => go(1)} />
           </dl>
 
+          <Captcha resetKey={sends} />
           {!codeState?.sent ? (
             <div className="space-y-3">
               <Button id="send-code" type="submit" className="w-full" disabled={sending || cooldown > 0}>

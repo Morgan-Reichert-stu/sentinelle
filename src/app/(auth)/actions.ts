@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
+import { isLimited, limitByIp, TOO_MANY } from "@/core/security/rate-limit";
+import { CAPTCHA_ERROR, verifyCaptcha } from "@/core/security/turnstile";
+import { recordLogin } from "@/core/security/devices";
 
 export type FormState = { error?: string } | undefined;
 /** Erreur rattachée à un champ et à son étape : le formulaire y revient et met le champ en évidence. */
@@ -55,14 +58,18 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   if (shortcut) return shortcut;
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!(await verifyCaptcha(formData.get("cf-turnstile-response")))) return { error: CAPTCHA_ERROR };
+  // Contre la recherche de mots de passe : limite par réseau ET par compte visé
+  if ((await limitByIp("passwordIp")) || (await isLimited("passwordEmail", parsed.data.email))) return { error: TOO_MANY };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
   // Message volontairement générique : ne révèle pas si le compte existe.
-  if (error) return { error: "Email ou mot de passe incorrect." };
+  if (error || !data.user) return { error: "Email ou mot de passe incorrect." };
+  await recordLogin(data.user, data.session?.access_token);
 
   redirect(safeNext(parsed.data.next));
 }
@@ -75,6 +82,8 @@ export async function requestLoginCode(_: CodeState, formData: FormData): Promis
   if (shortcut) return shortcut;
   const parsed = proEmail.safeParse(formData.get("email"));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!(await verifyCaptcha(formData.get("cf-turnstile-response")))) return { error: CAPTCHA_ERROR };
+  if ((await limitByIp("loginCodeIp")) || (await isLimited("loginCodeEmail", parsed.data))) return { error: TOO_MANY };
   const supabase = await createClient();
   // Connexion seulement : pas de création de compte par ce chemin.
   // Réponse identique que le compte existe ou non (pas d'énumération des adresses).
@@ -96,9 +105,11 @@ export async function verifyLoginCode(_: CodeState, formData: FormData): Promise
   const parsed = codeSchema.safeParse(Object.fromEntries(formData));
   const email = String(formData.get("email") ?? "");
   if (!parsed.success) return { step: "code", email, error: parsed.error.issues[0].message };
+  if (await limitByIp("loginVerifyIp")) return { step: "code", email, error: TOO_MANY };
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "email" });
-  if (error) return { step: "code", email, error: "Code incorrect ou expiré. Vérifiez le dernier mail reçu, ou demandez un nouveau code." };
+  const { data, error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "email" });
+  if (error || !data.user) return { step: "code", email, error: "Code incorrect ou expiré. Vérifiez le dernier mail reçu, ou demandez un nouveau code." };
+  await recordLogin(data.user, data.session?.access_token);
   redirect(safeNext(parsed.data.next));
 }
 
@@ -141,6 +152,7 @@ export async function lookupCompany(rawSiren: string): Promise<CompanyLookup> {
   const { lookupCompanyRecord } = await import("@/core/directory/directory");
   const siren = normalizeSiren(rawSiren);
   if (!isValidSiren(siren)) return { status: "invalid", error: "Ce SIREN n'est pas valide : 9 chiffres, avec une clé de contrôle correcte." };
+  if (await limitByIp("companyLookupIp")) return { status: "invalid", error: TOO_MANY };
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const { data: taken } = await createAdminClient().from("organizations").select("id").eq("siren", siren).maybeSingle();
   if (taken) return { status: "taken", siren };
@@ -173,6 +185,8 @@ function sendError(e: { status?: number; code?: string; message?: string }): Sig
 export async function sendSignupCode(_: SignupCodeState, formData: FormData): Promise<SignupCodeState> {
   const parsed = sendCodeSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!(await verifyCaptcha(formData.get("cf-turnstile-response")))) return { error: CAPTCHA_ERROR };
+  if ((await limitByIp("signupCodeIp")) || (await isLimited("loginCodeEmail", parsed.data.email))) return { error: TOO_MANY, retryIn: 600 };
   if (parsed.data.siren) {
     const c = await lookupCompany(parsed.data.siren);
     if (c.status === "invalid") return { error: c.error };
@@ -224,6 +238,7 @@ async function personCheck(input: { siren?: string; firstName: string; lastName:
 
 const personSchema = signupSchema.pick({ siren: true, firstName: true, lastName: true, claim: true, mandateName: true, mandateEmail: true, email: true });
 export async function checkSignupPerson(input: Record<string, string>): Promise<{ error?: string; field?: string; check?: PersonCheck }> {
+  if (await limitByIp("personCheckIp")) return { error: TOO_MANY };
   const parsed = personSchema.safeParse(input);
   if (!parsed.success) { const f = fieldError(parsed.error.issues[0]); return { error: f?.error, field: f?.field }; }
   const d = parsed.data;
@@ -240,6 +255,7 @@ export async function checkSignupPerson(input: Record<string, string>): Promise<
 export async function requestToJoin(siren: string, fullName: string, email: string): Promise<{ ok?: string; error?: string }> {
   const parsed = z.object({ siren: z.string().regex(/^\d{9}$/), fullName: z.string().trim().min(2).max(120), email: proEmail }).safeParse({ siren, fullName, email });
   if (!parsed.success) return { error: "Indiquez d'abord votre nom et votre adresse professionnelle." };
+  if (await limitByIp("joinRequestIp")) return { error: TOO_MANY };
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const db = createAdminClient();
   const { data: org } = await db.from("organizations").select("id").eq("siren", parsed.data.siren).maybeSingle();
@@ -258,6 +274,7 @@ export async function requestToJoin(siren: string, fullName: string, email: stri
 export async function signup(_: SignupState, formData: FormData): Promise<SignupState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldError(parsed.error.issues[0]);
+  if (await limitByIp("signupIp")) return { error: TOO_MANY };
   const { firstName, lastName, companyName, jobTitle, email, code, siren, invite, partner, kind, address, claim, mandateName, mandateEmail } = parsed.data;
   const fullName = `${firstName} ${lastName}`;
   if (claim === "mandated" && (!mandateName || !mandateEmail)) return { error: "Indiquez le nom et l'adresse du dirigeant qui vous confie l'inscription.", field: "mandateName", step: 1 };
@@ -285,6 +302,8 @@ export async function signup(_: SignupState, formData: FormData): Promise<Signup
       return { error: "Code incorrect ou expiré. Vérifiez le dernier mail reçu (les anciens codes ne marchent plus), ou cliquez sur « Renvoyer le code ».", field: "code", step: 2 };
     }
     user = data.user;
+    // Premier appareil du compte : enregistré sans alerte
+    await recordLogin(data.user, data.session.access_token, { silent: true });
   }
   // Déjà rattaché à une entreprise (double clic, retour arrière) : on reprend la vérification
   const { data: already } = await admin.from("organization_members").select("id").eq("user_id", user.id).limit(1).maybeSingle();

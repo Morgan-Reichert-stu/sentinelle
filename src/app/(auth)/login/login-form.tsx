@@ -6,6 +6,7 @@ import { ArrowLeft, KeyRound, MailCheck, Check } from "lucide-react";
 import { login, requestLoginCode, verifyLoginCode } from "../actions";
 import { Button, FormError, Input, cn } from "@/components/ui";
 import { EmailTypoHint } from "@/components/forms/smart-inputs";
+import { Captcha } from "@/components/forms/captcha";
 
 /**
  * CONNEXION GUIDÉE EN 2 ÉTAPES : 1. l'adresse professionnelle, 2. le code reçu par mail.
@@ -51,6 +52,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
   const [requested, request, requesting] = useActionState(requestLoginCode, undefined);
   const [verified, verify, verifying] = useActionState(verifyLoginCode, undefined);
   const [restart, setRestart] = useState(0);
+  const [sends, setSends] = useState(0);
   const step = (verified ?? requested)?.step === "code" && restart === 0 ? "code" : "email";
   const email = verified?.email ?? requested?.email ?? "";
   const [typed, setTyped] = useState(email);
@@ -98,13 +100,14 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
   return (
     <div>
       <Steps current={1} />
-      <form key="email" action={(fd) => { setRestart(0); return request(fd); }} className="slide-in space-y-4">
+      <form key="email" action={(fd) => { setRestart(0); setSends((n) => n + 1); return request(fd); }} className="slide-in space-y-4">
         <input type="hidden" name="next" value={next ?? "/"} />
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail professionnelle</label>
           <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="prenom@votre-entreprise.fr" className="h-12" />
           <EmailTypoHint value={typed} onFix={setTyped} />
         </div>
+        <Captcha resetKey={sends} />
         <FormError message={requested?.error} />
         <Button type="submit" className="h-11 w-full" disabled={requesting}>
           {requesting ? "Envoi du code…" : "Continuer"}
@@ -122,10 +125,11 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
 
 function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) {
   const [state, action, pending] = useActionState(login, undefined);
+  const [tries, setTries] = useState(0);
   const [typed, setTyped] = useState("");
   return (
     <div>
-      <form key="password" action={action} className="slide-in space-y-4">
+      <form key="password" action={(fd) => { setTries((n) => n + 1); return action(fd); }} className="slide-in space-y-4">
         <input type="hidden" name="next" value={next ?? "/"} />
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail professionnelle</label>
@@ -136,6 +140,7 @@ function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) 
           <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">Mot de passe</label>
           <Input id="password" name="password" type="password" autoComplete="current-password" required className="h-12" />
         </div>
+        <Captcha resetKey={tries} />
         <FormError message={state?.error} />
         <Button type="submit" className="h-11 w-full" disabled={pending}>
           {pending ? "Connexion…" : "Se connecter"}

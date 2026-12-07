@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
 import { createClient } from "@/lib/supabase/server";
+import { recordLogin } from "@/core/security/devices";
 
 /**
  * RETOUR DE CONNEXION (Google, Microsoft, et à terme ProConnect).
@@ -25,5 +26,6 @@ export async function GET(req: NextRequest) {
     await supabase.auth.signOut();
     return fail("personal");
   }
+  await recordLogin(data.user, data.session?.access_token);
   return NextResponse.redirect(new URL(next, url.origin));
 }
