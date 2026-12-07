@@ -20,7 +20,7 @@ export function Autocomplete<T>({
   className,
   footer,
 }: {
-  source: "company" | "address";
+  source: "company" | "address" | "partner";
   value: string;
   onChange: (v: string) => void;
   onPick: (item: T) => void;

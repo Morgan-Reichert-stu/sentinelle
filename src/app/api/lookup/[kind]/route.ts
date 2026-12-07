@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { suggestCompanies } from "@/core/lookups/company";
 import { suggestAddresses } from "@/core/lookups/address";
+import { suggestPartners } from "@/core/lookups/partners";
 import { checkVat } from "@/core/lookups/vat";
 import { isLimited } from "@/core/security/rate-limit";
 import { ipFromHeaders } from "@/lib/client-ip";
@@ -19,6 +20,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
   const headers = { "cache-control": "private, max-age=60" };
   if (kind === "company") return NextResponse.json(await suggestCompanies(q), { headers });
   if (kind === "address") return NextResponse.json(await suggestAddresses(q), { headers });
+  if (kind === "partner") return NextResponse.json(await suggestPartners(q), { headers });
   if (kind === "vat") {
     if (!SIREN_PATTERN.test(q)) return NextResponse.json({ error: "SIREN attendu (9 chiffres)." }, { status: 400 });
     return NextResponse.json(await checkVat(q), { headers });
