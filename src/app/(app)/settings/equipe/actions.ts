@@ -5,7 +5,6 @@ import { z } from "zod";
 import { requirePermission } from "@/core/auth/session";
 import { ROLE_RANK, ROLES, type Role } from "@/core/auth/permissions";
 import { audit } from "@/core/audit/log";
-import { runDemoSirhSync } from "@/core/team/sirh-demo";
 import { ALERT_CATEGORIES, type AlertCategory } from "@/core/team/alert-categories";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -228,16 +227,4 @@ export async function saveAlertRoute(_: TeamState, form: FormData): Promise<Team
   await audit({ organizationId: org, actorUserId: session.userId, action: "team.alert_route_updated", metadata: { category, members: memberIds.length } });
   revalidatePath(PATH);
   return { ok: memberIds.length ? `Alertes envoyées à ${memberIds.length} personne${memberIds.length > 1 ? "s" : ""}.` : "Alertes envoyées à toute l'équipe concernée." };
-}
-
-// -----------------------------------------------------------------------------
-// Logiciel RH (démo)
-// -----------------------------------------------------------------------------
-export async function syncSirh(_: TeamState): Promise<TeamState> {
-  const session = await requirePermission("team.manage");
-  const domain = session.organization.emailDomains[0] ?? "exemple.fr";
-  const r = await runDemoSirhSync(session.organization.id, domain);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "team.sirh_sync", metadata: r });
-  revalidatePath(PATH);
-  return { ok: `${r.received} événements reçus du logiciel RH : ${r.created} nouveauté${r.created > 1 ? "s" : ""}, ${r.unchanged} fiche${r.unchanged > 1 ? "s" : ""} mise${r.unchanged > 1 ? "s" : ""} à jour ou déjà présente${r.unchanged > 1 ? "s" : ""}.` };
 }

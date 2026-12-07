@@ -7,11 +7,10 @@ import { z } from "zod";
 import { consumeApproval } from "@/core/auth/approvals";
 import { requirePermission } from "@/core/auth/session";
 import { audit } from "@/core/audit/log";
-import { channelHash, hashToken, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
+import { channelHash, isValidSiren, newCode, newToken, normalizeChannel, normalizeSiren, slugify } from "@/core/network/identity";
 import { isLimited } from "@/core/security/rate-limit";
 import { lookupCompanyRecord } from "@/core/directory/directory";
 import { recomputeLevel } from "@/core/network/registry";
-import { env } from "@/lib/env";
 import { isValidIban } from "@/lib/iban";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -42,15 +41,9 @@ export async function verifyIdentity(_: StepState, form: FormData): Promise<Step
   const { data: taken } = await db.from("organizations").select("id").eq("siren", siren).neq("id", org.id).maybeSingle();
   if (taken) return { error: "Ce SIREN est déjà revendiqué par une autre page. Contactez-nous pour une contestation." };
 
-  // Démo publique : seules les entreprises fictives peuvent être revendiquées (les preuves y sont simulées ;
-  // une vraie entreprise ne doit jamais y apparaître « vérifiée »).
-  const { isDemoSiren } = await import("@/core/network/trust-rules");
-  if (env.DEMO_MODE && !isDemoSiren(siren)) {
-    return { error: "Version de démonstration : utilisez une des entreprises fictives proposées (ex. 904123577, 881234561 ou 793456120)." };
-  }
   const entry = await lookupCompanyRecord(siren);
-  // Hors démo, un SIREN absent du registre n'est jamais « vérifié »
-  if (!entry && !env.DEMO_MODE) return { error: "SIREN introuvable au registre des entreprises. Vérifiez le numéro." };
+  // Un SIREN absent du registre n'est jamais « vérifié »
+  if (!entry) return { error: "SIREN introuvable au registre des entreprises. Vérifiez le numéro." };
   const first = !current?.siren;
   await db
     .from("organizations")
@@ -66,9 +59,9 @@ export async function verifyIdentity(_: StepState, form: FormData): Promise<Step
     .eq("id", org.id);
   if (first) await db.from("org_channels").update({ status: "pending", verified_at: null }).eq("organization_id", org.id).in("kind", ["iban", "contact"]);
   const level = await recomputeLevel(org.id);
-  await audit({ organizationId: org.id, actorUserId: session.userId, action: "network.identity_verified", metadata: { siren, found: !!entry } });
+  await audit({ organizationId: org.id, actorUserId: session.userId, action: "network.identity_verified", metadata: { siren, found: true } });
   if (level === 0) return done("SIREN enregistré. Pour atteindre le niveau 1, prouvez votre lien avec l'entreprise (vérification du compte, étape 5).");
-  return done(entry ? `Entreprise trouvée au registre : ${entry.name} (${entry.legalForm}).` : "SIREN valide. (Mode démo : registre non consulté pour ce numéro.)");
+  return done(`Entreprise trouvée au registre : ${entry.name} (${entry.legalForm}).`);
 }
 
 // =============================================================================
@@ -104,9 +97,7 @@ export async function verifyDomain(_: StepState, form: FormData): Promise<StepSt
   } catch {
     found = false;
   }
-  // Démo : preuve simulée seulement pour les entreprises fictives du registre de démo (jamais pour un vrai SIREN)
-  const simulable = env.DEMO_MODE && (await isDemoCompany(session.organization.id));
-  if (!found && !simulable) return { error: "Enregistrement TXT introuvable. La propagation DNS peut prendre quelques minutes." };
+  if (!found) return { error: "Enregistrement TXT introuvable. La propagation DNS peut prendre quelques minutes." };
   // Même avec un enregistrement DNS valide : jamais de domaine sosie ni de domaine tout juste créé (niveau 2)
   const { domainCertificationRefusal } = await import("@/core/network/trust-rules");
   const refusal = await domainCertificationRefusal(session.organization.id, ch.value);
@@ -118,14 +109,8 @@ export async function verifyDomain(_: StepState, form: FormData): Promise<StepSt
   await db.from("org_channels").update({ status: "verified", proof: "dns_txt", verified_at: new Date().toISOString() }).eq("id", id);
   await db.from("organizations").update({ email_domains: [...new Set([...(await currentDomains(session.organization.id)), ch.value])] }).eq("id", session.organization.id);
   await recomputeLevel(session.organization.id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.domain_verified", metadata: { domain: ch.value, simulated: !found } });
-  return done(found ? `Domaine ${ch.value} certifié.` : `Domaine ${ch.value} certifié (vérification DNS simulée en mode démo).`);
-}
-
-async function isDemoCompany(orgId: string) {
-  const { data } = await createAdminClient().from("organizations").select("siren").eq("id", orgId).single();
-  const { isDemoSiren } = await import("@/core/network/trust-rules");
-  return isDemoSiren(data?.siren);
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.domain_verified", metadata: { domain: ch.value } });
+  return done(`Domaine ${ch.value} certifié.`);
 }
 
 async function currentDomains(orgId: string) {
@@ -155,78 +140,11 @@ export async function addIban(_: StepState, form: FormData): Promise<StepState> 
     label: bank || null,
   });
   if (error) return { error: "Cet IBAN est déjà déclaré." };
-  return done("IBAN ajouté : connectez votre banque pour prouver que le compte vous appartient.");
-}
-
-export async function verifyIbanWithBank(_: StepState, form: FormData): Promise<StepState> {
-  const session = await requirePermission("network.manage");
-  const id = z.uuid().parse(form.get("channelId"));
-  const db = createAdminClient();
-  const { data: ch } = await db.from("org_channels").select("*").eq("id", id).eq("organization_id", session.organization.id).single();
-  if (!ch || ch.kind !== "iban") return { error: "IBAN introuvable." };
-  // Connexion bancaire (DSP2) : la banque renvoie le titulaire, comparé à la raison sociale du registre
-  const { data: org } = await db.from("organizations").select("name").eq("id", session.organization.id).single();
-  const { verifyAccountHolder } = await import("@/core/providers/bank-account");
-  const r = await verifyAccountHolder({ iban: ch.value, legalName: org?.name ?? session.organization.name });
-  if (r.status === "unavailable") return { error: r.reason };
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: r.status === "match" ? "network.iban_verified" : "network.iban_holder_mismatch", metadata: { result: r.status, provider: r.provider, simulated: r.simulated } });
-  if (r.status === "mismatch") return { error: `La banque indique un autre titulaire (« ${r.holder} »). Ce compte ne peut pas être certifié au nom de ${org?.name}.` };
-  if (r.status === "close") return { error: `Titulaire proche mais différent (« ${r.holder} ») : vérification manuelle nécessaire avant certification.` };
-  await db.from("org_channels").update({ status: "verified", proof: "open_banking", verified_at: new Date().toISOString() }).eq("id", id);
-  await recomputeLevel(session.organization.id);
-  if (!r.simulated) return done(`Compte confirmé par la banque : titulaire « ${r.holder} ».`);
-  return done("Compte confirmé par la banque : vous en êtes bien titulaire. (Connexion bancaire simulée en mode démo.)");
+  return done("IBAN déclaré : il sera certifié dès que votre banque, partenaire de Sentinelle, l'aura attesté.");
 }
 
 // =============================================================================
-// Étape 4 : contacts de confiance (code par SMS)
-// =============================================================================
-export async function addContact(_: StepState, form: FormData): Promise<StepState> {
-  const session = await requirePermission("network.manage");
-  const name = String(form.get("name") ?? "").trim().slice(0, 120);
-  const role = String(form.get("role") ?? "").trim().slice(0, 60);
-  const phone = String(form.get("phone") ?? "").trim();
-  if (name.length < 2 || !/^[+\d][\d\s.]{8,}$/.test(phone)) return { error: "Indiquez un nom et un numéro de téléphone valide." };
-  const code = newCode();
-  const { error } = await createAdminClient().from("org_channels").insert({
-    organization_id: session.organization.id,
-    kind: "contact",
-    value: phone,
-    value_hash: channelHash("contact", phone),
-    contact_name: name,
-    label: role || null,
-    // Démo : le code est affiché à l'écran (SMS simulé). Hors démo, seule son empreinte est gardée.
-    challenge: env.DEMO_MODE ? code : `sha256:${hashToken(code)}`,
-  });
-  if (error) return { error: "Ce numéro est déjà déclaré." };
-  return done(`Un code a été envoyé par SMS au ${phone}.`);
-}
-
-export async function verifyContact(_: StepState, form: FormData): Promise<StepState> {
-  const session = await requirePermission("network.manage");
-  const id = z.uuid().parse(form.get("channelId"));
-  const code = String(form.get("code") ?? "").trim();
-  const db = createAdminClient();
-  const { data: ch } = await db.from("org_channels").select("*").eq("id", id).eq("organization_id", session.organization.id).single();
-  if (!ch || ch.kind !== "contact") return { error: "Contact introuvable." };
-  if (ch.status === "verified") return done(`Numéro de ${ch.contact_name} déjà vérifié.`);
-  const expected = ch.challenge ?? "";
-  const ok = /^\d{6}$/.test(code) && (expected.startsWith("sha256:") ? expected === `sha256:${hashToken(code)}` : expected === code);
-  if (!ok) {
-    // 5 essais au plus par contact : ensuite le code est annulé, il faut supprimer et redéclarer le numéro
-    if (await isLimited("contactCodeChannel", ch.id)) {
-      await db.from("org_channels").update({ challenge: null }).eq("id", id);
-      return { error: "Trop d'essais : ce code est annulé. Redéclarez le numéro pour recevoir un nouveau code." };
-    }
-    return { error: "Code incorrect." };
-  }
-  await db.from("org_channels").update({ status: "verified", proof: "sms_code", verified_at: new Date().toISOString(), challenge: null }).eq("id", id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.contact_verified" });
-  return done(`Numéro de ${ch.contact_name} vérifié.`);
-}
-
-// =============================================================================
-// Étape 5 : dirigeant (correspondance avec le registre)
+// Étape 4 : dirigeant (correspondance avec le registre)
 // =============================================================================
 export async function verifyRepresentative(_: StepState, form: FormData): Promise<StepState> {
   const session = await requirePermission("network.manage");
@@ -239,42 +157,35 @@ export async function verifyRepresentative(_: StepState, form: FormData): Promis
   const reg = await registryRepresentatives(org.siren);
   if (!reg) return { error: "Registre national des entreprises momentanément indisponible. Réessayez dans un instant." };
   const found = matchRepresentative(fullName, reg.list);
-  // Démo : entreprise réelle sans dirigeant personne physique publié → déclaratif, étiqueté
-  if (!found && !(env.DEMO_MODE && !reg.list.length)) {
+  if (!found) {
     return { error: `« ${fullName} » ne figure pas parmi les dirigeants inscrits au Registre national des entreprises pour ce SIREN.` };
   }
   await db.from("organizations").update({
-    representative_name: found?.name && reg.source === "demo" ? found.name : fullName,
-    representative_registry_match: !!found,
-    representative_role: found?.role ?? null,
+    representative_name: fullName,
+    representative_registry_match: true,
+    representative_role: found.role ?? null,
   }).eq("id", session.organization.id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_registry", metadata: { match: !!found, source: reg.source } });
-  return done(found ? `${fullName} est bien inscrit au registre (${found.role ?? "dirigeant"}). Dernière étape : prouver son identité.` : "Dirigeant déclaré (démo : aucun dirigeant publié pour ce SIREN). Dernière étape : prouver son identité.");
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_registry", metadata: { match: true, source: reg.source } });
+  return done(`${fullName} est bien inscrit au registre (${found.role ?? "dirigeant"}). Dernière étape : prouver son identité.`);
 }
 
-const METHOD_LABEL = { digital_id: "identité numérique certifiée", id_document: "pièce d'identité et selfie", partner: "attestation d'un partenaire agréé" } as const;
-
-/** Preuve d'identité de la personne (parcours simulés en démo ; seul le résultat est conservé). */
-export async function proveIdentity(method: keyof typeof METHOD_LABEL): Promise<StepState> {
+/**
+ * Preuve d'identité du dirigeant : attestation d'un partenaire agréé (cabinet, banque) qui a déjà
+ * vérifié son identité. Seul le résultat est conservé.
+ */
+export async function proveIdentity(): Promise<StepState> {
   const session = await requirePermission("network.manage");
-  if (!(method in METHOD_LABEL)) return { error: "Méthode inconnue." };
+  const method = "partner";
   const db = createAdminClient();
   const { data: org } = await db.from("organizations").select("representative_name, representative_registry_match").eq("id", session.organization.id).single();
   if (!org?.representative_name) return { error: "Indiquez d'abord le dirigeant." };
-  if (method === "partner") {
-    const { data: att } = await db.from("partner_portfolios").select("id").eq("client_org_id", session.organization.id).eq("status", "active").eq("attest_identity", true).limit(1).maybeSingle();
-    if (!att) return { error: "Aucun cabinet ni aucune banque n'a encore attesté votre identité." };
-  } else if (!env.DEMO_MODE) {
-    return { error: "Vérification d'identité non configurée." };
-  } else if (!(await isDemoCompany(session.organization.id))) {
-    // Démo : parcours simulé réservé aux entreprises fictives
-    return { error: "Version de démonstration : la vérification simulée n'est possible que pour les entreprises fictives." };
-  }
+  const { data: att } = await db.from("partner_portfolios").select("id").eq("client_org_id", session.organization.id).eq("status", "active").eq("attest_identity", true).limit(1).maybeSingle();
+  if (!att) return { error: "Aucun cabinet ni aucune banque n'a encore attesté votre identité." };
   await db.from("organizations").update({ representative_identity_method: method, representative_identity_at: new Date().toISOString(), representative_verified: true }).eq("id", session.organization.id);
   await recomputeLevel(session.organization.id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_verified", metadata: { method, simulated: method !== "partner" } });
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.representative_verified", metadata: { method } });
   revalidatePath("/reseau/certification");
-  return done(`Identité de ${org.representative_name} prouvée par ${METHOD_LABEL[method]}.`);
+  return done(`Identité de ${org.representative_name} prouvée par l'attestation d'un partenaire agréé.`);
 }
 
 // =============================================================================
@@ -331,8 +242,9 @@ export async function invitePartner(_: StepState, form: FormData): Promise<StepS
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.invitation_sent", entityType: "counterparty", entityId: cp.id });
   revalidatePath("/reseau");
   revalidatePath("/partenaires");
-  // Production : envoi par mail. Démo : le lien est affiché pour être ouvert en navigation privée.
-  return { ok: `Invitation envoyée à ${parsed.data.email}.`, link: `/rejoindre/${token}` };
+  const { sendInvitationMail } = await import("@/core/network/invitation-mail");
+  const sent = await sendInvitationMail({ to: parsed.data.email, inviterName: session.organization.name, companyName: cp.name, token, message: parsed.data.message });
+  return { ok: sent ? `Invitation envoyée à ${parsed.data.email}.` : `Invitation créée, mais le mail n'a pas pu partir : transmettez ce lien à ${parsed.data.email}.`, link: `/rejoindre/${token}` };
 }
 
 // =============================================================================

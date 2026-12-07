@@ -10,7 +10,7 @@ import { handleLookalike, scanDomains } from "../actions";
 
 export const metadata: Metadata = { title: "Domaines surveillés" };
 
-const SOURCE: Record<string, string> = { dns: "Domaine enregistré (DNS)", ct_log: "Certificat émis", email: "Vu dans un mail reçu", demo: "Enregistrement récent (simulé)" };
+const SOURCE: Record<string, string> = { dns: "Domaine enregistré (DNS)", ct_log: "Certificat émis", email: "Vu dans un mail reçu" };
 
 /** Domaines qui imitent les nôtres : détectés, puis signalés, annoncés aux partenaires ou ignorés. */
 export default async function DomainsPage() {
@@ -38,7 +38,7 @@ export default async function DomainsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[15px] font-semibold text-foreground">{h.lookalike_domain}</span>
                   <Badge tone="amber">{h.technique}</Badge>
-                  <span className="ml-auto text-xs text-slate-500">{SOURCE[h.source]} · {smartTime(h.first_seen)}</span>
+                  <span className="ml-auto text-xs text-slate-500">{SOURCE[h.source] ?? "Détecté"} · {smartTime(h.first_seen)}</span>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">Imite <span className="font-mono">{h.watched_domain}</span>{h.clients_warned && " · partenaires prévenus"}</p>
                 {manage && (
@@ -94,7 +94,7 @@ export default async function DomainsPage() {
           {manage && <ActionForm action={scanDomains} submit="Lancer une analyse maintenant" className="space-y-2" />}
           <p className="mt-3 text-xs text-slate-500">
             Sentinelle teste les variantes qu&apos;un fraudeur utiliserait : lettre oubliée, doublée ou inversée, caractère trompeur, autre extension, mot ajouté.
-            En production : registres DNS et journaux de certificats, en continu. En démo, la détection est simulée.
+            Les variantes sont recherchées dans les mails reçus et dans les registres DNS.
           </p>
         </Section>
       </aside>

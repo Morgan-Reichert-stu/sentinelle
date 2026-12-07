@@ -92,7 +92,7 @@ const NOT_YET: { t: string; d: string }[] = [
   },
   {
     t: "Titulaire de l'IBAN par connexion bancaire",
-    d: "Via un agrégateur agréé DSP2, à brancher. La comparaison avec la raison sociale est prête, et l'attestation de la banque fonctionne déjà.",
+    d: "Via un agrégateur agréé DSP2, à brancher. L'attestation de la banque, elle, fonctionne déjà.",
   },
 ];
 

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, BellRing, CalendarOff, ChevronDown, Network, Pencil, Plane, RefreshCw, Trash2, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, BellRing, CalendarOff, ChevronDown, Network, Pencil, Plane, Trash2, UserPlus, Users } from "lucide-react";
 import { getSimpleMode } from "@/core/simple-mode";
 import { getSession } from "@/core/auth/session";
 import { can, ROLE_LABELS, ROLE_RANK, ROLES, type Role } from "@/core/auth/permissions";
 import { ALERT_CATEGORIES } from "@/core/team/alert-categories";
 import { createClient } from "@/lib/supabase/server";
-import { daysAgoIso, eurRound, shortDate, smartTime } from "@/lib/format";
+import { daysAgoIso, eurRound, shortDate } from "@/lib/format";
 import { Avatar, Badge, PageHeader, cn, type Tone } from "@/components/ui";
 import { ActionForm } from "@/components/network/action-form";
-import { addAbsence, addMember, deleteAbsence, resetMemberMfa, saveAlertRoute, setMemberActive, syncSirh, updateMember } from "./actions";
+import { addAbsence, addMember, deleteAbsence, resetMemberMfa, saveAlertRoute, setMemberActive, updateMember } from "./actions";
 
 export const metadata: Metadata = { title: "Équipe et rôles" };
 
@@ -26,7 +26,7 @@ export default async function TeamPage() {
   const manage = can(session.member.role, "team.manage");
   const { simple } = await getSimpleMode();
 
-  const [{ data: members }, { data: absences }, { data: routes }, { data: sirh }] = await Promise.all([
+  const [{ data: members }, { data: absences }, { data: routes }] = await Promise.all([
     supabase.from("organization_members").select("id, full_name, email, job_title, role, manager_id, approval_limit, is_active, source, user_id").eq("organization_id", org).order("created_at"),
     supabase
       .from("calendar_events")
@@ -37,7 +37,6 @@ export default async function TeamPage() {
       .order("starts_at")
       .limit(12),
     supabase.from("alert_routes").select("category, member_id").eq("organization_id", org),
-    supabase.from("integrations").select("last_sync_at").eq("organization_id", org).eq("provider", "demo-sirh").maybeSingle(),
   ]);
   const all = (members ?? []) as M[];
   const sorted = [...all].sort((a, b) => Number(b.is_active) - Number(a.is_active) || ROLE_RANK[a.role as Role] - ROLE_RANK[b.role as Role]);
@@ -46,7 +45,6 @@ export default async function TeamPage() {
   const myRole = session.member.role;
   const editable = (m: M) => manage && (m.id === session.member.id || myRole === "owner" || ROLE_RANK[m.role as Role] > ROLE_RANK[myRole]);
   const assignable = ROLES.filter((r) => myRole === "owner" || ROLE_RANK[r] > ROLE_RANK[myRole]);
-  const fromSirh = all.filter((m) => m.source === "sirh").length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-6 xl:px-8">
@@ -58,26 +56,6 @@ export default async function TeamPage() {
         description="Qui valide quoi, qui est absent, qui reçoit quelles alertes."
       />
 
-      {!simple && (
-      <>
-      {/* Logiciel RH */}
-      <section className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-5">
-        <span className="rounded-xl bg-slate-50 p-3 text-slate-700"><RefreshCw className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 font-semibold">
-            Logiciel RH de démonstration
-            <Badge tone={sirh ? "green" : "slate"}>{sirh ? "Connecté" : "Non synchronisé"}</Badge>
-          </p>
-          <p className="text-sm text-slate-500">
-            Arrivées, départs et absences arrivent tout seuls : un départ coupe l&apos;accès, une absence renforce la vigilance.
-            {sirh?.last_sync_at && ` Dernière synchronisation ${smartTime(sirh.last_sync_at)} · ${fromSirh} membre${fromSirh > 1 ? "s" : ""} synchronisé${fromSirh > 1 ? "s" : ""}.`}
-          </p>
-        </div>
-        {manage && <ActionForm action={syncSirh} submit="Synchroniser maintenant" className="space-y-0" />}
-      </section>
-
-      </>
-      )}
       {/* Membres */}
       <section className="rounded-xl border bg-card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -286,21 +264,6 @@ export default async function TeamPage() {
             );
           })}
         </div>
-      </section>
-      {/* Logiciel RH */}
-      <section className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-5">
-        <span className="rounded-xl bg-slate-50 p-3 text-slate-700"><RefreshCw className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 font-semibold">
-            Logiciel RH de démonstration
-            <Badge tone={sirh ? "green" : "slate"}>{sirh ? "Connecté" : "Non synchronisé"}</Badge>
-          </p>
-          <p className="text-sm text-slate-500">
-            Arrivées, départs et absences arrivent tout seuls : un départ coupe l&apos;accès, une absence renforce la vigilance.
-            {sirh?.last_sync_at && ` Dernière synchronisation ${smartTime(sirh.last_sync_at)} · ${fromSirh} membre${fromSirh > 1 ? "s" : ""} synchronisé${fromSirh > 1 ? "s" : ""}.`}
-          </p>
-        </div>
-        {manage && <ActionForm action={syncSirh} submit="Synchroniser maintenant" className="space-y-0" />}
       </section>
 
           </div>

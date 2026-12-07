@@ -1,7 +1,5 @@
 import "server-only";
-import { lookupRegistry, type RegistryEntry } from "@/core/network/registry-data";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { env } from "@/lib/env";
 import { cached, getJson } from "@/core/lookups/cache";
 import { legalFormLabel, sectionLabel } from "./labels";
 import { looksLikeSiren } from "@/lib/siren";
@@ -9,29 +7,35 @@ import { looksLikeSiren } from "@/lib/siren";
 /**
  * ANNUAIRE DES ENTREPRISES
  * Vérification d'UN SIREN (inscription, certification, ajout d'un partenaire), de la source la plus sûre à la moins fraîche :
- *  1. registre de démonstration (entreprises fictives), en démo uniquement ;
- *  2. base Sirene de l'INSEE en direct : la source officielle, à jour en continu (30 requêtes par minute) ;
- *  3. API « Recherche d'entreprises » (Sirene + RNE, sans clé) si l'INSEE ne répond pas ou que la limite est atteinte ;
- *  4. annuaire importé (`pnpm directory:import`) en dernier recours, hors ligne.
+ *  1. base Sirene de l'INSEE en direct : la source officielle, à jour en continu (30 requêtes par minute) ;
+ *  2. API « Recherche d'entreprises » (Sirene + RNE, sans clé) si l'INSEE ne répond pas ou que la limite est atteinte ;
+ *  3. annuaire importé (`pnpm directory:import`) en dernier recours, hors ligne.
  * La recherche par nom (autocomplétion) et les dirigeants passent, eux, par Recherche d'entreprises (débit bien plus élevé).
  * Une fiche est « revendiquée » dès qu'une organisation Sentinelle porte ce SIREN.
  */
-export type CompanyRecord = RegistryEntry & { source: "demo" | "sirene"; closed?: boolean };
+export type CompanyRecord = {
+  siren: string;
+  name: string;
+  legalForm: string;
+  address: string;
+  activity: string;
+  createdOn: string;
+  representatives: string[];
+  source: "sirene";
+  closed?: boolean;
+};
 
 type ApiCompany = { siren: string; nom_complet: string; nature_juridique?: string; activite_principale?: string; section_activite_principale?: string; date_creation?: string; etat_administratif?: string; siege?: { adresse?: string } };
 
 export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord | null> {
-  const demo = env.DEMO_MODE ? lookupRegistry(siren) : null;
-  if (demo) return { ...demo, source: "demo" };
-
-  // 2. INSEE (Sirene)
+  // 1. INSEE (Sirene)
   const { sireneCompany } = await import("@/core/lookups/sirene");
   const i = await sireneCompany(siren);
   if (i) {
     return { siren, name: i.name, legalForm: i.legalForm, address: i.address, activity: i.nafCode ? `${sectionLabel(nafSection(i.nafCode))} (NAF ${i.nafCode})` : "—", createdOn: i.createdOn, representatives: [], source: "sirene", closed: i.closed };
   }
 
-  // 3. Recherche d'entreprises
+  // 2. Recherche d'entreprises
   const api = await cached(`siren:${siren}`, 6 * 3600_000, () => getJson<{ results?: ApiCompany[] }>(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&per_page=3`, 4000));
   const r = api?.results?.find((x) => x.siren === siren);
   if (r) {
@@ -48,7 +52,7 @@ export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord 
     };
   }
 
-  // 4. Annuaire importé
+  // 3. Annuaire importé
   const { data: c } = await createAdminClient().from("directory_companies").select("*").eq("siren", siren).maybeSingle();
   if (!c) return null;
   return {
@@ -104,7 +108,7 @@ export async function searchDirectory(raw: string, limit = 30): Promise<Director
       ? await query.in("siren", sirens)
       : await query.ilike("name", `%${q.replace(/[%_]/g, "")}%`).order("name");
 
-  // Organisations du réseau (y compris les entreprises fictives de la démo)
+  // Organisations du réseau
   const orgQuery = db.from("organizations").select("name, siren, slug, certification_level, address").not("siren", "is", null);
   const { data: orgs } = looksLikeSiren(digits)
     ? await orgQuery.eq("siren", digits)
@@ -128,17 +132,16 @@ export async function searchDirectory(raw: string, limit = 30): Promise<Director
       member: o ? { slug: o.slug, level: o.certification_level, name: o.name } : null,
     };
   });
-  // Membres du réseau absents de l'import (ex. entreprises fictives de la démo)
+  // Membres du réseau absents de l'import
   for (const o of orgs ?? []) {
     if (hits.some((h) => h.siren === o.siren)) continue;
-    const demo = lookupRegistry(o.siren!);
     hits.push({
       siren: o.siren!,
       name: o.name,
-      legalForm: demo?.legalForm ?? "—",
-      city: demo?.address.split(" ").slice(-1)[0] ?? null,
-      postalCode: demo?.address.match(/\b\d{5}\b/)?.[0] ?? null,
-      activity: demo?.activity ?? "—",
+      legalForm: "—",
+      city: o.address?.split(" ").slice(-1)[0] ?? null,
+      postalCode: o.address?.match(/\b\d{5}\b/)?.[0] ?? null,
+      activity: "—",
       sizeCategory: null,
       member: { slug: o.slug, level: o.certification_level, name: o.name },
     });

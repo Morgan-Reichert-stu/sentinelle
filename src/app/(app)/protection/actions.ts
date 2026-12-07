@@ -25,7 +25,7 @@ export async function scanDomains(_state?: ActionState, _form?: FormData): Promi
   const r = await scanLookalikes(session.organization.id);
   await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "protection.lookalike_scan", metadata: r });
   revalidatePath("/", "layout");
-  return { ok: `${r.checked} variantes de vos domaines vérifiées · ${r.found} nouveau(x) domaine(s) sosie(s)${r.simulated ? " (détection simulée en mode démo)" : ""}.` };
+  return { ok: `${r.checked} variantes de vos domaines vérifiées · ${r.found} nouveau(x) domaine(s) sosie(s).` };
 }
 
 const watchSchema = z.object({ id: z.uuid(), action: z.enum(["report", "dismiss", "warn"]), returnTo: z.string().startsWith("/").optional() });

@@ -22,7 +22,7 @@ export const MODULES: TrainingModule[] = [
     roles: ["Comptabilité"],
     pitch: "La fraude la plus coûteuse pour les PME : un « fournisseur » vous demande de payer sur un nouveau compte.",
     clues: [
-      "L'adresse ressemble à celle du fournisseur, à une lettre près (« trr-transport.fr » au lieu de « trr-transports.fr »).",
+      "L'adresse ressemble à celle du fournisseur, à une lettre près (« fournisseur-exemple.fr » devient « fournisseur-exempel.fr »).",
       "Le nouvel IBAN est dans un autre pays que le fournisseur.",
       "On vous presse : « avant vendredi », « sinon nous suspendons les livraisons ».",
       "On vous demande d'ignorer les anciennes coordonnées.",
@@ -78,14 +78,14 @@ export const MODULES: TrainingModule[] = [
     roles: ["Toute l'équipe"],
     pitch: "Des fraudeurs enregistrent des domaines qui ressemblent au vôtre ou à ceux de vos partenaires.",
     clues: [
-      "Une lettre oubliée, doublée ou inversée (« nova-servises.fr »).",
+      "Une lettre oubliée, doublée ou inversée (« votre-entrepise.fr »).",
       "Une autre extension (« .co » au lieu de « .fr »).",
-      "Un mot ajouté (« nova-services-direction.com »).",
+      "Un mot ajouté (« votre-entreprise-direction.com »).",
     ],
     reflex: "Lisez l'adresse complète de l'expéditeur, lettre par lettre, avant toute action sensible. Sentinelle surveille et vous alerte, mais l'œil humain reste le dernier rempart.",
     quiz: [
-      { q: "Lequel de ces domaines imite « nova-services.fr » ?", options: ["nova-services.fr", "nova-servises.fr", "Aucun"], answer: 1, explain: "« servises » au lieu de « services » : une seule lettre change." },
-      { q: "« nova-services-direction.com » est…", options: ["Un domaine officiel de la direction", "Probablement un domaine sosie", "Un sous-domaine sûr"], answer: 1, explain: "Ajouter un mot rassurant est une technique fréquente." },
+      { q: "Lequel de ces domaines imite « votre-entreprise.fr » ?", options: ["votre-entreprise.fr", "votre-entrepise.fr", "Aucun"], answer: 1, explain: "« entrepise » au lieu de « entreprise » : une seule lettre manque." },
+      { q: "« votre-entreprise-direction.com » est…", options: ["Un domaine officiel de la direction", "Probablement un domaine sosie", "Un sous-domaine sûr"], answer: 1, explain: "Ajouter un mot rassurant est une technique fréquente." },
       { q: "Sentinelle détecte un domaine sosie du vôtre. Que faire ?", options: ["Ignorer", "Prévenir vos clients et le signaler", "Changer de nom d'entreprise"], answer: 1, explain: "Prévenir vos clients les protège avant que le fraudeur ne s'en serve." },
     ],
   },

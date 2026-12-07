@@ -2,9 +2,8 @@
  * JOURNAL DES NOUVEAUTÉS (page publique /nouveautes).
  *
  * Construit à partir du VRAI historique git (`git log --since=2026-12-01`), une entrée par changement utile
- * pour une entreprise. Écarté : documentation, essais de polices et de fonds, déploiement, logo, ce qui ne
- * concerne que l'instance de démonstration (bureau simulé, visite, connexion rapide), et ce qui est simulé
- * en démo sans équivalent réel (changement de carte SIM, attestation URSSAF, connexion ProConnect).
+ * pour une entreprise. Écarté : documentation, essais de polices et de fonds, déploiement, logo, et ce qui ne
+ * concernait que la démonstration du hackathon (archivée dans la branche archive/demo-hackathon).
  * Règle : aucune entrée inventée. Pour en ajouter une, partir d'un commit réel et garder sa date.
  */
 
@@ -84,8 +83,8 @@ export const NOUVEAUTES: Nouveaute[] = [
   {
     date: "2026-12-07",
     category: "Sécurité des comptes",
-    title: "Démonstration et service réel séparés",
-    text: "Le service réel ne contient aucune donnée fictive et refuse les adresses de test. La démonstration est signalée par un bandeau.",
+    title: "Un service sans donnée fictive",
+    text: "Le service ne contient aucune donnée fictive ni vérification simulée : seules les vérifications réellement branchées sont proposées.",
   },
 
   // 6 décembre 2026
@@ -243,7 +242,7 @@ export const NOUVEAUTES: Nouveaute[] = [
   },
 ];
 
-/** Ce qui est écrit dans le code mais pas encore branché sur un prestataire ou un éditeur (voir docs/SECURITE-COMPTES.md). */
+/** Ce qui est en construction : pas encore branché sur un prestataire ou un éditeur (voir docs/SECURITE-COMPTES.md). */
 export const EN_CONSTRUCTION: { title: string; text: string }[] = [
   {
     title: "Vérification d'identité à distance",
@@ -255,10 +254,10 @@ export const EN_CONSTRUCTION: { title: string; text: string }[] = [
   },
   {
     title: "Titulaire de l'IBAN lu à la banque",
-    text: "Une connexion bancaire agréée (DSP2) lira le nom du titulaire directement. La comparaison avec la raison sociale, elle, fonctionne déjà.",
+    text: "Une connexion bancaire agréée (DSP2) lira le nom du titulaire directement. En attendant, votre banque peut attester l'IBAN.",
   },
   {
     title: "Connecteurs facturation électronique, RH et CRM",
-    text: "La traduction vers Sentinelle est écrite et reçoit déjà des événements par webhook. Le branchement sur chaque éditeur reste à faire.",
+    text: "Vos outils peuvent déjà envoyer leurs données par l'API, au format Sentinelle. Le branchement direct sur chaque éditeur reste à faire.",
   },
 ];

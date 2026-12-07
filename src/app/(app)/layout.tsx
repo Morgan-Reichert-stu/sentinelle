@@ -32,7 +32,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         email={session.email}
         orgName={session.organization.name}
         roleLabel={ROLE_LABELS[session.member.role]}
-        presence={{ organizationId: session.organization.id, memberId: session.member.id }}
         palette={{
           partners: (partners ?? []).map((p) => ({ id: p.id, name: p.name, kind: p.kind })),
           alerts: (alertList ?? []).map((a) => ({ id: a.id, title: a.title })),

@@ -29,11 +29,6 @@ export function SubscribeForm({ className, defaultEmail }: { className?: string;
           <p className="mt-1 text-sm text-emerald-900">
             Cliquez sur le lien reçu pour confirmer, sous 48 heures. Sans confirmation, vous ne recevrez rien.
           </p>
-          {state.demoUrl && (
-            <p className="mt-2 text-sm text-slate-700">
-              <span className="font-medium">Démonstration</span> : <a href={state.demoUrl} className="font-medium text-brand-800 underline">ouvrir le lien de confirmation</a>
-            </p>
-          )}
         </div>
       </div>
     );

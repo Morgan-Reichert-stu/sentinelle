@@ -36,7 +36,6 @@ const TOC = [
   { href: "#duree", label: "Durée et fin" },
   { href: "#modifications", label: "Modifications" },
   { href: "#droit", label: "Droit applicable" },
-  { href: "#demo", label: "Instance de démonstration" },
 ];
 
 export default function ConditionsPage() {
@@ -247,13 +246,6 @@ export default function ConditionsPage() {
             <p>
               Ces conditions sont soumises au droit français. En cas de désaccord, nous cherchons d&apos;abord une solution
               amiable. Tribunal compétent : <ToComplete>tribunal compétent, selon le siège de l&apos;éditeur</ToComplete>.
-            </p>
-          </LegalSection>
-
-          <LegalSection id="demo" title="Instance de démonstration">
-            <p>
-              L&apos;instance de démonstration ne contient que des données fictives. Plusieurs vérifications et connecteurs
-              y sont simulés et étiquetés comme tels. N&apos;y saisissez pas de vraies informations personnelles ou bancaires.
             </p>
           </LegalSection>
         </article>

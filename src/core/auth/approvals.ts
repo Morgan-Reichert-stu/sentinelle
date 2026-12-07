@@ -3,7 +3,6 @@ import { createHash, randomInt } from "node:crypto";
 import { audit } from "@/core/audit/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { currentDeviceHash } from "@/core/security/devices";
-import { env } from "@/lib/env";
 import type { Session } from "./session";
 import { APPROVAL_ACTIONS, type ApprovalAction } from "./approval-actions";
 
@@ -22,12 +21,10 @@ const bind = (action: ApprovalAction, value: string) =>
 type DeviceBound = { requester_device_hash?: string | null };
 
 /**
- * Hors démo, la réponse doit venir d'un AUTRE appareil que celui qui a demandé, et cet appareil doit être
+ * La réponse doit venir d'un AUTRE appareil que celui qui a demandé, et cet appareil doit être
  * le téléphone de confiance de la personne. Sinon, une session volée validerait seule ses propres demandes.
- * En démo (un seul écran), la validation depuis le même navigateur reste possible.
  */
 async function phoneCheck(userId: string, requesterHash: string | null | undefined): Promise<string | null> {
-  if (env.DEMO_MODE) return null;
   const here = await currentDeviceHash();
   if (!here) return "Appareil non reconnu : ouvrez cette page sur votre téléphone de confiance.";
   if (requesterHash && here === requesterHash) return "Validez depuis votre téléphone, pas depuis l'appareil qui a fait la demande.";
@@ -47,7 +44,7 @@ export async function startApproval(session: Session, action: ApprovalAction, va
   // Une seule demande en cours par personne : la nouvelle remplace l'ancienne
   await db.from("action_approvals").update({ status: "expired" }).eq("user_id", session.userId).eq("status", "pending");
   const code = String(randomInt(10, 100));
-  // Empreinte de l'appareil qui DEMANDE : le téléphone qui valide devra être un autre appareil (hors démo)
+  // Empreinte de l'appareil qui DEMANDE : le téléphone qui valide devra être un autre appareil
   const requesterHash = await currentDeviceHash();
   const { data, error } = await db
     .from("action_approvals")

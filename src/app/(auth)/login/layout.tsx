@@ -3,7 +3,6 @@ import { Logo } from "@/components/logo";
 import { HexList, Honeycomb } from "@/components/site/kit";
 import { CookieNotice } from "@/components/cookie-notice";
 import { MadeInFrance } from "@/components/made-in-france";
-import { DemoBanner } from "@/components/demo-banner";
 import { FRAUD_STATS } from "@/core/site/fraud-stats";
 
 /**
@@ -29,7 +28,6 @@ export default function LoginLayout({ children }: { children: React.ReactNode })
             <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="inline-block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"><Logo /></Link>
           </header>
           <main id="contenu" tabIndex={-1} className="outline-none">
-            <DemoBanner />
             {children}
           </main>
           <footer className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-600">

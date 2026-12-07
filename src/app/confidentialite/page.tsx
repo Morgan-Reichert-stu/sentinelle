@@ -33,7 +33,6 @@ const TOC = [
   { href: "#conservation", label: "Durées de conservation" },
   { href: "#cookies", label: "Cookies" },
   { href: "#droits", label: "Vos droits" },
-  { href: "#demo", label: "Instance de démonstration" },
 ];
 
 const DATA: { title: string; items: string }[] = [
@@ -84,7 +83,6 @@ const RETENTION: Retention[] = [
 const COOKIES: { name: string; purpose: string; duration: string }[] = [
   { name: "sb-…-auth-token", purpose: "Vous garder connecté de façon sécurisée (session Supabase).", duration: "Le temps de la session de connexion." },
   { name: "stl_device", purpose: "Reconnaître votre appareil pour vous alerter d'une connexion depuis un nouvel appareil et permettre de le déconnecter. Aucun autre usage.", duration: "13 mois" },
-  { name: "sentinelle_demo", purpose: "Démonstration seulement : retenir si Sentinelle est activé dans le bureau simulé.", duration: "Session de démonstration." },
   { name: "Stockage local du navigateur", purpose: "Retenir que vous avez lu le bandeau d'information, et garder le brouillon d'inscription dans l'onglet (jamais le code reçu).", duration: "Jusqu'à effacement par le navigateur ; le brouillon disparaît à la fermeture de l'onglet." },
 ];
 
@@ -348,13 +346,6 @@ export default function ConfidentialitePage() {
             </p>
           </LegalSection>
 
-          <LegalSection id="demo" title="Instance de démonstration">
-            <p>
-              L&apos;instance de démonstration ne contient que des données fictives et certaines vérifications y sont
-              simulées. N&apos;y saisissez pas de vraies informations personnelles ou bancaires.
-            </p>
-          </LegalSection>
-
           <p className="mt-12 border-t border-slate-200 pt-6 text-sm text-slate-600">
             Voir aussi les <Link href="/conditions" className={legalLink}>conditions d&apos;utilisation</Link>, les{" "}
             <Link href="/mentions-legales" className={legalLink}>mentions légales</Link> et
@@ -367,7 +358,7 @@ export default function ConfidentialitePage() {
         items={[
           { href: "/confidentialite/contestation", title: "Contester un signalement", text: "Sans compte : demander l'examen ou le retrait d'une inscription." },
           { href: "/conditions", title: "Conditions d'utilisation", text: "Ce que fait le service, ce qu'il ne fait pas, les règles de signalement." },
-          { href: "/securite", title: "Sécurité et données", text: "Comment vos comptes sont protégés, ce qui est réel et ce qui est simulé." },
+          { href: "/securite", title: "Sécurité et données", text: "Comment vos comptes et vos données sont protégés." },
         ]}
       />
     </SiteShell>

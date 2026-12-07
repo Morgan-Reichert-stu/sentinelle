@@ -24,7 +24,7 @@ import { mailRequester, notifyTeamOfDispute } from "./team";
  * La valeur elle-même n'est pas conservée : seulement le lien vers l'inscription, s'il y en a une.
  */
 
-export type DisputeState = { ok?: boolean; error?: string; field?: string; demoUrl?: string } | undefined;
+export type DisputeState = { ok?: boolean; error?: string; field?: string } | undefined;
 
 const TTL_MS = 48 * 3600 * 1000;
 
@@ -81,9 +81,8 @@ export async function submitDispute(_: DisputeState, form: FormData): Promise<Di
       `Si vous n'êtes pas à l'origine de cette demande, ignorez ce mail : rien ne sera fait.\n\n` +
       `Sentinelle ne vous demandera jamais de mot de passe, de code ni de coordonnées bancaires par mail.\n\nL'équipe Sentinelle`,
   });
-  if (!sent && !env.DEMO_MODE) console.warn("[contestation] mail de confirmation non envoyé");
-  // Démo : les adresses sont souvent fictives, le lien est montré à l'écran (clairement étiqueté)
-  return { ok: true, demoUrl: env.DEMO_MODE ? url : undefined };
+  if (!sent) console.warn("[contestation] mail de confirmation non envoyé");
+  return { ok: true };
 }
 
 export type ConfirmState = { ok?: boolean; error?: string } | undefined;

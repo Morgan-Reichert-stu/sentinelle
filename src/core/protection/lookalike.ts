@@ -1,16 +1,12 @@
 import "server-only";
 import { resolveNs } from "node:dns/promises";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { env } from "@/lib/env";
 
 /**
  * SURVEILLANCE DES DOMAINES SOSIES
  * On génère les variantes qu'un fraudeur enregistrerait pour imiter notre
- * domaine, puis on vérifie lesquelles existent.
- *  - Production : résolution DNS + journaux de transparence des certificats.
- *  - Démo (DEMO_MODE) : AUCUNE requête réseau (les variantes d'un nom fictif
- *    pourraient être de vrais sites d'autres entreprises) ; on croise les mails
- *    reçus et on simule un enregistrement récent, clairement étiqueté.
+ * domaine, puis on vérifie lesquelles existent : mails reçus depuis une variante,
+ * et résolution DNS (serveurs de noms) des variantes.
  */
 export type Candidate = { domain: string; technique: string };
 
@@ -76,7 +72,7 @@ const DNS_CONCURRENCY = 10;
  * résolues 10 par 10, insertion groupée (les domaines déjà connus sont ignorés).
  * Production à l'échelle : à déplacer dans une tâche planifiée (voir docs/CODEMAP.md §6).
  */
-export async function scanLookalikes(organizationId: string): Promise<{ checked: number; found: number; simulated: boolean }> {
+export async function scanLookalikes(organizationId: string): Promise<{ checked: number; found: number }> {
   const db = createAdminClient();
   const since = new Date(Date.now() - MAIL_WINDOW_DAYS * 86_400_000).toISOString();
   const [{ data: org }, { data: mails }, { data: known }] = await Promise.all([
@@ -89,7 +85,7 @@ export async function scanLookalikes(organizationId: string): Promise<{ checked:
   const seen = new Set((mails ?? []).map((m) => m.from_address.split("@")[1]?.toLowerCase()).filter((d): d is string => !!d));
   const already = new Set((known ?? []).map((k) => k.lookalike_domain));
   let checked = 0;
-  const hits: { watched: string; lookalike: string; technique: string; source: "dns" | "email" | "demo" }[] = [];
+  const hits: { watched: string; lookalike: string; technique: string; source: "dns" | "email" }[] = [];
   const isHit = (d: string) => hits.some((h) => h.lookalike === d);
 
   for (const watched of domains) {
@@ -105,26 +101,20 @@ export async function scanLookalikes(organizationId: string): Promise<{ checked:
     }
 
     // 2. Domaines enregistrés
-    if (!env.DEMO_MODE) {
-      const toCheck = candidates.filter((c) => !already.has(c.domain) && !isHit(c.domain)).slice(0, DNS_CANDIDATES);
-      const results = await mapLimit(toCheck, DNS_CONCURRENCY, async (c) => ((await exists(c.domain)) ? c : null));
-      for (const c of results) if (c) hits.push({ watched, lookalike: c.domain, technique: c.technique, source: "dns" });
-    } else {
-      const fresh = candidates.filter((c) => !already.has(c.domain) && !isHit(c.domain));
-      const pick = fresh[Math.floor(Math.random() * fresh.length)];
-      if (pick) hits.push({ watched, lookalike: pick.domain, technique: pick.technique, source: "demo" });
-    }
+    const toCheck = candidates.filter((c) => !already.has(c.domain) && !isHit(c.domain)).slice(0, DNS_CANDIDATES);
+    const results = await mapLimit(toCheck, DNS_CONCURRENCY, async (c) => ((await exists(c.domain)) ? c : null));
+    for (const c of results) if (c) hits.push({ watched, lookalike: c.domain, technique: c.technique, source: "dns" });
   }
 
   // Insertion groupée ; un domaine déjà connu est ignoré (contrainte unique entreprise + domaine)
   const rows = hits
     .filter((h) => !already.has(h.lookalike))
     .map((h) => ({ organization_id: organizationId, watched_domain: h.watched, lookalike_domain: h.lookalike, technique: h.technique, source: h.source }));
-  if (!rows.length) return { checked, found: 0, simulated: env.DEMO_MODE };
+  if (!rows.length) return { checked, found: 0 };
   const { data: inserted, error } = await db
     .from("domain_watch")
     .upsert(rows, { onConflict: "organization_id,lookalike_domain", ignoreDuplicates: true })
     .select("id");
   if (error) console.error("[domaines] enregistrement impossible", error.message);
-  return { checked, found: inserted?.length ?? 0, simulated: env.DEMO_MODE };
+  return { checked, found: inserted?.length ?? 0 };
 }

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 /**
  * OBSERVATOIRE DE LA FRAUDE (public, sans connexion).
  * RÈGLE : uniquement des chiffres publics vérifiés dans le document d'origine, avec leur source.
- * Aucune donnée de la base Sentinelle (l'instance de démonstration contient des données fictives).
+ * Aucune donnée de la base Sentinelle (pas encore assez de données réelles).
  * Schéma de l'en-tête : le déroulé type d'une arnaque et le moment où Sentinelle intervient (./scam-flow.tsx).
  */
 

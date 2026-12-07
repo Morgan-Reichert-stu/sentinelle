@@ -17,14 +17,12 @@ const SCRIPT = String.raw`(function () {
   var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var WARN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function render(el, slug, demoHost) {
+  function render(el, slug) {
     el.setAttribute("data-sb-done", "1");
-    // Site simulé (démo) : seulement sur les pages de Sentinelle elle-même ; le serveur le revérifie (Referer)
-    if (location.origin !== BASE) demoHost = null;
     var root = el.attachShadow ? el.attachShadow({ mode: "closed" }) : el;
-    var link = BASE + "/v/" + encodeURIComponent(slug) + (demoHost ? "?demo_from=" + encodeURIComponent(demoHost) : "");
+    var link = BASE + "/v/" + encodeURIComponent(slug);
     root.innerHTML = '<style>' + CSS + '</style><a class="na" href="' + link + '" target="_blank" rel="noopener"><span class="s">Vérification Sentinelle…</span></a>';
-    var url = BASE + "/api/badge/" + encodeURIComponent(slug) + (demoHost ? "?demo_host=" + encodeURIComponent(demoHost) : "");
+    var url = BASE + "/api/badge/" + encodeURIComponent(slug);
     fetch(url, { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (b) {
       var html;
       if (b.status === "valid") {
@@ -41,7 +39,7 @@ const SCRIPT = String.raw`(function () {
   }
   function scan() {
     var els = document.querySelectorAll("[data-sentinelle-badge]:not([data-sb-done])");
-    for (var i = 0; i < els.length; i++) render(els[i], els[i].getAttribute("data-sentinelle-badge"), els[i].getAttribute("data-demo-host"));
+    for (var i = 0; i < els.length; i++) render(els[i], els[i].getAttribute("data-sentinelle-badge"));
   }
   window.SentinelleBadge = { scan: scan };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();

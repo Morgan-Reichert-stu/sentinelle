@@ -16,16 +16,6 @@ const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 const EXAMPLES = [
   {
-    title: "Un CRM signale un changement d'IBAN (format du CRM)",
-    method: "POST",
-    path: "/api/v1/webhooks/demo-crm",
-    body: `{
-  "event": "company.payment_details_updated",
-  "company": { "id": "crm-4815", "legal_name": "Transports Rapides du Rhône", "siren": "812456788" },
-  "payment_details": { "iban": "LT12 1000 0111 0100 1000", "bank": "Banque en ligne (LT)" }
-}`,
-  },
-  {
     title: "N'importe quel outil envoie un événement (format Sentinelle)",
     method: "POST",
     path: "/api/v1/events",
@@ -33,10 +23,10 @@ const EXAMPLES = [
   "source": "mon-erp",
   "record": {
     "kind": "payment",
-    "counterparty": { "name": "CloudNet Solutions", "siren": "833123458" },
-    "iban": "FR76…",
+    "counterparty": { "name": "<raison sociale>", "siren": "<SIREN>" },
+    "iban": "<IBAN>",
     "amount": 1180,
-    "label": "Abonnement janvier"
+    "label": "<libellé>"
   }
 }`,
   },
@@ -44,7 +34,7 @@ const EXAMPLES = [
     title: "Vérifier un IBAN avant de payer (réponse instantanée)",
     method: "POST",
     path: "/api/v1/checks",
-    body: `{ "iban": "LT12 1000 0111 0100 1000", "counterparty": { "siren": "812456788" } }`,
+    body: `{ "iban": "<IBAN>", "counterparty": { "siren": "<SIREN>" } }`,
   },
 ];
 
@@ -106,7 +96,7 @@ export default async function ApiSettingsPage() {
           ))}
           {!integrations?.length && <li className="text-sm text-slate-500">Aucun outil n&apos;a encore envoyé de données.</li>}
         </ul>
-        <p className="mt-3 text-xs text-slate-500">Connecteurs disponibles : {Object.values(CONNECTORS).map((c) => c.name).join(", ")}. Voir aussi <Link href="/connectors" className="text-brand-700 hover:underline">Connecteurs</Link>.</p>
+        <p className="mt-3 text-xs text-slate-500">Envoyez vos données au format Sentinelle (<code className="font-mono">POST /api/v1/events</code>). Voir aussi <Link href="/connectors" className="text-brand-700 hover:underline">Connecteurs</Link>.</p>
       </section>
 
       <section className="rounded-xl border bg-card p-5">

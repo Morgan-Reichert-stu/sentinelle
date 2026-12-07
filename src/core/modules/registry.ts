@@ -9,7 +9,7 @@ import type { Permission } from "@/core/auth/permissions";
  *   Réglages       « Comment c'est configuré ? »
  *
  * Les outils du quotidien (messagerie, agenda, banque) ne sont pas dans la
- * console : en production ce sont ceux du client ; en démo, le bureau simulé.
+ * console : ce sont ceux du client, reliés par l'API et les connecteurs.
  */
 export type ModuleDefinition = {
   id: string;

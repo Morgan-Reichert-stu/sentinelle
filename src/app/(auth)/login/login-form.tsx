@@ -13,7 +13,6 @@ import { Captcha } from "@/components/forms/captcha";
  * CONNEXION GUIDÉE EN 2 ÉTAPES : 1. l'adresse professionnelle, 2. le code reçu par mail.
  * Chaque étape glisse en douceur ; les autres moyens (ProConnect, Google, Microsoft)
  * et le mot de passe restent accessibles sans encombrer l'écran.
- * Démo : taper « demo », « demo 2 », « trr », « cabinet » ou « banque » connecte directement.
  */
 /**
  * Erreur reliée à son champ (RGAA 11.10) : un id que le champ cite dans aria-describedby,

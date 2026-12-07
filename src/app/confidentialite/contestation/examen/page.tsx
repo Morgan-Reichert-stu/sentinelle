@@ -85,9 +85,14 @@ export default async function ReviewDisputePage({ searchParams }: { searchParams
   );
 }
 
+/** Plus ancien que `days` jours (calculé côté serveur, à chaque requête). */
+function olderThanDays(date: Date, days: number) {
+  return Date.now() - date.getTime() > days * 86_400_000;
+}
+
 function Details({ token, d, entry }: { token: string; d: Dispute; entry: Entry | null }) {
   const received = new Date(d.email_verified_at ?? d.created_at);
-  const late = Date.now() - received.getTime() > 20 * 86_400_000;
+  const late = olderThanDays(received, 20);
   const decided = d.status === "accepted" || d.status === "rejected";
   return (
     <>

@@ -38,7 +38,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
         <label className="relative flex-1">
           <span className="sr-only">Rechercher une entreprise</span>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input name="q" defaultValue={q} autoFocus placeholder="Nom, SIREN (9 chiffres) ou domaine (ex. trr-transports.fr)" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus-visible:border-brand-400 focus-visible:ring-3 focus-visible:ring-brand-100" />
+          <input name="q" defaultValue={q} autoFocus placeholder="Nom, SIREN (9 chiffres) ou domaine (ex. mon-fournisseur.fr)" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus-visible:border-brand-400 focus-visible:ring-3 focus-visible:ring-brand-100" />
         </label>
         <button className="rounded-xl bg-brand-600 px-5 text-sm font-medium text-white hover:bg-brand-700">Rechercher</button>
       </form>
@@ -97,7 +97,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
           {!hits.length && (
             <li className="flex flex-col items-center px-6 py-10 text-center text-sm text-slate-500">
               <Building2 className="mb-2 h-8 w-8 text-slate-300" />
-              Aucune entreprise trouvée pour « {q} ». L&apos;annuaire de démonstration ne contient qu&apos;un échantillon de la base Sirene.
+              Aucune entreprise trouvée pour « {q} ». Essayez avec le SIREN : l&apos;annuaire importé ne contient qu&apos;une partie de la base Sirene.
             </li>
           )}
         </ul>

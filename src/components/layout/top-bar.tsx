@@ -2,23 +2,20 @@ import { logout } from "@/app/(auth)/actions";
 import { Logo } from "@/components/logo";
 import { CommandPalette, type PaletteData } from "./command-palette";
 import { UserMenu } from "./user-menu";
-import { Presence } from "./presence";
 
-/** Barre du haut épurée : recherche, présence, compte. */
+/** Barre du haut épurée : recherche, compte. */
 export function TopBar({
   name,
   email,
   orgName,
   roleLabel,
   palette,
-  presence,
 }: {
   name: string;
   email: string;
   orgName: string;
   roleLabel: string;
   palette: PaletteData;
-  presence: { organizationId: string; memberId: string };
 }) {
   return (
     <header className="flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center gap-4 px-4 pt-[env(safe-area-inset-top)]">
@@ -29,7 +26,6 @@ export function TopBar({
         <CommandPalette data={palette} />
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <Presence organizationId={presence.organizationId} memberId={presence.memberId} name={name} role={roleLabel} />
         <UserMenu name={name} email={email} orgName={orgName} roleLabel={roleLabel} logout={logout} />
       </div>
     </header>

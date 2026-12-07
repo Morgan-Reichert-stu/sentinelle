@@ -18,7 +18,7 @@ function imitates(candidate: string, known: string): boolean {
   const db = deconfuse(b.label);
   if (da === db) return true; // homoglyphes (0/o, rn/m…)
   if (b.label.length >= 5 && levenshtein(da, db) <= 2) return true; // faute de frappe
-  if (b.label.length >= 5 && da.includes(db)) return true; // ex. nova-services-direction
+  if (b.label.length >= 5 && da.includes(db)) return true; // ex. mon-entreprise-direction
   return false;
 }
 
@@ -105,9 +105,8 @@ export const checkSender: Tool = {
   },
 };
 
-/** Âge du domaine : en-têtes simulés de la démo en priorité, sinon registre RDAP (core/lookups/domain-age). */
-async function domainAgeDays(domain: string, headers: Record<string, unknown>): Promise<number | null> {
-  if (typeof headers.domain_created_days === "number") return headers.domain_created_days;
+/** Âge du domaine au registre RDAP (core/lookups/domain-age). */
+async function domainAgeDays(domain: string): Promise<number | null> {
   return (await domainAge(domain))?.days ?? null;
 }
 
@@ -123,7 +122,7 @@ export const checkDomain: Tool = {
     const knownDomain = org?.email_domains.includes(domain) || situation.counterparty?.email_domains.includes(domain);
     if (knownDomain) return [];
 
-    const age = await domainAgeDays(domain, (email.headers ?? {}) as Record<string, unknown>);
+    const age = await domainAgeDays(domain);
     if (age == null) return [{ code: "domain.age_unknown", outcome: "info", label: `Âge du domaine « ${domain} » inconnu` }];
     const max = rules.param("domain.young", "maxAgeDays", 30);
     return age < max

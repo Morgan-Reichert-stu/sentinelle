@@ -28,12 +28,6 @@ export function DisputeForm() {
           Un lien de confirmation vient de partir à l&apos;adresse indiquée. Ouvrez-le sous 48 heures : votre demande ne
           sera examinée qu&apos;après cette confirmation. Pensez à regarder dans les courriers indésirables.
         </p>
-        {state.demoUrl && (
-          <p className="mt-3 rounded-lg bg-white p-3 text-sm text-slate-700">
-            <span className="font-medium">Démonstration</span> : les adresses sont souvent fictives, voici le lien
-            envoyé : <a href={state.demoUrl} className="break-all font-medium text-brand-800 underline">ouvrir le lien de confirmation</a>
-          </p>
-        )}
       </div>
     );
   }

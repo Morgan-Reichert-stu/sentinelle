@@ -299,8 +299,11 @@ export async function inviteSuppliers(input: { invites: { counterpartyId: string
     if (error) return { ok: false, error: "Les invitations n'ont pas pu être créées. Réessayez dans un instant." };
     await audit({ organizationId: orgId, actorUserId: session.userId, action: "network.invitations_bulk_sent", metadata: { count: rows.length, source: "fec" } });
   }
+  // Envoi des mails d'invitation ; les liens restent affichés (à transmettre autrement si un mail ne part pas)
+  const { sendInvitationMail } = await import("@/core/network/invitation-mail");
+  const tokens = new Map(sent.map((x) => [x.counterpartyId, x.link.split("/").pop()!]));
+  await Promise.all(sent.map((x) => sendInvitationMail({ to: x.email, inviterName: session.organization.name, companyName: x.name, token: tokens.get(x.counterpartyId)! })));
   revalidatePath("/partenaires");
   revalidatePath("/reseau");
-  // Production : envoi par mail. Démo : les liens sont affichés pour être ouverts en navigation privée.
   return { ok: true, sent, skipped };
 }

@@ -47,40 +47,8 @@ export async function badgeStatus(slug: string, host: string | null) {
   return { status: (hostMatches(host, p.domains) ? "valid" : "foreign_site") as BadgeStatus, ...base, host: strip(host) };
 }
 
-/** Hôtes sous lesquels Sentinelle elle-même est servie (adresse configurée + hôte de la requête). */
-function selfHosts(requestHost: string | null): Set<string> {
-  const hosts = new Set<string>();
-  for (const u of [process.env.NEXT_PUBLIC_APP_URL, process.env.APP_URL, "http://localhost:3000"]) {
-    try {
-      if (u) hosts.add(new URL(u).host.toLowerCase());
-    } catch {}
-  }
-  if (requestHost) hosts.add(requestHost.toLowerCase());
-  return hosts;
-}
-
-/**
- * DÉMO UNIQUEMENT : la requête vient-elle d'une page de Sentinelle ELLE-MÊME (d'après le Referer envoyé
- * par le navigateur) située sous l'un des chemins donnés (par défaut le site simulé `/demo/site/`) ?
- * Sans Referer, ou hors DEMO_MODE : toujours non. Un site tiers ne peut pas fabriquer ce Referer.
- */
-export function fromSentinelleDemoPage(referer: string | null, requestHost: string | null, paths: string[] = ["/demo/site/"]): boolean {
-  if (process.env.DEMO_MODE !== "true" || !referer) return false;
-  let u: URL;
-  try {
-    u = new URL(referer);
-  } catch {
-    return false;
-  }
-  return selfHosts(requestHost).has(u.host.toLowerCase()) && paths.some((p) => u.pathname.startsWith(p));
-}
-
-/**
- * Hôte de la page appelante, d'après le navigateur. En démo seulement, un hôte simulé est accepté,
- * et uniquement si la page appelante est le site simulé du bureau (`/demo/site/`) ou l'aperçu du badge
- * dans la console (`/reseau/badge`), servis par Sentinelle elle-même.
- */
-export function callerHost(req: Request, demoHost: string | null) {
+/** Hôte de la page appelante, d'après le navigateur (en-tête Origin, à défaut Referer). */
+export function callerHost(req: Request) {
   const referer = req.headers.get("referer");
   const origin = req.headers.get("origin") ?? (() => {
     try {
@@ -89,7 +57,9 @@ export function callerHost(req: Request, demoHost: string | null) {
       return null;
     }
   })();
-  const requestHost = req.headers.get("host");
-  if (demoHost && origin && selfHosts(requestHost).has(new URL(origin).host.toLowerCase()) && fromSentinelleDemoPage(referer, requestHost, ["/demo/site/", "/reseau/badge"])) return demoHost;
-  return origin ? new URL(origin).hostname : null;
+  try {
+    return origin ? new URL(origin).hostname : null;
+  } catch {
+    return null;
+  }
 }

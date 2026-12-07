@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Globe, Handshake, Info, Lock, ShieldCheck, Users } from "lucide-react";
-import { badgeProfile, fromSentinelleDemoPage, hostMatches, lastVerification, MIN_BADGE_LEVEL } from "@/core/badge/badge";
+import { badgeProfile, hostMatches, lastVerification, MIN_BADGE_LEVEL } from "@/core/badge/badge";
 import { LEVELS } from "@/core/network/levels";
 import { longDate } from "@/lib/format";
 import { Logo } from "@/components/logo";
@@ -18,10 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /**
  * Site d'où vient le visiteur, d'après son navigateur (en-tête Referer).
  * - Pas de Referer : on ne sait pas → message neutre (« vérifiez l'adresse »), JAMAIS une validation.
- * - Referer = Sentinelle elle-même : en démo seulement, le site simulé (`demo_from`) est accepté, et
- *   uniquement si la page d'origine est le site simulé du bureau (`/demo/site/…`).
+ * - Referer = Sentinelle elle-même : on ne sait pas non plus de quel site vient le visiteur.
  */
-async function visitorFrom(demoFrom?: string) {
+async function visitorFrom() {
   const h = await headers();
   const referer = h.get("referer");
   if (!referer) return null;
@@ -37,9 +36,7 @@ async function visitorFrom(demoFrom?: string) {
   const requestHost = h.get("host");
   const self = new Set([process.env.NEXT_PUBLIC_APP_URL, process.env.APP_URL, "http://localhost:3000"].flatMap((u) => { try { return u ? [new URL(u).host.toLowerCase()] : []; } catch { return []; } }));
   if (requestHost) self.add(requestHost.toLowerCase());
-  if (!self.has(refHost)) return host;
-  // Venu d'une page de Sentinelle : seul le site simulé du bureau peut indiquer le site « affiché »
-  return demoFrom && fromSentinelleDemoPage(referer, requestHost) ? demoFrom : null;
+  return self.has(refHost) ? null : host;
 }
 
 /**
@@ -47,11 +44,11 @@ async function visitorFrom(demoFrom?: string) {
  * Elle est servie par Sentinelle : c'est ici, pas sur le site de l'entreprise,
  * que l'on vérifie. Aucune donnée sensible (IBAN, contacts) n'y figure.
  */
-export default async function VerifiedProfilePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ demo_from?: string }> }) {
+export default async function VerifiedProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await badgeProfile(slug);
   if (!p) notFound();
-  const from = await visitorFrom((await searchParams).demo_from);
+  const from = await visitorFrom();
   const verifiedAt = await lastVerification(p.id);
   const eligible = p.level >= MIN_BADGE_LEVEL;
   const official = from ? hostMatches(from, p.domains) : null;

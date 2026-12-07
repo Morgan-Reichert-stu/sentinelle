@@ -19,7 +19,7 @@ export async function publishIbanChange(input: { organizationId: string; userId:
   const { data: current } = await db.from("org_channels").select("id, value").eq("organization_id", input.organizationId).eq("kind", "iban").eq("status", "verified");
   if ((current ?? []).some((c) => c.value === iban)) throw new Error("Cet IBAN est déjà votre IBAN certifié.");
 
-  // Nouveau canal certifié (preuve bancaire : simulée en démo), anciens IBAN révoqués
+  // Nouveau canal certifié (validé sur le téléphone, identité vérifiée), anciens IBAN révoqués
   const { error: chErr } = await db.from("org_channels").upsert(
     {
       organization_id: input.organizationId,
@@ -28,7 +28,7 @@ export async function publishIbanChange(input: { organizationId: string; userId:
       value_hash: channelHash("iban", iban),
       label: input.bank ?? null,
       status: "verified",
-      proof: "open_banking",
+      proof: "manual",
       verified_at: new Date().toISOString(),
     },
     { onConflict: "organization_id,kind,value_hash" },

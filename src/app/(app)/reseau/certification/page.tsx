@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, Check, Globe, Landmark, Lock, Phone, UserCheck } from "lucide-react";
+import { Building2, Check, Globe, Landmark, Lock, UserCheck } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { can } from "@/core/auth/permissions";
 import { lookupCompanyRecord } from "@/core/directory/directory";
@@ -10,9 +10,9 @@ import { ActionForm } from "@/components/network/action-form";
 import { IdentityMethods } from "@/components/network/identity-methods";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
-import { addContact, addDomain, addIban, verifyContact, verifyDomain, verifyIbanWithBank, verifyIdentity, verifyRepresentative } from "../actions";
+import { addDomain, addIban, verifyDomain, verifyIdentity, verifyRepresentative } from "../actions";
 import { publishRibChange } from "../../protection/actions";
-import { IbanInput, PhoneInput } from "@/components/forms/smart-inputs";
+import { IbanInput } from "@/components/forms/smart-inputs";
 import { must } from "@/lib/supabase/query";
 import { numericDate } from "@/lib/format";
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Certification" };
 
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm";
 
-/** Parcours de certification de la page entreprise, en 5 étapes. */
+/** Parcours de certification de la page entreprise, en 4 étapes. */
 export default async function CertificationPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { welcome } = await searchParams;
   const session = await getSession();
@@ -45,9 +45,8 @@ export default async function CertificationPage({ searchParams }: { searchParams
   const steps = [
     { n: 1, title: "Identité de l'entreprise", icon: Building2, done: org.registry_verified, available: true, why: "Votre SIREN est vérifié au registre officiel des entreprises." },
     { n: 2, title: "Domaine de messagerie", icon: Globe, done: of("domain").some((c) => c.status === "verified"), available: level >= 1, why: "Prouve que vous contrôlez votre messagerie : vos clients reconnaîtront vos vrais mails." },
-    { n: 3, title: "Coordonnées bancaires", icon: Landmark, done: of("iban").some((c) => c.status === "verified"), available: level >= 2, why: "Votre banque confirme que l'IBAN vous appartient : plus personne ne peut en déclarer un faux à votre place." },
-    { n: 4, title: "Contacts de confiance", icon: Phone, done: of("contact").some((c) => c.status === "verified"), available: level >= 1, why: "Les numéros que vos clients appelleront en cas de doute." },
-    { n: 5, title: "Dirigeant", icon: UserCheck, done: org.representative_verified, available: level >= 3, why: "Le déclarant est bien le représentant légal inscrit au registre." },
+    { n: 3, title: "Coordonnées bancaires", icon: Landmark, done: of("iban").some((c) => c.status === "verified"), available: level >= 2, why: "Votre banque atteste que l'IBAN vous appartient : plus personne ne peut en déclarer un faux à votre place." },
+    { n: 4, title: "Dirigeant", icon: UserCheck, done: org.representative_verified, available: level >= 3, why: "Le déclarant est bien le représentant légal inscrit au registre." },
   ];
 
   return (
@@ -57,7 +56,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
           <li className="rounded-xl bg-emerald-500 p-5 text-white">
             <p className="text-lg font-semibold">Votre espace est prêt</p>
             <p className="text-sm text-emerald-50">
-              Dernière ligne droite : certifiez votre domaine, vos coordonnées bancaires et vos contacts (environ 10 minutes). Vos partenaires pourront alors vérifier vos mails et vos IBAN, et vous protéger des usurpations.
+              Dernière ligne droite : certifiez votre domaine et vos coordonnées bancaires. Vos partenaires pourront alors vérifier vos mails et vos IBAN, et vous protéger des usurpations.
             </p>
           </li>
         )}
@@ -127,9 +126,9 @@ export default async function CertificationPage({ searchParams }: { searchParams
                             <Badge tone="green">Confirmé par la banque</Badge>
                           ) : c.status === "revoked" ? (
                             <Badge tone="slate">Ancien compte</Badge>
-                          ) : manage ? (
-                            <ActionForm action={verifyIbanWithBank} submit="Connecter ma banque" hidden={{ channelId: c.id }} className="w-full sm:w-auto" />
-                          ) : null}
+                          ) : (
+                            <Badge tone="amber">En attente de l&apos;attestation de votre banque</Badge>
+                          )}
                         </div>
                       ))}
                       {manage && s.done ? (
@@ -138,7 +137,7 @@ export default async function CertificationPage({ searchParams }: { searchParams
                             <Landmark className="size-4" /> Vous changez de banque ? Publiez un changement de RIB certifié
                           </summary>
                           <p className="mt-2 text-sm text-slate-500">
-                            Déclarez votre nouvel IBAN une seule fois : après preuve par votre banque, <b>tous vos clients reliés sont prévenus</b> par un canal sûr et mettent à jour leur fiche en un clic. Tout « changement de RIB » reçu par mail à votre nom sera alors démasqué.
+                            Déclarez votre nouvel IBAN une seule fois : après validation sur votre téléphone, <b>tous vos clients reliés sont prévenus</b> par un canal sûr et mettent à jour leur fiche en un clic. Tout « changement de RIB » reçu par mail à votre nom sera alors démasqué.
                           </p>
                           <ActionForm action={publishRibChange} approval="rib.publish" submit="Publier le changement certifié" className="mt-3">
                             <div className="grid items-start gap-2 sm:grid-cols-[2fr_1fr]">
@@ -147,12 +146,13 @@ export default async function CertificationPage({ searchParams }: { searchParams
                             </div>
                             <label className="flex items-start gap-2 text-sm text-slate-500">
                               <input type="checkbox" name="bankProof" className="mt-1" />
-                              J&apos;ai connecté ma banque : le nouveau compte est bien au nom de l&apos;entreprise. (Connexion bancaire simulée en mode démo.)
+                              J&apos;atteste que le nouveau compte est bien au nom de l&apos;entreprise.
                             </label>
                           </ActionForm>
                         </details>
                       ) : manage && (
                         <ActionForm action={addIban} approval="iban.add" submit="Déclarer l'IBAN">
+                          <p className="text-xs text-slate-500">L&apos;IBAN est certifié quand votre banque, partenaire de Sentinelle, atteste que le compte est au nom de l&apos;entreprise.</p>
                           <div className="grid items-start gap-2 sm:grid-cols-[2fr_1fr]">
                             <IbanInput name="iban" required placeholder="FR76 3000 4000 …" className={cn(input, "w-full")} />
                             <input name="bank" placeholder="Banque (optionnel)" className={input} />
@@ -163,46 +163,17 @@ export default async function CertificationPage({ searchParams }: { searchParams
                   )}
 
                   {/* --- Étape 4 --- */}
-                  {s.n === 4 && s.available && (
-                    <div className="mt-3 space-y-3">
-                      {of("contact").map((c) => (
-                        <div key={c.id} className="rounded-xl bg-white p-4 text-sm ring-1 ring-slate-200">
-                          <div className="flex items-center gap-2">
-                            <span className="flex-1"><b>{c.contact_name}</b> · {c.label ?? "Contact"} · {c.value}</span>
-                            <Badge tone={c.status === "verified" ? "green" : "amber"}>{c.status === "verified" ? "Vérifié" : "Code envoyé"}</Badge>
-                          </div>
-                          {c.status !== "verified" && manage && (
-                            <ActionForm action={verifyContact} submit="Valider le code" hidden={{ channelId: c.id }} className="mt-3">
-                              <p className="text-xs text-slate-500">SMS simulé (mode démo) : le code est <b className="font-mono">{c.challenge}</b></p>
-                              <input name="code" required inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres" className={cn(input, "max-w-[180px] font-mono tracking-widest")} />
-                            </ActionForm>
-                          )}
-                        </div>
-                      ))}
-                      {manage && (
-                        <ActionForm action={addContact} submit="Ajouter et envoyer un code">
-                          <div className="grid items-start gap-2 sm:grid-cols-3">
-                            <input name="name" required placeholder="Nom" className={input} />
-                            <input name="role" placeholder="Rôle (ex. Comptabilité)" className={input} />
-                            <PhoneInput name="phone" required placeholder="Téléphone" className={cn(input, "w-full")} />
-                          </div>
-                        </ActionForm>
-                      )}
-                    </div>
-                  )}
-
-                  {/* --- Étape 5 --- */}
-                  {s.n === 5 && s.available && (s.done ? (
+                  {s.n === 4 && s.available && (s.done ? (
                     <div className="mt-3 rounded-xl bg-white p-4 text-sm ring-1 ring-emerald-200">
                       <p><b>{org.representative_name}</b>{org.representative_role ? `, ${org.representative_role}` : ""}</p>
                       <p className="mt-1 text-xs text-slate-500">
-                        {org.representative_registry_match ? "Inscrit au Registre national des entreprises" : "Déclaré (démo)"} · identité prouvée par {IDENTITY_LABEL[org.representative_identity_method ?? ""] ?? "vérification"}
+                        {org.representative_registry_match ? "Inscrit au Registre national des entreprises" : "Déclaré"} · identité prouvée par {IDENTITY_LABEL[org.representative_identity_method ?? ""] ?? "vérification"}
                       </p>
                     </div>
                   ) : manage && (org.representative_name ? (
                     <>
                       <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                        <b>{org.representative_name}</b>{org.representative_role ? ` · ${org.representative_role}` : ""} : {org.representative_registry_match ? "inscrit au Registre national des entreprises ✓" : "déclaré (démo : aucun dirigeant publié pour ce SIREN)"}
+                        <b>{org.representative_name}</b>{org.representative_role ? ` · ${org.representative_role}` : ""} : {org.representative_registry_match ? "inscrit au Registre national des entreprises ✓" : "déclaré"}
                       </p>
                       <IdentityMethods partnerName={attester?.name ?? null} />
                     </>

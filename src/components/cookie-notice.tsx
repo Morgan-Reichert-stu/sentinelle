@@ -8,7 +8,7 @@ import { Cookie } from "lucide-react";
 /**
  * BANDEAU D'INFORMATION SUR LES COOKIES.
  * Sentinelle n'utilise QUE des cookies nécessaires (session de connexion, reconnaissance de l'appareil pour les
- * alertes de nouvelle connexion, mode démo) : aucun cookie de mesure d'audience ni publicitaire. Ces cookies sont
+ * alertes de nouvelle connexion) : aucun cookie de mesure d'audience ni publicitaire. Ces cookies sont
  * exemptés de consentement (CNIL, lignes directrices cookies, art. 82 loi Informatique et libertés) : un bouton
  * « Refuser » serait trompeur puisqu'il n'y aurait rien à refuser. On informe, une fois, et on renvoie vers la politique.
  * Si un jour un traceur non nécessaire est ajouté, ce bandeau devra devenir un vrai recueil de consentement.

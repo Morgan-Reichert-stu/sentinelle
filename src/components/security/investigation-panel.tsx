@@ -2,7 +2,6 @@ import { ChevronDown, Frown, Meh, Phone, Smile } from "lucide-react";
 import { resolveAlert } from "@/app/(app)/alerts/actions";
 import { cn } from "@/components/ui";
 import { DimensionBars, LEVEL_META, StepList, type Level } from "./risk";
-import type { SimCheck } from "@/core/lookups/sim-swap";
 
 export type InvestigationView = {
   id: string;
@@ -15,7 +14,7 @@ export type InvestigationView = {
   recommendation: string | null;
   steps: { id: number; label: string; outcome: string }[];
   alert: { id: string; status: string } | null;
-  callback: { full_name: string; phone: string | null; sim?: SimCheck | null } | null;
+  callback: { full_name: string; phone: string | null } | null;
 };
 
 /**
@@ -111,11 +110,6 @@ export function InvestigationPanel({
           >
             <Phone className="h-4 w-4" /> Appeler {inv.callback.full_name} · {inv.callback.phone}
           </a>
-        )}
-        {open && inv.callback?.sim?.kind === "recent_swap" && (
-          <p className="-mt-1 rounded-md bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-800">
-            Carte SIM changée il y a {inv.callback.sim.days} jour{inv.callback.sim.days > 1 ? "s" : ""} : ce numéro a peut-être été détourné. Joignez {inv.callback.full_name} autrement.
-          </p>
         )}
 
         {/* 4. Trancher soi-même */}

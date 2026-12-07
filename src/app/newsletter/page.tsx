@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 /**
  * PAGE DE LA LETTRE MENSUELLE « LE MOIS DE LA FRAUDE » (publique, sans connexion).
  * RÈGLE : aucun chiffre du réseau Sentinelle tant que le réseau réel n'a pas assez de données
- * (l'instance de démonstration ne contient que des données fictives). On le dit honnêtement.
+ * On le dit honnêtement.
  * Inscription : src/components/newsletter/subscribe-form.tsx → ./actions.ts (double inscription : lien de
  * confirmation par mail, page ./confirmer ; preuve en base, migration 0026).
  * L'envoi mensuel n'est pas encore en service (voir src/core/newsletter/newsletter.ts).

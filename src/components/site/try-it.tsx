@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * Essai en direct : la vraie vérification de Sentinelle, sans compte (route /api/try, limitée).
  * Variante « hero » (sur le bleu nuit, en ouverture du site) ou « light » (sur fond clair).
  */
-type Result = { verdict: "ok" | "caution" | "danger"; title: string; display: string; reasons: { tone: "ok" | "warn" | "bad"; text: string }[]; demo: boolean };
+type Result = { verdict: "ok" | "caution" | "danger"; title: string; display: string; reasons: { tone: "ok" | "warn" | "bad"; text: string }[] };
 
 
 const LOOK = {
@@ -97,7 +97,6 @@ export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
                 </li>
               ))}
             </ul>
-            {res.demo && <p className="mt-3 text-xs text-slate-600">Version de démonstration&nbsp;: certaines vérifications sont simulées.</p>}
           </div>
         )}
       </div>

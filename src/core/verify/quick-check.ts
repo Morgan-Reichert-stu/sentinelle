@@ -118,8 +118,7 @@ export async function quickCheck(organizationId: string, raw: string, opts: { pu
     // Âge du domaine (registre RDAP) : un sosie tout neuf est un indice fort
     if (!exact && !FREE_EMAIL_PROVIDERS.has(domain)) {
       const age = await domainAge(domain);
-      const sim = age?.simulated ? " (simulé en démo)" : "";
-      if (age && age.days < 30) bad(`Domaine créé ${ageLabel(age.days)}${sim} : les fraudeurs achètent un domaine juste avant l'attaque.`);
+      if (age && age.days < 30) bad(`Domaine créé ${ageLabel(age.days)} : les fraudeurs achètent un domaine juste avant l'attaque.`);
       else if (age && age.days >= 365) ok(`Domaine existant depuis ${ageLabel(age.days).replace("il y a ", "")} (registre des noms de domaine).`);
     }
     if (email) checkInput = { email };
@@ -132,13 +131,6 @@ export async function quickCheck(organizationId: string, raw: string, opts: { pu
     const phone = normalizeChannel("contact", raw);
     display = raw.trim();
     owner = await certifiedBy("contact", phone);
-    const { simSwapCheck, simLabel } = await import("@/core/lookups/sim-swap");
-    const sim = await simSwapCheck(raw);
-    if (sim && sim.kind !== "landline" && sim.kind !== "unavailable") {
-      const l = simLabel(sim);
-      if (l.tone === "bad") bad(l.text);
-      else ok(l.text);
-    }
     if (owner) ok(opts.publicView ? `Numéro de confiance déclaré par ${PUBLIC_OWNER}.` : `Numéro de confiance déclaré par ${owner.name}.`);
     else warn("Ce numéro n'est pas un numéro de confiance certifié : rappelez plutôt celui que vous connaissez déjà.");
     const rep = await reputation("phone", raw);
@@ -168,10 +160,9 @@ export async function quickCheck(organizationId: string, raw: string, opts: { pu
   if (counterparty) {
     const { data: cpRow } = await db.from("counterparties").select("siren").eq("id", counterparty.id).single();
     const legal = await legalStatus(cpRow?.siren);
-    const sim = legal?.simulated ? " (annonce simulée, démo)" : "";
-    if (legal?.severity === "danger") bad(`${counterparty.name} : ${legal.summary}${sim}.`);
-    else if (legal?.severity === "warning") warn(`${counterparty.name} : ${legal.summary}${sim}. Confirmez tout changement de RIB par téléphone.`);
-    else if (legal?.severity === "info") warn(`${counterparty.name} : ${legal.summary}${sim}.`);
+    if (legal?.severity === "danger") bad(`${counterparty.name} : ${legal.summary}.`);
+    else if (legal?.severity === "warning") warn(`${counterparty.name} : ${legal.summary}. Confirmez tout changement de RIB par téléphone.`);
+    else if (legal?.severity === "info") warn(`${counterparty.name} : ${legal.summary}.`);
   }
 
   // Numéro de confiance à rappeler (jamais celui du message)
@@ -179,12 +170,6 @@ export async function quickCheck(organizationId: string, raw: string, opts: { pu
   if (counterparty) {
     const { data: c } = await db.from("contacts").select("full_name, phone").eq("counterparty_id", counterparty.id).eq("is_verified", true).not("phone", "is", null).limit(1).maybeSingle();
     if (c?.phone) callback = { name: c.full_name, phone: c.phone };
-  }
-  // Le numéro de confiance lui-même : sa carte SIM a-t-elle changé récemment ?
-  if (callback) {
-    const { simSwapCheck } = await import("@/core/lookups/sim-swap");
-    const sim = await simSwapCheck(callback.phone);
-    if (sim?.kind === "recent_swap") warn(`La carte SIM du numéro de ${callback.name} a changé il y a ${sim.days} jour${sim.days > 1 ? "s" : ""} : confirmez par un autre moyen (mail connu, visite).${sim.simulated ? " (Simulé en démo.)" : ""}`);
   }
 
   const verdict: QuickVerdict = danger ? "danger" : caution ? "caution" : "ok";

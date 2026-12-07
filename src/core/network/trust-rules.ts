@@ -1,25 +1,15 @@
 import "server-only";
 import { levenshtein } from "@/ai/tools/lib/strings";
-import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { lookupRegistry } from "./registry-data";
 
 /**
  * RÈGLES DE CONFIANCE communes au calcul du niveau et à la preuve de domaine.
  *
- * 1. Démo : les preuves SIMULÉES (identité numérique, pièce + selfie, courrier, DNS) ne valent que pour les
- *    entreprises fictives de la démo. Une vraie entreprise n'apparaît jamais « vérifiée » sur la démo publique.
+ * 1. Lien personne ⇄ entreprise : seules les preuves réelles comptent (délégation validée par le dirigeant,
+ *    ou nom trouvé au registre + identité attestée par un partenaire agréé).
  * 2. Domaine : un domaine trop jeune, ou qui imite un domaine déjà certifié par une autre entreprise,
  *    ne donne jamais le niveau 2 (c'est exactement le profil d'un domaine sosie).
  */
-
-/** Partenaires fictifs de la démo (cabinet, banque), absents du registre de démo. */
-const DEMO_PARTNER_SIRENS = new Set(["845123678", "902678135"]);
-
-export function isDemoSiren(siren: string | null | undefined): boolean {
-  if (!siren) return false;
-  return !!lookupRegistry(siren) || DEMO_PARTNER_SIRENS.has(siren);
-}
 
 /** Âge minimal d'un domaine pour être certifié. */
 export const MIN_DOMAIN_AGE_DAYS = 90;
@@ -53,17 +43,11 @@ export async function domainCertificationRefusal(orgId: string, domain: string):
 /** Un lien personne ⇄ entreprise compte-t-il pour le niveau 1 ? */
 export function linkCounts(
   m: { org_link_method: string | null; org_link_verified_at: string | null; identity_method: string | null; identity_verified_at: string | null },
-  demoCompany: boolean,
 ): boolean {
   if (!m.org_link_verified_at) return false;
-  // Délégation validée par le dirigeant ou code reçu par courrier au siège
-  if (m.org_link_method === "delegation" || m.org_link_method === "mail") return true;
+  // Délégation validée par le dirigeant
+  if (m.org_link_method === "delegation") return true;
   // Nom trouvé au registre : le registre est public, ce n'est qu'une DÉCLARATION. Elle ne compte que si
-  // l'identité de la personne a été prouvée par une méthode réelle (attestation d'un partenaire agréé),
-  // ou, en démo, par une méthode simulée sur une entreprise fictive.
-  if (m.org_link_method === "registry" && m.identity_verified_at) {
-    if (m.identity_method === "partner") return true;
-    return env.DEMO_MODE && demoCompany;
-  }
-  return false;
+  // l'identité de la personne a été attestée par un partenaire agréé.
+  return m.org_link_method === "registry" && !!m.identity_verified_at && m.identity_method === "partner";
 }

@@ -1,7 +1,6 @@
 import { badgeStatus, callerHost } from "@/core/badge/badge";
 import { cached } from "@/core/lookups/cache";
 import { clientIp } from "@/core/security/client-ip";
-import { env } from "@/lib/env";
 
 /**
  * GET /api/badge/{slug} — statut du badge pour la page qui l'affiche.
@@ -11,7 +10,6 @@ import { env } from "@/lib/env";
  *  - JAMAIS de cache partagé (CDN) : la réponse dépend du site appelant, et un CDN qui ignorerait `Vary`
  *    pourrait servir au faux site la réponse verte du vrai. Seulement le cache du navigateur (`private`, 60 s)
  *    et un cache mémoire serveur (clé slug + hôte) ; un retrait de certification se propage en 2 minutes au plus ;
- *  - en démo, aucun cache (une certification fraîchement obtenue s'affiche tout de suite) ;
  *  - limite d'usage par IP en mémoire (sans requête en base, pour ne pas déplacer la charge).
  */
 const TTL_MS = 60_000;
@@ -40,12 +38,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     return Response.json({ status: "rate_limited" }, { status: 429, headers: { ...CORS, "Cache-Control": "no-store", "Retry-After": "60" } });
   }
   const { slug } = await params;
-  const demoHost = new URL(req.url).searchParams.get("demo_host");
-  const host = callerHost(req, demoHost);
-  const result = env.DEMO_MODE ? await badgeStatus(slug, host) : await cached(`badge:${slug}|${host ?? ""}`, TTL_MS, () => badgeStatus(slug, host));
+  const host = callerHost(req);
+  const result = await cached(`badge:${slug}|${host ?? ""}`, TTL_MS, () => badgeStatus(slug, host));
   return Response.json(result, {
     status: result.status === "not_found" ? 404 : 200,
-    headers: { ...CORS, "Cache-Control": env.DEMO_MODE ? "no-store" : CACHE },
+    headers: { ...CORS, "Cache-Control": CACHE },
   });
 }
 

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Globe, Lock, MousePointerClick, ShieldAlert } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Check, Globe, Lock, MousePointerClick, ShieldAlert } from "lucide-react";
 import { getSession } from "@/core/auth/session";
 import { MIN_BADGE_LEVEL } from "@/core/badge/badge";
 import { partnerProfile } from "@/core/network/registry";
-import { EmbeddedBadge } from "@/components/badge/embedded-badge";
 import { CopyButton } from "@/components/badge/copy-button";
-import { DemoTag } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Badge pour mon site" };
 
@@ -17,7 +15,6 @@ export default async function BadgePage() {
   const session = await getSession();
   const p = await partnerProfile(session.organization.id);
   if (!p) return null;
-  const demo = process.env.DEMO_MODE === "true";
 
   if (p.level < MIN_BADGE_LEVEL || !p.slug) {
     return (
@@ -62,15 +59,10 @@ export default async function BadgePage() {
       <div className="space-y-6">
         <section className="rounded-xl border bg-card p-5">
           <h2 className="mb-3 font-semibold">Ce que voient vos visiteurs</h2>
-          <p className="mb-2 text-[13px] font-medium text-slate-400">Sur {p.domains[0]}</p>
-          <EmbeddedBadge slug={p.slug} demoHost={demo ? p.domains[0] : undefined} />
-          {demo && (
-            <>
-              <p className="mb-2 mt-5 text-[13px] font-medium text-slate-400">Copié sur un faux site</p>
-              <EmbeddedBadge slug={p.slug} demoHost={`${p.domains[0].split(".")[0]}-paiement.com`} />
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500"><DemoTag /> Le site qui affiche le badge est simulé.</p>
-            </>
-          )}
+          <p className="mb-2 text-[13px] font-medium text-slate-400">Sur {p.domains[0]} (aperçu)</p>
+          <BadgePreview ok title="Entreprise vérifiée" text={`${p.name} · Niveau ${p.level} · Sentinelle`} />
+          <p className="mb-2 mt-5 text-[13px] font-medium text-slate-400">Copié sur un autre site (aperçu)</p>
+          <BadgePreview ok={false} title="Badge non valide sur ce site" text={`Ce site n'appartient pas à ${p.name}. Voir la fiche officielle.`} />
         </section>
 
         <section className="rounded-xl bg-surface-2/70 p-5 text-sm">
@@ -82,6 +74,22 @@ export default async function BadgePage() {
           </ul>
         </section>
       </div>
+    </div>
+  );
+}
+
+/** Aperçu statique du badge tel que le dessine /badge.js (vert sur un domaine certifié, rouge ailleurs). */
+function BadgePreview({ ok, title, text }: { ok: boolean; title: string; text: string }) {
+  return (
+    <div className={ok ? "inline-flex items-center gap-2.5 rounded-[14px] border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm" : "inline-flex items-center gap-2.5 rounded-[14px] border border-red-300 bg-red-50 px-3.5 py-2.5 shadow-sm"}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/sentinelle-mark.svg" width={21} height={24} alt="" aria-hidden="true" />
+      <span>
+        <span className={ok ? "flex items-center gap-1 text-[13px] font-bold leading-tight text-emerald-700" : "flex items-center gap-1 text-[13px] font-bold leading-tight text-red-700"}>
+          {ok ? <Check className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />} {title}
+        </span>
+        <span className={ok ? "block text-[11px] leading-snug text-slate-600" : "block text-[11px] leading-snug text-red-900"}>{text}</span>
+      </span>
     </div>
   );
 }

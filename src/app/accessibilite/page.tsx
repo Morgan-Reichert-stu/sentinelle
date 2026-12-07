@@ -73,10 +73,6 @@ const LIMITS = [
     navigateur. Sa lecture avec un lecteur d&apos;écran n&apos;a pas été vérifiée ; les versions CSV et JSON contiennent les mêmes informations.
   </>,
   <>
-    <strong className="font-semibold text-slate-900">La démonstration.</strong> Le bureau simulé imite des outils de bureau pour la
-    démonstration. Il n&apos;est pas conçu pour les technologies d&apos;assistance et n&apos;existe pas dans le service réel.
-  </>,
-  <>
     <strong className="font-semibold text-slate-900">Le contrôle anti-robot.</strong> Quand il est activé (Cloudflare Turnstile), il est en
     général invisible. S&apos;il vous bloque, écrivez-nous : nous traiterons votre demande autrement.
   </>,

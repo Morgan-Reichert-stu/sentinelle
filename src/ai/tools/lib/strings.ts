@@ -31,7 +31,7 @@ export function domainOf(email: string): string {
   return email.split("@")[1]?.toLowerCase().trim() ?? "";
 }
 
-/** "mail.dupont-sa.fr" -> { label: "dupont-sa", tld: "fr" } (approximation suffisante pour la démo) */
+/** "mail.dupont-sa.fr" -> { label: "dupont-sa", tld: "fr" } (approximation : ignore les suffixes publics à deux niveaux) */
 export function splitDomain(domain: string) {
   const parts = domain.toLowerCase().split(".");
   const tld = parts.pop() ?? "";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Landmark, Mail, MonitorPlay } from "lucide-react";
+import { Landmark, Mail } from "lucide-react";
 import { latestInvestigations } from "@/core/security/investigations";
 import { createClient } from "@/lib/supabase/server";
 import { dateTime, eur, numericDate } from "@/lib/format";
@@ -19,11 +19,9 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
 
   const inv = (await latestInvestigations(alert.entity_type, [alert.entity_id])).get(alert.entity_id);
   let context: React.ReactNode = null;
-  let demoHref = "/demo";
 
   if (alert.entity_type === "email") {
     const { data: e } = await supabase.from("emails").select("from_name, from_address, reply_to, subject, received_at, body_text").eq("id", alert.entity_id).maybeSingle();
-    demoHref = `/demo/mail?id=${alert.entity_id}`;
     if (e)
       context = (
         <Context icon={Mail} title="Le mail analysé">
@@ -39,7 +37,6 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       );
   } else if (alert.entity_type === "payment") {
     const { data: p } = await supabase.from("payments").select("amount, iban, label, created_at, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
-    demoHref = `/demo/banque?tab=payments&id=${alert.entity_id}`;
     if (p)
       context = (
         <Context icon={Landmark} title="Le virement analysé">
@@ -52,7 +49,6 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       );
   } else if (alert.entity_type === "invoice") {
     const { data: f } = await supabase.from("invoices").select("external_number, issue_date, due_date, total_ttc, payment_iban, platform, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
-    demoHref = `/demo/factures?id=${alert.entity_id}`;
     if (f)
       context = (
         <Context icon={Landmark} title="La facture électronique analysée">
@@ -67,7 +63,6 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
   } else if (alert.entity_type === "bank_account") {
     const { data: b } = await supabase.from("bank_accounts").select("iban, bank_name, holder_name, source, created_at, counterparties(name)").eq("id", alert.entity_id).maybeSingle();
     const { data: refs } = await supabase.from("external_refs").select("provider").eq("entity_type", "bank_account").eq("entity_id", alert.entity_id).limit(1);
-    demoHref = "/partenaires";
     if (b)
       context = (
         <Context icon={Landmark} title="Les coordonnées reçues">
@@ -93,10 +88,7 @@ export async function AlertDetail({ alertId, returnTo }: { alertId: string; retu
       <GuideLink alert={alert} />
       <Recipients alertId={alert.id} category={alert.category} />
       {context}
-      <Link href={demoHref} className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline">
-        <MonitorPlay className="h-4 w-4" /> Voir dans le bureau simulé
-      </Link>
-      <Link href={`/urgence?alert=${alert.id}`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-red-700 hover:underline">
+      <Link href={`/urgence?alert=${alert.id}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-red-700 hover:underline">
         Déjà payé ? Procédure d&apos;urgence
       </Link>
       <Link href={`/alerts/${alert.id}/preuves`} className="ml-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 hover:underline">

@@ -13,7 +13,7 @@ type Pending = Awaited<ReturnType<typeof listPendingApprovals>>[number];
  * Demande de validation reçue sur le téléphone : la personne doit saisir le code
  * affiché sur son ordinateur. « Ce n'est pas moi » refuse et trace la tentative.
  * - mode « overlay » (partout dans l'app) : seulement les demandes venues d'un AUTRE appareil ;
- * - mode « page » (/valider) : toutes les demandes, utile pour une démo sur un seul écran.
+ * - mode « page » (/valider) : toutes les demandes.
  */
 export function PhonePrompt({ signal, onAnswered, mode = "overlay" }: { signal: number; onAnswered: () => void; mode?: "overlay" | "page" }) {
   const [item, setItem] = useState<Pending | null>(null);

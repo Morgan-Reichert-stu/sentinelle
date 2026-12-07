@@ -8,7 +8,7 @@
  *  3. Un destinataire absent (congés, déplacement) est remplacé par son responsable :
  *     une alerte ne doit jamais attendre dans la boîte d'une personne en vacances.
  *
- * Aucune dépendance au framework : utilisé par l'analyse (serveur) et par le seed.
+ * Aucune dépendance au framework : utilisé par l'analyse (serveur) et par le script pnpm alerts:route.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -36,7 +36,7 @@ export function categoryFromRules(codes: string[]): AlertCategory | null {
 type Member = { id: string; full_name: string; role: string; manager_id: string | null; is_active: boolean };
 export type Recipient = { memberId: string; reason: string; replacesMemberId: string | null };
 
-// Client Supabase (admin) passé en paramètre (serveur ou script de seed).
+// Client Supabase (admin) passé en paramètre (serveur ou script).
 type Db = SupabaseClient<Database>;
 
 export async function resolveRecipients(

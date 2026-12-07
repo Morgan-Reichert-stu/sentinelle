@@ -186,11 +186,3 @@ export function EmptyState({ icon, title, description, action }: { icon?: ReactN
   );
 }
 
-/** Étiquette unique pour ce qui est simulé en démonstration (discrète, toujours la même). */
-export function DemoTag({ title = "Simulé pour la démonstration" }: { title?: string }) {
-  return (
-    <span title={title} className="inline-flex items-center rounded border border-slate-300 px-1 text-[11px] font-medium leading-4 text-slate-500">
-      Démo
-    </span>
-  );
-}

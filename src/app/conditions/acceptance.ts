@@ -1,5 +1,4 @@
 import "server-only";
-import { env } from "@/lib/env";
 import { legalDb } from "./db";
 import { TERMS_VERSION } from "./version";
 
@@ -11,8 +10,7 @@ import { TERMS_VERSION } from "./version";
  * - needsTermsAcceptance : vrai si la dernière acceptation des conditions ne porte pas
  *   sur la version en vigueur (nouvelle version, ou preuve manquante à l'inscription).
  *   À appeler depuis le layout de la console pour renvoyer vers /conditions/accepter :
- *     if (await needsTermsAcceptance(session.userId, session.email)) redirect("/conditions/accepter");
- *   En DEMO_MODE, les comptes fictifs en .test (créés par le seed, sans preuve) ne sont pas bloqués.
+ *     if (await needsTermsAcceptance(session.userId)) redirect("/conditions/accepter");
  * - recordConsent({ …, granted: false }) : preuve du RETRAIT d'un accord (art. 7(3)), par exemple
  *   quand l'entreprise retire l'accès d'un partenaire dans Mon entreprise.
  */
@@ -43,8 +41,7 @@ export async function recordConsent(input: {
   return false;
 }
 
-export async function needsTermsAcceptance(userId: string, email?: string | null): Promise<boolean> {
-  if (env.DEMO_MODE && email?.toLowerCase().endsWith(".test")) return false;
+export async function needsTermsAcceptance(userId: string): Promise<boolean> {
   const { data, error } = await legalDb()
     .from("consent_records")
     .select("document_version")

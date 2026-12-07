@@ -66,7 +66,7 @@ const ENDPOINTS = [
   { path: "POST /api/v1/webhooks/{connecteur}", scope: "events:write", text: "Reçoit un événement dans le format propre de l'outil ; le connecteur le traduit." },
 ];
 
-// L'adresse de l'instance qui affiche la page (réelle ou démo), jamais une adresse codée en dur
+// L'adresse de l'instance qui affiche la page, jamais une adresse codée en dur
 const CURL = `curl -X POST ${env.APP_URL.replace(/\/$/, "")}/api/v1/checks \\
   -H "Authorization: Bearer stl_live_…" \\
   -H "Content-Type: application/json" \\

@@ -29,14 +29,13 @@ export async function requestApproval(_: PortfolioState, form: FormData): Promis
   const reg = z.string().trim().min(4, "Indiquez votre numéro d'inscription ou d'agrément.").max(60).safeParse(form.get("registration"));
   if (!reg.success) return { error: reg.error.issues[0].message };
   // Production : vérification auprès du registre officiel (Ordre, ORIAS, liste des établissements agréés par l'ACPR).
-  const demo = process.env.DEMO_MODE === "true";
   await createAdminClient()
     .from("organizations")
-    .update({ partner_registration: reg.data, partner_status: demo ? "approved" : "pending", partner_approved_at: demo ? new Date().toISOString() : null })
+    .update({ partner_registration: reg.data, partner_status: "pending", partner_approved_at: null })
     .eq("id", session.organization.id);
-  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "partner.approval_requested", metadata: { simulated: demo } });
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "partner.approval_requested" });
   revalidatePath("/portefeuille");
-  return { ok: demo ? "Habilitation vérifiée (mode démo : registre officiel simulé). Vous pouvez équiper vos clients." : "Demande envoyée : votre habilitation sera vérifiée auprès du registre officiel." };
+  return { ok: "Demande envoyée : votre habilitation sera vérifiée auprès du registre officiel." };
 }
 
 // -----------------------------------------------------------------------------

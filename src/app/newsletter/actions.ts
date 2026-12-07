@@ -20,7 +20,7 @@ import { NEWSLETTER_CONSENT_VERSION } from "@/app/conditions/version";
  * Réponse identique dans tous les cas : le formulaire ne révèle jamais si une adresse est déjà connue.
  */
 
-export type SubscribeState = { ok: boolean; error?: string; demoUrl?: string } | null;
+export type SubscribeState = { ok: boolean; error?: string } | null;
 
 const emailSchema = z.string().trim().toLowerCase().max(254).email();
 const TTL_MS = 48 * 3600 * 1000;
@@ -94,8 +94,8 @@ export async function subscribeNewsletter(_prev: SubscribeState, formData: FormD
       `Sans confirmation, vous ne recevrez rien et votre adresse ne sera pas utilisée.\n\n` +
       `Votre adresse ne sert qu'à cette lettre. Chaque numéro contiendra un lien de désinscription.\n\nL'équipe Sentinelle`,
   });
-  if (!sent && !env.DEMO_MODE) console.warn("[newsletter] mail de confirmation non envoyé");
-  return { ok: true, demoUrl: env.DEMO_MODE ? url : undefined };
+  if (!sent) console.warn("[newsletter] mail de confirmation non envoyé");
+  return { ok: true };
 }
 
 export type ConfirmState = { ok?: boolean; error?: string } | undefined;

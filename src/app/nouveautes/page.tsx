@@ -104,7 +104,7 @@ export default function NouveautesPage() {
         <SectionTitle
           id="en-construction-titre"
           title="En construction"
-          lead="Le code est écrit. Il reste à le brancher sur un prestataire ou un éditeur. Dans la démonstration, ces étapes sont simulées et étiquetées comme telles."
+          lead="Ces vérifications restent à brancher sur un prestataire ou un éditeur. Elles ne sont pas proposées tant qu'elles ne fonctionnent pas."
         />
         <ul className="mt-10 grid gap-4 md:grid-cols-2">
           {EN_CONSTRUCTION.map((it) => (
@@ -124,7 +124,7 @@ export default function NouveautesPage() {
       <NextSteps
         items={[
           { href: "/comment-ca-marche", title: "Comment ça marche", text: "Ce que Sentinelle regarde avant chaque paiement, et ce qu'il vous dit de faire." },
-          { href: "/securite", title: "Sécurité et données", text: "Comment vos comptes et vos données sont protégés, ce qui est réel et ce qui est simulé." },
+          { href: "/securite", title: "Sécurité et données", text: "Comment vos comptes et vos données sont protégés." },
           { href: "/questions", title: "Questions fréquentes", text: "Prix, données, partenaires : les réponses courtes aux questions qu'on nous pose." },
         ]}
       />

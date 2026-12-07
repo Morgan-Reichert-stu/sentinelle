@@ -4,7 +4,6 @@ import { Alveole } from "@/components/site/kit";
 import { CookieNotice } from "@/components/cookie-notice";
 import { Logo } from "@/components/logo";
 import { MadeInFrance } from "@/components/made-in-france";
-import { DemoBanner } from "@/components/demo-banner";
 
 /**
  * PAGE PLEINE DE L'INSCRIPTION (création de l'espace, puis vérification du compte).
@@ -28,7 +27,6 @@ export function OnboardingShell({ children, aside }: { children: ReactNode; asid
 
       <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
         <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-          <DemoBanner />
           {children}
         </div>
       </main>

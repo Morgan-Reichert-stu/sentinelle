@@ -14,10 +14,9 @@ export const checkLegalNotices: Tool = {
     const cp = situation.counterparty!;
     const st = await legalStatus(cp.siren);
     if (!st) return [];
-    const sim = st.simulated ? " (annonce simulée, démo)" : "";
-    if (st.severity === "danger") return [{ code: "counterparty.struck_off", outcome: "risk", label: `${cp.name} : ${st.summary}${sim}` }];
-    if (st.severity === "warning") return [{ code: "counterparty.insolvency", outcome: "risk", label: `${cp.name} : ${st.summary}${sim}` }];
-    if (st.severity === "info") return [{ code: "counterparty.recent_change", outcome: "risk", label: `${cp.name} : ${st.summary}${sim}` }];
+    if (st.severity === "danger") return [{ code: "counterparty.struck_off", outcome: "risk", label: `${cp.name} : ${st.summary}` }];
+    if (st.severity === "warning") return [{ code: "counterparty.insolvency", outcome: "risk", label: `${cp.name} : ${st.summary}` }];
+    if (st.severity === "info") return [{ code: "counterparty.recent_change", outcome: "risk", label: `${cp.name} : ${st.summary}` }];
     return [{ code: "counterparty.legal_clean", outcome: "pass", label: `Aucune procédure collective ni radiation pour ${cp.name} (BODACC)` }];
   },
 };

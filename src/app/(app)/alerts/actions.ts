@@ -87,7 +87,7 @@ const requestSchema = z.object({
   alertId: z.uuid(),
   returnTo: z.string().startsWith("/").optional(),
   /** Tiers hors réseau : canal du lien à usage unique envoyé au contact de confiance. */
-  channel: z.enum(["sms", "email"]).optional(),
+  channel: z.enum(["email"]).optional(),
 });
 
 /**
@@ -117,7 +117,7 @@ export async function requestPartnerVerification(formData: FormData) {
   if (!existing && target.kind === "not_member" && target.guest) {
     const guest = target.guest;
     const chosen = guest.channels.find((c) => c.channel === channel) ?? guest.channels[0];
-    const { newGuestToken, GUEST_LINK_COOKIE } = await import("@/core/network/guest-verification");
+    const { newGuestToken } = await import("@/core/network/guest-verification");
     const { token, hash, expiresAt } = newGuestToken();
     const { data: req, error } = await db
       .from("verification_requests")
@@ -142,18 +142,20 @@ export async function requestPartnerVerification(formData: FormData) {
     if (error || !req) throw new Error("Demande impossible pour le moment. Réessayez.");
     await saveVerificationSecret(req.id, payload.secret);
 
-    // Envoi du SMS / mail : SIMULÉ EN DÉMO (aucun fournisseur SMS branché).
-    // On garde le lien dans un cookie de démo pour pouvoir l'ouvrir depuis l'interface.
+    // Lien à usage unique envoyé par mail au contact de confiance (jamais à l'expéditeur du message suspect).
+    // Le lien part TOUJOURS vers l'adresse officielle (APP_URL), jamais vers un hôte tiré de la requête.
     const { env } = await import("@/lib/env");
-    if (env.DEMO_MODE) {
-      const { cookies } = await import("next/headers");
-      (await cookies()).set(GUEST_LINK_COOKIE, JSON.stringify({ id: req.id, token, to: chosen.masked, channel: chosen.channel }), {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 48 * 3600,
-      });
-    }
+    const { sendMail } = await import("@/core/security/mailer");
+    const url = `${env.APP_URL.replace(/\/$/, "")}/confirmer/${token}`;
+    const sent = await sendMail({
+      to: guest.email,
+      subject: `${session.organization.name} vous demande une confirmation`,
+      text:
+        `Bonjour ${guest.contactName},\n\n${session.organization.name} a reçu une demande au nom de ${target.counterpartyName} et souhaite s'assurer qu'elle vient bien de vous :\n« ${payload.question} »\n\n` +
+        `Répondez en un clic, sans créer de compte (lien valable 48 heures) :\n${url}\n\n` +
+        `Si vous n'êtes pas concerné, ignorez ce mail. Sentinelle ne vous demandera jamais de mot de passe ni de coordonnées bancaires par mail.\n\nL'équipe Sentinelle`,
+    });
+    if (!sent) console.warn("[vérification] mail au contact de confiance non envoyé");
     await audit({
       organizationId: session.organization.id,
       actorUserId: session.userId,

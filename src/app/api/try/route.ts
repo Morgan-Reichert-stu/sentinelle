@@ -6,7 +6,7 @@ import { quickCheck } from "@/core/verify/quick-check";
 
 /**
  * ESSAI EN DIRECT du site vitrine : la vraie vérification de l'écran « Vérifier », sans compte.
- * - Contexte : aucune entreprise, même en démo (règle de l'équipe : aucune donnée fictive sur le site public).
+ * - Contexte : aucune entreprise (règle de l'équipe : aucune donnée fictive sur le site public).
  *   Seuls le réseau certifié, la base de menaces et les registres publics comptent.
  * - Public mais limité : 10 essais par minute et par adresse IP ; rien n'est enregistré.
  * - Réponse réduite : verdict, titre, raisons ; jamais de numéro de rappel ni d'identifiant interne,
@@ -28,7 +28,6 @@ export async function POST(req: NextRequest) {
       title: r.title,
       display: r.display,
       reasons: r.reasons.slice(0, 4),
-      demo: false,
     });
   } catch {
     return NextResponse.json({ error: "Vérification indisponible pour l'instant." }, { status: 503 });

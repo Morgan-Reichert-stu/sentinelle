@@ -37,8 +37,6 @@ export const LIMITS = {
   // Par demande de confirmation, compté à chaque ÉCHEC sur les 4 derniers caractères de l'IBAN :
   // « limité » au 5e échec (hits > 4) → la demande expire. Donc au plus 5 essais.
   guestConfirmRequest: { max: 4, windowSec: 7 * 86_400 },
-  // Code SMS d'un contact de confiance (certification, étape 4) : compté à chaque échec, par contact
-  contactCodeChannel: { max: 4, windowSec: 86_400 },
   // Réponse d'un membre à une demande de confirmation (4 derniers caractères de l'IBAN) : par demande
   memberConfirmRequest: { max: 4, windowSec: 7 * 86_400 },
   // Signalements à la base de menaces, par entreprise
@@ -63,7 +61,6 @@ const FAIL_CLOSED: ReadonlySet<LimitName> = new Set<LimitName>([
   "apiKey",
   "guestConfirmIp",
   "guestConfirmRequest",
-  "contactCodeChannel",
   "memberConfirmRequest",
   "threatReportOrg",
 ]);

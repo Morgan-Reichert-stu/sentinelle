@@ -9,7 +9,7 @@ import { hashToken, newToken } from "./identity";
  *
  * Quand le tiers d'une alerte n'est pas membre du réseau mais qu'on connaît un
  * CONTACT DE CONFIANCE (fiche contact vérifiée de vive voix), Sentinelle lui envoie
- * un lien à usage unique, valable 48 h, par SMS ou par mail (simulé en démo).
+ * un lien à usage unique, valable 48 h, par mail.
  * Il répond « C'est bien nous » / « Ce n'est pas nous » sans créer de compte.
  *
  * Sécurité : on ne stocke que l'empreinte SHA-256 du jeton ; la page publique lit
@@ -17,44 +17,16 @@ import { hashToken, newToken } from "./identity";
  */
 
 export const GUEST_TTL_HOURS = 48;
-/** DÉMO : cookie qui garde le dernier lien envoyé (le jeton en clair n'est jamais stocké en base). */
-export const GUEST_LINK_COOKIE = "sentinelle_guest_link";
-
-/** DÉMO : lien envoyé pour une demande donnée, lu dans le cookie posé à l'envoi. */
-export async function demoGuestLink(requestId: string): Promise<{ token: string; to: string; channel: GuestChannel } | null> {
-  const { cookies } = await import("next/headers");
-  const raw = (await cookies()).get(GUEST_LINK_COOKIE)?.value;
-  if (!raw) return null;
-  try {
-    const v = JSON.parse(raw) as { id?: string; token?: string; to?: string; channel?: GuestChannel };
-    return v.id === requestId && v.token && v.to && v.channel ? { token: v.token, to: v.to, channel: v.channel } : null;
-  } catch {
-    return null;
-  }
-}
-export type GuestChannel = "sms" | "email";
+export type GuestChannel = "email";
 
 export type GuestContact = {
   contactId: string;
   contactName: string;
+  /** Adresse du contact (serveur seulement : jamais affichée en clair). */
+  email: string;
   /** Canaux possibles, le premier est le canal conseillé. */
   channels: { channel: GuestChannel; masked: string }[];
 };
-
-const digits = (phone: string) => phone.replace(/[^\d+]/g, "");
-
-/** Mobile français (06 / 07, ou +33 6 / +33 7) : seul cas où un SMS a du sens. */
-export function isMobile(phone: string | null | undefined) {
-  if (!phone) return false;
-  const d = digits(phone);
-  return /^0[67]\d{8}$/.test(d) || /^\+33[67]\d{8}$/.test(d);
-}
-
-/** 06 •• •• •• 07 */
-export function maskPhone(phone: string) {
-  const d = digits(phone).replace(/^\+33/, "0");
-  return `${d.slice(0, 2)} •• •• •• ${d.slice(-2)}`;
-}
 
 /** s•••••@domaine.fr */
 export function maskEmail(email: string) {
@@ -62,23 +34,18 @@ export function maskEmail(email: string) {
   return `${local.slice(0, 1)}•••••@${domain ?? ""}`;
 }
 
-/** Contact de confiance d'un tiers, joignable par SMS (mobile) ou par mail. */
+/** Contact de confiance d'un tiers, joignable par mail. */
 export async function guestContactForCounterparty(counterpartyId: string): Promise<GuestContact | null> {
   const supabase = await createClient();
   const { data: contacts } = await supabase
     .from("contacts")
-    .select("id, full_name, email, phone")
+    .select("id, full_name, email")
     .eq("counterparty_id", counterpartyId)
     .eq("is_verified", true)
     .order("created_at", { ascending: true });
-  const list = (contacts ?? []).filter((c) => isMobile(c.phone) || c.email);
-  // Priorité à une personne joignable sur mobile (le lien s'ouvre depuis un SMS).
-  const best = list.find((c) => isMobile(c.phone)) ?? list[0];
-  if (!best) return null;
-  const channels: GuestContact["channels"] = [];
-  if (isMobile(best.phone)) channels.push({ channel: "sms", masked: maskPhone(best.phone!) });
-  if (best.email) channels.push({ channel: "email", masked: maskEmail(best.email) });
-  return { contactId: best.id, contactName: best.full_name, channels };
+  const best = (contacts ?? []).find((c) => c.email);
+  if (!best?.email) return null;
+  return { contactId: best.id, contactName: best.full_name, email: best.email, channels: [{ channel: "email", masked: maskEmail(best.email) }] };
 }
 
 /** Nouveau jeton à usage unique : le clair est renvoyé UNE fois, seule l'empreinte est stockée. */

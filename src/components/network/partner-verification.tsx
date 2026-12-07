@@ -1,13 +1,10 @@
 import Link from "next/link";
-import { CheckCircle2, Clock, Mail, MessageSquare, Network, Send, UserPlus, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Mail, Network, Send, UserPlus, XCircle } from "lucide-react";
 import { requestPartnerVerification } from "@/app/(app)/alerts/actions";
 import { verificationTargetForAlert } from "@/core/network/verification";
-import { demoGuestLink, type GuestChannel } from "@/core/network/guest-verification";
-import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { dateTime } from "@/lib/format";
 import { VerificationWatcher } from "./verification-watcher";
-import { DemoTag } from "@/components/ui";
 
 /**
  * DOUBLE VÉRIFICATION ENTRE ENTREPRISES — affiché sous une analyse.
@@ -46,22 +43,16 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
     }
     // Contact de confiance : confirmation sans compte, par lien à usage unique.
     if (!req && target.guest) {
-      const [main, other] = target.guest.channels;
-      const label = (c: GuestChannel) => (c === "sms" ? "par SMS" : "par mail");
+      const [main] = target.guest.channels;
       return (
         <div className="rounded-xl bg-brand-50/70 p-3 ring-1 ring-brand-100">
           <form action={requestPartnerVerification}>
             <input type="hidden" name="alertId" value={alertId} />
             <input type="hidden" name="returnTo" value={returnTo} />
             <button name="channel" value={main.channel} className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
-              {main.channel === "sms" ? <MessageSquare className="h-4 w-4 shrink-0" /> : <Mail className="h-4 w-4 shrink-0" />}
-              <span className="truncate">Demander confirmation à {target.guest.contactName} ({target.counterpartyName}) {label(main.channel)}</span>
+              <Mail className="h-4 w-4 shrink-0" />
+              <span className="truncate">Demander confirmation à {target.guest.contactName} ({target.counterpartyName}) par mail</span>
             </button>
-            {other && (
-              <button name="channel" value={other.channel} className="mt-1.5 w-full text-center text-xs font-medium text-brand-700 hover:underline">
-                ou {label(other.channel)} ({other.masked})
-              </button>
-            )}
           </form>
           <p className="mt-2 text-center text-xs text-slate-500">
             {target.counterpartyName} n&apos;est pas dans le réseau : {target.guest.contactName} (contact de confiance, {main.masked}) reçoit un lien valable 48 h et répond sans créer de compte.
@@ -90,7 +81,6 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
   if (!req) return null;
 
   if (req.status === "pending") {
-    const link = target.kind === "not_member" && env.DEMO_MODE ? await demoGuestLink(req.id) : null;
     return (
       <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-3 text-slate-800 ring-1 ring-amber-200">
         <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
@@ -98,16 +88,8 @@ export async function PartnerVerification({ alertId, returnTo }: { alertId: stri
           <p className="text-sm font-semibold">Demande envoyée à {partnerName}, en attente de réponse…</p>
           <p className="text-xs text-slate-500">
             Envoyée le {dateTime(req.created_at)}
-            {req.guest_channel && ` ${req.guest_channel === "sms" ? "par SMS" : "par mail"} · lien valable 48 h`} · vous serez prévenu dès sa réponse.
+            {req.guest_channel && " par mail · lien valable 48 h"} · vous serez prévenu dès sa réponse.
           </p>
-          {link && (
-            <p className="mt-1.5 text-xs text-slate-600">
-              Lien envoyé à {link.to} <DemoTag /> :{" "}
-              <Link href={`/confirmer/${link.token}`} target="_blank" className="font-semibold text-brand-700 underline">
-                ouvrir
-              </Link>
-            </p>
-          )}
         </div>
         <VerificationWatcher alertId={alertId} />
       </div>

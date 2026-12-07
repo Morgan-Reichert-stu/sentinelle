@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, Loader2, ShieldX, Smartphone, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -184,8 +183,8 @@ function CodeDialog({ w, onClose }: { w: Waiting; onClose: () => void }) {
             <p className="flex items-start gap-2">
               <Smartphone className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
-                Pas de téléphone sous la main pour la démo ?{" "}
-                <Link href="/valider" target="_blank" className="font-medium text-brand-700 underline">Ouvrir l&apos;écran de validation</Link> dans un autre onglet.
+                Votre téléphone n&apos;affiche rien ?{" "}
+                Ouvrez <span className="font-medium">/valider</span> sur votre téléphone de confiance.
               </span>
             </p>
           ) : (

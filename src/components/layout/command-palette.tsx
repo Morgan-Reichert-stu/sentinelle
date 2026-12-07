@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command as CommandPrimitive } from "cmdk";
-import { ArrowLeft, Building2, Inbox, LayoutDashboard, MonitorPlay, Search, Settings, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, Building2, Inbox, LayoutDashboard, Search, Settings, ShieldAlert, Users } from "lucide-react";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "@/components/ui/command";
 
 export type PaletteData = {
@@ -27,7 +27,6 @@ const PAGES = [
   { label: "Équipe et rôles", href: "/settings/equipe", icon: Users },
   { label: "Règles de détection", href: "/rules", icon: Settings },
   { label: "API et intégrations", href: "/settings/api", icon: Settings },
-  { label: "Bureau simulé", href: "/demo", icon: MonitorPlay },
   { label: "J'ai payé un fraudeur (procédure d'urgence)", href: "/urgence", icon: ShieldAlert },
 ];
 

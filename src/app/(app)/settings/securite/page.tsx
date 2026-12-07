@@ -5,7 +5,6 @@ import { PageHeader, cn } from "@/components/ui";
 import { getSession } from "@/core/auth/session";
 import { listDevices } from "@/core/security/devices";
 import { STRONG_AUTH_ROLES } from "@/core/security/strong-auth";
-import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { removeTotp, revokeDeviceAction, signOutEverywhere } from "./actions";
@@ -31,7 +30,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
     createAdminClient().from("organization_members").select("phone_verified_at, phone_method").eq("id", session.member.id).single(),
   ]);
   const totp = factors?.totp?.[0] ?? null;
-  const required = !env.DEMO_MODE && STRONG_AUTH_ROLES.includes(session.member.role);
+  const required = STRONG_AUTH_ROLES.includes(session.member.role);
   const phone = devices.find((d) => d.trusted_phone);
 
   return (

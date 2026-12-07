@@ -37,7 +37,6 @@ const TOC = [
   { href: "#hebergement", label: "Hébergement" },
   { href: "#prestataires", label: "Prestataires techniques" },
   { href: "#sources", label: "Sources publiques" },
-  { href: "#demo", label: "Instance de démonstration" },
   { href: "#donnees", label: "Données et conditions" },
   { href: "#accessibilite", label: "Accessibilité" },
 ];
@@ -134,13 +133,6 @@ export default function MentionsLegalesPage() {
             <p>
               La liste des dirigeants du registre n&apos;est pas conservée : la comparaison se fait en direct et seul son
               résultat est gardé, avec, pour le dirigeant qui s&apos;inscrit lui-même, son nom et sa qualité.
-            </p>
-          </LegalSection>
-
-          <LegalSection id="demo" title="Instance de démonstration">
-            <p>
-              L&apos;instance de démonstration contient uniquement des entreprises et des données fictives. Certaines
-              vérifications y sont simulées. N&apos;y saisissez pas de vraies informations personnelles ou bancaires.
             </p>
           </LegalSection>
 

@@ -7,7 +7,6 @@ vi.mock("@/lib/env", () => ({
     NEXT_PUBLIC_SUPABASE_ANON_KEY: "test",
     SUPABASE_SERVICE_ROLE_KEY: "test",
     ANTHROPIC_API_KEY: "",
-    DEMO_MODE: false,
   },
 }));
 

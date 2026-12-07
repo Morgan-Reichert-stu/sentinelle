@@ -39,7 +39,7 @@ export function LearnMoreLink({
   slug: string | null | undefined;
   className?: string;
   label?: string;
-  /** Ouvrir dans un nouvel onglet (pratique depuis le bureau simulé ou un complément) */
+  /** Ouvrir dans un nouvel onglet (pratique depuis un complément) */
   newTab?: boolean;
 }) {
   const situation = slug ? getSituation(slug) : null;

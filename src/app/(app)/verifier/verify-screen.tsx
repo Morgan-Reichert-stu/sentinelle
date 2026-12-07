@@ -13,7 +13,7 @@ const TONE = {
 } as const;
 const KIND_LABEL = { iban: "IBAN", email: "Adresse mail", domain: "Site / domaine", phone: "Téléphone" } as const;
 
-export function VerifyScreen({ initial, examples }: { initial: string; examples: { label: string; value: string }[] }) {
+export function VerifyScreen({ initial }: { initial: string }) {
   const [state, action, pending] = useActionState(verifyIdentifier, undefined);
   const [value, setValue] = useState(initial);
   const formRef = useRef<HTMLFormElement>(null);
@@ -124,20 +124,6 @@ export function VerifyScreen({ initial, examples }: { initial: string; examples:
         </section>
       )}
 
-      {/* Exemples (démo) */}
-      {!r && examples.length > 0 && (
-        <div className="mt-8">
-          <p className="mb-2 text-[13px] font-semibold text-slate-400">Essayer avec la démo</p>
-          <div className="grid gap-2">
-            {examples.map((e) => (
-              <button key={e.value} type="button" onClick={() => submitWith(e.value)} className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-left ring-1 ring-slate-200 active:scale-[0.99]">
-                <span className="text-sm font-medium text-slate-800">{e.label}</span>
-                <span className="truncate font-mono text-xs text-slate-500">{e.value}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

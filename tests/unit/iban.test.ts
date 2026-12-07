@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { formatIban, ibanCountry, ibanWithKey, isValidIban, maskIban, normalizeIban } from "@/lib/iban";
-import { fakeForeignIban } from "@/lib/demo-iban";
 import { ibanHint } from "@/lib/smart-fields";
 
 // IBAN d'exemple publiés par les registres (ISO 13616 / SWIFT), aucun compte réel visé.
@@ -23,15 +22,6 @@ describe("IBAN", () => {
   it("reconstruit la clé de contrôle", () => {
     expect(ibanWithKey("FR", FR.slice(4))).toBe(FR);
     expect(ibanWithKey("de", DE.slice(4))).toBe(DE);
-  });
-
-  it("génère des IBAN de démo valides et étrangers", () => {
-    for (let i = 0; i < 20; i++) {
-      const iban = fakeForeignIban();
-      expect(iban.startsWith("LT")).toBe(true);
-      expect(iban).toHaveLength(20);
-      expect(isValidIban(iban)).toBe(true);
-    }
   });
 
   it("masque, met en forme et donne le pays", () => {

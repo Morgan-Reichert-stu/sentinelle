@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getSession } from "@/core/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { env } from "@/lib/env";
 import { AccountVerification } from "./steps";
 
 export const metadata: Metadata = { title: "Vérifier mon compte" };
@@ -23,7 +22,6 @@ export default async function VerificationPage() {
       identity={m?.identity_verified_at ? m.identity_method : null}
       orgLink={m?.org_link_verified_at ? m.org_link_method : null}
       phone={phoneDevice ? `${phoneDevice.label}, associé par QR code` : m?.phone_verified_at && m.phone ? m.phone.replace(/^(\+33|0)(\d)(\d{2})\d{4}(\d{2})$/, "0$2 $3 •• •• $4") : null}
-      demo={env.DEMO_MODE}
       partnerAttest={!!att}
       mandate={m?.signup_claim === "mandated" && m.mandate_name ? { name: m.mandate_name, email: m.mandate_email ?? "" } : null}
       signals={Array.isArray(m?.signup_signals) ? (m.signup_signals as { text: string }[]).map((x) => x.text) : []}

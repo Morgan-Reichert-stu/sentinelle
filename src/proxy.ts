@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
-import { env } from "@/lib/env";
 import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/v2"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
 
 /**
  * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth
@@ -12,7 +11,7 @@ const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/r
  * est appelé à chaque visite de chacun de ces sites : c'est le chemin le plus chaud.
  * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /delegation, /newsletter (session utile).
  */
-const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/v2"];
+const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
 
 /** Réécrit vers le labyrinthe en lui transmettant le chemin demandé (en-tête interne, écrasé s'il venait du client). */
 function toTrap(request: NextRequest, path: string) {
@@ -29,9 +28,9 @@ const matches = (pathname: string, list: string[]) => list.some((p) => pathname 
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  // Instance réelle : le bureau simulé et la visite guidée n'existent pas (ils vivent sur l'instance de démo).
+  // Anciennes adresses de la démo du hackathon (archivée dans la branche archive/demo-hackathon) : introuvables.
   // La réécriture vers une adresse sans page affiche la page « introuvable » (src/app/not-found.tsx).
-  if (!env.DEMO_MODE && /^\/(demo|visite)(\/|$)/.test(pathname)) {
+  if (/^\/(demo|visite|v2)(\/|$)/.test(pathname)) {
     return NextResponse.rewrite(new URL("/introuvable", request.url), { status: 404 });
   }
   // Bouclier : chemins pièges → labyrinthe (enregistré, banni, ralenti)

@@ -2,7 +2,6 @@ import { Clock, Phone, Send } from "lucide-react";
 import { requestPartnerVerification } from "@/app/(app)/alerts/actions";
 import { verificationTargetForAlert } from "@/core/network/verification";
 import { createClient } from "@/lib/supabase/server";
-import { simSwapCheck } from "@/core/lookups/sim-swap";
 import { one } from "@/lib/supabase/query";
 
 /**
@@ -21,20 +20,12 @@ export async function AlertActionBar({ alertId, returnTo }: { alertId: string; r
   const guest = target.kind === "not_member" ? target.guest : null;
   const canAsk = (target.kind === "member" || !!guest) && !pending;
   if (!canAsk && !contact?.phone && !pending) return null;
-  // Numéro de rappel détourné ? (carte SIM changée récemment)
-  const sim = await simSwapCheck(contact?.phone);
-  const swapped = sim?.kind === "recent_swap";
 
   return (
     <div
       className="fixed inset-x-0 z-30 border-t border-slate-200 bg-white/95 px-3 pt-3 backdrop-blur md:hidden"
       style={{ bottom: "calc(4.6rem + env(safe-area-inset-bottom))", paddingBottom: "0.75rem" }}
     >
-      {swapped && (
-        <p className="mb-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
-          La carte SIM du numéro de {contact?.full_name} a changé il y a {sim.days} jour{sim.days > 1 ? "s" : ""} : ne vous fiez pas à ce rappel.
-        </p>
-      )}
       <div className="flex gap-2">
         {canAsk && (
           <form action={requestPartnerVerification} className="min-w-0 flex-1">
@@ -44,7 +35,7 @@ export async function AlertActionBar({ alertId, returnTo }: { alertId: string; r
             <button className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-3 text-sm font-semibold text-white active:scale-[0.98]">
               <Send className="h-4 w-4 shrink-0" />{" "}
               <span className="truncate">
-                Demander à {target.kind === "member" ? target.orgName : `${guest?.contactName} ${guest?.channels[0].channel === "sms" ? "par SMS" : "par mail"}`}
+                Demander à {target.kind === "member" ? target.orgName : `${guest?.contactName} par mail`}
               </span>
             </button>
           </form>
@@ -57,7 +48,7 @@ export async function AlertActionBar({ alertId, returnTo }: { alertId: string; r
         {contact?.phone && (
           <a
             href={`tel:${contact.phone.replace(/\s/g, "")}`}
-            className={`flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold active:scale-[0.98] ${swapped ? "bg-white text-red-700 ring-1 ring-red-300" : canAsk || pending ? "bg-white text-slate-800 ring-1 ring-slate-300" : "flex-1 bg-brand-600 text-white"}`}
+            className={`flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold active:scale-[0.98] ${canAsk || pending ? "bg-white text-slate-800 ring-1 ring-slate-300" : "flex-1 bg-brand-600 text-white"}`}
             aria-label={`Appeler ${contact.full_name} au ${contact.phone}`}
           >
             <Phone className="h-4 w-4" /> {canAsk || pending ? "Appeler" : `Appeler ${contact.full_name}`}

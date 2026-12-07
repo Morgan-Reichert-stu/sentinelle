@@ -1,6 +1,6 @@
 /** Exemples concrets (fictifs) affichés sous chaque règle, pour un non-technicien. */
 export const RULE_EXAMPLES: Record<string, string> = {
-  "domain.lookalike": "Ex. un mail de « compta@nova-servises.fr » au lieu de « nova-services.fr ».",
+  "domain.lookalike": "Ex. un mail de « compta@votre-entrepise.fr » au lieu de « votre-entreprise.fr ».",
   "domain.unknown_for_counterparty": "Ex. votre transporteur vous écrit soudain depuis un domaine que vous n'avez jamais vu.",
   "domain.young": "Ex. le domaine de l'expéditeur a été créé il y a 4 jours.",
   "domain.free_provider": "Ex. « Direction Transports Rhône <trr.direction@gmail.com> ».",

@@ -14,8 +14,6 @@ import { formatIban, ibanCountry } from "@/lib/iban";
 import { Avatar, Badge, cn } from "@/components/ui";
 import { checkVat } from "@/core/lookups/vat";
 import { legalStatus } from "@/core/lookups/legal-notices";
-import { simSwapCheck } from "@/core/lookups/sim-swap";
-import { verifyUrssaf } from "./actions";
 
 export const metadata: Metadata = { title: "Partenaires" };
 
@@ -80,9 +78,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       legalStatus(selected.siren),
     ]);
     const mine = (contacts ?? []).filter((c) => c.counterparty_id === selected.id);
-    const sims = new Map(await Promise.all(mine.map(async (c) => [c.id, await simSwapCheck(c.phone)] as const)));
     detail = {
-      sims,
       contacts: mine,
       banks: (banks ?? []).filter((b) => b.counterparty_id === selected.id),
       txs: txs ?? [],
@@ -234,7 +230,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                     <span>
                       <span className="font-mono">{detail.vat.vat}</span>{" "}
                       <span className={cn("text-xs", detail.vat.status === "valid" ? "text-emerald-700" : detail.vat.status === "invalid" ? "text-red-700" : "text-slate-500")}>
-                        {{ valid: "· actif (VIES)", invalid: "· inconnu du registre VIES", unavailable: "· registre VIES indisponible", simulated: "· calculé (VIES simulé en démo)" }[detail.vat.status]}
+                        {{ valid: "· actif (VIES)", invalid: "· inconnu du registre VIES", unavailable: "· registre VIES indisponible" }[detail.vat.status]}
                       </span>
                     </span>
                   ) : "—"}
@@ -253,35 +249,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                       ))}
                     </ul>
                   )}
-                  {detail.legal?.simulated && <span className="mt-0.5 block text-[11px] text-slate-400">Annonce simulée (entreprise fictive de la démo)</span>}
                 </Row>
-                {selected.kind === "supplier" && (
-                  <Row icon={ShieldCheck} label="Attestation de vigilance URSSAF">
-                    {(() => {
-                      const expired = selected.urssaf_status === "valid" && selected.urssaf_valid_until && new Date(selected.urssaf_valid_until) < new Date();
-                      const st = expired ? "expired" : selected.urssaf_status;
-                      return (
-                        <>
-                          <span className={cn("font-medium", st === "valid" ? "text-emerald-700" : st ? "text-red-700" : "text-amber-700")}>
-                            {st === "valid" && selected.urssaf_valid_until
-                              ? `En règle · valable jusqu'au ${shortDate(selected.urssaf_valid_until)}`
-                              : st === "expired"
-                                ? `Expirée depuis le ${selected.urssaf_valid_until ? shortDate(selected.urssaf_valid_until) : "—"} : redemandez-la`
-                                : st === "invalid"
-                                  ? "Code refusé par l'URSSAF : attestation possiblement falsifiée"
-                                  : "Non fournie (obligatoire au-delà de 5 000 € HT de prestations)"}
-                          </span>
-                          <details className="mt-1.5">
-                            <summary className="cursor-pointer text-xs font-medium text-brand-700">Vérifier une attestation</summary>
-                            <ActionForm action={verifyUrssaf} submit="Vérifier auprès de l'URSSAF" hidden={{ counterpartyId: selected.id }} className="mt-2" submitClassName="text-xs px-3 py-1.5">
-                              <input name="code" required placeholder="Code de sécurité (bas de l'attestation)" autoComplete="off" className="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm uppercase" />
-                            </ActionForm>
-                          </details>
-                        </>
-                      );
-                    })()}
-                  </Row>
-                )}
               </Panel>
 
               {/* Contacts de confiance */}
@@ -299,12 +267,6 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                       </div>
                       <div className="basis-full pl-11 text-xs sm:basis-auto sm:pl-0 sm:text-right">
                         {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="font-medium text-slate-800 hover:text-brand-700">{c.phone}</a>}
-                        {(() => {
-                          const sim = detail.sims.get(c.id);
-                          if (sim?.kind === "recent_swap") return <p className="font-medium text-red-700" title="Contrôle opérateur simulé en démo">SIM changée il y a {sim.days} j</p>;
-                          if (sim?.kind === "no_recent_swap") return <p className="text-emerald-700">SIM inchangée récemment</p>;
-                          return null;
-                        })()}
                         {c.email && <p className="flex min-w-0 items-center gap-1 text-slate-500 sm:justify-end"><Mail className="h-3 w-3 shrink-0" /><span className="truncate">{c.email}</span></p>}
                       </div>
                     </li>

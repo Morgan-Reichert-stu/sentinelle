@@ -681,7 +681,7 @@ function PersonCheckResult({ check, claim, onSwitchToMandate }: { check: PersonC
       )}
       {r.status === "unavailable" && <p className="flex items-start gap-2 text-slate-600"><CircleHelp className="mt-0.5 h-4 w-4 shrink-0" /> Le registre ne répond pas pour le moment : la vérification sera faite à l&apos;étape suivante.</p>}
       {check.domain?.recent && (
-        <p className="flex items-start gap-2 text-amber-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Le domaine de votre adresse a été créé {check.domain.label}{check.domain.simulated ? " (simulé en démo)" : ""}. C&apos;est fréquent chez les fraudeurs : votre compte sera vérifié de plus près.</p>
+        <p className="flex items-start gap-2 text-amber-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Le domaine de votre adresse a été créé {check.domain.label}. C&apos;est fréquent chez les fraudeurs : votre compte sera vérifié de plus près.</p>
       )}
     </div>
   );

@@ -20,8 +20,8 @@ const UPDATED = "7 décembre 2026";
  * base de menaces sans liste ni identité du signaleur, contestation (src/app/(app)/protection/actions.ts),
  * hébergement (mentions légales), parcours d'urgence et dossier de preuves (src/app/(app)/urgence, alerts/[id]/preuves),
  * habilitation des partenaires (src/app/(app)/portefeuille/actions.ts), attestation bancaire (CLAUDE.md), API (src/app/api/v1).
- * Retiré faute de preuve : engagement et durée de contrat, délai de traitement d'une contestation, surveillance
- * réelle des domaines sosies (simulée en démo), connexion directe à une messagerie (pas encore de connecteur).
+ * Retiré faute de preuve : engagement et durée de contrat, délai de traitement d'une contestation,
+ * connexion directe à une messagerie (pas encore de connecteur).
  */
 type Link_ = { href: string; label: string };
 type Q = { q: string; text: string; links?: Link_[] };

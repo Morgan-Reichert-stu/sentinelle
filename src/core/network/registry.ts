@@ -69,10 +69,9 @@ export async function partnerBySlug(slug: string) {
 
 /**
  * Recalcule le niveau de certification à partir des preuves.
- * Niveau 1 : SIREN au registre ET lien personne ⇄ entreprise PROUVÉ (délégation du dirigeant, courrier au siège,
+ * Niveau 1 : SIREN au registre ET lien personne ⇄ entreprise PROUVÉ (délégation du dirigeant,
  * ou nom trouvé au registre + identité prouvée par une méthode réelle : voir linkCounts). Un nom trouvé au
  * registre seul n'est qu'une déclaration : le registre est public.
- * Démo : une entreprise réelle (SIREN hors jeu fictif) reste au niveau 0, les preuves y étant simulées.
  */
 export async function recomputeLevel(orgId: string) {
   const db = createAdminClient();
@@ -88,14 +87,11 @@ export async function recomputeLevel(orgId: string) {
       .not("org_link_verified_at", "is", null),
   ]);
   if (!org) return 0;
-  const { env } = await import("@/lib/env");
-  const { isDemoSiren, linkCounts } = await import("./trust-rules");
-  const demoCompany = isDemoSiren(org.siren);
-  const linked = (links ?? []).some((m) => linkCounts(m, demoCompany));
+  const { linkCounts } = await import("./trust-rules");
+  const linked = (links ?? []).some((m) => linkCounts(m));
   const has = (k: string) => (channels ?? []).some((c) => c.kind === k);
   let level = 0;
   if (org.registry_verified && org.siren && (linked || org.representative_verified)) level = 1;
-  if (env.DEMO_MODE && !demoCompany) level = 0;
   if (level === 1 && has("domain")) level = 2;
   if (level === 2 && has("iban")) level = 3;
   if (level === 3 && org.representative_verified) level = 4;

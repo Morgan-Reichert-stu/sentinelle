@@ -69,18 +69,6 @@ export function FecImport({ canInvite }: { canInvite: boolean }) {
     }
   }
 
-  async function tryDemo() {
-    setError(null);
-    try {
-      const res = await fetch("/demo/FEC-nova-services.txt");
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
-      await handleFile(new File([blob], "FEC-nova-services.txt", { type: "text/plain" }));
-    } catch {
-      setError("Le fichier de démo n'a pas pu être chargé.");
-    }
-  }
-
   async function send() {
     if (phase.step !== "preview") return;
     const { parsed, fileName } = phase;
@@ -148,9 +136,6 @@ export function FecImport({ canInvite }: { canInvite: boolean }) {
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button onClick={() => inputRef.current?.click()}>
               <FileText className="h-4 w-4" /> Choisir un fichier
-            </Button>
-            <Button variant="secondary" onClick={() => void tryDemo()}>
-              Essayer avec le fichier de démo
             </Button>
           </div>
           <input
@@ -458,7 +443,7 @@ function SentLinks({ sent }: { sent: Extract<InviteResult, { ok: true }> }) {
     }
   };
   return (
-    <Section title="Invitations créées" description="Les mails ne partent pas en démo : ouvrez un lien en navigation privée pour jouer le fournisseur." icon={<Send />}>
+    <Section title="Invitations créées" description="Un mail d'invitation est parti à chaque fournisseur. Vous pouvez aussi lui transmettre le lien vous-même." icon={<Send />}>
       {sent.sent.length > 0 && (
         <ul className="divide-y rounded-xl border">
           {sent.sent.map((s) => (

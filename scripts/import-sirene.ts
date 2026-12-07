@@ -23,9 +23,6 @@ const DEPS = arg("dep", "69,38").split(",");
 const PAGES = Number(arg("pages", "20"));
 const CATEGORIES = arg("category", "PME").split(",");
 
-// SIREN des entreprises FICTIVES de la démo : jamais remplacés par une entreprise réelle
-const DEMO_SIRENS = new Set(["912345675", "812456788", "833123458", "792456121", "841339716", "904123577", "881234561", "793456120"]);
-
 type ApiCompany = {
   siren: string;
   nom_raison_sociale: string | null;
@@ -82,7 +79,7 @@ async function main() {
         const { results, total_pages } = await fetchPage({ departement: dep, categorie_entreprise: category, etat_administratif: "A", per_page: "25", page: String(page) });
         const rows = results
           .filter((c) => {
-            const ok = c.etat_administratif === "A" && (c.statut_diffusion ?? "O") === "O" && !!c.nature_juridique && !c.nature_juridique.startsWith("1") && !DEMO_SIRENS.has(c.siren);
+            const ok = c.etat_administratif === "A" && (c.statut_diffusion ?? "O") === "O" && !!c.nature_juridique && !c.nature_juridique.startsWith("1");
             if (!ok) skipped++;
             return ok;
           })

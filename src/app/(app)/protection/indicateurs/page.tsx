@@ -75,7 +75,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
       </section>
 
       <p className="text-xs text-slate-500">
-        Contestations : {k.disputes.total} au total · {k.disputes.open} en cours · {k.disputes.accepted} acceptée(s). En démo, l&apos;historique de la base provient de données fictives.
+        Contestations : {k.disputes.total} au total · {k.disputes.open} en cours · {k.disputes.accepted} acceptée(s).
       </p>
     </div>
   );

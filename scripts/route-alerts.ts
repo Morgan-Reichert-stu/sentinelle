@@ -1,6 +1,6 @@
 /**
  * Calcule les destinataires des alertes ouvertes qui n'en ont pas encore
- * (alertes créées avant le routage, ou par le seed).
+ * (alertes créées avant le routage).
  *   pnpm alerts:route
  */
 import { pathToFileURL } from "node:url";

@@ -1,6 +1,4 @@
 import "server-only";
-import { env } from "@/lib/env";
-import { lookupRegistry } from "@/core/network/registry-data";
 import { cached, getJson } from "./cache";
 import { looksLikeSiren } from "@/lib/siren";
 import { fullDate } from "@/lib/format";
@@ -14,18 +12,7 @@ import { fullDate } from "@/lib/format";
  *  - modification récente (dirigeant, siège) : contexte typique des faux changements de RIB.
  */
 export type LegalNotice = { kind: "collective" | "radiation" | "modification" | "other"; label: string; date: string; detail: string | null };
-export type LegalStatus = { notices: LegalNotice[]; severity: "none" | "info" | "warning" | "danger"; summary: string | null; simulated: boolean };
-
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
-
-// Entreprises fictives de la démo : annonces simulées (aucune requête sur ces SIREN)
-const DEMO: Record<string, () => LegalNotice[]> = {
-  "792456121": () => [{ kind: "collective", label: "Procédure collective", date: daysAgo(48), detail: "Jugement d'ouverture d'une procédure de redressement judiciaire" }],
-  "841339716": () => [{ kind: "modification", label: "Modification", date: daysAgo(12), detail: "Changement de gérant" }],
-  "812456788": () => [],
-  "833123458": () => [],
-  "912345675": () => [],
-};
+export type LegalStatus = { notices: LegalNotice[]; severity: "none" | "info" | "warning" | "danger"; summary: string | null };
 
 type Bodacc = { results?: { familleavis?: string; familleavis_lib?: string; dateparution?: string; jugement?: string | null; modificationsgenerales?: string | null }[] };
 
@@ -38,26 +25,23 @@ function parse(raw: string | null | undefined, key: string): string | null {
   }
 }
 
-function assess(notices: LegalNotice[], simulated: boolean): LegalStatus {
+function assess(notices: LegalNotice[]): LegalStatus {
   const recent = (n: LegalNotice, days: number) => Date.now() - new Date(n.date).getTime() < days * 86_400_000;
   const radiation = notices.find((n) => n.kind === "radiation");
   const collective = notices.find((n) => n.kind === "collective" && recent(n, 730));
   const change = notices.find((n) => n.kind === "modification" && recent(n, 90));
-  if (radiation) return { notices, severity: "danger", summary: `Entreprise radiée (annonce du ${fr(radiation.date)})`, simulated };
+  if (radiation) return { notices, severity: "danger", summary: `Entreprise radiée (annonce du ${fr(radiation.date)})` };
   if (collective) {
     const closed = /cl[ôo]ture/i.test(collective.detail ?? "");
-    if (!closed) return { notices, severity: "warning", summary: `${collective.detail ?? "Procédure collective"} (${fr(collective.date)})`, simulated };
+    if (!closed) return { notices, severity: "warning", summary: `${collective.detail ?? "Procédure collective"} (${fr(collective.date)})` };
   }
-  if (change) return { notices, severity: "info", summary: `${change.detail ?? "Modification"} il y a ${Math.round((Date.now() - new Date(change.date).getTime()) / 86_400_000)} jours`, simulated };
-  return { notices, severity: "none", summary: null, simulated };
+  if (change) return { notices, severity: "info", summary: `${change.detail ?? "Modification"} il y a ${Math.round((Date.now() - new Date(change.date).getTime()) / 86_400_000)} jours` };
+  return { notices, severity: "none", summary: null };
 }
 const fr = fullDate;
 
 export async function legalStatus(siren: string | null | undefined): Promise<LegalStatus | null> {
   if (!looksLikeSiren(siren)) return null;
-  if (env.DEMO_MODE && DEMO[siren]) return assess(DEMO[siren](), true);
-  // Toute autre entreprise fictive du registre de démo : jamais de requête (son SIREN peut appartenir à une vraie entreprise)
-  if (env.DEMO_MODE && lookupRegistry(siren)) return assess([], true);
   return cached(`bodacc:${siren}`, 6 * 3600_000, async () => {
     const url =
       "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records?" +
@@ -69,6 +53,6 @@ export async function legalStatus(siren: string | null | undefined): Promise<Leg
       const detail = kind === "collective" ? parse(r.jugement, "nature") : kind === "modification" ? parse(r.modificationsgenerales, "descriptif") : null;
       return { kind, label: r.familleavis_lib ?? "Annonce", date: r.dateparution ?? "", detail };
     });
-    return assess(notices, false);
+    return assess(notices);
   });
 }

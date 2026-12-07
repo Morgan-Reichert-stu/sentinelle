@@ -25,13 +25,12 @@ const domainOf = (email: string) => email.split("@")[1]?.toLowerCase() ?? "";
 
 const MIN_DOMAIN_DAYS = 90;
 export const RECENT_DOMAIN_ERROR =
-  "Le domaine de votre adresse est trop récent (ou son ancienneté n'a pas pu être vérifiée) pour qu'une délégation par mail suffise : choisissez le code par courrier au siège.";
+  "Le domaine de votre adresse est trop récent (ou son ancienneté n'a pas pu être vérifiée) pour qu'une délégation par mail suffise : demandez à votre expert-comptable ou à votre banque, partenaire de Sentinelle, d'attester votre lien avec l'entreprise.";
 
 /**
  * Le domaine des adresses peut-il servir à une délégation ?
  * 1. signal « domaine récent » relevé à l'inscription (organization_members.signup_signals) → non ;
- * 2. sinon, âge du domaine au registre (RDAP) : moins de 90 jours → non ; inconnu → non, sauf en démo
- *    (les domaines fictifs .test n'existent pas au registre ; les sosies de la démo ont un âge simulé).
+ * 2. sinon, âge du domaine au registre (RDAP) : moins de 90 jours → non ; inconnu → non.
  */
 async function domainAllowsDelegation(memberId: string, domain: string): Promise<boolean> {
   const db = createAdminClient();
@@ -40,7 +39,7 @@ async function domainAllowsDelegation(memberId: string, domain: string): Promise
   if (signals.some((x) => x?.kind === "recent_domain" || x?.code === "recent_domain")) return false;
   const { domainAge } = await import("@/core/lookups/domain-age");
   const age = await domainAge(domain).catch(() => null);
-  if (!age) return env.DEMO_MODE;
+  if (!age) return false;
   return age.days >= MIN_DOMAIN_DAYS;
 }
 
@@ -48,7 +47,7 @@ export async function requestDelegation(member: { id: string; organizationId: st
   const to = leaderEmail.trim().toLowerCase();
   if (to === member.email.toLowerCase()) return { error: "Indiquez l'adresse du dirigeant, pas la vôtre." } as const;
   if (domainOf(to) !== domainOf(member.email)) {
-    return { error: `L'adresse du dirigeant doit être sur le domaine de l'entreprise (@${domainOf(member.email)}), comme la vôtre. Sinon, choisissez le code par courrier au siège.` } as const;
+    return { error: `L'adresse du dirigeant doit être sur le domaine de l'entreprise (@${domainOf(member.email)}), comme la vôtre. Sinon, demandez à votre expert-comptable ou à votre banque, partenaire de Sentinelle, d'attester votre lien avec l'entreprise.` } as const;
   }
   if (!(await domainAllowsDelegation(member.id, domainOf(member.email)))) {
     await audit({ organizationId: member.organizationId, actorUserId: member.userId, action: "account.delegation_blocked", metadata: { reason: "recent_or_unknown_domain" } });
@@ -75,9 +74,8 @@ export async function requestDelegation(member: { id: string; organizationId: st
   });
 
   await audit({ organizationId: member.organizationId, actorUserId: member.userId, action: "account.delegation_requested", metadata: { mailed: sent } });
-  if (!sent && !env.DEMO_MODE) return { error: "Le mail n'a pas pu partir. Réessayez dans un instant, ou choisissez le code par courrier au siège." } as const;
-  // Démo : les adresses sont fictives, le lien est montré à l'écran (clairement étiqueté)
-  return { ok: true, to, demoUrl: env.DEMO_MODE ? url : undefined } as const;
+  if (!sent) return { error: "Le mail n'a pas pu partir. Réessayez dans un instant." } as const;
+  return { ok: true, to } as const;
 }
 
 /** Où en est la délégation de ce membre (pour l'écran de vérification). */
@@ -140,7 +138,7 @@ export async function answerDelegation(token: string, answer: "accept" | "refuse
     await sendMail({
       to: d.requester.email,
       subject: "Votre délégation n'a pas été validée",
-      text: `Bonjour,\n\nLa personne contactée (${d.leaderEmail}) n'a pas confirmé que vous agissez pour ${d.company.name}. Les actions sensibles restent bloquées.\n\nS'il s'agit d'une erreur, parlez-en avec votre dirigeant, puis refaites la demande, ou prouvez votre lien par un code envoyé par courrier au siège.\n\nL'équipe Sentinelle`,
+      text: `Bonjour,\n\nLa personne contactée (${d.leaderEmail}) n'a pas confirmé que vous agissez pour ${d.company.name}. Les actions sensibles restent bloquées.\n\nS'il s'agit d'une erreur, parlez-en avec votre dirigeant, puis refaites la demande.\n\nL'équipe Sentinelle`,
     });
   }
   return { ok: answer } as const;
