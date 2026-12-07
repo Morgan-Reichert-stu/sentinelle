@@ -13,7 +13,7 @@ interface MarqueeProps extends ComponentPropsWithoutRef<"div"> {
    */
   reverse?: boolean
   /**
-   * Whether to pause the animation on hover
+   * Whether to pause the animation on hover (and on keyboard focus inside)
    * @default false
    */
   pauseOnHover?: boolean
@@ -33,6 +33,10 @@ interface MarqueeProps extends ComponentPropsWithoutRef<"div"> {
   repeat?: number
 }
 
+/**
+ * Défilement continu. Avec « réduire les animations » : une seule copie, fixe, en retour à la ligne.
+ * Les copies répétées sont masquées aux lecteurs d'écran (contenu lu une fois).
+ */
 export function Marquee({
   className,
   reverse = false,
@@ -46,7 +50,7 @@ export function Marquee({
     <div
       {...props}
       className={cn(
-        "group flex gap-(--gap) overflow-hidden p-2 [--duration:40s] [--gap:1rem]",
+        "group flex gap-(--gap) overflow-hidden p-2 [--duration:40s] [--gap:1rem] motion-reduce:flex-wrap",
         {
           "flex-row": !vertical,
           "flex-col": vertical,
@@ -59,11 +63,15 @@ export function Marquee({
         .map((_, i) => (
           <div
             key={i}
-            className={cn("flex shrink-0 justify-around gap-(--gap)", {
+            aria-hidden={i > 0 || undefined}
+            inert={i > 0}
+            className={cn("flex shrink-0 justify-around gap-(--gap) motion-reduce:animate-none", {
               "animate-marquee flex-row": !vertical,
               "animate-marquee-vertical flex-col": vertical,
-              "group-hover:[animation-play-state:paused]": pauseOnHover,
+              "group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]": pauseOnHover,
               "[animation-direction:reverse]": reverse,
+              "motion-reduce:hidden": i > 0,
+              "motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-start": i === 0,
             })}
           >
             {children}

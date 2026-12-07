@@ -6,8 +6,8 @@ import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Déclarer mon entreprise" };
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string; partner?: string }> }) {
-  const { invite, partner } = await searchParams;
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string; partner?: string; partenaire?: string }> }) {
+  const { invite, partner, partenaire } = await searchParams;
   const viaPartner = partner ? await portfolioInvitation(partner) : null;
   const inv = invite ? await invitationByToken(invite) : null;
   const valid = inv && !inv.expired && !inv.joined;
@@ -36,6 +36,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         invite={valid ? invite : undefined}
         defaults={valid ? { companyName: inv.company_name, email: inv.email, siren: inv.siren ?? "" } : viaPartner ? { companyName: viaPartner.companyName, email: viaPartner.email ?? "", siren: viaPartner.siren ?? "" } : undefined}
         partner={viaPartner && partner ? { token: partner, name: viaPartner.partnerName } : undefined}
+        startAsPartner={partenaire === "1" && !valid && !viaPartner}
       />
     </>
   );

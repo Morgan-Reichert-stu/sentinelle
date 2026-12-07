@@ -1,31 +1,38 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
 
 const MAILS = [
-  { from: "Nadia Benali · CloudNet", subject: "Votre facture de décembre est disponible", verdict: "ok" },
-  { from: "Claire Vasseur · Groupe Altitude", subject: "Re : proposition d'accompagnement 2027", verdict: "ok" },
+  { from: "Nadia Benali, CloudNet", subject: "Votre facture de décembre est disponible", verdict: "ok" },
+  { from: "Claire Vasseur, Groupe Altitude", subject: "Re : proposition d'accompagnement 2027", verdict: "ok" },
   { from: "compta@trr-transport.fr", subject: "Changement de coordonnées bancaires, URGENT", verdict: "danger", why: "Domaine sosie, IBAN lituanien" },
   { from: "Camille Laurent (adresse extérieure)", subject: "Confidentiel : opération en cours", verdict: "danger", why: "Usurpation de la direction" },
-  { from: "Marc Roux · Cabinet Fidelis", subject: "Pièces à transmettre pour la clôture", verdict: "ok" },
+  { from: "Marc Roux, Cabinet Fidelis", subject: "Pièces à transmettre pour la clôture", verdict: "ok" },
 ] as const;
 
-/** Boîte de réception vivante : les mails arrivent un à un et reçoivent leur verdict. */
+/**
+ * Boîte de réception vivante : les mails arrivent un à un et reçoivent leur verdict.
+ * Avec « réduire les animations » : tout est affiché d'emblée.
+ */
 export function LiveInbox() {
   const ref = useRef<HTMLDivElement>(null);
-  const [n, setN] = useState(0);
+  const [count, setCount] = useState(0);
+  const reduced = usePrefersReducedMotion();
+  const n = reduced ? MAILS.length * 2 : count;
   useEffect(() => {
+    if (reduced) return;
     let timer: ReturnType<typeof setInterval> | undefined;
     const io = new IntersectionObserver(([e]) => {
       clearInterval(timer);
       if (!e.isIntersecting) return;
       io.disconnect();
-      timer = setInterval(() => setN((k) => { if (k >= MAILS.length * 2) { clearInterval(timer); return k; } return k + 1; }), 260);
+      timer = setInterval(() => setCount((k) => { if (k >= MAILS.length * 2) { clearInterval(timer); return k; } return k + 1; }), 260);
     }, { threshold: 0.3 });
     if (ref.current) io.observe(ref.current);
     return () => { io.disconnect(); clearInterval(timer); };
-  }, []);
+  }, [reduced]);
   // n pair : un mail arrive ; n impair : il reçoit son verdict
   return (
     <div ref={ref} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-28px_rgba(13,37,86,0.35)]">
@@ -41,7 +48,7 @@ export function LiveInbox() {
             <li
               key={m.subject}
               className={cn(
-                "flex items-center gap-4 border-b border-slate-100 px-5 py-3.5 transition-all duration-500 last:border-b-0",
+                "flex items-center gap-4 border-b border-slate-100 px-5 py-3.5 transition-[opacity,transform,background-color] duration-500 last:border-b-0 motion-reduce:transition-none",
                 arrived ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0",
                 judged && m.verdict === "danger" && "bg-red-50/60",
               )}
@@ -49,14 +56,16 @@ export function LiveInbox() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs text-slate-500">{m.from}</p>
                 <p className="truncate text-sm font-medium text-slate-900">{m.subject}</p>
+                {"why" in m && (
+                  <p className={cn("mt-0.5 text-xs font-medium text-red-700 transition-opacity duration-300 motion-reduce:transition-none", judged ? "opacity-100" : "opacity-0")}>{m.why}</p>
+                )}
               </div>
               <span
                 className={cn(
-                  "shrink-0 rounded-md px-2 py-1 text-xs font-semibold transition-all duration-300",
+                  "shrink-0 rounded-md px-2 py-1 text-xs font-semibold transition-[opacity,transform] duration-300 motion-reduce:transition-none",
                   judged ? "scale-100 opacity-100" : "scale-75 opacity-0",
                   m.verdict === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-red-600 text-white",
                 )}
-                title={"why" in m ? m.why : undefined}
               >
                 {m.verdict === "ok" ? "Vérifié" : "Ne payez pas"}
               </span>

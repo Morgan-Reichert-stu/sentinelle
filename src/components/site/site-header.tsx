@@ -2,52 +2,115 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { MotionConfig } from "motion/react";
+import { Logo, LogoMark } from "@/components/logo";
 import { HoverLink } from "@/components/site/hover-link";
+import { MobileNav, MobileNavHeader, MobileNavMenu, MobileNavToggle, NavBody, NavItems, Navbar } from "@/components/navs/aceternity-resizable-navbar";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "#preuves", label: "Produit" },
-  { href: "#essai", label: "Essayer" },
   { href: "#fonctionnement", label: "Comment ça marche" },
   { href: "#reseau", label: "Réseau" },
   { href: "#tarifs", label: "Tarifs" },
+  { href: "/guide", label: "Guide" },
 ];
 
-/** En-tête : ombre au défilement, lien de la section affichée souligné, bouton toujours visible sur mobile. */
+/**
+ * En-tête du site : « Resizable Navbar » d'Aceternity UI. Pleine largeur en haut de page (barre blanche),
+ * puis pilule flottante au défilement. Lien de la section affichée souligné (aucun en haut de page).
+ * Sur mobile : menu repliable, et un bouton fixe en bas qui n'apparaît qu'une fois le haut de page dépassé.
+ * Les animations suivent le réglage « réduire les animations » du système (MotionConfig).
+ */
 export function SiteHeader() {
-  const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const visible = new Set<string>();
+    const pick = () => setActive(window.scrollY < 200 ? "" : (NAV.find((n) => visible.has(n.href))?.href ?? ""));
+    const onScroll = () => {
+      setPastHero(window.scrollY > 520);
+      if (window.scrollY < 200) setActive("");
+    };
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)), { rootMargin: "-45% 0px -50% 0px" });
-    NAV.forEach((n) => { const el = document.querySelector(n.href); if (el) io.observe(el); });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(`#${e.target.id}`) : visible.delete(`#${e.target.id}`)));
+      pick();
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    NAV.forEach((n) => { if (n.href.startsWith("#")) { const el = document.querySelector(n.href); if (el) io.observe(el); } });
     return () => { removeEventListener("scroll", onScroll); io.disconnect(); };
   }, []);
+  // Échap ferme le menu mobile, où que soit le focus
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const items = NAV.map((n) => ({ name: n.label, link: n.href, active: active === n.href }));
+  const logo = (
+    <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="relative z-20 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+      <Logo className="[&_img]:h-8 [&_span]:text-xl" />
+    </Link>
+  );
+
   return (
-    <>
-      <header className={cn("sticky top-0 z-30 border-b bg-white/90 backdrop-blur transition-shadow", scrolled ? "border-slate-200 shadow-[0_6px_20px_-12px_rgba(13,37,86,0.25)]" : "border-transparent")}>
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6">
-          <Link href="/site" aria-label="Sentinelle, accueil"><Logo className="[&_img]:h-8 [&_span]:text-xl" /></Link>
-          <nav className="hidden flex-1 gap-6 text-sm md:flex">
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href} className={cn("border-b-2 py-1 transition-colors", active === n.href ? "border-brand-600 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900")}>{n.label}</a>
-            ))}
-            <Link href="/guide" className="border-b-2 border-transparent py-1 text-slate-600 hover:text-slate-900">Guide</Link>
-          </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <Link href="/login" className="hidden h-10 items-center rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex">Se connecter</Link>
-            <HoverLink href="/signup" size="sm" className="hidden sm:inline-flex">Essayer gratuitement</HoverLink>
-            <Link href="/login" className="inline-flex h-10 items-center rounded-md px-3 text-sm font-medium text-slate-700 sm:hidden">Se connecter</Link>
+    <MotionConfig reducedMotion="user">
+      {/* En haut de page : barre blanche pleine largeur ; au défilement, seule la pilule reste visible */}
+      <Navbar className="group/nav bg-white transition-colors duration-200 data-[scrolled=true]:bg-transparent">
+        <NavBody className="h-16 gap-4 py-0">
+          <div className="shrink-0">{logo}</div>
+          {/* Liens dans le flux (et non en position absolue comme dans la bibliothèque) : ils ne peuvent plus chevaucher le logo ni les boutons */}
+          <NavItems items={items} className="static inset-auto min-w-0 flex-1 space-x-0 lg:space-x-0" />
+          <div className="relative z-20 flex shrink-0 items-center gap-2">
+            <Link href="/login" className="group-data-[scrolled=true]/nav:hidden inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
+            <HoverLink href="/signup" size="sm">Essayer gratuitement</HoverLink>
           </div>
-        </div>
-      </header>
-      {/* Mobile : l'action principale reste à portée de pouce */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+        </NavBody>
+
+        <MobileNav className="px-4">
+          <MobileNavHeader className="h-14">
+            <Link href="/site" aria-label="Sentinelle, accueil" translate="no" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+              <span className="flex items-center gap-2"><LogoMark className="h-7" /><span className="text-lg font-semibold text-brand-900">Sentinelle</span></span>
+            </Link>
+            <div className="flex items-center gap-1">
+              <Link href="/login" className="inline-flex h-11 items-center rounded-full px-3 text-sm font-medium text-slate-700">Se connecter</Link>
+              <MobileNavToggle isOpen={open} onClick={() => setOpen(!open)} controls="menu-mobile" />
+            </div>
+          </MobileNavHeader>
+          <MobileNavMenu id="menu-mobile" isOpen={open} onClose={() => setOpen(false)}>
+            <nav aria-label="Menu" className="flex w-full flex-col">
+              {items.map((it) => (
+                <a
+                  key={it.link}
+                  href={it.link}
+                  onClick={() => setOpen(false)}
+                  aria-current={it.active ? "true" : undefined}
+                  className={cn("flex min-h-11 items-center rounded-md px-2 text-base", it.active ? "font-semibold text-brand-800" : "text-slate-700")}
+                >
+                  {it.name}
+                </a>
+              ))}
+            </nav>
+            <HoverLink href="/signup" className="w-full">Essayer gratuitement</HoverLink>
+          </MobileNavMenu>
+        </MobileNav>
+      </Navbar>
+
+      {/* Mobile : l'action principale reste à portée de pouce, une fois le haut de page dépassé */}
+      <div
+        aria-hidden={!pastHero || undefined}
+        inert={!pastHero}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none sm:hidden",
+          pastHero ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
+        )}
+      >
         <HoverLink href="/signup" className="w-full">Essayer gratuitement</HoverLink>
       </div>
-    </>
+    </MotionConfig>
   );
 }

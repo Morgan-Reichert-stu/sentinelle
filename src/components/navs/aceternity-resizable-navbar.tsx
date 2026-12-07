@@ -1,5 +1,6 @@
 "use client";
-/* eslint-disable -- composant copié depuis une bibliothèque (Aceternity UI), adapté a minima (icônes lucide, imports) */
+/* eslint-disable -- composant copié depuis une bibliothèque (Aceternity UI). Adaptations Sentinelle : icônes lucide, attribut data-scrolled,
+   lien actif (aria-current), bouton de menu mobile accessible (aria-expanded), contours de focus visibles. */
 import { cn } from "@/lib/utils";
 import { Menu as IconMenu2, X as IconX } from "lucide-react";
 import {
@@ -27,6 +28,7 @@ interface NavItemsProps {
   items: {
     name: string;
     link: string;
+    active?: boolean;
   }[];
   className?: string;
   onItemClick?: () => void;
@@ -69,8 +71,8 @@ export const Navbar = ({ children, className }: NavbarProps) => {
   return (
     <motion.div
       ref={ref}
-      // IMPORTANT: Change this to class of `fixed` if you want the navbar to be fixed
-      className={cn("sticky inset-x-0 top-20 z-40 w-full", className)}
+      data-scrolled={visible}
+      className={cn("sticky inset-x-0 top-0 z-40 w-full", className)}
     >
       {React.Children.map(children, (child) =>
         React.isValidElement(child)
@@ -92,7 +94,7 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         boxShadow: visible
           ? "0 0 24px rgba(34, 42, 53, 0.06), 0 1px 1px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(34, 42, 53, 0.04), 0 0 4px rgba(34, 42, 53, 0.08), 0 16px 68px rgba(47, 48, 55, 0.05), 0 1px 0 rgba(255, 255, 255, 0.1) inset"
           : "none",
-        width: visible ? "40%" : "100%",
+        width: visible ? "78%" : "100%",
         y: visible ? 20 : 0,
       }}
       transition={{
@@ -101,7 +103,7 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         damping: 50,
       }}
       style={{
-        minWidth: "800px",
+        minWidth: "900px",
       }}
       className={cn(
         "relative z-[60] mx-auto hidden w-full max-w-7xl flex-row items-center justify-between self-start rounded-full bg-transparent px-4 py-2 lg:flex dark:bg-transparent",
@@ -129,7 +131,11 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
         <a
           onMouseEnter={() => setHovered(idx)}
           onClick={onItemClick}
-          className="relative px-4 py-2 text-neutral-600 dark:text-neutral-300"
+          aria-current={item.active ? "true" : undefined}
+          className={cn(
+            "relative rounded-full px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700",
+            item.active ? "text-brand-800" : "text-neutral-600 dark:text-neutral-300",
+          )}
           key={`link-${idx}`}
           href={item.link}
         >
@@ -139,7 +145,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
               className="absolute inset-0 h-full w-full rounded-full bg-gray-100 dark:bg-neutral-800"
             />
           )}
-          <span className="relative z-20">{item.name}</span>
+          <span className={cn("relative z-20", item.active && "underline decoration-2 underline-offset-[6px]")}>{item.name}</span>
         </a>
       ))}
     </motion.div>
@@ -197,14 +203,17 @@ export const MobileNavMenu = ({
   className,
   isOpen,
   onClose,
-}: MobileNavMenuProps) => {
+  id,
+}: MobileNavMenuProps & { id?: string }) => {
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          id={id}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Escape") onClose(); }}
           className={cn(
             "absolute inset-x-0 top-16 z-50 flex w-full flex-col items-start justify-start gap-4 rounded-lg bg-white px-4 py-8 shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] dark:bg-neutral-950",
             className,
@@ -220,14 +229,23 @@ export const MobileNavMenu = ({
 export const MobileNavToggle = ({
   isOpen,
   onClick,
+  controls,
 }: {
   isOpen: boolean;
   onClick: () => void;
+  controls?: string;
 }) => {
-  return isOpen ? (
-    <IconX className="text-black dark:text-white" onClick={onClick} />
-  ) : (
-    <IconMenu2 className="text-black dark:text-white" onClick={onClick} />
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={isOpen}
+      aria-controls={controls}
+      aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+      className="flex h-11 w-11 items-center justify-center rounded-full text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+    >
+      {isOpen ? <IconX aria-hidden className="h-6 w-6" /> : <IconMenu2 aria-hidden className="h-6 w-6" />}
+    </button>
   );
 };
 

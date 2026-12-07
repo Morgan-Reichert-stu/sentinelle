@@ -99,9 +99,10 @@ function FieldMsg({ id, error, hint }: { id: string; error?: string | null; hint
  *  3. le code reçu par mail, l'attestation sur l'honneur et l'accord.
  * Le brouillon est gardé dans l'onglet (jamais le code) : une erreur ou un rechargement ne fait rien perdre.
  */
-export function SignupForm({ invite, defaults, partner }: { invite?: string; defaults?: { companyName: string; email: string; siren: string }; partner?: { token: string; name: string } }) {
+export function SignupForm({ invite, defaults, partner, startAsPartner = false }: { invite?: string; defaults?: { companyName: string; email: string; siren: string }; partner?: { token: string; name: string }; startAsPartner?: boolean }) {
   const [step, setStep] = useState(0);
-  const [kind, setKind] = useState<(typeof KINDS)[number]["id"] | null>("company");
+  // « Équiper mes clients » (tarifs du site) ouvre directement le choix cabinet / assureur / banque
+  const [kind, setKind] = useState<(typeof KINDS)[number]["id"] | null>(startAsPartner ? null : "company");
   const [state, action, pending] = useActionState(signup, undefined);
   const [err, setErr] = useState<{ error?: string; field?: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);

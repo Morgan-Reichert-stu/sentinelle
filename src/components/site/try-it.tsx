@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AlertTriangle, BadgeCheck, CircleHelp, Loader2, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Essai en direct : la vraie vérification de Sentinelle, sans compte (route /api/try, limitée). */
+/**
+ * Essai en direct : la vraie vérification de Sentinelle, sans compte (route /api/try, limitée).
+ * Variante « hero » (sur le bleu nuit, en ouverture du site) ou « light » (sur fond clair).
+ */
 type Result = { verdict: "ok" | "caution" | "danger"; title: string; display: string; reasons: { tone: "ok" | "warn" | "bad"; text: string }[]; demo: boolean };
 
 const EXAMPLES = [
-  { label: "trr-transport.fr", hint: "le faux" },
-  { label: "trr-transports.fr", hint: "le vrai" },
-  { label: "06 12 98 44 10", hint: "un numéro" },
+  { value: "trr-transport.fr", label: "un faux site de fournisseur" },
+  { value: "trr-transports.fr", label: "le vrai" },
+  { value: "06 12 98 44 10", label: "un numéro de rappel" },
 ];
 
 const LOOK = {
@@ -19,7 +22,9 @@ const LOOK = {
   ok: { icon: BadgeCheck, box: "border-emerald-200 bg-emerald-50", title: "text-emerald-800", iconCls: "text-emerald-600" },
 } as const;
 
-export function TryIt() {
+export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
+  const hero = variant === "hero";
+  const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Result | null>(null);
@@ -27,17 +32,22 @@ export function TryIt() {
 
   async function check(value: string) {
     const v = value.trim();
-    if (!v) return;
+    if (!v) {
+      setRes(null);
+      setError("Collez d'abord un IBAN, une adresse mail, un numéro ou un site.");
+      input.current?.focus();
+      return;
+    }
     setQ(v);
     setBusy(true);
     setError(null);
     try {
       const r = await fetch("/api/try", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: v }) });
       const data = await r.json();
-      if (!r.ok) { setRes(null); setError(data.error ?? "Vérification impossible."); }
+      if (!r.ok) { setRes(null); setError(data.error ?? "Vérification impossible. Réessayez dans un instant."); }
       else setRes(data);
     } catch {
-      setError("Vérification impossible pour l'instant.");
+      setError("Vérification impossible pour l'instant. Vérifiez votre connexion, puis réessayez.");
     } finally {
       setBusy(false);
     }
@@ -45,51 +55,70 @@ export function TryIt() {
 
   const look = res ? LOOK[res.verdict] : null;
   return (
-    <div className="mx-auto max-w-2xl">
-      <form onSubmit={(e) => { e.preventDefault(); check(q); }} className="flex gap-2 rounded-full border border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/10">
-        <label htmlFor="try-input" className="sr-only">IBAN, adresse mail, numéro ou site à vérifier</label>
-        <Search className="ml-3 h-5 w-5 shrink-0 self-center text-slate-400" />
-        <input
-          id="try-input"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Collez un IBAN, une adresse mail, un numéro ou un site"
-          className="min-w-0 flex-1 bg-transparent px-1 text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
-        />
-        <button disabled={busy || !q.trim()} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Vérifier
-        </button>
+    <div className={cn(!hero && "mx-auto max-w-2xl")}>
+      <form onSubmit={(e) => { e.preventDefault(); check(q); }} noValidate>
+        <label htmlFor="try-input" className={cn("mb-2 block text-sm font-medium", hero ? "text-brand-100" : "text-slate-700")}>
+          Un doute sur un IBAN, une adresse mail, un numéro ou un site ? Vérifiez-le ici, sans compte.
+        </label>
+        <div className={cn("flex gap-2 rounded-full border bg-white p-1.5 shadow-sm focus-within:ring-4", hero ? "border-white focus-within:ring-white/30" : "border-slate-300 focus-within:border-brand-600 focus-within:ring-brand-600/10")}>
+          <Search aria-hidden className="ml-3 h-5 w-5 shrink-0 self-center text-slate-500" />
+          <input
+            ref={input}
+            id="try-input"
+            name="q"
+            value={q}
+            onChange={(e) => { setQ(e.target.value); if (error) setError(null); }}
+            placeholder="FR76 3000 6000…, compta@fournisseur.fr…"
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby={error ? "try-error" : undefined}
+            aria-invalid={!!error || undefined}
+            className="min-w-0 flex-1 bg-transparent px-1 text-base text-slate-900 outline-none placeholder:text-slate-500"
+          />
+          <button type="submit" disabled={busy} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:opacity-70">
+            {busy ? <><Loader2 aria-hidden className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Vérification…</> : "Vérifier"}
+          </button>
+        </div>
       </form>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <span className="text-slate-500">Essayez :</span>
+      <div className={cn("mt-3 flex flex-wrap items-center gap-2 text-sm", !hero && "justify-center")}>
+        <span className={hero ? "text-brand-100" : "text-slate-600"}>Essayez avec</span>
         {EXAMPLES.map((e) => (
-          <button key={e.label} type="button" onClick={() => check(e.label)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800">
-            {e.label} <span className="text-slate-400">· {e.hint}</span>
+          <button
+            key={e.value}
+            type="button"
+            onClick={() => check(e.value)}
+            className={cn(
+              "min-h-9 rounded-full border px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+              hero ? "border-white/25 text-white hover:bg-white/10 focus-visible:outline-white" : "border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-800 focus-visible:outline-brand-700",
+            )}
+          >
+            {e.label}
+            <span className="sr-only"> : {e.value}</span>
           </button>
         ))}
       </div>
 
-      <div aria-live="polite" className="mt-6 min-h-[1px]">
-        {error && <p className="text-center text-sm text-red-700">{error}</p>}
+      <div aria-live="polite" className="mt-4">
+        {error && <p id="try-error" className={cn("text-sm", hero ? "font-medium text-amber-200" : "text-red-700")}>{error}</p>}
         {res && look && (
-          <div key={res.display + res.verdict} className={cn("rounded-xl border p-5 text-left animate-in fade-in-0 slide-in-from-bottom-1 duration-200", look.box)}>
+          <div key={res.display + res.verdict} className={cn("rounded-xl border p-5 text-left", look.box)}>
             <div className="flex items-start gap-3">
-              <look.icon className={cn("mt-0.5 h-6 w-6 shrink-0", look.iconCls)} />
+              <look.icon aria-hidden className={cn("mt-0.5 h-6 w-6 shrink-0", look.iconCls)} />
               <div className="min-w-0">
                 <p className={cn("font-semibold", look.title)}>{res.title}</p>
-                <p className="mt-0.5 truncate text-sm text-slate-500">{res.display}</p>
+                <p className="mt-0.5 break-all text-sm text-slate-600">{res.display}</p>
               </div>
             </div>
             <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
               {res.reasons.map((r) => (
                 <li key={r.text} className="flex gap-2">
-                  <span className={cn("mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full", r.tone === "bad" ? "bg-red-600" : r.tone === "warn" ? "bg-amber-500" : "bg-emerald-600")} />
+                  <span aria-hidden className={cn("mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full", r.tone === "bad" ? "bg-red-600" : r.tone === "warn" ? "bg-amber-500" : "bg-emerald-600")} />
                   {r.text}
                 </li>
               ))}
             </ul>
-            {res.demo && <p className="mt-3 text-xs text-slate-500">Vérifié comme si vous étiez Nova Services, l&apos;entreprise de démonstration (données fictives).</p>}
+            {res.demo && <p className="mt-3 text-xs text-slate-600">Vérifié comme si vous étiez Nova Services, l&apos;entreprise de démonstration (données fictives).</p>}
           </div>
         )}
       </div>
