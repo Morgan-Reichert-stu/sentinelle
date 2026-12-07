@@ -53,8 +53,7 @@ export function HowItWorks({ dark = false }: { dark?: boolean }) {
             <p className={cn("mt-4 flex items-baseline justify-center gap-2 font-semibold", dark ? "text-white" : "text-slate-900")}>
               <span className={cn("hidden text-xs tabular-nums md:inline", dark ? "text-brand-300" : "text-brand-700")}>0{i + 1}</span> {s.title}
             </p>
-            <p className={cn("mt-1 text-sm leading-relaxed md:mb-4", dark ? "text-brand-100" : "text-slate-600")}>{s.text}</p>
-            <p className={cn("mt-4 self-center rounded-md border bg-white px-2.5 py-1 text-xs text-slate-700 transition-all duration-300 md:mt-auto", on ? "translate-y-0 border-slate-200 opacity-100" : "translate-y-1 border-transparent opacity-0")}>
+            <p className={cn("mt-3 self-center rounded-md border bg-white px-2.5 py-1 text-xs text-slate-700 transition-all duration-300", on ? "translate-y-0 border-slate-200 opacity-100" : "translate-y-1 border-transparent opacity-0")}>
               {s.example}
             </p>
           </li>

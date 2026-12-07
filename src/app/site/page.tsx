@@ -84,12 +84,14 @@ export default function SitePage() {
               </div>
             </div>
           </div>
-          <div className="absolute bottom-6 right-6 hidden items-center gap-3 rounded-xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur md:flex">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check className="h-5 w-5" /></span>
-            <span className="text-sm leading-tight">
-              <b className="block font-semibold text-slate-900">Fournisseur vérifié</b>
-              <span className="text-slate-500">Le nouveau RIB du grossiste est confirmé</span>
-            </span>
+          <div className="absolute bottom-6 right-6 hidden w-80 overflow-hidden rounded-xl bg-white shadow-xl md:block">
+            <div className="border-b border-slate-100 px-4 py-2.5">
+              <p className="text-xs text-slate-500">Mail de votre grossiste</p>
+              <p className="text-sm font-semibold text-slate-900">« Nos nouvelles coordonnées bancaires »</p>
+            </div>
+            <p className="flex items-center gap-2 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+              <Check className="h-4 w-4 shrink-0" /> Sentinelle : RIB confirmé par sa banque. Vous pouvez payer.
+            </p>
           </div>
         </div>
 
@@ -196,8 +198,7 @@ export default function SitePage() {
         <div className="mx-auto max-w-6xl px-6 py-20">
           <Reveal className="mx-auto max-w-3xl text-center">
             <Kicker dark>Comment ça marche</Kicker>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Les outils observent, les règles jugent, l&apos;agent explique</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-brand-100">Un score fixe, toujours explicable.</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Du mail reçu au bon réflexe</h2>
           </Reveal>
           <div className="mt-12"><HowItWorks dark /></div>
         </div>
