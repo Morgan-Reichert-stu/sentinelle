@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Building2, Smartphone, Check, Fingerprint, IdCard, Landmark, Loader2, Mail, MailOpen, Phone, UserCheck, UserRound } from "lucide-react";
 import { Button, DemoTag, FormError, Input, cn } from "@/components/ui";
-import { checkRegistryLink, confirmOrgLink, confirmPhone, phoneLinkDone, proveMyIdentity, startDelegation, startMailCode, startPhone, startPhoneLink, type VerifyState } from "./actions";
+import { checkRegistryLink, confirmOrgLink, confirmPhone, myDelegationStatus, phoneLinkDone, proveMyIdentity, startDelegation, startMailCode, startPhone, startPhoneLink, type VerifyState } from "./actions";
 import { useRouter } from "next/navigation";
 import { Journey, type JourneyState } from "@/components/onboarding/journey";
 
@@ -143,7 +143,13 @@ function OrgLinkStep({ fullName, mandate }: { fullName: string; mandate: Props["
   const [code, setCode] = useState("");
   const [confirm, setConfirm] = useState<VerifyState>();
   const [confirming, startConfirm] = useTransition();
-  const sent = mode === "delegation" ? delegation?.ok && !delegation.error : mode === "mail" ? mail?.ok && !mail.error : false;
+  const sent = mode === "mail" ? mail?.ok && !mail.error : false;
+  // Une demande déjà envoyée (page rechargée) : on reprend l'attente
+  const [pendingTo, setPendingTo] = useState<string | null>(null);
+  useEffect(() => {
+    myDelegationStatus().then((d) => { if (d.status === "pending" && d.to) { setPendingTo(d.to); setMode("delegation"); } }).catch(() => {});
+  }, []);
+  const waiting = mode === "delegation" && (!!delegation?.ok || !!pendingTo);
 
   return (
     <div className="mt-3 space-y-3">
@@ -169,13 +175,18 @@ function OrgLinkStep({ fullName, mandate }: { fullName: string; mandate: Props["
         </button>
       </div>
 
-      {mode === "delegation" && !sent && (
-        <form action={askDelegation} className="flex gap-2">
-          <Input name="email" type="email" placeholder="Adresse mail du dirigeant" defaultValue={mandate?.email} aria-label="Adresse mail du dirigeant" required />
-          <Button type="submit" disabled={asking}>{asking ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Envoyer</Button>
+      {mode === "delegation" && !waiting && (
+        <form action={askDelegation} className="space-y-1.5">
+          <label htmlFor="leader-email" className="block text-sm font-medium text-slate-900">Adresse professionnelle du dirigeant</label>
+          <div className="flex gap-2">
+            <Input id="leader-email" name="email" type="email" autoComplete="off" placeholder="dirigeant@votre-entreprise.fr" defaultValue={mandate?.email} aria-describedby="leader-email-hint" required />
+            <Button type="submit" disabled={asking}>{asking ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Envoyer la demande</Button>
+          </div>
+          <p id="leader-email-hint" className="text-xs text-slate-600">Sur le même domaine que votre adresse. Il recevra un lien pour confirmer, sans créer de compte.</p>
+          {delegation?.error && <FormError message={delegation.error} />}
         </form>
       )}
-      {mode === "delegation" && <Result state={delegation} />}
+      {waiting && <DelegationWaiting message={delegation?.ok ?? `Demande envoyée à ${pendingTo}. Cette étape se cochera dès qu'il aura confirmé.`} demoUrl={delegation?.demoUrl} onRetry={() => setPendingTo(null)} />}
       {mode === "mail" && !sent && (
         <Button type="button" disabled={mailPending} onClick={() => startMail(async () => setMail(await startMailCode()))}>
           {mailPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Envoyer le courrier
@@ -183,13 +194,49 @@ function OrgLinkStep({ fullName, mandate }: { fullName: string; mandate: Props["
       )}
       {mode === "mail" && <Result state={mail} />}
 
-      {sent && mode && (
+      {sent && mode === "mail" && (
         <div className="flex gap-2">
-          <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder={mode === "delegation" ? "Code de validation du dirigeant" : "Code reçu par courrier"} />
-          <Button type="button" disabled={confirming || code.length !== 6} onClick={() => startConfirm(async () => setConfirm(await confirmOrgLink(mode, code)))}>Valider</Button>
+          <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="Code reçu par courrier" aria-label="Code reçu par courrier" />
+          <Button type="button" disabled={confirming || code.length !== 6} onClick={() => startConfirm(async () => setConfirm(await confirmOrgLink("mail", code)))}>Valider</Button>
         </div>
       )}
       <Result state={confirm} />
+    </div>
+  );
+}
+
+/** Demande envoyée au dirigeant : on attend sa réponse (vérifiée toutes les 5 secondes). */
+function DelegationWaiting({ message, demoUrl, onRetry }: { message: string; demoUrl?: string; onRetry: () => void }) {
+  const router = useRouter();
+  const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    const t = setInterval(async () => {
+      try {
+        const d = await myDelegationStatus();
+        if (d.status === "accepted") { clearInterval(t); router.refresh(); }
+        if (d.status === "refused" || d.status === "expired") { clearInterval(t); setRefused(true); }
+      } catch { /* réseau : on réessaie au prochain tour */ }
+    }, 5000);
+    return () => clearInterval(t);
+  }, [router]);
+  if (refused) {
+    return (
+      <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        La demande n&apos;a pas été confirmée (refusée ou expirée).{" "}
+        <button type="button" onClick={onRetry} className="font-medium underline">Refaire une demande</button> ou choisissez le code par courrier.
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-md bg-slate-50 p-3 text-sm" aria-live="polite">
+      <p className="flex items-start gap-2 text-slate-700"><Loader2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-brand-700 motion-reduce:animate-none" /> {message}</p>
+      {demoUrl && (
+        <p className="flex flex-wrap items-center gap-2 text-slate-600">
+          <DemoTag title="Adresses fictives : le mail est simulé pour la démonstration" />
+          <a href={demoUrl} target="_blank" rel="noopener" className="font-medium text-brand-700 underline underline-offset-2">Ouvrir le lien reçu par le dirigeant</a>
+        </p>
+      )}
+      <button type="button" onClick={onRetry} className="text-xs text-slate-600 underline underline-offset-2 hover:text-slate-900">Changer d&apos;adresse ou renvoyer</button>
     </div>
   );
 }

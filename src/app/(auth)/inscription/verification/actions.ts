@@ -12,7 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * VÉRIFICATION DU COMPTE, après l'inscription (étapes 4 à 6).
  *  4. Identité de la personne : identité numérique, pièce + selfie (prestataire certifié), attestation partenaire.
  *  5. Lien avec l'entreprise : dirigeant au Registre national des entreprises (comparé en direct),
- *     sinon délégation validée par le dirigeant, ou code envoyé par courrier au siège.
+ *     sinon délégation validée par le dirigeant (mail avec lien), ou code envoyé par courrier au siège.
  *  6. Téléphone de confiance : code par SMS.
  * En démo, les services tiers (fournisseur d'identité, SMS, courrier) sont SIMULÉS et l'écran le dit :
  * le code est alors renvoyé à l'écran. Seul le résultat est conservé (jamais de pièce ni de code en clair).
@@ -79,14 +79,30 @@ export async function checkRegistryLink(): Promise<VerifyState> {
   return done(`Vous figurez au registre : ${found.role ?? "dirigeant"}.`);
 }
 
-export async function startDelegation(_: VerifyState, form: FormData): Promise<VerifyState> {
+export type DelegationState = { ok?: string; error?: string; demoUrl?: string } | undefined;
+
+/** Mail au dirigeant avec un lien de validation (src/core/security/delegation.ts). */
+export async function startDelegation(_: DelegationState, form: FormData): Promise<DelegationState> {
   const s = await getSession();
   const email = z.string().trim().email("Adresse du dirigeant invalide.").safeParse(form.get("email"));
   if (!email.success) return { error: email.error.issues[0].message };
-  const code = await challenge(s.member.id, "delegation", email.data);
-  await audit({ organizationId: s.organization.id, actorUserId: s.userId, action: "account.delegation_requested" });
-  // Production : mail au dirigeant avec un lien de validation. Démo : pas d'envoi, le code est montré.
-  return { ok: `Demande envoyée à ${email.data}.`, demoCode: env.DEMO_MODE ? code : undefined };
+  const { isLimited, TOO_MANY } = await import("@/core/security/rate-limit");
+  if (await isLimited("delegationUser", s.userId)) return { error: TOO_MANY };
+  const db = createAdminClient();
+  const { data: m } = await db.from("organization_members").select("job_title").eq("id", s.member.id).single();
+  const { headers } = await import("next/headers");
+  const h = await headers();
+  const origin = h.get("origin") ?? (h.get("host") ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : "");
+  const { requestDelegation } = await import("@/core/security/delegation");
+  const r = await requestDelegation({ id: s.member.id, organizationId: s.organization.id, userId: s.userId, fullName: s.member.fullName, email: s.member.email, jobTitle: m?.job_title }, email.data, origin);
+  if ("error" in r) return { error: r.error };
+  return { ok: `Demande envoyée à ${r.to}. Le lien est valable 7 jours : cette étape se cochera dès qu'il aura confirmé.`, demoUrl: r.demoUrl };
+}
+
+export async function myDelegationStatus() {
+  const s = await getSession();
+  const { delegationStatus } = await import("@/core/security/delegation");
+  return delegationStatus(s.member.id);
 }
 
 export async function startMailCode(): Promise<VerifyState> {
@@ -105,13 +121,13 @@ export async function startMailCode(): Promise<VerifyState> {
   return { ok: `Courrier envoyé au siège : ${org.address} (arrivée sous 2 à 4 jours ouvrés).`, demoCode: sent.provider === "simulated" ? code : undefined };
 }
 
-export async function confirmOrgLink(kind: "delegation" | "mail", code: string): Promise<VerifyState> {
+export async function confirmOrgLink(kind: "mail", code: string): Promise<VerifyState> {
   const s = await getSession();
   const r = await consume(s.member.id, kind, code);
   if ("error" in r) return { error: r.error };
   await createAdminClient().from("organization_members").update({ org_link_method: kind, org_link_verified_at: new Date().toISOString() }).eq("id", s.member.id);
   await audit({ organizationId: s.organization.id, actorUserId: s.userId, action: "account.org_link_verified", metadata: { method: kind } });
-  return done(kind === "delegation" ? "Le dirigeant a validé votre délégation." : "Code du courrier validé.");
+  return done("Code du courrier validé.");
 }
 
 /* ---------- 6. Téléphone de confiance ---------- */

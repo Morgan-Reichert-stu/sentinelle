@@ -22,6 +22,8 @@ export const LIMITS = {
   tryIp: { max: 10, windowSec: 60 },
   deviceLinkUser: { max: 10, windowSec: 600 },
   totpUser: { max: 8, windowSec: 600 },
+  delegationUser: { max: 5, windowSec: 3600 },
+  delegationAnswerIp: { max: 20, windowSec: 600 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 
