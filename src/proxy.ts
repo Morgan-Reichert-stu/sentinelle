@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
 import { env } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/delegation", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/v2"];
 
 /**
  * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth
@@ -11,7 +11,7 @@ const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/r
  * est appelé à chaque visite de chacun de ces sites : c'est le chemin le plus chaud.
  * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /delegation, /newsletter (session utile).
  */
-const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
+const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/v2"];
 
 const matches = (pathname: string, list: string[]) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
