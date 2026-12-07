@@ -11,7 +11,14 @@ alter table public.organization_members
   add column identity_verified_at timestamptz,
   add column org_link_method text check (org_link_method in ('registry', 'delegation', 'mail')),
   add column org_link_verified_at timestamptz,
-  add column phone_verified_at timestamptz;
+  add column phone_verified_at timestamptz,
+  -- Déclaré à l'inscription : rôle (représentant légal ou mandaté), dirigeant qui a délégué, attestation sur l'honneur
+  add column signup_claim text check (signup_claim in ('representative', 'mandated')),
+  add column mandate_name text,
+  add column mandate_email text,
+  add column honor_statement_at timestamptz,
+  -- Indices relevés à l'inscription (ex. domaine créé il y a quelques jours) : vérifiés de plus près
+  add column signup_signals jsonb not null default '[]'::jsonb;
 
 -- Codes à usage unique de l'inscription (courrier au siège, SMS, délégation) : empreintes seulement
 create table public.signup_challenges (

@@ -1,17 +1,32 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Check, Landmark, Loader2, Lock, Search, ShieldCheck, Umbrella, UserRound } from "lucide-react";
-import { lookupCompany, requestToJoin, sendSignupCode, signup, type CompanyLookup } from "../actions";
+import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, Briefcase, Building2, Calculator, Check, CircleHelp, Landmark, Loader2, Lock, Pencil, Search, ShieldCheck, Umbrella, UserCheck, UserRound, Users } from "lucide-react";
+import { checkSignupPerson, lookupCompany, requestToJoin, sendSignupCode, signup, type CompanyLookup, type PersonCheck } from "../actions";
 import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
-import { Button, Field, FormError, Input, cn } from "@/components/ui";
+import { Button, FormError, Input, Label, Select, cn } from "@/components/ui";
 import { Autocomplete } from "@/components/forms/autocomplete";
 import { EmailTypoHint } from "@/components/forms/smart-inputs";
 
 type CompanySuggestion = { siren: string; name: string; address: string; city: string; source: "demo" | "annuaire" | "registre" };
 type AddressSuggestion = { label: string };
-const FIELD = "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors placeholder:text-slate-500 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+const FIELD = "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors placeholder:text-slate-500 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-red-400 md:text-sm";
+const DRAFT_KEY = "sentinelle-signup-draft";
+const RESEND_DELAY = 60;
+
+/** Clé de Luhn du SIREN, vérifiée dès la saisie (même règle que le serveur). */
+function sirenLooksValid(raw: string) {
+  const s = raw.replace(/\s/g, "");
+  if (!/^\d{9}$/.test(s)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    let d = Number(s[8 - i]);
+    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  return sum % 10 === 0;
+}
 
 /** N° de TVA calculé depuis le SIREN, et son état au registre européen VIES. */
 function VatStatus({ siren }: { siren: string }) {
@@ -41,24 +56,51 @@ const KINDS = [
 ] as const;
 
 const STEPS = [
-  { title: "Votre entreprise", icon: Building2 },
-  { title: "Vous", icon: UserRound },
-  { title: "Votre adresse", icon: Lock },
+  { title: "Votre entreprise", icon: Building2, why: "Nous la retrouvons au registre officiel : personne ne peut créer un espace au nom d'une entreprise qui n'existe pas." },
+  { title: "Vous", icon: UserRound, why: "Nous vérifions que vous avez le droit d'inscrire l'entreprise : c'est ce qui empêche un fraudeur de se faire passer pour elle." },
+  { title: "Votre adresse", icon: Lock, why: "Un code envoyé sur votre adresse professionnelle prouve qu'elle est bien la vôtre. Pas de mot de passe à retenir." },
 ] as const;
 
-const FUNCTIONS = ["Dirigeant(e)", "Directeur / directrice administratif et financier", "Comptable", "Office manager", "Responsable des achats", "Autre"];
+const FUNCTIONS = ["Gérant(e)", "Président(e)", "Directeur / directrice général(e)", "Directeur / directrice administratif et financier", "Comptable", "Assistant(e) de direction", "Office manager", "Responsable des achats"];
+
+/** Aide repliable, propre à chaque étape. */
+function Help({ items }: { items: { q: string; a: ReactNode }[] }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white">
+      <p className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 text-xs font-semibold text-slate-600"><CircleHelp className="h-3.5 w-3.5" /> Besoin d&apos;aide ?</p>
+      {items.map((it) => (
+        <details key={it.q} className="group border-b border-slate-100 last:border-0">
+          <summary className="cursor-pointer list-none px-3 py-2 text-sm text-slate-700 marker:hidden hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+            <span className="mr-1.5 inline-block text-slate-400 transition-transform group-open:rotate-90">›</span>{it.q}
+          </summary>
+          <div className="px-3 pb-3 pl-7 text-sm text-slate-600">{it.a}</div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/** Message d'erreur sous un champ, relié par aria-describedby. */
+function FieldMsg({ id, error, hint }: { id: string; error?: string | null; hint?: ReactNode }) {
+  if (error) return <p id={`${id}-msg`} role="alert" className="mt-1.5 flex items-start gap-1 text-xs text-red-700"><AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />{error}</p>;
+  if (hint) return <p id={`${id}-msg`} className="mt-1.5 text-xs text-slate-500">{hint}</p>;
+  return null;
+}
 
 /**
- * INSCRIPTION EN 3 ÉTAPES
- *  1. l'entreprise, retrouvée au registre par son SIREN (une entreprise = un espace) ;
- *  2. la personne, avec son adresse PROFESSIONNELLE ;
- *  3. un mot de passe solide et l'accord sur les conditions.
+ * INSCRIPTION EN 3 ÉTAPES (puis 3 preuves sur /inscription/verification)
+ *  1. l'entreprise, retrouvée au registre (une entreprise = un espace, radiée = refusée) ;
+ *  2. la personne : identité, fonction, DROIT D'INSCRIRE l'entreprise (représentant légal vérifié au RNE,
+ *     ou mandat d'un dirigeant), adresse professionnelle (âge du domaine contrôlé) ;
+ *  3. le code reçu par mail, l'attestation sur l'honneur et l'accord.
+ * Le brouillon est gardé dans l'onglet (jamais le code) : une erreur ou un rechargement ne fait rien perdre.
  */
 export function SignupForm({ invite, defaults, partner }: { invite?: string; defaults?: { companyName: string; email: string; siren: string }; partner?: { token: string; name: string } }) {
   const [step, setStep] = useState(0);
-  // Invitation (réseau ou partenaire) : forcément une entreprise
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"] | null>("company");
   const [state, action, pending] = useActionState(signup, undefined);
+  const [err, setErr] = useState<{ error?: string; field?: string } | null>(null);
+  const top = useRef<HTMLDivElement>(null);
 
   // Étape 1
   const [siren, setSiren] = useState(defaults?.siren ?? "");
@@ -68,32 +110,129 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   const [address, setAddress] = useState("");
   const [searching, startSearch] = useTransition();
   // Étape 2
-  const [fullName, setFullName] = useState("");
-  const [jobTitle, setJobTitle] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [fn, setFn] = useState("");
+  const [fnOther, setFnOther] = useState("");
+  const [claim, setClaim] = useState<"representative" | "mandated" | null>(null);
+  const [mandateName, setMandateName] = useState("");
+  const [mandateEmail, setMandateEmail] = useState("");
   const [email, setEmail] = useState(defaults?.email ?? "");
-  // Étape 3 : code reçu par mail
+  const [check, setCheck] = useState<PersonCheck | null>(null);
+  const [checking, startCheck] = useTransition();
+  // Étape 3
   const [code, setCode] = useState("");
   const [codeState, sendCode, sending] = useActionState(sendSignupCode, undefined);
+  const [cooldown, setCooldown] = useState(0);
+  const [honor, setHonor] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [tries, setTries] = useState(0);
+  const [, startSubmit] = useTransition();
 
-  const search = (value = siren) =>
-    startSearch(async () => {
-      const r = await lookupCompany(value);
-      setCompany(r);
-      if (r.status === "found") setCompanyName(r.name);
-    });
-  // Invitation : SIREN déjà connu, on recherche tout de suite
+  const jobTitle = fn === "Autre" ? fnOther : fn;
+  const fullName = `${firstName} ${lastName}`.trim();
+
+  // Brouillon : restauré au chargement, sauvegardé à chaque changement (sans le code)
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (defaults?.siren) search(defaults.siren);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- le brouillon n'est lisible qu'après l'hydratation
+    setReady(true);
+    if (defaults?.siren) { search(defaults.siren); return; }
+    try {
+      // Synchronisation avec un système externe (stockage de l'onglet), possible seulement après l'hydratation
+      const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
+      if (d) {
+        setSiren(d.siren ?? ""); setCompanyName(d.companyName ?? ""); setAddress(d.address ?? ""); setNoSiren(!!d.noSiren);
+        setFirstName(d.firstName ?? ""); setLastName(d.lastName ?? ""); setFn(d.fn ?? ""); setFnOther(d.fnOther ?? "");
+        setClaim(d.claim ?? null); setMandateName(d.mandateName ?? ""); setMandateEmail(d.mandateEmail ?? ""); setEmail(d.email ?? "");
+        if (d.siren && sirenLooksValid(d.siren)) search(d.siren);
+      }
+    } catch { /* brouillon illisible : on repart de zéro */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ siren, companyName, address, noSiren, firstName, lastName, fn, fnOther, claim, mandateName, mandateEmail, email }));
+  }, [ready, siren, companyName, address, noSiren, firstName, lastName, fn, fnOther, claim, mandateName, mandateEmail, email]);
+
+  // Erreur du serveur : on revient à l'étape concernée et on met le champ en évidence (ajusté pendant le rendu)
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (state?.error) {
+      setErr({ error: state.error, field: state.field });
+      if (state.field === "code") setTries((t) => t + 1);
+      if (state.step != null) setStep(state.step);
+    }
+  }
+  useEffect(() => {
+    if (!state?.error) return;
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (state.field) document.getElementById(state.field)?.focus();
+  }, [state, step]);
+
+  // Délai avant de pouvoir renvoyer un code
+  const [seenCode, setSeenCode] = useState(codeState);
+  if (codeState !== seenCode) {
+    setSeenCode(codeState);
+    if (codeState?.sent) setCooldown(RESEND_DELAY);
+    else if (codeState?.retryIn) setCooldown(codeState.retryIn);
+  }
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  function search(value = siren) {
+    startSearch(async () => {
+      try {
+        const r = await lookupCompany(value);
+        setCompany(r);
+        if (r.status === "found") setCompanyName(r.name);
+      } catch {
+        setCompany({ status: "invalid", error: "Le registre ne répond pas pour le moment. Réessayez dans un instant, ou saisissez l'entreprise à la main (« en cours d'immatriculation »)." });
+      }
+    });
+  }
+  const clear = (field: string) => { if (err?.field === field) setErr(null); };
+  const fieldErr = (field: string) => (err?.field === field ? err.error : null);
+  const go = (n: number) => { setErr(null); setStep(n); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
   const personal = !!domain && FREE_EMAIL_PROVIDERS.has(domain);
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !personal;
+  const emailShapeOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailOk = emailShapeOk && !personal;
+  const sirenDigits = siren.replace(/\s/g, "");
+  const sirenBadKey = /^\d{9}$/.test(sirenDigits) && !sirenLooksValid(sirenDigits);
 
   const step1Ok = noSiren ? companyName.trim().length >= 2 : (company?.status === "found" && !company.legal?.struckOff) || (company?.status === "unknown" && companyName.trim().length >= 2);
-  const step2Ok = fullName.trim().length >= 2 && jobTitle.trim().length >= 2 && emailOk;
-  const step3Ok = /^\d{6}$/.test(code);
+  const mandateOk = claim !== "mandated" || (mandateName.trim().length >= 3 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mandateEmail));
+  const step2Missing = [
+    !firstName.trim() && "votre prénom",
+    !lastName.trim() && "votre nom",
+    jobTitle.trim().length < 2 && "votre fonction",
+    !claim && "votre rôle",
+    !mandateOk && "le dirigeant qui vous mandate",
+    !emailOk && "une adresse professionnelle",
+  ].filter(Boolean) as string[];
+
+  /** Étape 2 → 3 : vérification au registre et du domaine, puis passage automatique si tout est clair. */
+  function verifyPerson(force = false) {
+    if (force && check) return go(2);
+    startCheck(async () => {
+      try {
+        const r = await checkSignupPerson({ siren: !noSiren && company && company.status !== "invalid" ? company.siren : "", firstName, lastName, claim: claim ?? "", mandateName, mandateEmail, email });
+        if (r.error) { setErr({ error: r.error, field: r.field }); return; }
+        setCheck(r.check ?? null);
+        const clean = r.check && r.check.signals.length === 0 && r.check.registry.status !== "unavailable";
+        if (clean) go(2);
+      } catch {
+        setErr({ error: "Vérification impossible pour le moment (connexion ?). Réessayez." });
+      }
+    });
+  }
+  const resetCheck = () => setCheck(null);
 
   // Partenaires (cabinet, assureur, banque) : écran à part, atteint par un lien discret
   if (!kind) {
@@ -126,42 +265,52 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   }
 
   return (
-    <div>
+    <div ref={top} className="scroll-mt-6">
       {kind !== "company" && !invite && !partner && (
         <button type="button" onClick={() => { setKind("company"); setStep(0); }} className="mb-4 inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100">
           {KINDS.find((k) => k.id === kind)?.title} · changer
         </button>
       )}
       {/* Étapes */}
-      <ol className="mb-8 flex items-center gap-2" aria-label="Étapes de l'inscription">
+      <ol className="mb-3 flex items-center gap-2" aria-label="Étapes de l'inscription">
         {STEPS.map((s, i) => (
           <li key={s.title} className="flex flex-1 items-center gap-2">
-            <span
+            <button
+              type="button"
+              disabled={i >= step}
+              onClick={() => go(i)}
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition enabled:hover:ring-4 enabled:hover:ring-emerald-100",
                 i < step ? "bg-emerald-600 text-white" : i === step ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400",
               )}
               aria-current={i === step ? "step" : undefined}
+              aria-label={`Étape ${i + 1} : ${s.title}${i < step ? " (terminée, modifier)" : ""}`}
             >
               {i < step ? <Check className="h-4 w-4" /> : i + 1}
-            </span>
+            </button>
             <span className={cn("hidden text-xs font-medium sm:block", i === step ? "text-slate-900" : "text-slate-400")}>{s.title}</span>
             {i < STEPS.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-emerald-300" : "bg-slate-200")} />}
           </li>
         ))}
       </ol>
+      <p className="mb-6 text-sm text-slate-500">
+        <span className="font-medium text-slate-700">Étape {step + 1} sur 3.</span> {STEPS[step].why}
+      </p>
+
+      {err?.error && !err.field && <div className="mb-4"><FormError message={err.error} /></div>}
 
       {step === 0 && (
         <div className="space-y-4">
           {!noSiren ? (
             <>
-              <Field label="Votre entreprise" name="siren" hint="Tapez son nom ou son SIREN (9 chiffres) : les suggestions viennent du registre national des entreprises.">
+              <div>
+                <Label htmlFor="siren">Votre entreprise</Label>
                 <div className="flex gap-2">
                   <Autocomplete<CompanySuggestion>
                     source="company"
                     className="min-w-0 flex-1"
                     value={siren}
-                    onChange={(v) => { setSiren(v); setCompany(null); }}
+                    onChange={(v) => { setSiren(v); setCompany(null); clear("siren"); }}
                     onPick={(c) => { setSiren(c.siren); search(c.siren); }}
                     itemKey={(c) => c.siren}
                     render={(c) => (
@@ -175,15 +324,22 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                       id: "siren",
                       placeholder: "Nom de l'entreprise ou SIREN",
                       autoFocus: !defaults?.siren,
-                      onKeyDown: (e) => { if (e.key === "Enter") { e.preventDefault(); if (/^\d{9}$/.test(siren.replace(/\s/g, ""))) search(); } },
+                      "aria-invalid": sirenBadKey || !!fieldErr("siren") || undefined,
+                      "aria-describedby": "siren-msg",
+                      onKeyDown: (e) => { if (e.key === "Enter") { e.preventDefault(); if (sirenLooksValid(sirenDigits)) search(); } },
                       className: FIELD,
                     }}
                   />
-                  <Button type="button" variant="secondary" onClick={() => search()} disabled={searching || !/^\d{9}$/.test(siren.replace(/\s/g, ""))} className="shrink-0 px-4">
+                  <Button type="button" variant="secondary" onClick={() => search()} disabled={searching || !sirenLooksValid(sirenDigits)} className="shrink-0 px-4">
                     {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Rechercher
                   </Button>
                 </div>
-              </Field>
+                <FieldMsg
+                  id="siren"
+                  error={fieldErr("siren") ?? (sirenBadKey ? "Ce numéro ne correspond à aucun SIREN possible : vérifiez les 9 chiffres (une inversion suffit à le rendre faux)." : null)}
+                  hint="Tapez son nom ou son SIREN (9 chiffres) : les suggestions viennent du registre national des entreprises."
+                />
+              </div>
 
               {company?.status === "invalid" && <FormError message={company.error} />}
               {company?.status === "taken" && <JoinExisting siren={company.siren} />}
@@ -192,24 +348,30 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                   <p className="flex items-center gap-2 text-xs font-medium text-emerald-800"><BadgeCheck className="h-4 w-4" /> Trouvée au registre des entreprises</p>
                   {company.legal && (
                     <p className={cn("mt-2 rounded-md px-3 py-2 text-sm", company.legal.struckOff ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900")}>
-                      {company.legal.struckOff ? "Cette entreprise est radiée : elle ne peut pas ouvrir d'espace." : `Annonce légale : ${company.legal.summary ?? "procédure en cours"}.`}
+                      {company.legal.struckOff ? "Cette entreprise est radiée : elle ne peut pas ouvrir d'espace." : `Annonce légale : ${company.legal.summary ?? "procédure en cours"}. Vous pouvez continuer ; vos partenaires verront cette information.`}
                     </p>
                   )}
                   <p className="mt-2 font-semibold">{company.name} <span className="font-normal text-slate-500">· {company.legalForm}</span></p>
                   <dl className="mt-2 space-y-1 text-sm text-slate-600">
+                    <div><dt className="inline text-slate-400">SIREN : </dt><dd className="inline font-mono">{company.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}</dd></div>
                     <div><dt className="inline text-slate-400">Adresse : </dt><dd className="inline">{company.address}</dd></div>
                     <div><dt className="inline text-slate-400">Activité : </dt><dd className="inline">{company.activity}</dd></div>
+                    {company.createdOn && <div><dt className="inline text-slate-400">Créée le : </dt><dd className="inline">{new Date(company.createdOn).toLocaleDateString("fr-FR")}</dd></div>}
                     <VatStatus siren={company.siren} />
                   </dl>
+                  <p className="mt-3 text-xs text-slate-500">Ce n&apos;est pas la bonne ? Vérifiez le SIREN sur un Kbis ou une facture de l&apos;entreprise.</p>
                 </div>
               )}
               {company?.status === "unknown" && (
                 <div className="space-y-3 rounded-xl bg-slate-50 p-4">
-                  <p className="text-sm text-slate-600">SIREN valide, mais absent du registre de démonstration. Indiquez la raison sociale : elle sera vérifiée lors de la certification.</p>
-                  <Field label="Raison sociale" name="companyName">
-                    <Input id="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Martin Industries" />
-                  </Field>
-                  <Field label="Adresse du siège" name="address">
+                  <p className="text-sm text-slate-600">SIREN valide, mais introuvable au registre pour le moment (entreprise très récente ?). Indiquez la raison sociale : elle sera vérifiée lors de la certification.</p>
+                  <div>
+                    <Label htmlFor="companyName">Raison sociale</Label>
+                    <Input id="companyName" value={companyName} onChange={(e) => { setCompanyName(e.target.value); clear("companyName"); }} placeholder="Martin Industries" aria-invalid={!!fieldErr("companyName") || undefined} />
+                    <FieldMsg id="companyName" error={fieldErr("companyName")} />
+                  </div>
+                  <div>
+                    <Label htmlFor="address">Adresse du siège</Label>
                     <Autocomplete<AddressSuggestion>
                       source="address"
                       value={address}
@@ -221,7 +383,8 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                       footer="Base Adresse Nationale · IGN"
                       inputProps={{ id: "address", placeholder: "12 rue de la Paix, Lyon", className: FIELD }}
                     />
-                  </Field>
+                    <FieldMsg id="address" hint="Elle servira à vous envoyer un code par courrier si besoin." />
+                  </div>
                 </div>
               )}
               <button type="button" onClick={() => { setNoSiren(true); setCompany(null); }} className="text-sm text-slate-500 hover:text-slate-800 hover:underline">
@@ -230,75 +393,166 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
             </>
           ) : (
             <>
-              <Field label="Nom de l'entreprise" name="companyName" hint="Vous ajouterez le SIREN dès qu'il sera attribué : il est nécessaire pour être certifié.">
-                <Input id="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Martin Industries" />
-              </Field>
+              <div>
+                <Label htmlFor="companyName">Nom de l&apos;entreprise</Label>
+                <Input id="companyName" value={companyName} onChange={(e) => { setCompanyName(e.target.value); clear("companyName"); }} placeholder="Martin Industries" aria-invalid={!!fieldErr("companyName") || undefined} />
+                <FieldMsg id="companyName" error={fieldErr("companyName")} hint="Vous ajouterez le SIREN dès qu'il sera attribué : il est nécessaire pour être certifié." />
+              </div>
               <button type="button" onClick={() => setNoSiren(false)} className="text-sm text-slate-500 hover:text-slate-800 hover:underline">J&apos;ai un numéro SIREN</button>
             </>
           )}
-          <Button type="button" className="w-full" disabled={!step1Ok} onClick={() => setStep(1)}>
+          <Button type="button" className="w-full" disabled={!step1Ok} onClick={() => go(1)}>
             {company?.status === "found" ? "C'est bien mon entreprise" : "Continuer"} <ArrowRight className="h-4 w-4" />
           </Button>
+          <Help
+            items={[
+              { q: "Où trouver mon numéro SIREN ?", a: <>Sur l&apos;extrait Kbis, l&apos;avis de situation Insee, vos factures ou vos devis (9 premiers chiffres du SIRET). Vous pouvez aussi taper simplement le nom de l&apos;entreprise.</> },
+              { q: "Mon entreprise n'apparaît pas", a: <>Essayez son nom commercial ou sa ville, ou saisissez le SIREN complet. Une entreprise créée il y a quelques jours peut ne pas encore être publiée : choisissez « en cours d&apos;immatriculation ».</> },
+              { q: "Elle a déjà un espace Sentinelle", a: <>Une entreprise n&apos;a qu&apos;un espace. Demandez à le rejoindre : ses administrateurs reçoivent la demande. Si personne chez vous ne l&apos;a créé, signalez-le : c&apos;est peut-être une usurpation.</> },
+            ]}
+          />
         </div>
       )}
 
       {step === 1 && (
         <div className="space-y-4">
-          <Field label="Nom et prénom" name="fullName">
-            <Input id="fullName" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Camille Martin" autoFocus />
-          </Field>
-          <Field label="Votre fonction" name="jobTitle">
-            <Input id="jobTitle" list="functions" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Dirigeant(e), comptable…" />
-            <datalist id="functions">{FUNCTIONS.map((f) => <option key={f} value={f} />)}</datalist>
-          </Field>
-          <Field label="Adresse mail professionnelle" name="email">
-            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} placeholder="camille@martin-industries.fr" aria-invalid={personal} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="firstName">Prénom</Label>
+              <Input id="firstName" autoComplete="given-name" value={firstName} onChange={(e) => { setFirstName(e.target.value); clear("firstName"); resetCheck(); }} placeholder="Camille" autoFocus aria-invalid={!!fieldErr("firstName") || undefined} aria-describedby="firstName-msg" />
+              <FieldMsg id="firstName" error={fieldErr("firstName")} />
+            </div>
+            <div>
+              <Label htmlFor="lastName">Nom</Label>
+              <Input id="lastName" autoComplete="family-name" value={lastName} onChange={(e) => { setLastName(e.target.value); clear("lastName"); resetCheck(); }} placeholder="Martin" aria-invalid={!!fieldErr("lastName") || undefined} aria-describedby="lastName-msg" />
+              <FieldMsg id="lastName" error={fieldErr("lastName")} />
+            </div>
+          </div>
+          <p className="-mt-2 text-xs text-slate-500">Tels qu&apos;ils figurent sur votre pièce d&apos;identité : ils seront comparés au registre puis à votre identité.</p>
+
+          <div>
+            <Label htmlFor="jobTitle">Votre fonction</Label>
+            <Select id="jobTitle" value={fn} onChange={(e) => { setFn(e.target.value); clear("jobTitle"); if (!claim && /Gérant|Président|général/.test(e.target.value)) setClaim("representative"); }} aria-invalid={!!fieldErr("jobTitle") || undefined}>
+              <option value="">Choisissez…</option>
+              {FUNCTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
+              <option value="Autre">Autre</option>
+            </Select>
+            {fn === "Autre" && <Input className="mt-2" value={fnOther} onChange={(e) => setFnOther(e.target.value)} placeholder="Votre fonction" aria-label="Votre fonction" />}
+            <FieldMsg id="jobTitle" error={fieldErr("jobTitle")} hint="Elle sert à vous envoyer les bonnes alertes (virements, factures, accès)." />
+          </div>
+
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-slate-800">Avez-vous le droit d&apos;inscrire l&apos;entreprise ?</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {([
+                { id: "representative", icon: UserCheck, title: "Je suis représentant légal", text: "Gérant, président, directeur général…" },
+                { id: "mandated", icon: Users, title: "J'agis pour le compte du dirigeant", text: "Il validera votre accès." },
+              ] as const).map((o) => (
+                <label key={o.id} className={cn("flex cursor-pointer gap-2.5 rounded-lg border p-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-brand-500/40", claim === o.id ? "border-brand-600 bg-brand-50/50" : "border-slate-200 hover:border-brand-300")}>
+                  <input type="radio" name="claim-choice" value={o.id} checked={claim === o.id} onChange={() => { setClaim(o.id); clear("claim"); resetCheck(); }} className="sr-only" />
+                  <o.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+                  <span><span className="block font-semibold text-slate-900">{o.title}</span><span className="block text-xs text-slate-500">{o.text}</span></span>
+                </label>
+              ))}
+            </div>
+            <FieldMsg id="claim" error={fieldErr("claim")} hint={claim === "representative" && !noSiren ? "Votre nom sera comparé en direct au Registre national des entreprises." : undefined} />
+          </fieldset>
+
+          {claim === "mandated" && (
+            <div className="space-y-3 rounded-lg bg-slate-50 p-3">
+              <div>
+                <Label htmlFor="mandateName">Nom du dirigeant</Label>
+                <Input id="mandateName" value={mandateName} onChange={(e) => { setMandateName(e.target.value); clear("mandateName"); resetCheck(); }} placeholder="Prénom et nom" aria-invalid={!!fieldErr("mandateName") || undefined} />
+                <FieldMsg id="mandateName" error={fieldErr("mandateName")} hint="Il doit figurer au registre comme dirigeant de l'entreprise." />
+              </div>
+              <div>
+                <Label htmlFor="mandateEmail">Son adresse professionnelle</Label>
+                <Input id="mandateEmail" type="email" value={mandateEmail} onChange={(e) => { setMandateEmail(e.target.value.trim()); clear("mandateEmail"); resetCheck(); }} placeholder="dirigeant@votre-entreprise.fr" aria-invalid={!!fieldErr("mandateEmail") || undefined} />
+                <FieldMsg id="mandateEmail" error={fieldErr("mandateEmail")} hint="Après l'inscription, il recevra une demande pour valider votre accès. Rien n'est envoyé avant." />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <Label htmlFor="email">Adresse mail professionnelle</Label>
+            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value.trim()); clear("email"); resetCheck(); }} placeholder="camille@martin-industries.fr" aria-invalid={personal || !!fieldErr("email") || undefined} aria-describedby="email-msg" />
             <EmailTypoHint value={email} onFix={setEmail} />
             {personal ? (
-              <p role="alert" className="mt-1.5 text-xs text-red-700">{domain} est une messagerie personnelle. Utilisez l&apos;adresse de votre entreprise.</p>
+              <FieldMsg id="email" error={`${domain} est une messagerie personnelle. Utilisez l'adresse de votre entreprise : c'est elle qui prouve votre lien avec elle.`} />
+            ) : fieldErr("email") ? (
+              <FieldMsg id="email" error={fieldErr("email")} />
             ) : emailOk ? (
-              <p className="mt-1.5 flex items-center gap-1 text-xs text-emerald-700">
-                <ShieldCheck className="h-3.5 w-3.5" /> Le domaine <span className="font-medium">{domain}</span> sera proposé pour certifier les mails de l&apos;entreprise.
+              <p id="email-msg" className="mt-1.5 flex items-start gap-1 text-xs text-emerald-700">
+                <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0" /><span>Le domaine <span className="font-medium">{domain}</span> sera proposé pour certifier les mails de l&apos;entreprise.</span>
               </p>
             ) : (
-              <p className="mt-1.5 text-xs text-slate-500">Celle de votre entreprise : les messageries personnelles ne sont pas acceptées.</p>
+              <FieldMsg id="email" hint="Celle de votre entreprise : les messageries personnelles (Gmail, Orange…) ne sont pas acceptées." />
             )}
-          </Field>
-          <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => setStep(0)}><ArrowLeft className="h-4 w-4" /> Retour</Button>
-            <Button type="button" className="flex-1" disabled={!step2Ok} onClick={() => setStep(2)}>Continuer <ArrowRight className="h-4 w-4" /></Button>
           </div>
+
+          {check && <PersonCheckResult check={check} claim={claim} onSwitchToMandate={() => { setClaim("mandated"); resetCheck(); }} />}
+
+          <div className="flex gap-2">
+            <Button type="button" variant="secondary" onClick={() => go(0)}><ArrowLeft className="h-4 w-4" /> Retour</Button>
+            <Button type="button" className="flex-1" disabled={step2Missing.length > 0 || checking} onClick={() => verifyPerson(!!check)}>
+              {checking ? <><Loader2 className="h-4 w-4 animate-spin" /> Vérification au registre…</> : check ? <>Continuer quand même <ArrowRight className="h-4 w-4" /></> : <>Vérifier et continuer <ArrowRight className="h-4 w-4" /></>}
+            </Button>
+          </div>
+          {step2Missing.length > 0 && <p className="text-xs text-slate-500">Il manque : {step2Missing.join(", ")}.</p>}
+          <Help
+            items={[
+              { q: "Pourquoi une adresse professionnelle ?", a: <>Elle prouve que vous faites partie de l&apos;entreprise, et son domaine (ex. martin-industries.fr) servira à certifier vos mails auprès de vos partenaires.</> },
+              { q: "Je ne suis pas le dirigeant", a: <>Choisissez « J&apos;agis pour le compte du dirigeant ». Vous créez l&apos;espace tout de suite ; le dirigeant valide ensuite votre accès d&apos;un clic. En attendant, les actions sensibles (RIB, IBAN) restent bloquées.</> },
+              { q: "Mon nom n'est pas trouvé au registre", a: <>Vérifiez l&apos;orthographe et utilisez le nom de naissance si c&apos;est lui qui est inscrit. Sinon, vous pourrez prouver votre lien par délégation ou par un code envoyé par courrier au siège.</> },
+              { q: "Que faites-vous de ces informations ?", a: <>Elles servent uniquement à vérifier qui agit pour l&apos;entreprise. La liste des dirigeants n&apos;est jamais affichée ni conservée : nous gardons seulement le résultat.</> },
+            ]}
+          />
         </div>
       )}
 
       {step === 2 && (
-        <form action={action} className="space-y-4">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            // Envoi géré à la main : React ne vide pas le formulaire (cases cochées et code restent en place après une erreur)
+            e.preventDefault();
+            const submitter = (e.nativeEvent as SubmitEvent).submitter;
+            const fd = new FormData(e.currentTarget);
+            if (submitter?.id === "send-code") return startSubmit(() => sendCode(fd));
+            const missing = !/^\d{6}$/.test(code) ? { field: "code", error: "Saisissez le code à 6 chiffres reçu par mail." } : !honor ? { field: "honor", error: "Confirmez sur l'honneur être habilité(e) à inscrire l'entreprise." } : !consent ? { field: "consent", error: "Acceptez les conditions d'utilisation pour continuer." } : null;
+            if (missing) { setErr(missing); document.getElementById(missing.field)?.focus(); return; }
+            startSubmit(() => action(fd));
+          }}
+        >
           {invite && <input type="hidden" name="invite" value={invite} />}
           {partner && <input type="hidden" name="partner" value={partner.token} />}
           <input type="hidden" name="kind" value={kind} />
           {!noSiren && company && company.status !== "invalid" && <input type="hidden" name="siren" value={company.siren} />}
           <input type="hidden" name="companyName" value={companyName} />
           {address && <input type="hidden" name="address" value={address} />}
-          <input type="hidden" name="fullName" value={fullName} />
+          <input type="hidden" name="firstName" value={firstName} />
+          <input type="hidden" name="lastName" value={lastName} />
           <input type="hidden" name="jobTitle" value={jobTitle} />
+          <input type="hidden" name="claim" value={claim ?? ""} />
+          {claim === "mandated" && <><input type="hidden" name="mandateName" value={mandateName} /><input type="hidden" name="mandateEmail" value={mandateEmail} /></>}
           <input type="hidden" name="email" value={email} />
 
-          <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm">
-            <p className="font-medium">{companyName}</p>
-            <p className="text-slate-500">{fullName} · {jobTitle} · {email}</p>
-          </div>
+          <dl className="divide-y divide-slate-200 rounded-xl bg-slate-50 px-4 text-sm">
+            <Recap label="Entreprise" value={<>{companyName}{company?.status === "found" && <span className="text-slate-500"> · SIREN {company.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}</span>}</>} onEdit={() => go(0)} />
+            <Recap label="Vous" value={<>{fullName} · {jobTitle}<span className="block text-slate-500">{claim === "representative" ? "Représentant légal" : `Pour le compte de ${mandateName}`}</span></>} onEdit={() => go(1)} />
+            <Recap label="Adresse" value={email} onEdit={() => go(1)} />
+          </dl>
+
           {!codeState?.sent ? (
             <div className="space-y-3">
-              <p className="text-sm text-slate-600">
-                Pour prouver que cette adresse est bien la vôtre, nous y envoyons un code à 6 chiffres. Pas de mot de passe à retenir.
-              </p>
-              <Button type="submit" formAction={sendCode} variant="secondary" className="w-full" disabled={sending}>
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} M&apos;envoyer le code
+              <Button id="send-code" type="submit" className="w-full" disabled={sending || cooldown > 0}>
+                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {cooldown > 0 ? `Nouvel envoi possible dans ${cooldown} s` : `Envoyer le code à ${email}`}
               </Button>
               <FormError message={codeState?.error} />
             </div>
           ) : (
-            <Field label={`Code reçu à ${email}`} name="code">
+            <div>
+              <Label htmlFor="code">Code reçu à {email}</Label>
               <Input
                 id="code"
                 name="code"
@@ -306,29 +560,56 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
                 autoComplete="one-time-code"
                 maxLength={6}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); clear("code"); }}
+                onPaste={(e) => { const d = e.clipboardData.getData("text").replace(/\D/g, ""); if (d.length >= 6) { e.preventDefault(); setCode(d.slice(0, 6)); } }}
                 placeholder="123456"
                 className="text-center text-lg tracking-[0.4em]"
+                aria-invalid={!!fieldErr("code") || undefined}
+                aria-describedby="code-msg"
                 autoFocus
               />
-              <button type="submit" formAction={sendCode} className="mt-1.5 text-xs text-brand-700 hover:underline" disabled={sending}>Renvoyer le code</button>
-            </Field>
+              <FieldMsg id="code" error={fieldErr("code")} hint={`Valable 1 heure. Seul le dernier code reçu fonctionne.`} />
+              {tries >= 3 && <p className="mt-1.5 text-xs text-amber-800">Plusieurs essais sans succès : demandez un nouveau code, et vérifiez qu&apos;il s&apos;agit du mail le plus récent.</p>}
+              <div className="mt-1.5 flex items-center justify-between text-xs">
+                <button id="send-code" type="submit" className="text-brand-700 hover:underline disabled:text-slate-400 disabled:no-underline" disabled={sending || cooldown > 0}>
+                  {cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : "Renvoyer le code"}
+                </button>
+                <button type="button" onClick={() => go(1)} className="text-slate-500 hover:underline">Changer d&apos;adresse</button>
+              </div>
+              {codeState?.error && <div className="mt-2"><FormError message={codeState.error} /></div>}
+            </div>
           )}
-          <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 text-sm text-slate-600">
-            <input type="checkbox" name="consent" className="mt-0.5 accent-brand-600" />
+
+          <label className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-sm text-slate-600", fieldErr("honor") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
+            <input id="honor" type="checkbox" name="honor" checked={honor} onChange={(e) => { setHonor(e.target.checked); clear("honor"); }} className="mt-0.5 accent-brand-600" />
             <span>
-              J&apos;accepte les conditions d&apos;utilisation et je confirme agir pour le compte de <span className="font-medium text-slate-800">{companyName}</span>.
-              Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
+              Je certifie sur l&apos;honneur être <span className="font-medium text-slate-800">{fullName || "la personne indiquée"}</span> et être habilité(e) à inscrire <span className="font-medium text-slate-800">{companyName}</span>
+              {claim === "mandated" ? <> à la demande de {mandateName}</> : null}. Une fausse déclaration est passible de poursuites (article 441-7 du code pénal).
+            </span>
+          </label>
+          <label className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-sm text-slate-600", fieldErr("consent") ? "border-red-300 bg-red-50/40" : "border-slate-200")}>
+            <input id="consent" type="checkbox" name="consent" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear("consent"); }} className="mt-0.5 accent-brand-600" />
+            <span>
+              J&apos;accepte les conditions d&apos;utilisation. Les données de l&apos;entreprise servent uniquement à la protéger contre la fraude, et restent cloisonnées.
               {partner && <> J&apos;accepte que <span className="font-medium text-slate-800">{partner.name}</span> suive notre niveau de protection (jamais nos mails ni nos coordonnées bancaires).</>}
             </span>
           </label>
-          <FormError message={state?.error} />
+          {(err?.field === "honor" || err?.field === "consent") && <FormError message={err.error} />}
+
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => setStep(1)} disabled={pending}><ArrowLeft className="h-4 w-4" /> Retour</Button>
-            <Button type="submit" className="flex-1" disabled={pending || !step3Ok}>
-              {pending ? "Création de l'espace…" : invite ? "Créer ma page et rejoindre le réseau" : "Créer l'espace de l'entreprise"}
+            <Button type="button" variant="secondary" onClick={() => go(1)} disabled={pending}><ArrowLeft className="h-4 w-4" /> Retour</Button>
+            <Button id="create-space" type="submit" className="flex-1" disabled={pending || !codeState?.sent}>
+              {pending ? <><Loader2 className="h-4 w-4 animate-spin" /> Création de l&apos;espace…</> : invite ? "Créer ma page et rejoindre le réseau" : "Créer l'espace de l'entreprise"}
             </Button>
           </div>
+          <p className="text-xs text-slate-500">Ensuite, trois preuves rapides (identité, lien avec l&apos;entreprise, téléphone) : environ 3 minutes.</p>
+          <Help
+            items={[
+              { q: "Je ne reçois pas le code", a: <>Attendez une minute, puis regardez dans les courriers indésirables. L&apos;expéditeur est « Sentinelle ». Vérifiez aussi l&apos;adresse ci-dessus. Certaines messageries d&apos;entreprise retiennent les mails automatiques : demandez à votre prestataire informatique d&apos;autoriser l&apos;expéditeur.</> },
+              { q: "Pourquoi pas de mot de passe ?", a: <>Un code à usage unique ne peut pas être réutilisé ni deviné, et il prouve à chaque fois que vous recevez bien les mails de cette adresse. Vous pourrez ajouter un mot de passe plus tard.</> },
+              { q: "Que se passe-t-il si je ferme la page ?", a: <>Vos réponses restent dans cet onglet : en revenant, vous reprenez où vous en étiez. Le code, lui, n&apos;est jamais enregistré.</> },
+            ]}
+          />
         </form>
       )}
 
@@ -349,6 +630,37 @@ export function SignupForm({ invite, defaults, partner }: { invite?: string; def
   );
 }
 
+function Recap({ label, value, onEdit }: { label: string; value: ReactNode; onEdit: () => void }) {
+  return (
+    <div className="flex items-start gap-3 py-2.5">
+      <dt className="w-20 shrink-0 text-slate-400">{label}</dt>
+      <dd className="min-w-0 flex-1 break-words text-slate-800">{value}</dd>
+      <button type="button" onClick={onEdit} className="shrink-0 text-xs text-brand-700 hover:underline" aria-label={`Modifier : ${label}`}><Pencil className="inline h-3 w-3" /> Modifier</button>
+    </div>
+  );
+}
+
+/** Résultat des vérifications de l'étape 2 : ce qui est confirmé, ce qui sera vérifié de plus près. */
+function PersonCheckResult({ check, claim, onSwitchToMandate }: { check: PersonCheck; claim: string | null; onSwitchToMandate: () => void }) {
+  const r = check.registry;
+  return (
+    <div className="space-y-2 rounded-lg border border-slate-200 p-3 text-sm" aria-live="polite">
+      {r.status === "match" && <p className="flex items-start gap-2 text-emerald-800"><BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" /> {claim === "representative" ? "Vous figurez" : "Le dirigeant figure"} au Registre national des entreprises{r.role ? ` (${r.role})` : ""}.{claim === "representative" && " Votre lien avec l'entreprise est prouvé."}</p>}
+      {r.status === "nomatch" && (
+        <div className="text-amber-900">
+          <p className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {claim === "representative" ? "Ce nom ne figure pas parmi les dirigeants inscrits au registre." : "Ce nom ne figure pas parmi les dirigeants inscrits au registre."}</p>
+          <p className="mt-1 pl-6 text-xs text-slate-600">Vérifiez l&apos;orthographe (nom de naissance). Vous pouvez continuer : il faudra prouver votre lien par délégation ou par courrier.</p>
+          {claim === "representative" && <button type="button" onClick={onSwitchToMandate} className="mt-1 pl-6 text-xs font-medium text-brand-700 hover:underline">Je ne suis pas dirigeant : j&apos;agis pour son compte</button>}
+        </div>
+      )}
+      {r.status === "unavailable" && <p className="flex items-start gap-2 text-slate-600"><CircleHelp className="mt-0.5 h-4 w-4 shrink-0" /> Le registre ne répond pas pour le moment : la vérification sera faite à l&apos;étape suivante.</p>}
+      {check.domain?.recent && (
+        <p className="flex items-start gap-2 text-amber-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Le domaine de votre adresse a été créé {check.domain.label}{check.domain.simulated ? " (simulé en démo)" : ""}. C&apos;est fréquent chez les fraudeurs : votre compte sera vérifié de plus près.</p>
+      )}
+    </div>
+  );
+}
+
 /** L'entreprise a déjà un espace : on peut demander à le rejoindre (les administrateurs décident). */
 function JoinExisting({ siren }: { siren: string }) {
   const [fullName, setFullName] = useState("");
@@ -363,8 +675,8 @@ function JoinExisting({ siren }: { siren: string }) {
       ) : (
         <>
           <div className="grid gap-2 sm:grid-cols-2">
-            <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Votre nom" />
-            <Input value={email} onChange={(e) => setEmail(e.target.value.trim())} type="email" placeholder="Adresse professionnelle" />
+            <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Votre nom" aria-label="Votre nom" />
+            <Input value={email} onChange={(e) => setEmail(e.target.value.trim())} type="email" placeholder="Adresse professionnelle" aria-label="Adresse professionnelle" />
           </div>
           <Button type="button" variant="secondary" disabled={pending} onClick={() => start(async () => setResult(await requestToJoin(siren, fullName, email)))}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Demander à rejoindre l&apos;espace

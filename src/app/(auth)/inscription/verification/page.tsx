@@ -10,7 +10,7 @@ export default async function VerificationPage() {
   const s = await getSession();
   const db = createAdminClient();
   const [{ data: m }, { data: att }] = await Promise.all([
-    db.from("organization_members").select("identity_method, identity_verified_at, org_link_method, org_link_verified_at, phone, phone_verified_at").eq("id", s.member.id).single(),
+    db.from("organization_members").select("identity_method, identity_verified_at, org_link_method, org_link_verified_at, phone, phone_verified_at, signup_claim, mandate_name, mandate_email, signup_signals").eq("id", s.member.id).single(),
     db.from("partner_portfolios").select("id").eq("client_org_id", s.organization.id).eq("status", "active").eq("attest_identity", true).limit(1).maybeSingle(),
   ]);
   return (
@@ -22,6 +22,8 @@ export default async function VerificationPage() {
       orgLink={m?.org_link_verified_at ? m.org_link_method : null}
       phone={m?.phone_verified_at && m.phone ? m.phone.replace(/^(\+33|0)(\d)(\d{2})\d{4}(\d{2})$/, "0$2 $3 •• •• $4") : null}
       partnerAttest={!!att}
+      mandate={m?.signup_claim === "mandated" && m.mandate_name ? { name: m.mandate_name, email: m.mandate_email ?? "" } : null}
+      signals={Array.isArray(m?.signup_signals) ? (m.signup_signals as { text: string }[]).map((x) => x.text) : []}
     />
   );
 }

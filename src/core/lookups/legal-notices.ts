@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { lookupRegistry } from "@/core/network/registry-data";
 import { cached, getJson } from "./cache";
 
 /**
@@ -53,6 +54,8 @@ const fr = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeri
 export async function legalStatus(siren: string | null | undefined): Promise<LegalStatus | null> {
   if (!siren || !/^\d{9}$/.test(siren)) return null;
   if (env.DEMO_MODE && DEMO[siren]) return assess(DEMO[siren](), true);
+  // Toute autre entreprise fictive du registre de démo : jamais de requête (son SIREN peut appartenir à une vraie entreprise)
+  if (env.DEMO_MODE && lookupRegistry(siren)) return assess([], true);
   return cached(`bodacc:${siren}`, 6 * 3600_000, async () => {
     const url =
       "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records?" +

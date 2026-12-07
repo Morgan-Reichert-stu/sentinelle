@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, Check, Fingerprint, IdCard, Landmark, Loader2, Mail, MailOpen, Phone, UserCheck, UserRound } from "lucide-react";
+import { AlertTriangle, ArrowRight, Building2, Check, Fingerprint, IdCard, Landmark, Loader2, Mail, MailOpen, Phone, UserCheck, UserRound } from "lucide-react";
 import { Button, DemoTag, FormError, Input, cn } from "@/components/ui";
 import { checkRegistryLink, confirmOrgLink, confirmPhone, proveMyIdentity, startDelegation, startMailCode, startPhone, type VerifyState } from "./actions";
 
@@ -11,7 +11,7 @@ import { checkRegistryLink, confirmOrgLink, confirmPhone, proveMyIdentity, start
  * (entreprise au registre, personne, adresse mail par code). Les trois suivantes se font ici.
  * Chaque étape dit POURQUOI on la demande. On peut continuer plus tard (accès limité).
  */
-type Props = { companyName: string; fullName: string; email: string; identity: string | null; orgLink: string | null; phone: string | null; partnerAttest: boolean };
+type Props = { companyName: string; fullName: string; email: string; identity: string | null; orgLink: string | null; phone: string | null; partnerAttest: boolean; mandate: { name: string; email: string } | null; signals: string[] };
 
 const IDENTITY_LABEL: Record<string, string> = { digital_id: "Identité numérique", id_document: "Pièce d'identité et selfie", partner: "Attestation de votre cabinet ou banque" };
 const LINK_LABEL: Record<string, string> = { registry: "Dirigeant au Registre national des entreprises", delegation: "Délégation validée par le dirigeant", mail: "Code reçu par courrier au siège" };
@@ -26,6 +26,8 @@ export function AccountVerification(p: Props) {
     { done: !!p.phone, title: "Téléphone de confiance", detail: p.phone ?? "Il servira à valider les actions sensibles, comme publier un nouveau RIB.", icon: Phone },
   ];
   const count = steps.filter((s) => s.done).length;
+  // Inscription terminée : le brouillon du formulaire n'a plus lieu d'être
+  useEffect(() => { sessionStorage.removeItem("sentinelle-signup-draft"); }, []);
   const current = steps.findIndex((s) => !s.done);
 
   return (
@@ -34,6 +36,17 @@ export function AccountVerification(p: Props) {
       <p className="mt-1 text-sm text-slate-500">
         Vos partenaires doivent pouvoir vous faire confiance. Chaque preuve rend {p.companyName} plus difficile à usurper.
       </p>
+
+      {p.signals.length > 0 && count < 6 && (
+        <div className="mt-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-medium">Votre compte sera vérifié de plus près</p>
+            <ul className="mt-0.5 text-amber-800">{p.signals.map((s) => <li key={s}>{s}</li>)}</ul>
+            <p className="mt-1 text-xs text-amber-800">Rien d&apos;anormal si vous êtes de bonne foi : terminez simplement les preuves ci-dessous.</p>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6">
         <div className="flex items-baseline justify-between text-sm">
@@ -56,7 +69,7 @@ export function AccountVerification(p: Props) {
                 <p className={cn("font-semibold", s.done ? "text-slate-700" : "text-slate-900")}>{s.title}</p>
                 <p className="mt-0.5 text-sm text-slate-500">{s.detail}</p>
                 {i === current && i === 3 && <IdentityStep partnerAttest={p.partnerAttest} />}
-                {i === current && i === 4 && <OrgLinkStep fullName={p.fullName} />}
+                {i === current && i === 4 && <OrgLinkStep fullName={p.fullName} mandate={p.mandate} />}
                 {i === current && i === 5 && <PhoneStep />}
               </div>
             </div>
@@ -123,10 +136,10 @@ function IdentityStep({ partnerAttest }: { partnerAttest: boolean }) {
 }
 
 /* ---------- 5. Lien avec l'entreprise ---------- */
-function OrgLinkStep({ fullName }: { fullName: string }) {
+function OrgLinkStep({ fullName, mandate }: { fullName: string; mandate: Props["mandate"] }) {
   const [registry, setRegistry] = useState<VerifyState>();
   const [checking, startCheck] = useTransition();
-  const [mode, setMode] = useState<"delegation" | "mail" | null>(null);
+  const [mode, setMode] = useState<"delegation" | "mail" | null>(mandate ? "delegation" : null);
   const [delegation, askDelegation, asking] = useActionState(startDelegation, undefined);
   const [mail, setMail] = useState<VerifyState>();
   const [mailPending, startMail] = useTransition();
@@ -137,13 +150,16 @@ function OrgLinkStep({ fullName }: { fullName: string }) {
 
   return (
     <div className="mt-3 space-y-3">
-      <div className="rounded-md bg-slate-50 p-3">
+      {mandate && (
+        <p className="text-sm text-slate-700">Vous agissez pour le compte de <b className="font-semibold">{mandate.name}</b> : envoyez-lui la demande de validation.</p>
+      )}
+      {!mandate && <div className="rounded-md bg-slate-50 p-3">
         <p className="text-sm text-slate-700">Si <b className="font-semibold">{fullName}</b> est dirigeant, le Registre national des entreprises suffit.</p>
         <Button type="button" variant="secondary" className="mt-2" disabled={checking} onClick={() => startCheck(async () => setRegistry(await checkRegistryLink()))}>
           {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />} Vérifier au registre
         </Button>
         <Result state={registry} />
-      </div>
+      </div>}
 
       <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={() => setMode("delegation")} className={cn("rounded-md border p-3 text-left text-sm transition-colors", mode === "delegation" ? "border-brand-600 bg-brand-50/50" : "border-slate-200 hover:border-brand-300")}>
@@ -158,7 +174,7 @@ function OrgLinkStep({ fullName }: { fullName: string }) {
 
       {mode === "delegation" && !sent && (
         <form action={askDelegation} className="flex gap-2">
-          <Input name="email" type="email" placeholder="Adresse mail du dirigeant" required />
+          <Input name="email" type="email" placeholder="Adresse mail du dirigeant" defaultValue={mandate?.email} aria-label="Adresse mail du dirigeant" required />
           <Button type="submit" disabled={asking}>{asking ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Envoyer</Button>
         </form>
       )}
