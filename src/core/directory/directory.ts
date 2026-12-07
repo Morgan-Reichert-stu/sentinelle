@@ -1,21 +1,42 @@
 import "server-only";
 import { lookupRegistry, type RegistryEntry } from "@/core/network/registry-data";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
+import { cached, getJson } from "@/core/lookups/cache";
 import { legalFormLabel, sectionLabel } from "./labels";
 
 /**
  * ANNUAIRE DES ENTREPRISES
  *  - registre de démonstration (entreprises fictives) en premier ;
- *  - puis la base Sirene importée (données publiques INSEE, `pnpm directory:import`).
+ *  - puis la base Sirene importée (données publiques INSEE, `pnpm directory:import`) ;
+ *  - sinon le registre national en direct (API « Recherche d'entreprises », sans clé).
  * Une fiche est « revendiquée » dès qu'une organisation Sentinelle porte ce SIREN.
  */
-export type CompanyRecord = RegistryEntry & { source: "demo" | "sirene" };
+export type CompanyRecord = RegistryEntry & { source: "demo" | "sirene"; closed?: boolean };
+
+type ApiCompany = { siren: string; nom_complet: string; nature_juridique?: string; activite_principale?: string; section_activite_principale?: string; date_creation?: string; etat_administratif?: string; siege?: { adresse?: string } };
 
 export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord | null> {
-  const demo = lookupRegistry(siren);
+  const demo = env.DEMO_MODE ? lookupRegistry(siren) : null;
   if (demo) return { ...demo, source: "demo" };
   const { data: c } = await createAdminClient().from("directory_companies").select("*").eq("siren", siren).maybeSingle();
-  if (!c) return null;
+  if (!c) {
+    // Registre national en direct : toute la France, y compris les entreprises fermées (pour pouvoir le dire)
+    const api = await cached(`siren:${siren}`, 6 * 3600_000, () => getJson<{ results?: ApiCompany[] }>(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&per_page=3`, 4000));
+    const r = api?.results?.find((x) => x.siren === siren);
+    if (!r) return null;
+    return {
+      siren,
+      name: r.nom_complet,
+      legalForm: legalFormLabel(r.nature_juridique ?? null),
+      address: r.siege?.adresse ?? "",
+      activity: `${sectionLabel(r.section_activite_principale ?? null)}${r.activite_principale ? ` (NAF ${r.activite_principale})` : ""}`,
+      createdOn: r.date_creation ?? "",
+      representatives: [],
+      source: "sirene",
+      closed: r.etat_administratif === "C",
+    };
+  }
   return {
     siren: c.siren,
     name: c.name,

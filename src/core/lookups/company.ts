@@ -1,6 +1,7 @@
 import "server-only";
 import { lookupRegistry } from "@/core/network/registry-data";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
 import { cached, getJson } from "./cache";
 import { vatFromSiren } from "./vat";
 
@@ -25,9 +26,9 @@ export async function suggestCompanies(raw: string): Promise<CompanySuggestion[]
   const out: CompanySuggestion[] = [];
   const push = (s: CompanySuggestion) => { if (!out.some((o) => o.siren === s.siren)) out.push(s); };
 
-  // 1. Démo
+  // 1. Démo (instance de démonstration uniquement)
   const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  for (const siren of DEMO_SIRENS) {
+  for (const siren of env.DEMO_MODE ? DEMO_SIRENS : []) {
     const e = lookupRegistry(siren)!;
     if (isSiren ? siren.startsWith(digits) : norm(e.name).includes(norm(q))) {
       push({ siren, name: e.name, address: e.address, city: e.address.split(/\d{5}\s/)[1] ?? "", vat: vatFromSiren(siren), activity: e.activity, source: "demo" });
@@ -46,7 +47,7 @@ export async function suggestCompanies(raw: string): Promise<CompanySuggestion[]
       getJson<ApiResult>(`https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(q)}&per_page=6&etat_administratif=A`, 2500),
     );
     for (const r of api?.results ?? []) {
-      if (DEMO_SIRENS.includes(r.siren)) continue; // les fiches fictives de la démo priment
+      if (env.DEMO_MODE && DEMO_SIRENS.includes(r.siren)) continue; // les fiches fictives de la démo priment
       push({ siren: r.siren, name: r.nom_complet, address: r.siege?.adresse ?? "", city: r.siege?.libelle_commune ?? "", vat: vatFromSiren(r.siren), activity: r.activite_principale ?? null, source: "registre" });
     }
   }

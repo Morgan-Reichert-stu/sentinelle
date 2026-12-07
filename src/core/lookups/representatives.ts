@@ -13,7 +13,7 @@ export type Representative = { name: string; role: string | null };
 type Api = { results?: { siren: string; dirigeants?: { type_dirigeant?: string; nom?: string; prenoms?: string; qualite?: string }[] }[] };
 
 export async function registryRepresentatives(siren: string): Promise<{ list: Representative[]; source: "demo" | "rne" } | null> {
-  const demo = lookupRegistry(siren);
+  const demo = env.DEMO_MODE ? lookupRegistry(siren) : null;
   if (demo) return { list: demo.representatives.map((name) => ({ name, role: `Représentant légal (${demo.legalForm})` })), source: "demo" };
   if (!/^\d{9}$/.test(siren)) return null;
   const data = await cached(`rne:${siren}`, 6 * 3600_000, () => getJson<Api>(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&per_page=1`, 4000));

@@ -167,7 +167,8 @@ export async function lookupCompany(rawSiren: string): Promise<CompanyLookup> {
   if (taken) return { status: "taken", siren };
   const e = await lookupCompanyRecord(siren);
   if (!e) return { status: "unknown", siren };
-  const { source: _source, ...entry } = e;
+  if (e.closed) return { status: "invalid", error: `${e.name} est fermée au registre des entreprises : elle ne peut pas ouvrir d'espace.` };
+  const { source: _source, closed: _closed, ...entry } = e;
   // Annonces légales (BODACC) : une entreprise radiée ne peut pas ouvrir d'espace ; une procédure est signalée
   const { legalStatus } = await import("@/core/lookups/legal-notices");
   const ls = await legalStatus(siren).catch(() => null);
