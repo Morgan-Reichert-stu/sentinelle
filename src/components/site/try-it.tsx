@@ -57,7 +57,8 @@ export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
   return (
     <div className={cn(!hero && "mx-auto max-w-2xl")}>
       <form onSubmit={(e) => { e.preventDefault(); check(q); }} noValidate>
-        <label htmlFor="try-input" className={cn("mb-2 block text-sm font-medium", hero ? "text-brand-100" : "text-slate-700")}>
+        {/* Dans le hero, la consigne est lue par les lecteurs d'écran mais pas affichée : le champ se suffit (page moins chargée) */}
+        <label htmlFor="try-input" className={cn(hero ? "sr-only" : "mb-2 block text-sm font-medium text-slate-700")}>
           Un doute sur un IBAN, une adresse mail, un numéro ou un site ? Vérifiez-le ici, sans compte.
         </label>
         <div className={cn("flex gap-2 rounded-full border bg-white p-1.5 shadow-sm focus-within:ring-4", hero ? "border-white focus-within:ring-white/30" : "border-slate-300 focus-within:border-brand-600 focus-within:ring-brand-600/10")}>
@@ -68,7 +69,7 @@ export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
             name="q"
             value={q}
             onChange={(e) => { setQ(e.target.value); if (error) setError(null); }}
-            placeholder="FR76 3000 6000…, compta@fournisseur.fr…"
+            placeholder={hero ? "Collez un IBAN, une adresse mail ou un site…" : "FR76 3000 6000…, compta@fournisseur.fr…"}
             autoComplete="off"
             spellCheck={false}
             aria-describedby={error ? "try-error" : undefined}
@@ -81,23 +82,29 @@ export function TryIt({ variant = "light" }: { variant?: "light" | "hero" }) {
         </div>
       </form>
 
-      <div className={cn("mt-3 flex flex-wrap items-center gap-2 text-sm", !hero && "justify-center")}>
-        <span className={hero ? "text-brand-100" : "text-slate-600"}>Essayez avec</span>
-        {EXAMPLES.map((e) => (
-          <button
-            key={e.value}
-            type="button"
-            onClick={() => check(e.value)}
-            className={cn(
-              "min-h-9 rounded-full border px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-              hero ? "border-white/25 text-white hover:bg-white/10 focus-visible:outline-white" : "border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-800 focus-visible:outline-brand-700",
-            )}
-          >
-            {e.label}
-            <span className="sr-only"> : {e.value}</span>
+      {hero ? (
+        <p className="mt-3 text-sm text-brand-100">
+          Exemple&nbsp;:{" "}
+          <button type="button" onClick={() => check(EXAMPLES[0].value)} className="rounded font-medium text-white underline underline-offset-4 hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            {EXAMPLES[0].label}<span className="sr-only"> : {EXAMPLES[0].value}</span>
           </button>
-        ))}
-      </div>
+        </p>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
+          <span className="text-slate-600">Essayez avec</span>
+          {EXAMPLES.map((e) => (
+            <button
+              key={e.value}
+              type="button"
+              onClick={() => check(e.value)}
+              className="min-h-9 rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+            >
+              {e.label}
+              <span className="sr-only"> : {e.value}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div aria-live="polite" className="mt-4">
         {error && <p id="try-error" className={cn("text-sm", hero ? "font-medium text-amber-200" : "text-red-700")}>{error}</p>}

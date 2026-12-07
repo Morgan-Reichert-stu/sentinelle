@@ -61,11 +61,12 @@ export function SiteHeader() {
     <MotionConfig reducedMotion="user">
       {/* En haut de page : barre blanche pleine largeur ; au défilement, seule la pilule reste visible */}
       <Navbar className="group/nav bg-white transition-colors duration-200 data-[scrolled=true]:bg-transparent">
-        <NavBody className="h-16 gap-4 py-0">
-          <div className="shrink-0">{logo}</div>
+        {/* Même largeur et mêmes marges que le contenu (max-w-6xl, px-6) ; trois colonnes : liens au vrai centre */}
+        <NavBody className="h-16 max-w-6xl gap-4 px-6 py-0 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <div className="justify-self-start">{logo}</div>
           {/* Liens dans le flux (et non en position absolue comme dans la bibliothèque) : ils ne peuvent plus chevaucher le logo ni les boutons */}
-          <NavItems items={items} className="static inset-auto min-w-0 flex-1 space-x-0 lg:space-x-0" />
-          <div className="relative z-20 flex shrink-0 items-center gap-2">
+          <NavItems items={items} className="static inset-auto flex-none space-x-0 lg:space-x-0" />
+          <div className="relative z-20 flex items-center gap-2 justify-self-end">
             <Link href="/login" className="group-data-[scrolled=true]/nav:hidden inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">Se connecter</Link>
             <HoverLink href="/signup" size="sm">Essayer gratuitement</HoverLink>
           </div>

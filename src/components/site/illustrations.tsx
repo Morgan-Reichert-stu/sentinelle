@@ -35,8 +35,9 @@ export function IlluAction() {
 export function IlluNetwork() {
   return (
     <svg viewBox="0 0 120 80" className="h-16 w-auto" aria-hidden>
-      <g {...S}><circle cx="24" cy="40" r="12" /><circle cx="96" cy="22" r="10" /><circle cx="96" cy="60" r="10" /><path d="M36 38l50-14M36 44l50 14" /></g>
-      <Accent x={50} y={28} s={1} />
+      {/* Sentinelle (l'hexagone) relie les entreprises : le nœud de départ, pas un motif posé sur les traits */}
+      <g {...S}><circle cx="96" cy="22" r="10" /><circle cx="96" cy="60" r="10" /><path d="M33 37l53-13M33 43l53 15" /></g>
+      <Accent x={12} y={28.5} s={1} />
     </svg>
   );
 }

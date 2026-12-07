@@ -34,7 +34,7 @@ export function Devices() {
   const digits = ["4", "2"].map((d, i) => (step > i ? d : ""));
   const ok = step >= DONE;
   return (
-    <div ref={ref} className="relative mx-auto max-w-4xl pb-10">
+    <div ref={ref} className="relative mx-auto w-full max-w-4xl pb-10">
       {/* Ordinateur */}
       <div className="relative mx-auto w-[88%]">
         <div className="rounded-t-xl border-[10px] border-b-0 border-slate-800 bg-slate-800">

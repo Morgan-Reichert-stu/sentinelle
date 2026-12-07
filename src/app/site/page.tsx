@@ -85,11 +85,7 @@ export default function SitePage() {
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-brand-100">
                 Faux RIB, faux dirigeant, faux fournisseur&nbsp;: <span translate="no">Sentinelle</span> vérifie avant que l&apos;argent ne parte, même quand vous n&apos;êtes pas là.
               </p>
-              <div className="mt-8"><TryIt variant="hero" /></div>
-              <p className="mt-6 text-sm text-brand-100">
-                Gratuit pour votre entreprise.{" "}
-                <Link href="/signup" className="font-semibold text-white underline underline-offset-4 hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Créer la page de mon entreprise</Link>
-              </p>
+              <div className="mt-9"><TryIt variant="hero" /></div>
             </div>
           </div>
         </section>

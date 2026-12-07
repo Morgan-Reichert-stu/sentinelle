@@ -145,7 +145,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
               className="absolute inset-0 h-full w-full rounded-full bg-gray-100 dark:bg-neutral-800"
             />
           )}
-          <span className={cn("relative z-20", item.active && "underline decoration-2 underline-offset-[6px]")}>{item.name}</span>
+          <span className={cn("relative z-20", item.active && "font-semibold")}>{item.name}</span>
         </a>
       ))}
     </motion.div>
