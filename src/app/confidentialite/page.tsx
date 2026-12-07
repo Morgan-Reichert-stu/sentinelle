@@ -75,7 +75,7 @@ const RETENTION: Retention[] = [
   { what: "Mails et métadonnées analysés", how: "13 mois", applied: true },
   { what: "Enquêtes et alertes", how: "3 ans (une alerte encore ouverte est gardée)", applied: true },
   { what: "Journal d'audit, appareils déconnectés", how: "12 mois", applied: true },
-  { what: "Inscriptions dans la base de menaces", how: "24 mois sans nouveau signalement (sauf contestation en cours)", applied: true },
+  { what: "Inscriptions dans la base de menaces", how: "24 mois sans nouveau signalement (sauf contestation en cours) ; identifiants gardés sous forme d'empreinte avec clé secrète, jamais en clair", applied: true },
   { what: "Contestations et décisions", how: "5 ans après la décision", applied: true },
   { what: "Lettre : abonnés", how: "tant que l'abonnement est actif ; adresse désinscrite gardée 3 ans, seulement pour ne plus vous écrire", applied: true },
   { what: "Preuves d'acceptation (conditions, accords)", how: "durée du contrat, puis 5 ans après la fermeture du compte", applied: true },
@@ -83,7 +83,7 @@ const RETENTION: Retention[] = [
 
 const COOKIES: { name: string; purpose: string; duration: string }[] = [
   { name: "sb-…-auth-token", purpose: "Vous garder connecté de façon sécurisée (session Supabase).", duration: "Le temps de la session de connexion." },
-  { name: "stl_device", purpose: "Reconnaître votre appareil pour vous alerter d'une connexion depuis un nouvel appareil et permettre de le déconnecter. Aucun autre usage.", duration: "400 jours aujourd'hui. C'est plus que les 13 mois recommandés par la CNIL : cette durée sera ramenée à 13 mois." },
+  { name: "stl_device", purpose: "Reconnaître votre appareil pour vous alerter d'une connexion depuis un nouvel appareil et permettre de le déconnecter. Aucun autre usage.", duration: "13 mois" },
   { name: "sentinelle_demo", purpose: "Démonstration seulement : retenir si Sentinelle est activé dans le bureau simulé.", duration: "Session de démonstration." },
   { name: "Stockage local du navigateur", purpose: "Retenir que vous avez lu le bandeau d'information, et garder le brouillon d'inscription dans l'onglet (jamais le code reçu).", duration: "Jusqu'à effacement par le navigateur ; le brouillon disparaît à la fermeture de l'onglet." },
 ];

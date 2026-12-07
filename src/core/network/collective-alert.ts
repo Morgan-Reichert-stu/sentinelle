@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audit } from "@/core/audit/log";
 import { maskIban, normalizeIban } from "@/lib/iban";
@@ -45,7 +45,10 @@ export type BroadcastInput = {
 type MaskedIdentifier = { kind: "iban" | "domain" | "email"; display: string; role: "fraud" | "certified" };
 
 const DEDUP_DAYS = 30;
-const hashOf = (kind: string, value: string) => createHash("sha256").update(`broadcast:${kind}:${value}`).digest("hex");
+// Empreinte avec clé (HMAC) : un identifiant à faible entropie (téléphone) ne se retrouve pas par force brute.
+// Clé dérivée du secret serveur ; ces empreintes ne servent qu'à éviter les doublons sur 14 jours.
+const hashOf = (kind: string, value: string) =>
+  createHmac("sha256", `broadcast:${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`).update(`${kind}:${value}`).digest("hex");
 const domainOf = (email: string) => email.split("@")[1]?.toLowerCase() ?? "";
 const normDomain = (d: string) => d.trim().toLowerCase().replace(/^www\./, "");
 

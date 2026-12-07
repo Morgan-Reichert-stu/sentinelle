@@ -21,7 +21,7 @@ export async function currentDeviceHash(create = false): Promise<string | null> 
   let id = jar.get(COOKIE)?.value;
   if (!id && create) {
     id = randomBytes(24).toString("base64url");
-    jar.set(COOKIE, id, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 400 * 86_400 });
+    jar.set(COOKIE, id, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 395 * 86_400 });
   }
   return id ? hash(id) : null;
 }
