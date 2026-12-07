@@ -68,20 +68,27 @@ export default function SitePage() {
     <div className="min-h-dvh bg-white pb-20 text-slate-700 sm:pb-0">
       <SiteHeader />
 
-      {/* Héros : institutionnel et humain. Une vraie petite entreprise, une promesse, une action. */}
+      {/* Héros : à l'abri sous le parapluie, même loin du bureau (les fraudeurs frappent pendant les absences). */}
       <section className="bg-white">
         <div className="relative isolate overflow-hidden bg-brand-900">
-          {/* La photo couvre tout le héros ; la fleuriste reste nette à droite */}
-          <Image src="/site/hero-fleuriste.webp" alt="Une fleuriste prépare un bouquet dans sa boutique" fill priority sizes="100vw" className="-z-20 object-cover object-[70%_18%]" />
-          {/* Sombre et flou derrière le texte, à gauche */}
-          <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-full backdrop-blur-[6px] [mask-image:linear-gradient(to_right,black_45%,transparent_70%)] md:w-[75%]" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/95 via-brand-900/75 to-brand-900/10 md:via-brand-900/70 md:to-transparent" />
+          {/* Mobile : la photo couvre tout, voilée. Écrans larges : la photo à droite, qui s'efface d'elle-même dans le bleu nuit (masque), sans démarcation. */}
+          <Image
+            src="/site/hero-parapluie.webp"
+            alt="Un chef d'entreprise travaille sur son ordinateur, assis dans la mer sous un parapluie orange"
+            fill
+            priority
+            sizes="(min-width: 1280px) 70vw, (min-width: 768px) 56vw, 100vw"
+            className="-z-20 object-cover object-[50%_25%] md:left-auto! md:right-0 md:w-[60%]! md:object-[30%_22%] md:[mask-image:linear-gradient(to_right,transparent,black_40%)] xl:w-[72%]! xl:object-[50%_22%] xl:[mask-image:linear-gradient(to_right,transparent,black_35%)]"
+          />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-brand-900/75 md:hidden" />
+          {/* Léger voile sous le texte, sans bord visible */}
+          <div aria-hidden className="absolute inset-y-0 left-0 -z-10 hidden w-1/2 bg-gradient-to-r from-brand-900/60 to-transparent md:block" />
           <div className="mx-auto flex min-h-[440px] max-w-6xl items-center px-6 pb-10 pt-16 lg:min-h-[500px]">
             <div className="max-w-xl text-white">
               <Kicker dark>Le service de confiance des TPE et PME</Kicker>
               <h1 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-[54px]">Sachez à qui vous parlez et qui vous payez.</h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-brand-100">
-                Faux RIB, faux dirigeant, faux fournisseur&nbsp;: Sentinelle vérifie avant que l&apos;argent ne parte.
+                Faux RIB, faux dirigeant, faux fournisseur&nbsp;: Sentinelle vérifie avant que l&apos;argent ne parte, même quand vous n&apos;êtes pas là.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <HoverLink href="/signup" variant="light">Essayer gratuitement</HoverLink>
