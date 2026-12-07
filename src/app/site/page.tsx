@@ -40,6 +40,11 @@ const PROOFS = [
   { I: IlluNetwork, k: "Ensemble", t: "Le vrai partenaire confirme", d: "Chaque fraude déjouée protège les autres." },
   { I: IlluShop, k: "Pour les TPE", t: "Un assistant simple", d: "L'essentiel d'abord, le reste replié." },
 ];
+const STATS = [
+  { value: "+170 %", label: "de fraudes au virement en 2025.", source: "Cybermalveillance.gouv.fr", href: "https://www.cybermalveillance.gouv.fr/medias/2026/03/CP-RA2026.pdf" },
+  { value: "+45 %", label: "de piratages de comptes, 1re menace des professionnels.", source: "Cybermalveillance.gouv.fr", href: "https://www.cybermalveillance.gouv.fr/medias/2026/03/CP-RA2026.pdf" },
+  { value: "85 %", label: "des ETI et grandes entreprises visées en un an.", source: "Allianz Trade, 2026", href: "https://www.allianz-trade.com/mon-espace-allianz-trade/publications/horizons/fraude_en_entreprise_risque_et_protection_renforcee.html" },
+];
 const SITUATIONS = [
   { title: "J'ai reçu un nouveau RIB", action: "Le vérifier", href: "#essai", urgent: false },
   { title: "On me demande un virement urgent", action: "Les bons réflexes", href: "/guide/fraude-au-president", urgent: false },
@@ -84,14 +89,20 @@ export default function SitePage() {
               </div>
             </div>
           </div>
-          <div className="absolute bottom-6 right-6 hidden w-80 overflow-hidden rounded-xl bg-white shadow-xl md:block">
-            <div className="border-b border-slate-100 px-4 py-2.5">
-              <p className="text-xs text-slate-500">Mail de votre grossiste</p>
-              <p className="text-sm font-semibold text-slate-900">« Nos nouvelles coordonnées bancaires »</p>
-            </div>
-            <p className="flex items-center gap-2 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
-              <Check className="h-4 w-4 shrink-0" /> Sentinelle : RIB confirmé par sa banque. Vous pouvez payer.
-            </p>
+          {/* La fraude en chiffres (sources officielles, cliquables) */}
+          <div className="absolute bottom-6 right-6 hidden w-[360px] rounded-xl bg-white/95 p-5 shadow-xl backdrop-blur md:block">
+            <p className="text-xs font-semibold text-brand-700">La fraude en chiffres</p>
+            <dl className="mt-3 space-y-3">
+              {STATS.map((x) => (
+                <div key={x.value} className="flex items-baseline gap-3">
+                  <dt className="w-24 shrink-0 whitespace-nowrap text-2xl font-semibold tabular-nums text-brand-900">{x.value}</dt>
+                  <dd className="text-sm leading-snug text-slate-700">
+                    {x.label}{" "}
+                    <a href={x.href} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-xs text-slate-500 underline underline-offset-2 hover:text-brand-700">{x.source}</a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
 
