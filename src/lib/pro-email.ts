@@ -7,9 +7,7 @@ import { FREE_EMAIL_PROVIDERS } from "@/ai/tools/lib/strings";
  * beaucoup de TPE n'ont pas de domaine à elles. On normalise simplement l'adresse.
  * Le nom `proEmail` est conservé pour ne pas toucher tous les formulaires.
  */
-export const proEmail = z
-  .email("Adresse mail invalide")
-  .transform((e) => e.trim().toLowerCase());
+export const proEmail = z.email("Adresse mail invalide").transform((e) => e.trim().toLowerCase());
 
 /** Messagerie grand public ? Information seulement (ex. : pas de preuve de domaine possible pour le badge). */
 export function isPersonalEmail(email: string) {
