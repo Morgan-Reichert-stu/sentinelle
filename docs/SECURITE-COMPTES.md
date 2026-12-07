@@ -39,7 +39,7 @@ Le site de l'instance réelle renvoie vers la visite de la démo via la variable
 | Entreprise existante, active, non radiée | API Recherche d'entreprises, BODACC | réel |
 | TVA | VIES | réel (souvent indisponible : jamais inventé) |
 | Personne habilitée : représentant légal | dirigeants du RNE, comparés en direct | réel |
-| Personne habilitée : mandat | dirigeant vérifié au RNE, puis délégation validée par lui | réel (mail de délégation à envoyer via le prestataire de mails) |
+| Personne habilitée : mandat | dirigeant vérifié au RNE, puis délégation validée par lui (mail avec lien à usage unique, adresse sur le domaine de l'entreprise) | réel |
 | Adresse mail | code à 6 chiffres + âge du domaine (RDAP) | réel |
 | Lien avec l'entreprise : courrier au siège | code par lettre à l'adresse du registre | **à brancher** : `src/core/providers/postal.ts` (simulé en démo) |
 | Identité de la personne | prestataire de vérification d'identité à distance certifié par l'ANSSI, ou attestation du cabinet ou de la banque | prestataire **à brancher** (simulé en démo) ; attestation : réel |
@@ -47,6 +47,8 @@ Le site de l'instance réelle renvoie vers la visite de la démo via la variable
 | Domaine | preuve DNS (TXT) | réel |
 
 ## Mettre en service l'instance réelle
+
+**État au 7 décembre 2026** : instance ouverte sur https://sentinelle-reel.vercel.app (Supabase `sentinelle-reel`, Vercel `sentinelle-reel`), migrations appliquées, mails par le SMTP Brevo. Restent à faire : nom de domaine (l'expéditeur actuel est une adresse Gmail, refusée par DMARC chez beaucoup de messageries), clés Turnstile, fournisseurs Google / Microsoft / ProConnect dans Supabase Auth, prestataires ci-dessous.
 
 ### 1. Projets
 - Un projet Supabase et un projet Vercel **dédiés**, distincts de la démo.
@@ -59,7 +61,7 @@ Le site de l'instance réelle renvoie vers la visite de la démo via la variable
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | projet réel |
 | `DEMO_MODE` | ne pas définir |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | widget Turnstile créé dans le tableau de bord Cloudflare, limité au domaine |
-| `BREVO_API_KEY`, `MAIL_FROM` | compte Brevo, expéditeur sur notre domaine (ex. `securite@<domaine>`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (ou `BREVO_API_KEY`), `MAIL_FROM` | SMTP Brevo (`smtp-relay.brevo.com`, 587), expéditeur vérifié dans Brevo, idéalement sur notre domaine (ex. `securite@<domaine>`). Désactiver le blocage par IP dans Brevo (Vercel n'a pas d'IP fixe). |
 | `APP_URL` | adresse publique de l'instance |
 | `DEMO_URL` | adresse de l'instance de démonstration (lien « Voir la démo ») |
 
