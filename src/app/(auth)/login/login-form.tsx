@@ -10,7 +10,7 @@ import { EmailTypoHint } from "@/components/forms/smart-inputs";
 import { Captcha } from "@/components/forms/captcha";
 
 /**
- * CONNEXION GUIDÉE EN 2 ÉTAPES : 1. l'adresse professionnelle, 2. le code reçu par mail.
+ * CONNEXION GUIDÉE EN 2 ÉTAPES : 1. l'adresse mail, 2. le code reçu par mail.
  * Chaque étape glisse en douceur ; les autres moyens (ProConnect, Google, Microsoft)
  * et le mot de passe restent accessibles sans encombrer l'écran.
  */
@@ -40,12 +40,16 @@ function useFocusOnError(state: unknown, error: string | null | undefined) {
 /** Ids des textes qui décrivent un champ (seulement ceux qui existent). */
 const describedBy = (...ids: (string | false | null | undefined)[]) => ids.filter(Boolean).join(" ") || undefined;
 
-export function LoginForm({ next, alternatives }: { next?: string; alternatives?: ReactNode }) {
-  const [mode, setMode] = useState<"code" | "password">("code");
+/** Lien d'inscription propre à chaque parcours (entreprise, partenaire) ; aucun pour l'équipe Sentinelle. */
+export type SignupLink = { lead: string; href: string; label: string } | null;
+const COMPANY_SIGNUP: SignupLink = { lead: "Nouveau ?", href: "/signup", label: "Mon entreprise veut être protégée" };
+
+export function LoginForm({ next, alternatives, signup = COMPANY_SIGNUP, start = "code" }: { next?: string; alternatives?: ReactNode; signup?: SignupLink; start?: "code" | "password" }) {
+  const [mode, setMode] = useState<"code" | "password">(start);
   return mode === "code" ? (
-    <CodeLogin next={next} alternatives={alternatives} onPassword={() => setMode("password")} />
+    <CodeLogin next={next} alternatives={alternatives} signup={signup} onPassword={() => setMode("password")} />
   ) : (
-    <PasswordLogin next={next} onCode={() => setMode("code")} />
+    <PasswordLogin next={next} signup={signup} onCode={() => setMode("code")} />
   );
 }
 
@@ -74,7 +78,7 @@ function Steps({ current }: { current: 1 | 2 }) {
   );
 }
 
-function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternatives?: ReactNode; onPassword: () => void }) {
+function CodeLogin({ next, alternatives, signup, onPassword }: { next?: string; alternatives?: ReactNode; signup: SignupLink; onPassword: () => void }) {
   const [requested, request, requesting] = useActionState(requestLoginCode, undefined);
   const [verified, verify, verifying] = useActionState(verifyLoginCode, undefined);
   const [restart, setRestart] = useState(0);
@@ -137,7 +141,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
         <HumanFields formId="login-code" />
         <input type="hidden" name="next" value={next ?? "/"} />
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail professionnelle</label>
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail</label>
           {/* Pas d'autoFocus ici : le titre de la page et le lien d'évitement restent les premiers annoncés (RGAA 7.4) */}
           <Input ref={emailRef} id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="prenom@votre-entreprise.fr" aria-invalid={!!requested?.error || undefined} aria-describedby={describedBy(requested?.error && "email-error")} className="h-12" />
           <EmailTypoHint value={typed} onFix={setTyped} />
@@ -149,7 +153,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
         </Button>
       </form>
       {alternatives && <div className="enter mt-6">{alternatives}</div>}
-      <Footer>
+      <Footer signup={signup}>
         <button type="button" onClick={onPassword} className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-slate-900 hover:underline">
           <KeyRound aria-hidden className="h-3.5 w-3.5" /> Se connecter avec un mot de passe
         </button>
@@ -158,7 +162,7 @@ function CodeLogin({ next, alternatives, onPassword }: { next?: string; alternat
   );
 }
 
-function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) {
+function PasswordLogin({ next, signup, onCode }: { next?: string; signup: SignupLink; onCode: () => void }) {
   const [state, action, pending] = useActionState(login, undefined);
   const [tries, setTries] = useState(0);
   const [typed, setTyped] = useState("");
@@ -168,7 +172,7 @@ function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) 
       <form key="password" action={(fd) => { setTries((n) => n + 1); return action(fd); }} onSubmit={(e) => { if (pending) e.preventDefault(); }} className="slide-in space-y-4">
         <input type="hidden" name="next" value={next ?? "/"} />
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail professionnelle</label>
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail</label>
           <Input ref={emailRef} id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="prenom@votre-entreprise.fr" aria-invalid={!!state?.error || undefined} aria-describedby={describedBy(state?.error && "login-error")} className="h-12" />
           <EmailTypoHint value={typed} onFix={setTyped} />
         </div>
@@ -183,7 +187,7 @@ function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) 
           {pending ? "Connexion…" : "Se connecter"}
         </Button>
       </form>
-      <Footer>
+      <Footer signup={signup}>
         <button type="button" onClick={onCode} className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-slate-900 hover:underline">
           <MailCheck aria-hidden className="h-3.5 w-3.5" /> Recevoir un code plutôt
         </button>
@@ -192,13 +196,15 @@ function PasswordLogin({ next, onCode }: { next?: string; onCode: () => void }) 
   );
 }
 
-function Footer({ children }: { children: ReactNode }) {
+function Footer({ children, signup }: { children: ReactNode; signup: SignupLink }) {
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-sm text-slate-600">
       {children}
-      <span>
-        Nouveau ? <Link href="/signup" className="font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900">Mon entreprise veut être protégée</Link>
-      </span>
+      {signup && (
+        <span>
+          {signup.lead} <Link href={signup.href} className="font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900">{signup.label}</Link>
+        </span>
+      )}
     </div>
   );
 }

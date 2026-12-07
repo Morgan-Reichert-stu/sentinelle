@@ -95,7 +95,8 @@ async function handle(request: NextRequest): Promise<NextResponse> {
   }
   if (!user && !isPublic && !pathname.startsWith("/api/v1/")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // Parcours séparés : la console d'équipe a sa propre porte d'entrée
+    url.pathname = matches(pathname, ["/admin", "/admin-activation"]) ? "/login/equipe" : "/login";
     url.searchParams.set("next", safeNext(pathname));
     return NextResponse.redirect(url);
   }
@@ -111,7 +112,7 @@ async function handle(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(url);
     }
   }
-  if (user && (pathname === "/login" || pathname === "/signup")) {
+  if (user && ["/login", "/login/partenaire", "/login/equipe", "/signup"].includes(pathname)) {
     // Le jeton peut être encore lisible alors que la session n'existe plus côté Supabase (compte supprimé,
     // session révoquée, déconnexion ailleurs). Les pages, elles, revérifient avec getUser() et renvoient
     // vers /login : sans ce contrôle, /login → / → /login… tourne en boucle. On vérifie donc vraiment,
@@ -122,7 +123,8 @@ async function handle(request: NextRequest): Promise<NextResponse> {
       return response;
     }
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    // L'accueil « / » aiguille ensuite selon le compte (entreprise, partenaire, équipe : src/core/auth/session.ts)
+    url.pathname = pathname === "/login/equipe" ? "/admin" : "/";
     url.search = "";
     return NextResponse.redirect(url);
   }

@@ -10,7 +10,16 @@ import { env } from "@/lib/env";
  */
 export type Mail = { to: string; subject: string; text: string; html?: string };
 
+/** Envoi avec une nouvelle tentative : un refus passager du prestataire (réseau, file d'attente) ne fait plus perdre le mail. */
 export async function sendMail(mail: Mail): Promise<boolean> {
+  if (await sendOnce(mail)) return true;
+  await new Promise((r) => setTimeout(r, 1500));
+  const ok = await sendOnce(mail);
+  if (!ok) console.error("[mail] échec après 2 tentatives :", mail.subject);
+  return ok;
+}
+
+async function sendOnce(mail: Mail): Promise<boolean> {
   const from = { email: env.MAIL_FROM, name: "Sentinelle" };
   try {
     if (env.BREVO_API_KEY) {

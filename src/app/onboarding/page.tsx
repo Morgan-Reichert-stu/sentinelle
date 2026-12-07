@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { accountKind, HOME } from "@/core/auth/home";
 import { logout } from "@/app/(auth)/actions";
 import { Logo } from "@/components/logo";
 import { Card } from "@/components/ui";
@@ -14,6 +15,8 @@ export default async function OnboardingPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const kind = await accountKind(user.id);
+  if (kind !== "none") redirect(HOME[kind]);
 
   return (
     <div className="flex min-h-screen items-center justify-center px-6">

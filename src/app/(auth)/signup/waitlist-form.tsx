@@ -51,7 +51,7 @@ export function WaitlistForm() {
           {err("contactName") && <p id="contactName-msg" role="alert" className="mt-1.5 text-xs text-red-700">{err("contactName")}</p>}
         </div>
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail professionnelle</label>
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Adresse mail</label>
           <Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom@votre-entreprise.fr" aria-invalid={!!err("email") || undefined} aria-describedby="email-msg" />
           <EmailTypoHint value={email} onFix={setEmail} />
           {err("email") && <p id="email-msg" role="alert" className="mt-1.5 text-xs text-red-700">{err("email")}</p>}

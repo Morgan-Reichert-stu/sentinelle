@@ -39,7 +39,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           </h2>
           <ol className="mt-3 space-y-2 text-sm text-slate-700">
             <li><span className="font-semibold">1.</span> Il inscrit votre entreprise depuis son espace partenaire Sentinelle.</li>
-            <li><span className="font-semibold">2.</span> Vous recevez un mail de Sentinelle avec un lien d&apos;activation, sur votre adresse professionnelle.</li>
+            <li><span className="font-semibold">2.</span> Vous recevez un mail de Sentinelle avec un lien d&apos;activation, sur votre adresse mail.</li>
             <li><span className="font-semibold">3.</span> Un code à 6 chiffres confirme que c&apos;est bien vous, vous acceptez les conditions : votre espace est prêt.</li>
           </ol>
           <p className="mt-3 text-sm text-slate-600">

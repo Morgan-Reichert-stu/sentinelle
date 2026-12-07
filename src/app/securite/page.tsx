@@ -27,7 +27,7 @@ const linkOnNight = "font-medium text-white underline underline-offset-4 hover:t
 const LAYERS: { t: string; d: ReactNode; tech?: ReactNode }[] = [
   {
     t: "Un code sur l'adresse professionnelle",
-    d: "Pour vous connecter, vous recevez un code à 6 chiffres, valable 10 minutes, sur votre adresse de travail. Les messageries personnelles sont refusées. Le message d'erreur ne dit jamais si un compte existe.",
+    d: "Pour vous connecter, vous recevez un code à 6 chiffres, valable 10 minutes, sur votre adresse mail, ou vous utilisez votre mot de passe. Le message d'erreur ne dit jamais si un compte existe.",
   },
   {
     t: "La double authentification",

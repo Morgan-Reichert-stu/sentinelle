@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { activeSanction, sanctionGuard, type Sanction } from "@/core/staff/sanctions";
 import { readonlyGuard } from "@/core/staff/features";
 import { can, type Permission, type Role } from "./permissions";
@@ -57,7 +58,11 @@ export const getSession = cache(async (): Promise<Session> => {
     .limit(1)
     .maybeSingle();
 
-  if (!m) redirect("/onboarding");
+  if (!m) {
+    // Parcours séparés : un membre de l'équipe Sentinelle sans entreprise va à sa console, pas à « aucune entreprise »
+    const { data: staff } = await createAdminClient().from("staff_members").select("role").eq("user_id", user.id).maybeSingle();
+    redirect(staff ? "/admin" : "/onboarding");
+  }
 
   const org = m.organizations as unknown as { id: string; name: string; email_domains: string[]; kind: OrgKind };
   const sanction = await sanctionOf(org.id);

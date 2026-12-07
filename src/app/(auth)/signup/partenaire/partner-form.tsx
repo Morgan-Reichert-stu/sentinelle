@@ -88,7 +88,7 @@ export function PartnerForm() {
           </div>
           <EmailTypoHint value={email} onFix={setEmail} />
           <p id="email-msg" role={err("email") || (codeState?.error && !codeState.field) ? "alert" : undefined} className={cn("mt-1.5 text-xs", err("email") || (codeState?.error && !codeState.field) ? "text-red-700" : codeState?.sent ? "text-emerald-800" : "text-slate-500")}>
-            {err("email") ?? (codeState?.error && !codeState.field ? codeState.error : codeState?.sent ? `Code envoyé à ${email}. Il est valable 10 minutes.` : "Un code à 6 chiffres prouve que l'adresse est la vôtre. Les messageries personnelles sont refusées.")}
+            {err("email") ?? (codeState?.error && !codeState.field ? codeState.error : codeState?.sent ? `Code envoyé à ${email}. Il est valable 10 minutes.` : "Un code à 6 chiffres prouve que l'adresse est la vôtre.")}
           </p>
         </div>
         <Captcha resetKey={sends} />
