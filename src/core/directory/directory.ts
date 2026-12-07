@@ -7,9 +7,12 @@ import { legalFormLabel, sectionLabel } from "./labels";
 
 /**
  * ANNUAIRE DES ENTREPRISES
- *  - registre de démonstration (entreprises fictives) en premier ;
- *  - puis la base Sirene importée (données publiques INSEE, `pnpm directory:import`) ;
- *  - sinon le registre national en direct (API « Recherche d'entreprises », sans clé).
+ * Vérification d'UN SIREN (inscription, certification, ajout d'un partenaire), de la source la plus sûre à la moins fraîche :
+ *  1. registre de démonstration (entreprises fictives), en démo uniquement ;
+ *  2. base Sirene de l'INSEE en direct : la source officielle, à jour en continu (30 requêtes par minute) ;
+ *  3. API « Recherche d'entreprises » (Sirene + RNE, sans clé) si l'INSEE ne répond pas ou que la limite est atteinte ;
+ *  4. annuaire importé (`pnpm directory:import`) en dernier recours, hors ligne.
+ * La recherche par nom (autocomplétion) et les dirigeants passent, eux, par Recherche d'entreprises (débit bien plus élevé).
  * Une fiche est « revendiquée » dès qu'une organisation Sentinelle porte ce SIREN.
  */
 export type CompanyRecord = RegistryEntry & { source: "demo" | "sirene"; closed?: boolean };
@@ -19,18 +22,18 @@ type ApiCompany = { siren: string; nom_complet: string; nature_juridique?: strin
 export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord | null> {
   const demo = env.DEMO_MODE ? lookupRegistry(siren) : null;
   if (demo) return { ...demo, source: "demo" };
-  const { data: c } = await createAdminClient().from("directory_companies").select("*").eq("siren", siren).maybeSingle();
-  if (!c) {
-    // Registre national en direct : toute la France, y compris les entreprises fermées (pour pouvoir le dire)
-    const api = await cached(`siren:${siren}`, 6 * 3600_000, () => getJson<{ results?: ApiCompany[] }>(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&per_page=3`, 4000));
-    const r = api?.results?.find((x) => x.siren === siren);
-    if (!r) {
-      // Secours : base Sirene de l'INSEE (API indisponible ou entreprise pas encore publiée)
-      const { sireneCompany } = await import("@/core/lookups/sirene");
-      const i = await sireneCompany(siren);
-      if (!i) return null;
-      return { siren, name: i.name, legalForm: i.legalForm, address: i.address, activity: i.nafCode ? `NAF ${i.nafCode}` : "—", createdOn: i.createdOn, representatives: [], source: "sirene", closed: i.closed };
-    }
+
+  // 2. INSEE (Sirene)
+  const { sireneCompany } = await import("@/core/lookups/sirene");
+  const i = await sireneCompany(siren);
+  if (i) {
+    return { siren, name: i.name, legalForm: i.legalForm, address: i.address, activity: i.nafCode ? `${sectionLabel(nafSection(i.nafCode))} (NAF ${i.nafCode})` : "—", createdOn: i.createdOn, representatives: [], source: "sirene", closed: i.closed };
+  }
+
+  // 3. Recherche d'entreprises
+  const api = await cached(`siren:${siren}`, 6 * 3600_000, () => getJson<{ results?: ApiCompany[] }>(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&per_page=3`, 4000));
+  const r = api?.results?.find((x) => x.siren === siren);
+  if (r) {
     return {
       siren,
       name: r.nom_complet,
@@ -43,6 +46,10 @@ export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord 
       closed: r.etat_administratif === "C",
     };
   }
+
+  // 4. Annuaire importé
+  const { data: c } = await createAdminClient().from("directory_companies").select("*").eq("siren", siren).maybeSingle();
+  if (!c) return null;
   return {
     siren: c.siren,
     name: c.name,
@@ -53,6 +60,14 @@ export async function lookupCompanyRecord(siren: string): Promise<CompanyRecord 
     representatives: [], // non stockés (minimisation) : vérifiés en direct au registre lors de la certification
     source: "sirene",
   };
+}
+
+/** Section de la nomenclature NAF (lettre A à U) à partir du code d'activité (ex. « 70.10Z » → « M »). */
+function nafSection(code: string): string | null {
+  const n = Number(code.slice(0, 2));
+  if (!Number.isFinite(n)) return null;
+  const ranges: [number, number, string][] = [[1, 3, "A"], [5, 9, "B"], [10, 33, "C"], [35, 35, "D"], [36, 39, "E"], [41, 43, "F"], [45, 47, "G"], [49, 53, "H"], [55, 56, "I"], [58, 63, "J"], [64, 66, "K"], [68, 68, "L"], [69, 75, "M"], [77, 82, "N"], [84, 84, "O"], [85, 85, "P"], [86, 88, "Q"], [90, 93, "R"], [94, 96, "S"], [97, 98, "T"], [99, 99, "U"]];
+  return ranges.find(([a, b]) => n >= a && n <= b)?.[2] ?? null;
 }
 
 export type DirectoryHit = {
