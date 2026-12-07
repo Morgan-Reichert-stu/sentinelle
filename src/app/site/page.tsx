@@ -13,6 +13,7 @@ import { HeroStamp } from "@/components/site/hero-stamp";
 import { Marquee } from "@/components/ui/marquee";
 import Aurora from "@/components/Aurora";
 import { HoverLink } from "@/components/site/hover-link";
+import { TryIt } from "@/components/site/try-it";
 import { LiveInbox } from "@/components/site/live-inbox";
 import { Devices } from "@/components/site/devices";
 import { IlluAction, IlluMail, IlluNetwork, IlluShop, IlluSimple } from "@/components/site/illustrations";
@@ -153,6 +154,18 @@ export default function SitePage() {
           </p>
         </Reveal>
         <Reveal delay={150}><Devices /></Reveal>
+      </section>
+
+      {/* Essai en direct */}
+      <section id="essai" className="scroll-mt-20 border-y border-brand-100 bg-brand-50">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <Kicker>Essayez maintenant</Kicker>
+            <H2>Un doute ? Vérifiez-le ici</H2>
+            <p className="mx-auto mt-4 text-lg text-slate-600">La vraie vérification de Sentinelle, sans compte.</p>
+          </Reveal>
+          <div className="mt-8"><TryIt /></div>
+        </div>
       </section>
 
       {/* Comment ça marche */}

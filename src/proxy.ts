@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/visite", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons"];
 
 /**
  * Rafraîchit la session Supabase à chaque requête et redirige les visiteurs
@@ -33,6 +33,12 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
+  // Visiteur non connecté sur l'adresse principale : le site vitrine
+  if (!user && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/site";
+    return NextResponse.redirect(url);
+  }
   if (!user && !isPublic && !pathname.startsWith("/api/v1/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
