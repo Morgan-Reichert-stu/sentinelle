@@ -10,7 +10,16 @@ const OPENING_JOURNALS = new Set(["AN", "RAN", "ANO"]); // à-nouveaux : soldes 
 
 /** Un fournisseur trouvé dans le FEC : règlements [date ISO, montant]. */
 export type FecSupplier = { auxNum?: string; name: string; invoices: number; payments: [string, number][] };
-export type Parsed = { suppliers: FecSupplier[]; lines: number; invoices: number; payments: number; paid: number; from: string | null; to: string | null; truncated: boolean };
+export type Parsed = {
+  suppliers: FecSupplier[];
+  lines: number;
+  invoices: number;
+  payments: number;
+  paid: number;
+  from: string | null;
+  to: string | null;
+  truncated: boolean;
+};
 
 /** Erreur attendue (fichier non reconnu) : son message s'affiche tel quel. */
 export class FecError extends Error {}
@@ -54,7 +63,9 @@ export async function parseFec(text: string, onProgress: (p: number) => void = (
   };
   const amounts = (c.debit >= 0 && c.credit >= 0) || (c.montant >= 0 && c.sens >= 0);
   if (c.compte < 0 || c.date < 0 || !amounts) {
-    throw new FecError("Ce fichier ne ressemble pas à un FEC : les colonnes CompteNum, EcritureDate, Debit et Credit sont introuvables. Demandez à votre expert-comptable l'export « FEC » de votre logiciel.");
+    throw new FecError(
+      "Ce fichier ne ressemble pas à un FEC : les colonnes CompteNum, EcritureDate, Debit et Credit sont introuvables. Demandez à votre expert-comptable l'export « FEC » de votre logiciel.",
+    );
   }
 
   type Acc = { auxNum?: string; name: string; invoices: number; payments: [string, number][] };
@@ -110,7 +121,8 @@ export async function parseFec(text: string, onProgress: (p: number) => void = (
   }
   onProgress(1);
 
-  if (!groups.size) throw new FecError("Aucun compte fournisseur (401) trouvé dans ce fichier. Vérifiez qu'il s'agit bien du FEC complet de l'exercice.");
+  if (!groups.size)
+    throw new FecError("Aucun compte fournisseur (401) trouvé dans ce fichier. Vérifiez qu'il s'agit bien du FEC complet de l'exercice.");
 
   let truncated = groups.size > MAX_SUPPLIERS;
   const suppliers = [...groups.values()]
@@ -144,4 +156,3 @@ export function batches<T extends { payments: unknown[] }>(list: T[]) {
   if (cur.length) out.push(cur);
   return out;
 }
-

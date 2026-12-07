@@ -63,7 +63,9 @@ describe("parseFec", () => {
   });
 
   it("signale un FEC sans compte fournisseur", async () => {
-    await expect(parseFec([HEADER, row("VT", "20260120", "411000", "Clients", "C001", "Client", "500", "0")].join("\n"))).rejects.toThrow(/401/);
+    await expect(parseFec([HEADER, row("VT", "20260120", "411000", "Clients", "C001", "Client", "500", "0")].join("\n"))).rejects.toThrow(
+      /401/,
+    );
   });
 });
 
