@@ -5,7 +5,7 @@ import { MadeInFrance } from "@/components/made-in-france";
 /** Pied de page commun au site public : les pages regroupées par besoin. */
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Le produit", links: [["/comment-ca-marche", "Comment ça marche"], ["/connecteurs", "Connecteurs et API"], ["/securite", "Sécurité et données"], ["/nouveautes", "Nouveautés"], ["/site#tarifs", "Tarifs"]] },
-  { title: "Ressources", links: [["/guide", "Que faire si… ?"], ["/observatoire", "Observatoire de la fraude"], ["/questions", "Questions fréquentes"]] },
+  { title: "Ressources", links: [["/guide", "Que faire si… ?"], ["/observatoire", "Observatoire de la fraude"], ["/questions", "Questions fréquentes"], ["/statut", "État du service"]] },
   { title: "Sentinelle", links: [["/signup", "Mon entreprise veut être protégée"], ["/partenaires-reseau", "Banques, cabinets, assureurs"], ["/signup/partenaire", "Équiper mes clients"], ["/equipe", "L'équipe"], ["/login", "Se connecter"]] },
   { title: "Informations", links: [["/mentions-legales", "Mentions légales"], ["/confidentialite", "Confidentialité et cookies"], ["/accessibilite", "Accessibilité"]] },
 ];

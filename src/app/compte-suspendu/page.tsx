@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
+import { AppealBlock } from "@/components/moderation/appeal-block";
 
 export const metadata: Metadata = { title: "Accès suspendu", robots: { index: false } };
 
@@ -8,6 +9,8 @@ export const metadata: Metadata = { title: "Accès suspendu", robots: { index: f
  * Accès fermé par l'équipe Sentinelle (sanction « banned ») : getSession() redirige ici.
  * Page publique (src/proxy.ts) pour éviter toute boucle de redirection ; aucune donnée de l'entreprise affichée.
  */
+export const dynamic = "force-dynamic";
+
 export default function AccountSuspended() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f5f7fb] px-4 py-16">
@@ -19,8 +22,9 @@ export default function AccountSuspended() {
           L&apos;équipe Sentinelle a fermé l&apos;accès de votre entreprise à la console et à l&apos;API. Vos données ne sont pas supprimées.
         </p>
         <p className="mt-3 text-slate-600">
-          Pour connaître le motif ou contester cette décision, répondez au mail que vous avez reçu de l&apos;équipe Sentinelle.
+          Pour connaître le motif ou contester cette décision, faites appel ci-dessous ou répondez au mail que vous avez reçu de l&apos;équipe Sentinelle.
         </p>
+        <AppealBlock />
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <form action={logout}>
             <button

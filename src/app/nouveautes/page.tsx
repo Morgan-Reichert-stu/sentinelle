@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { SceneNouveautes } from "@/components/illustrations/scenes";
 import Link from "next/link";
+import { connection } from "next/server";
 import { BadgeCheck, Globe, Handshake, KeyRound, ShieldCheck, type LucideIcon } from "lucide-react";
 import { SiteShell, PageHero } from "@/components/site/site-shell";
 import { Alveole, InPageToc, NextSteps, Section, SectionTitle, StatusBadge } from "@/components/site/kit";
 import { EN_CONSTRUCTION, NOUVEAUTES, type Nouveaute, type NouveauteCategory } from "@/content/nouveautes";
+import { SimpleMarkdown } from "@/components/community/simple-markdown";
+import { publicReleaseNotes } from "@/core/community/status";
+import { AUDIENCE_SHORT, RELEASE_CATEGORY_LABELS } from "@/core/community/shared";
 
 export const metadata: Metadata = {
   title: "Nouveautés",
@@ -49,7 +53,15 @@ function CategoryLabel({ category }: { category: NouveauteCategory }) {
   );
 }
 
-export default function NouveautesPage() {
+/** Date d'une note publiée par l'équipe (horodatage complet), au format long, heure de Paris. */
+function noteDate(iso: string) {
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+}
+
+export default async function NouveautesPage() {
+  // Les notes publiées depuis la console d'équipe s'affichent au-dessus du journal, sans attendre un déploiement
+  await connection();
+  const notes = await publicReleaseNotes(30);
   const days = byDay(NOUVEAUTES);
 
   return (
@@ -60,6 +72,27 @@ export default function NouveautesPage() {
         updated={UPDATED}
         art={<SceneNouveautes className="h-auto w-full max-w-md lg:w-[30rem] lg:max-w-none" />}
       />
+
+      {notes.length > 0 && (
+        <Section tone="white" labelledBy="notes-de-version" narrow>
+          <SectionTitle id="notes-de-version" title="Dernières notes de version" lead="Publiées par l'équipe Sentinelle au fil des mises en service." />
+          <ol className="mt-8 divide-y divide-slate-100 border-y border-slate-100">
+            {notes.map((n) => (
+              <li key={n.id} className="py-5">
+                <article aria-labelledby={`note-${n.id}`}>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <time dateTime={n.published_at} className="text-slate-500">{noteDate(n.published_at)}</time>
+                    <span className="font-medium text-brand-800">{RELEASE_CATEGORY_LABELS[n.category]}</span>
+                    {n.audience !== "all" && <span className="text-slate-500">Pour les {AUDIENCE_SHORT[n.audience].toLowerCase()}</span>}
+                  </p>
+                  <h3 id={`note-${n.id}`} className="mt-1 text-lg font-semibold leading-snug text-slate-900">{n.title}</h3>
+                  {n.body.trim() && <SimpleMarkdown source={n.body} className="mt-2 text-pretty text-[15px] leading-relaxed text-slate-600" />}
+                </article>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
 
       <Section tone="white" labelledBy="journal">
         <div className="grid gap-10 lg:grid-cols-[13rem_1fr] lg:gap-14">

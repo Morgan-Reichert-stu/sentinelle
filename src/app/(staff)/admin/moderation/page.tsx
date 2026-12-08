@@ -3,8 +3,11 @@ import { requireStaff } from "@/core/staff/staff";
 import { can } from "@/core/staff/permissions";
 import { staffDb, fmtDate, pageOf, PAGE_SIZE } from "@/core/staff/db";
 import { BOT_RULES, ruleLabel } from "@/core/moderation/bots";
-import { PageTitle, Panel, Pill, Severity, Pager, qs, sp, inputCls, labelCls } from "../_ui/ui";
+import { listTemplates } from "@/core/moderation/templates";
+import { reportsForFlags, orgNames, REASON_LABELS, TARGET_LABELS } from "@/core/moderation/community";
+import { PageTitle, Panel, Pill, Severity, Pager, ButtonLink, qs, sp, inputCls, labelCls } from "../_ui/ui";
 import { StaffForm } from "../_ui/staff-form";
+import { TemplatePicker } from "../_ui/moderation-template-picker";
 import { createFlag, resolveFlag, runBotsNow } from "../_actions/moderation";
 
 export const metadata = { title: "Modération" };
@@ -26,31 +29,50 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const page = pageOf(params.p);
   const status = ["open", "resolved", "dismissed"].includes(sp(params.status)) ? sp(params.status) : "open";
+  const severity = ["high", "medium", "low"].includes(sp(params.severity)) ? sp(params.severity) : "";
   const db = staffDb();
   // Tri par gravité : on lit chaque gravité dans l'ordre (petites requêtes indexées), puis on pagine
-  const { data } = await db
+  let query = db
     .from("moderation_flags")
     .select("id, organization_id, source, rule, severity, title, detail, created_at, resolution, resolved_at, organizations(name)")
-    .eq("status", status)
-    .order("created_at", { ascending: false })
-    .range(0, Math.min(page * PAGE_SIZE, 1000));
+    .eq("status", status);
+  if (severity) query = query.eq("severity", severity);
+  const { data } = await query.order("created_at", { ascending: false }).range(0, Math.min(page * PAGE_SIZE, 1000));
   const sorted = ((data ?? []) as unknown as Flag[]).sort((a, b) => (RANK[a.severity] ?? 3) - (RANK[b.severity] ?? 3));
   const rows = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const hasNext = sorted.length > page * PAGE_SIZE;
   const manage = can(staff.role, "moderation.manage") && status === "open";
+  // Signalements de la communauté rattachés aux signalements affichés, et modèles de décisions
+  const [community, decisions] = await Promise.all([
+    reportsForFlags(rows.filter((f) => f.rule.startsWith("user.community.")).map((f) => f.id)),
+    manage ? listTemplates("decision") : Promise.resolve([]),
+  ]);
+  const reporters = await orgNames([...community.values()].flat().map((r) => r.reporter_org_id));
 
   return (
     <>
       <PageTitle
         title="Modération"
         description="Signalements des robots, de l'équipe et des utilisateurs, du plus grave au moins grave. Un robot ne recrée jamais un signalement déjà ouvert : il en met le détail à jour."
-        actions={can(staff.role, "bots.run") ? <StaffForm action={runBotsNow} submit="Lancer les robots maintenant" tone="secondary" /> : null}
+        actions={
+          <>
+            <ButtonLink href="/admin/appels">Appels des sanctions</ButtonLink>
+            <ButtonLink href="/admin/moderation/regles">Modèles et escalade</ButtonLink>
+            {can(staff.role, "bots.run") && <StaffForm action={runBotsNow} submit="Lancer les robots maintenant" tone="secondary" />}
+          </>
+        }
       />
 
       <nav aria-label="Statut des signalements" className="mb-4 flex gap-2 text-sm">
         {[["open", "Ouverts"], ["resolved", "Traités"], ["dismissed", "Écartés"]].map(([k, l]) => (
-          <Link key={k} href={qs("/admin/moderation", { status: k })} aria-current={status === k ? "page" : undefined}
+          <Link key={k} href={qs("/admin/moderation", { status: k, severity })} aria-current={status === k ? "page" : undefined}
             className={`rounded-md px-3 py-1.5 ${status === k ? "bg-[#0d2556] font-semibold text-white" : "bg-white text-[#0d2556] ring-1 ring-slate-200 hover:bg-slate-50"}`}>{l}</Link>
+        ))}
+      </nav>
+      <nav aria-label="Filtrer par gravité" className="mb-4 flex flex-wrap gap-2 text-sm">
+        {[["", "Toutes gravités"], ["high", "Élevée"], ["medium", "Moyenne"], ["low", "Faible"]].map(([k, l]) => (
+          <Link key={k || "all"} href={qs("/admin/moderation", { status, severity: k })} aria-current={severity === k ? "page" : undefined}
+            className={`rounded-full px-3 py-1 ${severity === k ? "bg-[#e8eefc] font-semibold text-[#1a3fa8]" : "text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"}`}>{l}</Link>
         ))}
       </nav>
 
@@ -72,11 +94,29 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
               )}
             </p>
             {Object.keys(f.detail ?? {}).length > 0 && <p className="mt-1 break-words font-mono text-xs text-slate-600">{detailText(f.detail)}</p>}
+            {(community.get(f.id) ?? []).length > 0 && (
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer font-medium text-[#1a56cf] hover:underline">Signalements de la communauté ({community.get(f.id)!.length}{community.get(f.id)!.length >= 10 ? " derniers" : ""})</summary>
+                <ul className="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
+                  {community.get(f.id)!.map((r) => (
+                    <li key={r.id}>
+                      <span className="text-xs text-slate-500">
+                        {fmtDate(r.created_at)} · {TARGET_LABELS[r.target_type] ?? r.target_type} · {REASON_LABELS[r.reason] ?? r.reason} ·{" "}
+                        {r.reporter_org_id ? <>par <Link className="text-[#1a56cf] hover:underline" href={`/admin/entreprises/${r.reporter_org_id}`}>{reporters.get(r.reporter_org_id) ?? "un membre"}</Link></> : r.reporter_user_id ? "par une personne connectée" : "visiteur anonyme"}
+                      </span>
+                      {r.details && <p className="whitespace-pre-line text-slate-700">{r.details}</p>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-xs text-slate-500">L&apos;auteur d&apos;un signalement n&apos;est jamais communiqué à l&apos;entreprise signalée.</p>
+              </details>
+            )}
             {manage && (
               <div className="mt-3 flex flex-wrap items-start gap-4 border-t border-slate-100 pt-3">
                 <StaffForm action={resolveFlag} submit="Traiter">
                   <input type="hidden" name="id" value={f.id} />
                   <input type="hidden" name="decision" value="resolved" />
+                  <TemplatePicker templates={decisions} targetId={`note-${f.id}`} label="Modèle de décision" />
                   <label htmlFor={`note-${f.id}`} className="sr-only">Ce qui a été fait</label>
                   <input id={`note-${f.id}`} name="note" required minLength={3} placeholder="Ce qui a été fait" className={`${inputCls} w-72`} />
                 </StaffForm>

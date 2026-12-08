@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Building2, Inbox, LayoutDashboard, Menu, ScanSearch, Search, Siren, Settings, ShieldCheck, Users } from "lucide-react";
+import { Briefcase, Building2, Inbox, LayoutDashboard, LifeBuoy, Menu, ScanSearch, Search, Siren, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MadeInFrance } from "@/components/made-in-france";
@@ -77,6 +77,7 @@ export function MobileTabBar({ modules, badges }: { modules: ModuleDefinition[];
                   );
                 })}
                 <li><Link href="/annuaire" className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-base hover:bg-surface-2"><Search className="h-5 w-5" /> Annuaire des entreprises</Link></li>
+                <li><Link href="/support" className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-base hover:bg-surface-2"><LifeBuoy className="h-5 w-5" /> Aide et support</Link></li>
                 <li><Link href="/urgence" className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-base font-medium text-red-700 hover:bg-red-50"><Siren className="h-5 w-5" /> J&apos;ai payé un fraudeur</Link></li>
               </ul>
               <div className="mt-1 flex justify-center">

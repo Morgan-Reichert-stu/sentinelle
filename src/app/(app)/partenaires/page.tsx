@@ -7,6 +7,7 @@ import { LEVELS } from "@/core/network/levels";
 import { partnerNetworkStatus, type NetworkStatus } from "@/core/network/partner-status";
 import { ActionForm } from "@/components/network/action-form";
 import { LevelBadge } from "@/components/network/level-badge";
+import { ReportForm } from "@/components/moderation/report-form";
 import { invitePartner } from "@/app/(app)/reseau/actions";
 import { createClient } from "@/lib/supabase/server";
 import { eur, shortDate, smartTime } from "@/lib/format";
@@ -410,6 +411,11 @@ function NetworkPanel({ status, name, counterpartyId, email, orgName, canInvite,
         <p className="mt-3 text-xs text-slate-500">
           Reliée depuis {smartTime(status.since)}. Ses mails et IBAN sont comparés automatiquement à sa page ; en cas de doute, « Demander confirmation » apparaît directement sur l&apos;alerte.
         </p>
+        {status.slug && (
+          <div className="mt-3 border-t border-emerald-100 pt-2">
+            <ReportForm slug={status.slug} origin="organization" name={status.orgName} />
+          </div>
+        )}
       </div>
     );
   }

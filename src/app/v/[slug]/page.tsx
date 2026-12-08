@@ -9,9 +9,11 @@ import { Logo } from "@/components/logo";
 import { LevelBadge } from "@/components/network/level-badge";
 import { cn } from "@/components/ui";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ReportForm } from "@/components/moderation/report-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await badgeProfile((await params).slug);
+  if (p && (await isPublicLocked(p.id))) return { title: "Fiche en cours de vérification" };
   return { title: p ? `${p.name} · Fiche vérifiée` : "Fiche introuvable" };
 }
 
@@ -40,6 +42,40 @@ async function visitorFrom() {
 }
 
 /**
+ * Fiche verrouillée par l'équipe Sentinelle pendant une contestation (migration 0037). Requête séparée : si la colonne
+ * n'existe pas encore, l'erreur est ignorée et la fiche s'affiche normalement.
+ */
+async function isPublicLocked(orgId: string): Promise<boolean> {
+  const { data, error } = await createAdminClient().from("organizations").select("public_locked").eq("id", orgId).maybeSingle();
+  return !error && !!(data as { public_locked?: boolean } | null)?.public_locked;
+}
+
+/** Message neutre : ni le contenu de la fiche, ni le motif, ni une validation. */
+function LockedProfile() {
+  return (
+    <div className="min-h-screen bg-surface-2/60">
+      <header className="border-b bg-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
+          <Logo />
+          <span className="flex items-center gap-1.5 text-xs text-slate-500"><Lock className="h-3.5 w-3.5" /> Registre de confiance des entreprises</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-6 py-8">
+        <section aria-labelledby="locked-title" className="rounded-xl border bg-white p-6">
+          <h1 id="locked-title" className="flex items-center gap-2 text-xl font-semibold text-slate-900"><Info className="h-6 w-6 text-slate-500" /> Fiche en cours de vérification</h1>
+          <p className="mt-3 text-sm text-slate-700">
+            Les informations de cette entreprise sont en cours de vérification par l&apos;équipe Sentinelle. Elles ne peuvent pas être consultées pour le moment.
+          </p>
+          <p className="mt-2 text-sm text-slate-700">
+            En attendant, ne vous fiez pas à un badge affiché sur un site : contactez l&apos;entreprise par un moyen que vous connaissez déjà avant tout paiement.
+          </p>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+/**
  * FICHE OFFICIELLE (publique) — là où mène le badge « Entreprise vérifiée ».
  * Elle est servie par Sentinelle : c'est ici, pas sur le site de l'entreprise,
  * que l'on vérifie. Aucune donnée sensible (IBAN, contacts) n'y figure.
@@ -48,6 +84,7 @@ export default async function VerifiedProfilePage({ params }: { params: Promise<
   const { slug } = await params;
   const p = await badgeProfile(slug);
   if (!p) notFound();
+  if (await isPublicLocked(p.id)) return <LockedProfile />;
   const from = await visitorFrom();
   const verifiedAt = await lastVerification(p.id);
   const eligible = p.level >= MIN_BADGE_LEVEL;
@@ -170,6 +207,11 @@ export default async function VerifiedProfilePage({ params }: { params: Promise<
             <li>Une simple image qui ne mène nulle part n&apos;est pas un badge : méfiez-vous.</li>
           </ol>
         </section>
+
+        {/* Signalement discret par la communauté (confidentiel, examiné par l'équipe Sentinelle) */}
+        <div className="pt-2">
+          <ReportForm slug={slug} origin="public_page" name={p.name} />
+        </div>
       </main>
     </div>
   );

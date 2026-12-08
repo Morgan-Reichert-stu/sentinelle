@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowRight, Bell, CheckCircle2, Circle, Mail } from "lucide-react";
 import { getSession } from "@/core/auth/session";
+import { AppealBlock } from "@/components/moderation/appeal-block";
 import { LEVELS } from "@/core/network/levels";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -50,6 +51,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-6">
+      {session.sanction && <AppealBlock />}
       {joined && (
         <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <CheckCircle2 className="h-4 w-4" /> Bienvenue dans le Réseau Sentinelle ! Certifiez votre page pour que vos partenaires vous fassent confiance.

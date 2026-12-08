@@ -8,7 +8,7 @@ import { getFormTicket } from "@/core/security/humanity-actions";
  * ticket signé à l'affichage, compteur d'activité réelle (clavier, souris, toucher), champ piège hors écran.
  * Le champ piège est retiré de la tabulation et des lecteurs d'écran : seul un robot le remplit.
  */
-export function HumanFields({ formId }: { formId: "login-code" | "login-password" | "partner-code" | "client-code" | "waitlist" }) {
+export function HumanFields({ formId }: { formId: "login-code" | "login-password" | "partner-code" | "client-code" | "waitlist" | "contact" | "community-report" }) {
   const [ticket, setTicket] = useState("");
   const activity = useRef<HTMLInputElement>(null);
   useEffect(() => {

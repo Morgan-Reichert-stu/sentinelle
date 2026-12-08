@@ -19,7 +19,7 @@ export const AREA_LABELS: Record<ActivityArea, string> = {
 };
 
 const ACCESS = ["/login", "/signup", "/rejoindre", "/confirmer", "/onboarding", "/auth", "/appareil", "/valider", "/compte-suspendu", "/lecture-seule"];
-const PUBLIC = ["/site", "/v", "/guide", "/securite", "/confidentialite", "/mentions-legales", "/comment-ca-marche", "/connecteurs", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/newsletter"];
+const PUBLIC = ["/site", "/v", "/guide", "/securite", "/confidentialite", "/mentions-legales", "/comment-ca-marche", "/connecteurs", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/statut", "/accessibilite", "/conditions", "/newsletter"];
 const under = (p: string, list: string[]) => list.some((x) => p === x || p.startsWith(`${x}/`));
 
 const BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless|lighthouse|curl|wget|python-requests|httpclient|go-http/i;

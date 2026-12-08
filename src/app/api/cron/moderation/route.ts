@@ -1,11 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { runModerationBots } from "@/core/moderation/bots";
+import { runEscalation } from "@/core/moderation/escalation";
 import { env } from "@/lib/env";
 
 /**
  * GET /api/cron/moderation — robots de modération (toutes entreprises), appelés par Vercel Cron
  * avec « Authorization: Bearer <CRON_SECRET> ». Sans CRON_SECRET : 404. Mauvais secret : 401.
  * Les règles sont dans src/core/moderation/bots.ts (une requête SQL bornée par règle).
+ * Puis les règles d'escalade actives (src/core/moderation/escalation.ts, idempotentes par fenêtre).
  */
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -22,5 +24,6 @@ export async function GET(req: Request) {
     return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   const created = await runModerationBots();
-  return Response.json({ created }, { headers: { "Cache-Control": "no-store" } });
+  const escalation = await runEscalation();
+  return Response.json({ created, escalation }, { headers: { "Cache-Control": "no-store" } });
 }

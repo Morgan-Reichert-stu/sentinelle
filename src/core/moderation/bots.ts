@@ -25,6 +25,7 @@ export const RULE_LABELS: Record<string, string> = Object.fromEntries(BOT_RULES.
 
 export function ruleLabel(rule: string): string {
   if (rule.startsWith("staff.manual")) return "Signalement manuel";
+  if (rule.startsWith("user.community.")) return "Signalement de la communauté";
   if (rule.startsWith("user.")) return "Signalement d'un utilisateur";
   return RULE_LABELS[rule] ?? rule;
 }

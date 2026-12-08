@@ -10,6 +10,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApprovalProvider } from "@/components/approval/approval-provider";
 import { Assistant } from "@/components/assistant/assistant";
 import { AnnouncementBanner } from "@/components/support/announcement-banner";
+import { SurveyPrompt } from "@/components/community/survey-prompt";
 import { BreadcrumbRecorder } from "@/components/support/breadcrumbs";
 import { BugReportButton } from "@/components/support/bug-report-button";
 import type { Sanction } from "@/core/staff/sanctions";
@@ -45,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {session.sanction && <SanctionBanner sanction={session.sanction} />}
       <AnnouncementBanner audience="console" orgId={org} />
       {session.organization.kind !== "company" && <AnnouncementBanner audience="partners" orgId={org} />}
+      <SurveyPrompt session={session} />
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-64 shrink-0 flex-col pb-4 pt-2 lg:flex">
           <SidebarNav modules={modules} badges={{ inbox: inboxCount }} />

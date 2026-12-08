@@ -6,6 +6,7 @@ import { staffDb } from "@/core/staff/db";
 import { clientIp } from "@/core/security/client-ip";
 import { isLimited } from "@/core/security/rate-limit";
 import { scrub, scrubPath } from "./scrub";
+import { createTicket } from "./tickets";
 
 /**
  * « Signaler un problème » en un clic. Ce qui est gardé : la page, le message libre (facultatif), l'erreur
@@ -57,6 +58,7 @@ export async function submitBugReport(raw: BugReportInput): Promise<BugReportRes
   }
 
   let organizationId: string | null = null;
+  let requesterUserId: string | null = null;
   if (v.contact) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -70,6 +72,7 @@ export async function submitBugReport(raw: BugReportInput): Promise<BugReportRes
         .limit(1)
         .maybeSingle();
       organizationId = m?.organization_id ?? null;
+      requesterUserId = organizationId ? user.id : null;
     }
   }
 
@@ -89,10 +92,25 @@ export async function submitBugReport(raw: BugReportInput): Promise<BugReportRes
     organization_id: organizationId,
   };
 
-  const { error } = await staffDb().from("bug_reports").insert(row);
-  if (error) {
-    console.error("[bug-report] enregistrement impossible", error.message);
+  const { data: bug, error } = await staffDb().from("bug_reports").insert(row).select("id").single();
+  if (error || !bug) {
+    console.error("[bug-report] enregistrement impossible", error?.message);
     return { ok: false, message: "Le signalement n'a pas pu être envoyé. Réessayez dans un instant." };
+  }
+  // Chaque signalement ouvre aussi un ticket d'assistance (sorte « bug ») lié au signalement.
+  // Il n'est visible du client (Aide et support) que s'il a accepté d'être recontacté.
+  try {
+    await createTicket({
+      kind: "bug",
+      subject: `Problème signalé sur ${row.route || "une page"}`.slice(0, 200),
+      body: row.message ?? (row.error?.message ? `Erreur : ${row.error.message}` : "(signalement sans message)"),
+      priority: row.error ? "high" : "normal",
+      organizationId,
+      requesterUserId,
+      bugReportId: bug.id,
+    });
+  } catch (e) {
+    console.error("[bug-report] ticket non créé", e instanceof Error ? e.message : e);
   }
   return { ok: true, message: "Merci, votre signalement a bien été envoyé à l'équipe Sentinelle." };
 }

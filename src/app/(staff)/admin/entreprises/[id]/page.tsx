@@ -4,11 +4,15 @@ import { requireStaff, logStaff } from "@/core/staff/staff";
 import { staffDb, fmtDate, ibanTail, isUuid, maskEmail, phoneTail } from "@/core/staff/db";
 import { can, sanctionPermission, SANCTION_KINDS, SANCTION_LABELS, liftPermission, type SanctionKind } from "@/core/staff/permissions";
 import { ruleLabel } from "@/core/moderation/bots";
+import { listTemplates } from "@/core/moderation/templates";
+import { CommunityReportsPanel } from "../../_ui/moderation-community";
+import { TemplatePicker } from "../../_ui/moderation-template-picker";
 import { scrub } from "@/core/support/scrub";
 import { LEVELS } from "@/core/network/levels";
 import { PageTitle, Panel, Table, Td, Pill, Severity, KIND_LABELS, SANCTION_TONE, inputCls, labelCls } from "../../_ui/ui";
 import { StaffForm } from "../../_ui/staff-form";
 import { addSanction, removeSanction } from "../../_actions/moderation";
+import { OpsLevelHistoryPanel, OpsOrgActions } from "../../_ui/ops-org";
 
 export const metadata = { title: "Dossier entreprise" };
 
@@ -70,6 +74,7 @@ export default async function OrgFile({ params }: { params: Promise<{ id: string
     { label: "Contacts confirmés", ok: verified("contact") },
     { label: "Dirigeant vérifié", ok: !!org.representative_verified },
   ];
+  const motifs = can(staff.role, "sanctions.minor") ? await listTemplates("motif") : [];
   const allowedKinds = SANCTION_KINDS.filter((k) => can(staff.role, sanctionPermission(k, false)));
   const sanctionList = (sanctions.data ?? []) as { id: string; kind: SanctionKind; reason: string; created_at: string; expires_at: string | null; lifted_at: string | null }[];
 
@@ -79,7 +84,7 @@ export default async function OrgFile({ params }: { params: Promise<{ id: string
       <PageTitle
         title={org.name}
         description="Dossier complet. Cette consultation est inscrite au journal de l'équipe."
-        actions={<Pill tone={org.certification_level >= 3 ? "green" : "blue"}>{LEVELS[org.certification_level]?.name ?? `Niveau ${org.certification_level}`}</Pill>}
+        actions={<><Pill tone={org.certification_level >= 3 ? "green" : "blue"}>{LEVELS[org.certification_level]?.name ?? `Niveau ${org.certification_level}`}</Pill><OpsOrgActions orgId={id} role={staff.role} /></>}
       />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -171,6 +176,8 @@ export default async function OrgFile({ params }: { params: Promise<{ id: string
         </Table>
       </Panel>
 
+      <OpsLevelHistoryPanel orgId={id} role={staff.role} />
+
       <Panel title="Sanctions" id="sanctions">
         <Table caption="Historique des sanctions" head={["Type", "Motif", "Posée le", "Fin", "État", ""]} empty={!sanctionList.length}>
           {sanctionList.map((s) => {
@@ -216,6 +223,7 @@ export default async function OrgFile({ params }: { params: Promise<{ id: string
                   <input id="expires_at" name="expires_at" type="datetime-local" className={inputCls} />
                 </div>
               </div>
+              <div className="mt-3"><TemplatePicker templates={motifs} targetId="reason" kindTargetId="kind" label="Partir d'un motif type" /></div>
               <label htmlFor="reason" className={`${labelCls} mt-3`}>Motif</label>
               <textarea id="reason" name="reason" required minLength={10} maxLength={2000} rows={3} className={`${inputCls} h-auto w-full py-2`} />
             </StaffForm>
@@ -230,6 +238,8 @@ export default async function OrgFile({ params }: { params: Promise<{ id: string
           ))}
         </Table>
       </Panel>
+
+      {can(staff.role, "moderation.read") && <CommunityReportsPanel orgId={id} />}
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Journal d'audit récent" id="audit">

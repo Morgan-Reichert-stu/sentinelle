@@ -166,3 +166,12 @@ La démo du hackathon (bureau simulé, visite guidée, comptes et données ficti
 - **Appareils** (`user_devices`) : mail « Nouvelle connexion » (Brevo en production, Mailpit en local), déconnexion d'un appareil ou de tous.
 - **Téléphone de confiance par QR code** (`/appareil/<jeton>`).
 - Migration 0024 (`account_security`). Local : si `supabase start` réclame une image PostgREST introuvable, c'est `supabase/.temp/rest-version` (version du projet lié) : la remplacer le temps du démarrage par une version présente localement.
+
+## Console d'équipe (/admin, depuis le 8 décembre 2026)
+- Neuf espaces (`src/app/(staff)/admin/_ui/modules.ts`) : Accueil, Réseau, Assistance, Modération, Communauté, Activité, Conformité, Exploitation, Administration. Coque `_ui/shell.tsx` (en-tête, navigation à menus déroulants, menu latéral par espace, fil d'Ariane, bouton « Agir »), briques `_ui/ui.tsx`.
+- Droits : 48 droits en 8 domaines (`src/core/staff/permissions.ts`, page `/admin/droits`), quatre niveaux support < moderator < admin < superadmin.
+- Suivi d'activité anonyme : compteurs par jour (`site_activity`, migration 0033, `src/core/activity/`), page `/admin/activite`.
+- Assistance : tickets (`support_tickets`, 0034, `src/core/support/tickets.ts`), réponses types, permanences visibles des clients (`support_on_duty()`), `/support` côté client, `/site/contact` public ; le bouton « Signaler un bug » ouvre un ticket.
+- Communauté (0035) : consultations (`/consultations/<id>` côté client), notes de version (`/nouveautes`), incidents et page publique `/statut`.
+- Modération avancée (0036) : signalement par la communauté (fiche `/v/<slug>`, fiche partenaire), appels des sanctions, modèles de décision, escalade automatique (cron moderation).
+- Réseau et conformité (0037) : fusion de doublons, transfert d'espace, historique des niveaux, verrou de fiche publique, demandes RGPD, exports légaux, revue des accès, restriction IP et accès d'urgence des membres de l'équipe.

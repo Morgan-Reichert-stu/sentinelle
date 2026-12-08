@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Siren, Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
+import { LifeBuoy, Siren, Briefcase, Building2, Inbox, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
 import type { ModuleDefinition } from "@/core/modules/registry";
 import { cn } from "@/components/ui";
 
@@ -46,12 +46,22 @@ export function SidebarNav({ modules, badges }: { modules: ModuleDefinition[]; b
           );
         })}
       </ul>
+      <Link
+        href="/support"
+        aria-current={pathname.startsWith("/support") ? "page" : undefined}
+        className={cn(
+          "mt-auto flex h-10 items-center gap-4 rounded-r-full pl-6 pr-4 text-sm transition",
+          pathname.startsWith("/support") ? "bg-select font-semibold text-brand-900" : "text-slate-700 hover:bg-surface-2",
+        )}
+      >
+        <LifeBuoy className="h-[18px] w-[18px]" strokeWidth={1.8} /> Aide et support
+      </Link>
       {/* Urgence : toujours à portée, quel que soit l'écran */}
       <Link
         href="/urgence"
         aria-current={pathname.startsWith("/urgence") ? "page" : undefined}
         className={cn(
-          "mb-2 ml-3 mr-1 mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition",
+          "mb-2 ml-3 mr-1 mt-2 flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition",
           pathname.startsWith("/urgence") ? "bg-red-600 text-white" : "text-red-700 ring-1 ring-red-200 hover:bg-red-50",
         )}
       >

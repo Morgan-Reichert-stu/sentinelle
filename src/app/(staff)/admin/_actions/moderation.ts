@@ -9,6 +9,7 @@ import { applySanction, liftSanction } from "@/core/staff/sanctions";
 import { requestPending } from "@/core/staff/four-eyes";
 import { can, liftPermission, sanctionPermission, SANCTION_KINDS, type SanctionKind } from "@/core/staff/permissions";
 import { runModerationBots, RULE_LABELS } from "@/core/moderation/bots";
+import { runEscalation } from "@/core/moderation/escalation";
 
 /** Actions de modération : signalements, robots, sanctions. Droits revérifiés dans chaque action. */
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -30,6 +31,8 @@ export async function resolveFlag(_: StaffActionResult, form: FormData): Promise
       .eq("id", id)
       .eq("status", "open");
     if (error) throw new StaffError("Mise à jour impossible.");
+    // Signalements de la communauté rattachés : examinés (traité) ou écartés
+    await db.from("community_reports").update({ status: decision === "resolved" ? "reviewed" : "dismissed" }).eq("flag_id", id).eq("status", "new");
     await logStaff(`flag.${decision}`, { type: "moderation_flag", id }, { before: { status: before.status }, after: { status: decision }, note, organization_id: before.organization_id, rule: before.rule }, staff.userId);
     revalidatePath("/admin/moderation");
     return decision === "resolved" ? "Signalement traité." : "Signalement écarté.";
@@ -70,11 +73,12 @@ export async function createFlag(_: StaffActionResult, form: FormData): Promise<
 export async function runBotsNow(_: StaffActionResult, form: FormData): Promise<StaffActionResult> {
   return runStaffAction(form, { permission: "bots.run" }, async (staff) => {
     const counts = await runModerationBots();
-    await logStaff("bots.run", { type: "moderation", id: null }, { created: counts }, staff.userId);
+    const escalation = await runEscalation();
+    await logStaff("bots.run", { type: "moderation", id: null }, { created: counts, escalation }, staff.userId);
     revalidatePath("/admin/moderation");
     const total = Object.values(counts).filter((n) => n > 0).reduce((a, b) => a + b, 0);
     const failed = Object.entries(counts).filter(([, n]) => n < 0).map(([r]) => RULE_LABELS[r] ?? r);
-    return `${total} nouveau(x) signalement(s).${failed.length ? ` Règles en échec : ${failed.join(", ")}.` : ""}`;
+    return `${total} nouveau(x) signalement(s), ${escalation.fired} escalade(s).${failed.length ? ` Règles en échec : ${failed.join(", ")}.` : ""}`;
   });
 }
 

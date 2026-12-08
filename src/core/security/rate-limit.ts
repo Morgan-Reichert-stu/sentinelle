@@ -38,6 +38,12 @@ export const LIMITS = {
   memberConfirmRequest: { max: 4, windowSec: 7 * 86_400 },
   // Signalements à la base de menaces, par entreprise
   threatReportOrg: { max: 20, windowSec: 86_400 },
+  // Assistance : demandes ouvertes par un membre connecté, réponses, formulaire de contact public
+  supportTicketUser: { max: 10, windowSec: 3600 },
+  supportReplyUser: { max: 30, windowSec: 600 },
+  contactIp: { max: 5, windowSec: 3600 },
+  // Signalements d'une fiche par la communauté (fiche publique, console), par IP
+  communityReportIp: { max: 5, windowSec: 3600 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

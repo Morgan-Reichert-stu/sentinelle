@@ -172,7 +172,8 @@ export default async function PortfolioPage() {
       </div>
 
       <p className="text-xs text-slate-400">
-        Les clients peuvent retirer votre accès à tout moment depuis « Mon entreprise ». <Link href="/settings" className="text-brand-700 hover:underline">Réglages</Link>
+        Les clients peuvent retirer votre accès à tout moment depuis « Mon entreprise ». <Link href="/settings" className="text-brand-700 hover:underline">Réglages</Link> ·{" "}
+        <Link href="/support" className="text-brand-700 hover:underline">Aide et support</Link>
       </p>
     </div>
   );

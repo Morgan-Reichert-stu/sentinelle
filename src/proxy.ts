@@ -4,7 +4,7 @@ import { safeNext } from "@/lib/safe-next";
 import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
 import { areaOf, hit, isPageView, normalizeRoute } from "@/core/activity/track";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/compte-suspendu"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/statut", "/accessibilite", "/conditions", "/compte-suspendu"];
 
 /**
  * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth
@@ -12,7 +12,7 @@ const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/r
  * est appelé à chaque visite de chacun de ces sites : c'est le chemin le plus chaud.
  * Ne pas y mettre /login, /signup, /auth, /rejoindre, /confirmer, /newsletter (session utile).
  */
-const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions"];
+const SESSIONLESS_PATHS = ["/site", "/guide", "/v", "/badge.js", "/api/badge", "/api/lookup", "/api/try", "/api/v1", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/brand", "/introuvable", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/statut", "/accessibilite", "/conditions"];
 
 /** Réécrit vers le labyrinthe en lui transmettant le chemin demandé (en-tête interne, écrasé s'il venait du client). */
 function toTrap(request: NextRequest, path: string) {

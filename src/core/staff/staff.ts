@@ -11,7 +11,8 @@ import { can, STAFF_ROLES, type StaffPermission, type StaffRole } from "./permis
  * ACCÈS DE L'ÉQUIPE SENTINELLE (console /admin) — « zéro confiance ».
  * À chaque requête (page ou action) on revérifie, depuis la base et le jeton vérifié par Supabase Auth :
  *  1. la session (getUser : appel vérifié, pas un simple cookie) ;
- *  2. l'adresse IP si STAFF_IP_ALLOWLIST est défini (préfixes séparés par des virgules ; vide = désactivé) ;
+ *  2. l'adresse IP si STAFF_IP_ALLOWLIST est défini (préfixes séparés par des virgules ; vide = désactivé),
+ *     puis les préfixes propres au membre (staff_members.allowed_ip_prefixes) et l'expiration d'un accès d'urgence ;
  *  3. l'appartenance à l'équipe (table staff_members, client admin) — sinon 404 : l'existence de la console n'est jamais révélée ;
  *  4. la double authentification (aal2) ;
  *  5. l'inactivité : plus de 30 min sans activité ni code TOTP → nouveau code demandé (/admin/reprise) ;
@@ -32,6 +33,15 @@ function ipAllowed(ip: string): boolean {
   return list.some((prefix) => ip.startsWith(prefix));
 }
 
+type MemberLimits = { allowed_ip_prefixes: string[] | null; expires_at: string | null };
+
+/** Accès d'urgence expiré, ou IP hors des préfixes autorisés pour ce membre (liste vide = pas de restriction). */
+function memberLimitsOk(l: MemberLimits, ip: string): boolean {
+  if (l.expires_at && new Date(l.expires_at).getTime() <= Date.now()) return false;
+  const prefixes = (l.allowed_ip_prefixes ?? []).map((p) => p.trim()).filter(Boolean);
+  return prefixes.length === 0 || prefixes.some((p) => ip.startsWith(p));
+}
+
 /** Dernier code TOTP de la session (revendication « amr » du jeton vérifié), en millisecondes. */
 async function lastTotpAt(supabase: Awaited<ReturnType<typeof createClient>>): Promise<number> {
   const { data } = await supabase.auth.getClaims();
@@ -45,11 +55,18 @@ const check = cache(async (skipIdle: boolean): Promise<Outcome> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, reason: "hidden" };
-  if (!ipAllowed(await clientIp())) return { ok: false, reason: "hidden" };
+  const ip = await clientIp();
+  if (!ipAllowed(ip)) return { ok: false, reason: "hidden" };
 
   const db = staffDb();
-  const { data: row } = await db.from("staff_members").select("role, last_seen, step_up_at").eq("user_id", user.id).maybeSingle();
+  // Restrictions propres au membre (migration 0037) lues à part : si les colonnes n'existent pas encore, l'erreur
+  // est ignorée et le comportement reste celui d'avant (aucune restriction).
+  const [{ data: row }, limits] = await Promise.all([
+    db.from("staff_members").select("role, last_seen, step_up_at").eq("user_id", user.id).maybeSingle(),
+    db.from("staff_members").select("allowed_ip_prefixes, expires_at").eq("user_id", user.id).maybeSingle(),
+  ]);
   if (!row || !STAFF_ROLES.includes(row.role)) return { ok: false, reason: "hidden" };
+  if (!limits.error && limits.data && !memberLimitsOk(limits.data as MemberLimits, ip)) return { ok: false, reason: "hidden" };
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.currentLevel !== "aal2") return { ok: false, reason: aal?.nextLevel === "aal2" ? "aal2" : "enroll" };
