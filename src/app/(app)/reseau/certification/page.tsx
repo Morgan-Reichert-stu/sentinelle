@@ -10,7 +10,7 @@ import { ActionForm } from "@/components/network/action-form";
 import { IdentityMethods } from "@/components/network/identity-methods";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LevelBadge, LevelProgress } from "@/components/network/level-badge";
-import { addDomain, addIban, verifyDomain, verifyIdentity, verifyRepresentative } from "../actions";
+import { addDomain, addIban, askPartnerForDomain, checkDomainRegistry, sendDomainMailboxLink, verifyDomain, verifyIdentity, verifyRepresentative } from "../actions";
 import { publishRibChange } from "../../protection/actions";
 import { IbanInput } from "@/components/forms/smart-inputs";
 import { must } from "@/lib/supabase/query";
@@ -96,14 +96,39 @@ export default async function CertificationPage({ searchParams }: { searchParams
                             <Badge tone={c.status === "verified" ? "green" : "amber"}>{c.status === "verified" ? "Certifié" : "En attente"}</Badge>
                           </div>
                           {c.status !== "verified" && manage && (
-                            <div className="mt-3 space-y-2 text-xs text-slate-600">
-                              <p>Ajoutez cet enregistrement dans la zone DNS de votre domaine (votre prestataire informatique le fait en 2 minutes) :</p>
-                              <div className="grid gap-1 rounded-xl bg-slate-50 p-3 font-mono text-[12px]">
-                                <span>Type : <b>TXT</b> · Nom : <b>@</b></span>
-                                <span className="break-all">Valeur : <b>{c.challenge}</b></span>
-                              </div>
-                              <ActionForm action={verifyDomain} submit="Vérifier l'enregistrement" hidden={{ channelId: c.id }} />
-                            </div>
+                            <ol className="mt-3 space-y-3 text-xs text-slate-600">
+                              {c.value.endsWith(".fr") && (
+                                <li className="rounded-xl bg-slate-50 p-3">
+                                  <p className="text-sm font-medium text-slate-800">1. Vérification automatique <span className="font-normal text-slate-500">(sans rien faire)</span></p>
+                                  <p className="mt-0.5">Sentinelle compare le titulaire officiel du domaine (annuaire public des .fr) au nom de votre entreprise.</p>
+                                  <ActionForm action={checkDomainRegistry} submit="Vérifier automatiquement" hidden={{ channelId: c.id }} />
+                                </li>
+                              )}
+                              <li className="rounded-xl bg-slate-50 p-3">
+                                <p className="text-sm font-medium text-slate-800">{c.value.endsWith(".fr") ? "2" : "1"}. Recevoir un lien de confirmation</p>
+                                <p className="mt-0.5">Un lien part vers une adresse réservée du domaine ; la personne qui la lit clique sur « Confirmer ».</p>
+                                <ActionForm action={sendDomainMailboxLink} submit="Envoyer le lien" hidden={{ channelId: c.id }} className="flex flex-wrap items-start gap-2 space-y-0 [&>p]:w-full [&>div]:w-full">
+                                  <label className="sr-only" htmlFor={`mb-${c.id}`}>Adresse qui recevra le lien</label>
+                                  <select id={`mb-${c.id}`} name="mailbox" className={cn(input, "max-w-xs")} defaultValue="admin">
+                                    {["admin", "postmaster", "webmaster", "hostmaster"].map((m) => <option key={m} value={m}>{m}@{c.value}</option>)}
+                                  </select>
+                                </ActionForm>
+                              </li>
+                              <li className="rounded-xl bg-slate-50 p-3">
+                                <details>
+                                  <summary className="cursor-pointer text-sm font-medium text-slate-800">{c.value.endsWith(".fr") ? "3" : "2"}. Méthode technique : enregistrement DNS</summary>
+                                  <p className="mt-2">Ajoutez cet enregistrement dans la zone DNS de votre domaine (votre prestataire informatique le fait en 2 minutes) :</p>
+                                  <div className="mt-1 grid gap-1 rounded-xl bg-white p-3 font-mono text-[12px] ring-1 ring-slate-200">
+                                    <span>Type : <b>TXT</b> · Nom : <b>@</b></span>
+                                    <span className="break-all">Valeur : <b>{c.challenge}</b></span>
+                                  </div>
+                                  <ActionForm action={verifyDomain} submit="Vérifier l'enregistrement" hidden={{ channelId: c.id }} />
+                                </details>
+                              </li>
+                              <li className="px-3">
+                                <ActionForm action={askPartnerForDomain} submit="Demander de l'aide à mon cabinet ou ma banque" hidden={{ channelId: c.id }} submitClassName="bg-white text-brand-700 ring-1 ring-slate-200 hover:bg-slate-50" />
+                              </li>
+                            </ol>
                           )}
                         </div>
                       ))}

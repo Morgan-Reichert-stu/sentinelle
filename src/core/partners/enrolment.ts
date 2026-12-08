@@ -132,6 +132,8 @@ export type EnrolInput = {
   /** Banque seulement : IBAN du compte professionnel ouvert (déjà normalisé et valide). */
   iban: string | null;
   bankName: string | null;
+  /** Fournisseurs lus dans le FEC du client par le partenaire (noms et comptes auxiliaires seulement). */
+  supplierSeed?: { name: string; auxNum?: string }[];
 };
 
 export async function enrolClient(i: EnrolInput): Promise<Result<{ message: string; link?: string }>> {
@@ -205,7 +207,15 @@ export async function enrolClient(i: EnrolInput): Promise<Result<{ message: stri
   const { token, hash } = newToken();
   const { data: row, error: pErr } = await db
     .from("partner_portfolios")
-    .insert({ ...attestBase, company_name: reg.name, client_org_id: org.id, status: "invited", token_hash: hash, token_expires_at: new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000).toISOString() })
+    .insert({
+      ...attestBase,
+      company_name: reg.name,
+      client_org_id: org.id,
+      status: "invited",
+      token_hash: hash,
+      token_expires_at: new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000).toISOString(),
+      ...(i.supplierSeed?.length ? { supplier_seed: i.supplierSeed, supplier_seed_count: i.supplierSeed.length } : {}),
+    } as never)
     .select("id")
     .single();
   if (pErr || !row) {
@@ -230,7 +240,7 @@ async function sendClientInvite(m: { to: string; token: string; partnerName: str
       `C'est gratuit pour votre entreprise : Sentinelle repère les faux RIB, les faux patrons et les faux fournisseurs avant le virement.\n\n` +
       `${m.partnerName} a déjà vérifié votre entreprise : votre espace démarre certifié.\n\n` +
       `Activer votre espace (lien valable ${INVITE_TTL_DAYS} jours) : ${link}\n\n` +
-      `Un code à 6 chiffres vous sera envoyé sur cette adresse pour confirmer que c'est bien vous. ` +
+      `Un clic suffit : vous confirmez que c'est bien votre entreprise, et la protection est active. Rien à remplir. ` +
       `Si vous ne connaissez pas ${m.partnerName}, ignorez ce mail.\n\nL'équipe Sentinelle`,
   });
   return sent
@@ -302,10 +312,12 @@ export async function clientInvitation(token: string): Promise<ClientInvitation 
 export async function activateClientEnrolment(input: {
   token: string;
   user: { id: string; email: string };
-  firstName: string;
-  lastName: string;
-  jobTitle: string;
-}): Promise<Result<{ orgId: string }>> {
+  /** Nom affiché ; à défaut prénom + nom. Activation en trois gestes : déduit de l'adresse, modifiable ensuite. */
+  fullName?: string;
+  firstName?: string;
+  lastName?: string;
+  jobTitle?: string | null;
+}): Promise<Result<{ orgId: string; portfolioId: string }>> {
   const inv = await clientInvitation(input.token);
   if (inv === "expired") return { ok: false, error: "Ce lien a expiré. Demandez à votre partenaire de vous renvoyer une invitation." };
   if (!inv) return { ok: false, error: "Cette invitation n'est plus valable." };
@@ -323,13 +335,13 @@ export async function activateClientEnrolment(input: {
   if (!claimed?.length) return { ok: false, error: "Cette invitation a déjà été utilisée." };
 
   const now = new Date().toISOString();
-  const fullName = `${input.firstName} ${input.lastName}`;
+  const fullName = (input.fullName ?? `${input.firstName ?? ""} ${input.lastName ?? ""}`).trim() || "Dirigeant";
   const { error } = await db.from("organization_members").insert({
     organization_id: inv.orgId,
     user_id: input.user.id,
     full_name: fullName,
     email: inv.email,
-    job_title: input.jobTitle,
+    job_title: input.jobTitle ?? null,
     role: "owner",
     approval_limit: 1_000_000,
     // L'attestation du partenaire remplace les autres preuves : identité et lien avec l'entreprise
@@ -358,5 +370,5 @@ export async function activateClientEnrolment(input: {
       link: "/portefeuille",
     });
   }
-  return { ok: true, orgId: inv.orgId };
+  return { ok: true, orgId: inv.orgId, portfolioId: inv.id };
 }

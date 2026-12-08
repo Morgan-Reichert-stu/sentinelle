@@ -12,6 +12,7 @@ import { NetworkGraph } from "@/components/partners/network-graph";
 import { equipClient, resendInvite, submitRegistration } from "./actions";
 import { IbanInput } from "@/components/forms/smart-inputs";
 import { ClientSiren } from "./client-siren";
+import { FecSeedField } from "./fec-seed";
 
 export const metadata: Metadata = { title: "Portefeuille" };
 
@@ -140,7 +141,7 @@ export default async function PortfolioPage() {
             <p className="mb-4 text-sm text-slate-500">
               {isBank
                 ? "Vous avez déjà vérifié l'entreprise, son dirigeant et l'IBAN : le client reçoit un lien et démarre certifié."
-                : "Le client reçoit un lien par mail, active son espace avec un code à 6 chiffres et démarre certifié. Rien ne vous est partagé avant son accord."}
+                : "Le client reçoit un lien par mail : un clic, il confirme, il est protégé et démarre certifié. Rien ne vous est partagé avant son accord."}
             </p>
             {approved ? (
               <ActionForm action={equipClient} submit={isBank ? "Certifier et inviter" : "Inscrire et inviter"}>
@@ -163,6 +164,7 @@ export default async function PortfolioPage() {
                   )}
                   <p className="text-xs text-slate-500">Cette attestation engage {session.organization.name}. Elle remplace les preuves d&apos;identité du client et figure sur sa certification.</p>
                 </fieldset>
+                <FecSeedField />
               </ActionForm>
             ) : (
               <p className="text-sm text-slate-500">Disponible dès que votre habilitation est vérifiée.</p>

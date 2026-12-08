@@ -214,17 +214,16 @@
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
 
-    // Configure passkey sign-ins.
-    // "passkey": {
-    //   "enabled": false
-    // },
-
-    // Configure WebAuthn relying party settings (required when passkey is enabled).
-    // "webauthn": {
-    //   "rp_display_name": "Supabase",
-    //   "rp_id": "localhost",
-    //   "rp_origins": ["http://127.0.0.1:3000"]
-    // },
+    // Clés d'accès (empreinte, visage) : geste 3 de l'activation des TPE (/bienvenue).
+    // En production : rp_id = domaine du site, rp_origins = son adresse (copie de ce fichier poussée par `supabase config push`).
+    "passkey": {
+      "enabled": true
+    },
+    "webauthn": {
+      "rp_display_name": "Sentinelle",
+      "rp_id": "localhost",
+      "rp_origins": ["http://localhost:3000"]
+    },
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.

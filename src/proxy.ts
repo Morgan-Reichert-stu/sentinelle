@@ -4,7 +4,7 @@ import { safeNext } from "@/lib/safe-next";
 import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
 import { areaOf, hit, isPageView, normalizeRoute } from "@/core/activity/track";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/statut", "/accessibilite", "/conditions", "/compte-suspendu"];
+const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/statut", "/accessibilite", "/conditions", "/compte-suspendu", "/domaine"];
 
 /**
  * Chemins publics qui n'utilisent JAMAIS la session : on ne questionne pas Supabase Auth

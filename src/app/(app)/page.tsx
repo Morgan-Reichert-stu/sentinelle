@@ -9,7 +9,7 @@ import { protectionSummary } from "@/core/protection/savings";
 
 /**
  * ACCUEIL : style « service public » : lisible avant d'être joli.
- * Un titre, une phrase d'état et une seule action principale ; « À faire » en liste numérotée ;
+ * Un titre, une phrase d'état et une seule action principale ; une seule « prochaine étape » à la fois ;
  * les alertes dans un vrai tableau ; les chiffres clés dans une colonne de résumé.
  * Couleurs réservées aux statuts, toujours accompagnées d'un texte.
  */
@@ -31,15 +31,26 @@ export default async function HomePage() {
   const supabase = await createClient();
   const org = session.organization.id;
 
-  const [alerts, tiers, saved] = await Promise.all([
+  const [alerts, tiers, saved, members, domain] = await Promise.all([
     supabase.from("alerts").select("id, level, title, status, created_at, amount_at_stake").eq("organization_id", org).order("created_at", { ascending: false }).limit(5),
     supabase.from("counterparties").select("*", { count: "exact", head: true }).eq("organization_id", org),
     protectionSummary(org),
+    supabase.from("organization_members").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("is_active", true),
+    supabase.from("org_channels").select("id").eq("organization_id", org).eq("kind", "domain").eq("status", "verified").limit(1),
   ]);
   const list = alerts.data ?? [];
   const res = await resilience(session);
   const firstName = session.member.fullName.split(" ")[0];
   const today = longDate(new Date());
+  // Une seule prochaine étape à la fois, jamais bloquante (installation des TPE)
+  const next =
+    (tiers.count ?? 0) === 0
+      ? { label: "Ajoutez vos fournisseurs", hint: "Importez le fichier de votre comptabilité (FEC), ou demandez à votre cabinet : nous surveillerons leurs coordonnées bancaires.", href: "/import" }
+      : (members.count ?? 0) <= 1
+        ? { label: "Ajoutez un collègue", hint: "La personne qui fait les virements doit aussi être protégée.", href: "/settings/equipe" }
+        : !domain.data?.length
+          ? { label: "Obtenez votre badge « Entreprise vérifiée »", hint: "Certifiez votre domaine de messagerie : souvent automatique, sinon un lien à confirmer.", href: "/reseau/certification" }
+          : res.actions[0] ?? null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
@@ -83,20 +94,17 @@ export default async function HomePage() {
       <div className="mt-10 grid gap-10 lg:grid-cols-3">
         {/* Colonne principale */}
         <div className="space-y-10 lg:col-span-2">
-          {res.actions.length > 0 && (
+          {next && (
             <section aria-labelledby="todo-title">
-              <h2 id="todo-title" className="text-xl font-semibold text-slate-900">À faire</h2>
-              <ol className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
-                {res.actions.map((a, i) => (
-                  <li key={a.href + a.label}>
-                    <Link href={a.href} className="group flex items-center gap-4 py-3.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-700">{i + 1}</span>
-                      <span className="flex-1 text-[15px] font-medium text-slate-900 group-hover:text-brand-700 group-hover:underline">{a.label}</span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-brand-700" />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
+              <h2 id="todo-title" className="text-xl font-semibold text-slate-900">Prochaine étape</h2>
+              <Link href={next.href} className="group mt-4 flex items-center gap-4 rounded-md border border-slate-200 bg-white px-4 py-4 hover:border-brand-300">
+                <span className="flex-1">
+                  <span className="block text-[15px] font-medium text-slate-900 group-hover:text-brand-700 group-hover:underline">{next.label}</span>
+                  {"hint" in next && next.hint && <span className="mt-0.5 block text-sm text-slate-600">{next.hint}</span>}
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-brand-700" />
+              </Link>
+              <p className="mt-2 text-xs text-slate-500">Rien d&apos;obligatoire : votre protection fonctionne déjà. Nous vous proposerons la suite une chose à la fois.</p>
             </section>
           )}
 

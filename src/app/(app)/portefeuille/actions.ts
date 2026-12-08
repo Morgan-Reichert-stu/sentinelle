@@ -56,7 +56,9 @@ const enrolSchema = z.object({
   attestIban: z.literal("on").optional(),
   iban: z.string().trim().optional(),
   bankName: z.string().trim().max(80).optional(),
+  supplierSeed: z.string().max(400_000).optional(),
 });
+const seedSchema = z.array(z.object({ name: z.string().trim().min(1).max(200), auxNum: z.string().trim().max(40).optional() })).max(2000);
 
 export async function equipClient(_: PortfolioState, form: FormData): Promise<PortfolioState> {
   const { session, kind } = await partnerSession();
@@ -70,6 +72,18 @@ export async function equipClient(_: PortfolioState, form: FormData): Promise<Po
     iban = normalizeIban(d.iban ?? "");
     if (!isValidIban(iban)) return { error: "IBAN du compte professionnel invalide." };
   }
+  let supplierSeed: { name: string; auxNum?: string }[] = [];
+  if (d.supplierSeed) {
+    let raw: unknown = null;
+    try {
+      raw = JSON.parse(d.supplierSeed);
+    } catch {
+      raw = null;
+    }
+    const seed = seedSchema.safeParse(raw);
+    if (!seed.success) return { error: "La liste des fournisseurs du FEC n'a pas pu être lue. Retirez le fichier ou choisissez-le à nouveau." };
+    supplierSeed = seed.data;
+  }
   const r = await enrolClient({
     partner: { orgId: session.organization.id, name: session.organization.name, kind, memberId: session.member.id, userId: session.userId },
     siren,
@@ -78,6 +92,7 @@ export async function equipClient(_: PortfolioState, form: FormData): Promise<Po
     attestClient: true,
     iban,
     bankName: d.bankName || null,
+    supplierSeed,
   });
   revalidatePath("/portefeuille");
   return r.ok ? { ok: r.message, link: r.link } : { error: r.error };

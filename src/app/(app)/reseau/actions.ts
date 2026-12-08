@@ -114,6 +114,50 @@ export async function verifyDomain(_: StepState, form: FormData): Promise<StepSt
   return done(`Domaine ${ch.value} certifié.`);
 }
 
+// Preuves de domaine sans DNS (src/core/network/domain-proof.ts)
+export async function checkDomainRegistry(_: StepState, form: FormData): Promise<StepState> {
+  const session = await requirePermission("network.manage");
+  const id = z.uuid().parse(form.get("channelId"));
+  const { data: ch } = await createAdminClient().from("org_channels").select("value, kind").eq("id", id).eq("organization_id", session.organization.id).single();
+  if (!ch || ch.kind !== "domain") return { error: "Domaine introuvable." };
+  const { certifyByRegistry } = await import("@/core/network/domain-proof");
+  const r = await certifyByRegistry(session.organization.id, ch.value, session.userId);
+  return r.ok ? done(`Domaine ${ch.value} certifié : l'annuaire officiel indique « ${r.holder} » comme titulaire.`) : { error: r.error };
+}
+
+export async function sendDomainMailboxLink(_: StepState, form: FormData): Promise<StepState> {
+  const session = await requirePermission("network.manage");
+  const id = z.uuid().parse(form.get("channelId"));
+  const mailbox = String(form.get("mailbox") ?? "");
+  const { data: ch } = await createAdminClient().from("org_channels").select("value, kind").eq("id", id).eq("organization_id", session.organization.id).single();
+  if (!ch || ch.kind !== "domain") return { error: "Domaine introuvable." };
+  const { requestMailboxProof, RESERVED_MAILBOXES } = await import("@/core/network/domain-proof");
+  if (!(RESERVED_MAILBOXES as readonly string[]).includes(mailbox)) return { error: "Choisissez une des adresses proposées." };
+  const r = await requestMailboxProof({ orgId: session.organization.id, userId: session.userId, domain: ch.value, mailbox: mailbox as (typeof RESERVED_MAILBOXES)[number] });
+  return r.ok ? done(`Lien envoyé à ${r.to}. La personne qui lit cette boîte n'a qu'à cliquer sur « Confirmer » (valable 48 heures).`) : { error: r.error };
+}
+
+export async function askPartnerForDomain(_: StepState, form: FormData): Promise<StepState> {
+  const session = await requirePermission("network.manage");
+  const id = z.uuid().parse(form.get("channelId"));
+  const db = createAdminClient();
+  const { data: ch } = await db.from("org_channels").select("value, kind").eq("id", id).eq("organization_id", session.organization.id).single();
+  if (!ch || ch.kind !== "domain") return { error: "Domaine introuvable." };
+  const { data: partners } = await db.from("partner_portfolios").select("partner_org_id").eq("client_org_id", session.organization.id).eq("status", "active");
+  if (!partners?.length) return { error: "Aucun partenaire (banque, cabinet, assureur) n'est relié à votre espace." };
+  await db.from("org_notifications").insert(
+    partners.map((p) => ({
+      organization_id: p.partner_org_id,
+      kind: "info" as const,
+      title: `${session.organization.name} demande de l'aide pour certifier son domaine`,
+      body: `Domaine : ${ch.value}. Votre client peut faire envoyer un lien à admin@${ch.value} ou publier un enregistrement DNS depuis « Mon entreprise > Certification ». Aidez-le, ou transmettez à son prestataire informatique.`,
+      link: "/portefeuille",
+    })),
+  );
+  await audit({ organizationId: session.organization.id, actorUserId: session.userId, action: "network.domain_help_requested", metadata: { domain: ch.value, partners: partners.length } });
+  return done("Votre partenaire est prévenu : il vous recontactera pour vous aider.");
+}
+
 async function currentDomains(orgId: string) {
   const { data } = await createAdminClient().from("organizations").select("email_domains").eq("id", orgId).single();
   return data?.email_domains ?? [];
