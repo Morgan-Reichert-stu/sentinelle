@@ -37,9 +37,9 @@ function useActive(modules: Module[]) {
       if (!best || score > best.score) best = { href: t.href, score };
     }
   const href = best?.href ?? null;
-  const module = modules.find((m) => m.tools.some((t) => t.href === href)) ?? null;
-  const tool = module?.tools.find((t) => t.href === href) ?? null;
-  return { module, tool };
+  const space = modules.find((m) => m.tools.some((t) => t.href === href)) ?? null;
+  const tool = space?.tools.find((t) => t.href === href) ?? null;
+  return { space, tool };
 }
 
 /** Ferme un <details> au clic extérieur et avec Échap. */
@@ -86,7 +86,7 @@ function NavEntry({ module, active }: { module: Module; active: boolean }) {
   const base = `inline-flex h-12 items-center gap-1 border-b-2 px-3 text-[15px] ${active ? "border-[#1a56cf] font-semibold text-[#1a56cf]" : "border-transparent text-slate-800 hover:bg-slate-50"}`;
   if (module.tools.length === 1)
     return (
-      <Link href={module.tools[0].href} className={base} aria-current={active ? "page" : undefined}>
+      <Link href={space.tools[0].href} className={base} aria-current={active ? "page" : undefined}>
         {module.label}
       </Link>
     );
@@ -121,8 +121,8 @@ function NavEntry({ module, active }: { module: Module; active: boolean }) {
 
 /** Menu latéral : mon niveau (repliable) puis les outils de l'espace courant. */
 function SideMenu({ modules, user, onNavigate }: { modules: Module[]; user: { role: string }; onNavigate?: () => void }) {
-  const { module, tool } = useActive(modules);
-  const current = module ?? modules[0];
+  const { space, tool } = useActive(modules);
+  const current = space ?? modules[0];
   const [me, setMe] = useState(false);
   return (
     <div>
@@ -184,7 +184,7 @@ export function StaffShell({
   children: ReactNode;
 }) {
   const [mobile, setMobile] = useState(false);
-  const { module, tool } = useActive(modules);
+  const { space, tool } = useActive(modules);
   const envLabel = { production: "Production", preview: "Préproduction", local: "Développement local" }[env];
 
   return (
@@ -238,7 +238,7 @@ export function StaffShell({
           <div className="mx-auto flex max-w-[110rem] items-center px-5">
             <nav aria-label="Espaces de la console" className="flex flex-1 flex-wrap items-center">
               {modules.map((m) => (
-                <NavEntry key={m.key} module={m} active={module?.key === m.key} />
+                <NavEntry key={m.key} module={m} active={space?.key === m.key} />
               ))}
             </nav>
             {quickActions.length > 0 && (
@@ -260,13 +260,13 @@ export function StaffShell({
           <SideMenu modules={modules} user={user} />
         </aside>
         <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 lg:px-10 lg:py-8">
-          {module && tool && (
+          {space && tool && (
             <nav aria-label="Fil d'Ariane" className="mb-4 flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
               <Link href="/admin" className="underline underline-offset-4 hover:text-slate-900">Console</Link>
-              {module.key !== "home" && (
+              {space.key !== "home" && (
                 <>
                   <ChevronRight aria-hidden className="h-3.5 w-3.5" />
-                  <Link href={module.tools[0].href} className="underline underline-offset-4 hover:text-slate-900">{module.label}</Link>
+                  <Link href={space.tools[0].href} className="underline underline-offset-4 hover:text-slate-900">{space.label}</Link>
                 </>
               )}
               <ChevronRight aria-hidden className="h-3.5 w-3.5" />
@@ -290,7 +290,7 @@ export function StaffShell({
             </div>
             <nav aria-label="Espaces de la console" className="border-b border-slate-200 bg-white p-2">
               {modules.map((m) => (
-                <Link key={m.key} href={m.tools[0].href} onClick={() => setMobile(false)} className={`block px-3 py-2 text-sm ${module?.key === m.key ? "font-semibold text-[#1a56cf]" : "text-slate-800"}`}>
+                <Link key={m.key} href={m.tools[0].href} onClick={() => setMobile(false)} className={`block px-3 py-2 text-sm ${space?.key === m.key ? "font-semibold text-[#1a56cf]" : "text-slate-800"}`}>
                   {m.label}
                 </Link>
               ))}
