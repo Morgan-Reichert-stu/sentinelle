@@ -86,7 +86,7 @@ function NavEntry({ module, active }: { module: Module; active: boolean }) {
   const base = `inline-flex h-12 items-center gap-1 border-b-2 px-3 text-[15px] ${active ? "border-[#1a56cf] font-semibold text-[#1a56cf]" : "border-transparent text-slate-800 hover:bg-slate-50"}`;
   if (module.tools.length === 1)
     return (
-      <Link href={space.tools[0].href} className={base} aria-current={active ? "page" : undefined}>
+      <Link href={module.tools[0].href} className={base} aria-current={active ? "page" : undefined}>
         {module.label}
       </Link>
     );
