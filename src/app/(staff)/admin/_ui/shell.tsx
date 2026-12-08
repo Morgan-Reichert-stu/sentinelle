@@ -9,6 +9,7 @@ import {
   Search, Shield, SlidersHorizontal, Sparkles, Ticket, UserCircle2, Users, UsersRound, X, Zap,
 } from "lucide-react";
 import type { IconKey, Module } from "./modules";
+import { LogoMark } from "@/components/logo";
 
 const ICONS: Record<IconKey, typeof Activity> = {
   home: Home, building: Building2, users: Users, badge: BadgeCheck, clock: Clock, merge: GitMerge,
@@ -200,9 +201,9 @@ export function StaffShell({
             <Menu className="h-5 w-5" />
           </button>
           <Link href="/admin" className="flex items-center gap-3">
-            <span aria-hidden className="grid h-10 w-10 place-items-center bg-[#0d2556] font-heading text-lg font-bold text-white">S</span>
+            <LogoMark className="h-11" />
             <span>
-              <span className="block font-heading text-xl font-bold leading-tight text-[#0d2556]">Sentinelle</span>
+              <span className="block text-2xl font-semibold leading-tight tracking-[-0.015em] text-brand-900">Sentinelle</span>
               <span className="block text-xs text-slate-500">Console d&apos;équipe · usage interne</span>
             </span>
           </Link>
