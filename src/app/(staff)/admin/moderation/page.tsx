@@ -55,9 +55,9 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
       </nav>
 
       <section aria-label="File des signalements" className="space-y-3">
-        {rows.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Aucun signalement.</p>}
+        {rows.length === 0 && <p className="border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Aucun signalement.</p>}
         {rows.map((f) => (
-          <article key={f.id} aria-labelledby={`f-${f.id}`} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <article key={f.id} aria-labelledby={`f-${f.id}`} className="border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-center gap-2">
               <Severity value={f.severity} />
               <Pill>{SOURCE[f.source] ?? f.source}</Pill>

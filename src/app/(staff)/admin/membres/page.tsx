@@ -33,7 +33,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageTitle title="Membres" description="Membres de toutes les entreprises. Les adresses sont masquées (seul le domaine reste visible). Désactiver un membre ou réinitialiser sa double authentification demande un nouveau code TOTP." />
-      <form role="search" aria-label="Filtrer les membres" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <form role="search" aria-label="Filtrer les membres" className="mb-4 flex flex-wrap items-end gap-3 border border-slate-200 bg-white p-4">
         <div><label htmlFor="q" className={labelCls}>Nom</label><input id="q" name="q" defaultValue={q} className={`${inputCls} w-64`} /></div>
         <div>
           <label htmlFor="role" className={labelCls}>Rôle</label>
@@ -48,7 +48,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
             <option value="">Tous</option><option value="yes">Actifs</option><option value="no">Désactivés</option>
           </select>
         </div>
-        <button className="h-10 rounded-md bg-[#1a56cf] px-4 text-sm font-semibold text-white hover:bg-[#1647ad]">Filtrer</button>
+        <button className="h-10 rounded-full bg-[#1a56cf] px-5 text-sm font-semibold text-white hover:bg-[#1647ad]">Filtrer</button>
       </form>
 
       <Panel title="Membres" id="members">

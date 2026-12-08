@@ -69,7 +69,7 @@ export function StaffForm({
         <button
           type="submit"
           disabled={pending}
-          className={`inline-flex min-h-10 items-center rounded-md px-4 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#1a56cf] disabled:opacity-60 ${btn}`}
+          className={`inline-flex min-h-10 items-center rounded-full px-5 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#1a56cf] disabled:opacity-60 ${btn}`}
         >
           {pending ? "En cours…" : state?.stepUp ? "Confirmer avec le code" : submit}
         </button>

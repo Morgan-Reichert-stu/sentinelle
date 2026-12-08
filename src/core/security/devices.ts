@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { clientIp, ipPrefix } from "./client-ip";
 import { sendMail } from "./mailer";
+import { hit } from "@/core/activity/track";
 
 /**
  * APPAREILS CONNECTÉS
@@ -47,6 +48,8 @@ function sessionIdFrom(accessToken?: string | null): string | null {
 
 /** À appeler juste après chaque connexion réussie (code, mot de passe, Google/Microsoft, inscription). */
 export async function recordLogin(user: { id: string; email?: string | null }, accessToken?: string | null, opts: { silent?: boolean } = {}) {
+  // Compteur de connexions (agrégé par jour, sans identifiant)
+  void hit("acces", "connexion", "login");
   try {
     const db = createAdminClient();
     const deviceHash = (await currentDeviceHash(true))!;

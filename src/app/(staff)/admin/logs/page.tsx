@@ -98,11 +98,11 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
     hasNext = rows.length > PAGE_SIZE;
     body = (
       <>
-        <form role="search" aria-label="Filtrer le journal d'audit" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <form role="search" aria-label="Filtrer le journal d'audit" className="mb-4 flex flex-wrap items-end gap-3 border border-slate-200 bg-white p-4">
           <input type="hidden" name="tab" value="audit" />
           <div><label htmlFor="org" className={labelCls}>Identifiant d&apos;entreprise</label><input id="org" name="org" defaultValue={org} className={`${inputCls} w-96 font-mono`} /></div>
           <div><label htmlFor="action" className={labelCls}>Action (début)</label><input id="action" name="action" defaultValue={action} placeholder="ex. alert." className={inputCls} /></div>
-          <button className="h-10 rounded-md bg-[#1a56cf] px-4 text-sm font-semibold text-white hover:bg-[#1647ad]">Filtrer</button>
+          <button className="h-10 rounded-full bg-[#1a56cf] px-5 text-sm font-semibold text-white hover:bg-[#1647ad]">Filtrer</button>
         </form>
         <Panel title="Audit des entreprises" id="audit">
           <Table caption="Journal d'audit de toutes les entreprises (sans les métadonnées)" head={["Date", "Entreprise", "Action", "Auteur", "Objet"]} empty={!rows.length}>

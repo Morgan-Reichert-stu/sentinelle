@@ -42,7 +42,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
     <>
       <PageTitle title="Réseau" description="Toutes les entreprises du réseau Sentinelle : niveau, parrain, membres, sanctions. Cliquez sur un nom pour ouvrir le dossier (consultation journalisée)." />
 
-      <form role="search" aria-label="Filtrer les entreprises" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <form role="search" aria-label="Filtrer les entreprises" className="mb-4 flex flex-wrap items-end gap-3 border border-slate-200 bg-white p-4">
         <div>
           <label htmlFor="q" className={labelCls}>Nom, SIREN ou domaine</label>
           <input id="q" name="q" defaultValue={q} className={`${inputCls} w-64`} />
@@ -69,7 +69,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
             <option value="no">Sans sanction</option>
           </select>
         </div>
-        <button className="h-10 rounded-md bg-[#1a56cf] px-4 text-sm font-semibold text-white hover:bg-[#1647ad] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#1a56cf]">Filtrer</button>
+        <button className="h-10 rounded-full bg-[#1a56cf] px-5 text-sm font-semibold text-white hover:bg-[#1647ad] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#1a56cf]">Filtrer</button>
       </form>
 
       <Panel title={`Entreprises (${total})`} id="orgs">

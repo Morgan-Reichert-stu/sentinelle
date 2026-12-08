@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
 import { blockReason, ipFrom, isSensitivePath, isTrapPath } from "@/core/security/shield";
+import { areaOf, hit, isPageView, normalizeRoute } from "@/core/activity/track";
 
 const PUBLIC_PATHS = ["/login", "/signup", "/newsletter", "/guide", "/auth", "/rejoindre", "/confirmer", "/v", "/badge.js", "/api/badge", "/api/lookup", "/site", "/api/try", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/mentions-legales", "/confidentialite", "/comment-ca-marche", "/connecteurs", "/securite", "/observatoire", "/partenaires-reseau", "/equipe", "/questions", "/nouveautes", "/accessibilite", "/conditions", "/compte-suspendu"];
 
@@ -26,8 +27,16 @@ const matches = (pathname: string, list: string[]) => list.some((p) => pathname 
  * Rafraîchit la session Supabase et redirige les visiteurs non connectés vers /login.
  * (Vérification "optimiste" : l'autorisation réelle est faite côté serveur par getSession() + la RLS.)
  */
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const response = await handle(request);
+  // Mesure d'audience (compteurs agrégés, sans cookie ni IP) : pages réellement affichées et appels d'API, après la réponse
+  const { pathname } = request.nextUrl;
+  if (response.status < 300 && !pathname.startsWith("/api/shield")) {
+    if (pathname.startsWith("/api/v1/")) event.waitUntil(hit("api", normalizeRoute(pathname), "api"));
+    else if (isPageView(request.method, request.headers)) {
+      event.waitUntil(hit(areaOf(pathname, request.headers.get("user-agent") ?? ""), normalizeRoute(pathname)));
+    }
+  }
   // Console de l'équipe (/admin) : jamais en cache, jamais indexée, sur TOUTES les réponses (redirection vers /login comprise).
   // Volontairement absente de robots.txt (qui révélerait son adresse).
   if (matches(request.nextUrl.pathname, ["/admin"])) {

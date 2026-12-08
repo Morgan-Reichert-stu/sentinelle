@@ -43,7 +43,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
         </Table>
       </Panel>
 
-      <form role="search" aria-label="Filtrer les alertes" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <form role="search" aria-label="Filtrer les alertes" className="mb-4 flex flex-wrap items-end gap-3 border border-slate-200 bg-white p-4">
         <div>
           <label htmlFor="level" className={labelCls}>Gravité</label>
           <select id="level" name="level" defaultValue={level} className={inputCls}>
@@ -58,7 +58,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
             {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
-        <button className="h-10 rounded-md bg-[#1a56cf] px-4 text-sm font-semibold text-white hover:bg-[#1647ad]">Filtrer</button>
+        <button className="h-10 rounded-full bg-[#1a56cf] px-5 text-sm font-semibold text-white hover:bg-[#1647ad]">Filtrer</button>
       </form>
 
       <Panel title="Alertes" id="list">
